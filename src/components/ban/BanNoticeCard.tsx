@@ -19,7 +19,7 @@ export type BanInfo = {
   contactUrl?: string;
 };
 
-const DEFAULT_CONTACT = "https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV";
+const DEFAULT_CONTACT = "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2";
 
 /** "1 hari 3 jam", "2 jam 15 menit", "kurang dari 1 menit". */
 function formatRemaining(bannedUntil: string | null | undefined, now: number) {

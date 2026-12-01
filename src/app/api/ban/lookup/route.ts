@@ -120,7 +120,7 @@ export async function POST(request: Request) {
         permanent: localBan.permanent,
         bannedUntil: localBan.expiresAt ?? row?.banned_until ?? (authBanActive ? authBannedUntil : null),
         reason: row?.ban_reason ?? null,
-        contactUrl: process.env.NEXT_PUBLIC_BAN_CONTACT_URL || "https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV",
+        contactUrl: process.env.NEXT_PUBLIC_BAN_CONTACT_URL || "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2",
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );

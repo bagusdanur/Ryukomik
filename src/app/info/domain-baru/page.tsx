@@ -103,7 +103,7 @@ export default function DomainBaruPage() {
               <a className="flex items-center gap-2 hover:text-white" href="https://discord.gg/Sf8pPRq4aj" rel="noopener noreferrer" target="_blank">
                 <FiCheckCircle size={14} className="text-cyan-300" /> Discord komunitas
               </a>
-              <a className="flex items-center gap-2 hover:text-white" href="https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV" rel="noopener noreferrer" target="_blank">
+              <a className="flex items-center gap-2 hover:text-white" href="https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank">
                 <FiCheckCircle size={14} className="text-cyan-300" /> Grup WhatsApp
               </a>
             </div>

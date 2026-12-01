@@ -59,7 +59,7 @@ const SLIDES: Slide[] = [
     sub: "Gabung grup WhatsApp komunitas Ryukomik sekarang!",
     btn: {
       label: "Join WA",
-      href: "https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV",
+      href: "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2",
       external: true,
       className: "bg-green-700 hover:bg-green-600 text-white",
       iconKey: "whatsapp",

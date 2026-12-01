@@ -613,7 +613,7 @@ export default function PremiumPage() {
         {/* ── BANNER LAPOR MASALAH ── */}
         <div className="max-w-xl mx-auto mt-6">
           <a
-            href="https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV"
+            href="https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2"
             target="_blank"
             rel="noopener noreferrer"
             className="rk-card-soft group flex items-center gap-3 rounded-2xl px-4 py-3.5 hover:border-cyan-200/20"

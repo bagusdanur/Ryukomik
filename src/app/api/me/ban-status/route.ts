@@ -56,7 +56,7 @@ export async function GET(request: Request) {
       permanent: !role.bannedUntil,
       bannedUntil: role.bannedUntil,
       reason: rows[0]?.ban_reason || null,
-      contactUrl: process.env.NEXT_PUBLIC_BAN_CONTACT_URL || "https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV",
+      contactUrl: process.env.NEXT_PUBLIC_BAN_CONTACT_URL || "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2",
     });
     response.headers.set("Cache-Control", "private, no-store");
     return response;

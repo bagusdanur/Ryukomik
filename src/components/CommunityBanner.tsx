@@ -8,7 +8,7 @@ import { FiUsers } from "react-icons/fi";
  * Link memakai yang sudah dipakai di seluruh situs, tidak ada yang baru.
  */
 
-const WHATSAPP = "https://chat.whatsapp.com/JJjlXcgdm90H5qNaJiXPDV";
+const WHATSAPP = "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2";
 const DISCORD = "https://discord.gg/Sf8pPRq4aj";
 
 export default function CommunityBanner({ className = "" }: { className?: string }) {
