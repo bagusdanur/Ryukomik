@@ -35,14 +35,39 @@ if (!file || !key) {
 }
 
 const env = loadEnv();
+
+// Backup TIDAK boleh tinggal di akun yang sama dengan gambar chapter: kuota
+// gratis 10 GB dihitung PER AKUN Cloudflare, dan bucket gambar akun 1 sudah
+// 9,9 GB. Dulu dump harian (~66 MB, retensi 14 hari) menumpuk di sana sampai
+// akun 1 hampir penuh. Target sekarang: akun kedua (R2_ALT_*).
+function pickTarget(source) {
+  if (source.R2_ALT_ACCOUNT_ID && source.R2_ALT_ACCESS_KEY_ID && source.R2_ALT_SECRET_ACCESS_KEY && source.R2_ALT_BUCKET_NAME) {
+    return {
+      label: "alt",
+      accountId: source.R2_ALT_ACCOUNT_ID,
+      bucket: source.R2_ALT_BUCKET_NAME,
+      accessKeyId: source.R2_ALT_ACCESS_KEY_ID,
+      secretAccessKey: source.R2_ALT_SECRET_ACCESS_KEY,
+    };
+  }
+  return {
+    label: "primary",
+    accountId: source.R2_ACCOUNT_ID,
+    bucket: source.R2_BUCKET_NAME || "ryukomik-translate",
+    accessKeyId: source.R2_ACCESS_KEY_ID,
+    secretAccessKey: source.R2_SECRET_ACCESS_KEY,
+  };
+}
+
+const target = pickTarget(env);
 const client = new S3Client({
   region: "auto",
-  endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
+  endpoint: `https://${target.accountId}.r2.cloudflarestorage.com`,
+  credentials: { accessKeyId: target.accessKeyId, secretAccessKey: target.secretAccessKey },
   requestChecksumCalculation: "WHEN_REQUIRED",
   responseChecksumValidation: "WHEN_REQUIRED",
 });
-const bucket = env.R2_BUCKET_NAME || "ryukomik-translate";
+const bucket = target.bucket;
 
 const dir = mkdtempSync(join(tmpdir(), "bkp-"));
 const enc = join(dir, "blob.enc");
@@ -68,7 +93,7 @@ try {
     await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: oldKeys.map((k) => ({ Key: k })) } }));
   }
 
-  console.log(JSON.stringify({ key, bytes: body.length, retained, pruned: oldKeys.length }));
+  console.log(JSON.stringify({ key, bytes: body.length, retained, pruned: oldKeys.length, target: target.label, bucket }));
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
