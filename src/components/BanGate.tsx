@@ -79,7 +79,10 @@ export default function BanGate() {
     };
 
     void check();
-    const interval = window.setInterval(check, 20_000);
+    // Polling 2 menit: gerbang blokir tidak perlu detik-an, dan 20 detik
+    // membuat endpoint ini jadi yang paling dibanjiri (77 ribu request/hari).
+    // Server tetap penentu akhir — setiap API menolak akun yang diblokir.
+    const interval = window.setInterval(check, 120_000);
     const onVisible = () => {
       if (document.visibilityState === "visible") void check();
     };

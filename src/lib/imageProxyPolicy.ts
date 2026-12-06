@@ -9,6 +9,8 @@ const EXACT_IMAGE_HOSTS = new Set([
 const IMAGE_HOST_FAMILIES = [
   'desu.pics', 'desu.photos', 'doujindesu.tv', 'doujindesu.com',
   'sektedoujin.com', 'kiryuu.org', 'kiryuu.to',
+  // Sekte memecah gambar per shard: cdn.uqni.net, cdn-2.uqni.net, dst.
+  'uqni.net',
 ];
 const SEKTE_CDN_HOSTS = new Set([
   'cdn.komikindo.info', 'cdnasu.xyz', 'cdn.uqni.net', 'cdnkomikindo.xyz',
@@ -39,7 +41,8 @@ export function getImageProxyReferer(url: URL) {
   // v7.kiryuu.to membalas 403 untuk SEMUA request ber-Referer (termasuk
   // kiryuu.org sendiri), jadi proxy kiryuu wajib TANPA Referer.
   if (isHostnameOrSubdomain(host, 'kiryuu.org') || isHostnameOrSubdomain(host, 'kiryuu.to')) return '';
-  if (host === 'sektedoujin.cc' || isHostnameOrSubdomain(host, 'sektedoujin.com') || SEKTE_CDN_HOSTS.has(host)) return 'https://sektedoujin.cc/';
+  if (host === 'sektedoujin.cc' || isHostnameOrSubdomain(host, 'sektedoujin.com') ||
+      SEKTE_CDN_HOSTS.has(host) || isHostnameOrSubdomain(host, 'uqni.net')) return 'https://sektedoujin.cc/';
   if (host === 'pic.desu.xxx' || host === 'doujin.desu.xxx' || host === 'cdn.doujindesu.dev' ||
       ['desu.pics', 'desu.photos', 'doujindesu.tv', 'doujindesu.com'].some(domain => isHostnameOrSubdomain(host, domain))) return 'https://doujin.desu.xxx/';
   return url.origin;
