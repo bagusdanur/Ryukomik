@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Tailwind v4 memindai SELURUH repo, termasuk file biner di public/.
+   Byte acak dari gambar bisa terbaca sebagai kandidat class rusak
+   (mis. border-[var(--line;<NUL>T)]) dan membuat CSS gagal diparse.
+   Karena itu auto-detect dimatikan dan sumber dibatasi ke src/. */
+@import "tailwindcss" source(none);
+@source "..";
 @import 'swiper/css';
 @import 'swiper/css/pagination';
 @import 'swiper/css/autoplay';
