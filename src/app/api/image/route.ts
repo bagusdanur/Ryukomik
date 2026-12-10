@@ -7,6 +7,7 @@ import { parseProjectImageScope } from "@/lib/chapterAccessPolicy";
 import { parseImageAccessCookie, signImageAccessCookie } from "@/lib/imageAccessCookie";
 import { isAllowedImageHostname, isHostnameOrSubdomain } from "@/lib/imageProxyPolicy";
 import { isPublicImageAddress } from "@/lib/imageProxyFetch";
+import { withImageSlot } from "@/lib/imageConcurrency";
 import { isStorageHost } from "@/lib/storageHosts";
 
 const IMAGE_TTL = 60 * 60 * 24 * 7;
@@ -228,7 +229,7 @@ export async function GET(req: Request) {
 
     for (const referer of referers) {
       try {
-        const res = await fetchImage(url, referer, cookie || undefined);
+        const res = await withImageSlot(() => fetchImage(url, referer, cookie || undefined));
         if (res.status >= 200 && res.status < 300) {
           if (res.headers["x-ryukomik-image-guard"] === "promo") {
             guardedDenial = guardedScope

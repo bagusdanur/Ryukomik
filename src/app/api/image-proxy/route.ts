@@ -1,6 +1,7 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { resolveProxyImageUrl } from '@/lib/imageProxyPolicy';
 import { fetchProxyImage, ImageProxyBlockedError } from '@/lib/imageProxyFetch';
+import { withImageSlot } from '@/lib/imageConcurrency';
 
 export const runtime = 'nodejs';
 
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
   const url = resolveProxyImageUrl(target);
   if (!url) return new NextResponse('Image host is not allowed', {status:403,headers:{'Cache-Control':'no-store'}});
   try {
-    const response = await fetchProxyImage(url);
+    const response = await withImageSlot(() => fetchProxyImage(url));
     if (response.status < 200 || response.status >= 300) {
       return new NextResponse(`Failed to fetch image: HTTP ${response.status}`, {status:response.status,headers:{'Cache-Control':'no-store'}});
     }
