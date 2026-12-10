@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import DownloadButton from "./DownloadButton";
 import BatchDownloadButton from "./BatchDownloadButton";
-import { FiCheckSquare, FiSquare, FiX, FiSearch, FiEye, FiLock } from "react-icons/fi";
+import { FiCheckSquare, FiSquare, FiX, FiSearch, FiEye, FiLock, FiMessageCircle } from "react-icons/fi";
 import { FiDownload } from "react-icons/fi";
 import { RiSortAsc, RiSortDesc } from "react-icons/ri";
 import { HiOutlineBookOpen } from "react-icons/hi2";
@@ -55,6 +55,7 @@ export default function ChapterList({
   const [mounted, setMounted] = useState(false);
   const [nowMs, setNowMs] = useState(0);
   const [chapterViews, setChapterViews] = useState<Record<string, number>>({});
+  const [chapterComments, setChapterComments] = useState<Record<string, number>>({});
 
   const MAX = 5;
 
@@ -72,11 +73,15 @@ export default function ChapterList({
       if (document.visibilityState !== "visible") return;
       try {
         const response = await fetch(`/api/project/${encodeURIComponent(mangaSlug)}/chapter-views`, { cache: "no-store" });
-        const payload = await response.json() as { data?: Array<{ chapter_number?: string; view_count?: number }> };
+        const payload = await response.json() as {
+          data?: Array<{ chapter_number?: string; view_count?: number }>;
+          comments?: Record<string, number>;
+        };
         if (!cancelled && response.ok) {
           const next: Record<string, number> = {};
           for (const row of payload.data || []) next[String(row.chapter_number)] = Number(row.view_count) || 0;
           setChapterViews(next);
+          setChapterComments(payload.comments || {});
         }
       } catch {
         // Angka dari render awal tetap dipakai jika refresh gagal.
@@ -367,6 +372,16 @@ export default function ChapterList({
                           {(chapterViews[chap.slug?.match(/chapter-(\d+(?:\.\d+)?)/i)?.[1] || ""] ?? chap.view_count ?? 0).toLocaleString("id-ID")}
                         </span>
                       )}
+                      {source === "project" && (() => {
+                        const count = chapterComments[chap.slug?.match(/chapter-(\d+(?:\.\d+)?)/i)?.[1] || ""] ?? 0;
+                        if (count <= 0) return null;
+                        return (
+                          <span className="inline-flex items-center gap-1 text-emerald-300/60" title={`${count.toLocaleString("id-ID")} komentar`}>
+                            <FiMessageCircle size={12} />
+                            {count.toLocaleString("id-ID")}
+                          </span>
+                        );
+                      })()}
                     </span>
                   )}
                   {isPremiumLocked && (
