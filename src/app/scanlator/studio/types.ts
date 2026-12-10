@@ -81,7 +81,7 @@ export type HistoryChapter = {
   }>;
 };
 
-export type StudioTab = "ringkasan" | "upload" | "karya" | "profil" | "raw";
+export type StudioTab = "ringkasan" | "upload" | "karya" | "pendapatan" | "profil" | "raw";
 
 export const TABS: Array<{ id: StudioTab; label: string }> = [
   { id: "ringkasan", label: "Ringkasan" },
