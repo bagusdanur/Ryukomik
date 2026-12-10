@@ -274,7 +274,6 @@ useEffect(() => {
     pathname.startsWith("/donghua") ||
     pathname.startsWith("/tonton") ||
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/scanlator") ||
     pathname.startsWith("/topup")
   )
     return null;

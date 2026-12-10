@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import Link from "next/link";
 import { FaBan, FaStar, FaTimes } from "react-icons/fa";
@@ -10,7 +9,6 @@ const STORAGE_KEY = "adBannerDismissedSession";
 
 export default function AdBanner() {
   const { loading: premLoading, isPremium } = usePremiumStatus();
-  const pathname = usePathname();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -28,8 +26,6 @@ export default function AdBanner() {
     setShow(false);
   };
 
-  // Studio & dashboard adalah area kerja: jangan tutupi dengan promo.
-  if (pathname.startsWith("/scanlator") || pathname.startsWith("/dashboard")) return null;
   if (premLoading || isPremium) return null;
   if (!show) return null;
 
