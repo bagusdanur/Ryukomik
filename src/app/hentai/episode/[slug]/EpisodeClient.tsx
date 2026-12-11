@@ -8,6 +8,8 @@ import WatchHistoryTracker from "@/components/anime/WatchHistoryTracker";
 type HentaiPlayerType = {
   label?: string;
   src?: string;
+  /** true = host menolak di-embed (mis. playmogo SAMEORIGIN) → buka tab baru. */
+  external?: boolean;
 };
 
 type HentaiDownloadLink = {
@@ -45,9 +47,10 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
     .trim();
 
   const activePlayers = (data?.players || []).filter((p) => p.src);
-  
-  // Prioritaskan streampoi.com sebagai player utama jika ada
-  const initialPlayerIndex = Math.max(0, activePlayers.findIndex(p => p.src?.includes('streampoi.com')));
+
+  // Backend sudah mengurutkan server yang bisa diputar lebih dulu; ambil yang
+  // pertama dan bukan host "external" supaya player tidak terbuka kosong.
+  const initialPlayerIndex = Math.max(0, activePlayers.findIndex((p) => !p.external));
   const [activePlayer, setActivePlayer] = useState(initialPlayerIndex);
   const [openQuality, setOpenQuality] = useState<number | null>(null);
 
@@ -75,7 +78,25 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
 
       {/* ── PLAYER ── */}
       <div className="w-full bg-[#0a0a0a] relative">
-        <HentaiPlayer src={activePlayers[activePlayer]?.src} />
+        {activePlayers[activePlayer]?.external ? (
+          <div className="mx-auto flex aspect-video w-full max-w-3xl flex-col items-center justify-center gap-3 px-6 text-center">
+            <p className="text-[12px] font-bold text-white/80">Server ini tidak bisa diputar di dalam situs</p>
+            <p className="max-w-sm text-[11px] leading-relaxed text-white/40">
+              Host-nya menolak ditampilkan di halaman lain (X-Frame-Options). Buka di tab baru —
+              videonya tetap bisa diputar.
+            </p>
+            <a
+              href={activePlayers[activePlayer]?.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-[#ff5078] px-4 text-[12px] font-bold text-white"
+            >
+              Buka di tab baru
+            </a>
+          </div>
+        ) : (
+          <HentaiPlayer src={activePlayers[activePlayer]?.src} />
+        )}
       </div>
 
       <div className="max-w-2xl mx-auto px-4">

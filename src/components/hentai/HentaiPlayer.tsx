@@ -81,7 +81,16 @@ export default function HentaiPlayer({ src }: { src?: string }) {
   // Fetch Logic
   useEffect(() => {
     if (!src) return;
-    if (!src.includes("streampoi.com")) {
+
+    // Resolver yang didukung backend. streampoi & streamasia sama-sama
+    // mengembalikan m3u8_proxy (HLS langsung, tanpa iklan player).
+    const resolver = src.includes("streampoi.com")
+      ? "resolve-streampoi"
+      : src.includes("streamasia.live")
+        ? "resolve-streamasia"
+        : null;
+
+    if (!resolver) {
       setLoading(false);
       setStreamData(null);
       setError(false);
@@ -95,7 +104,7 @@ export default function HentaiPlayer({ src }: { src?: string }) {
 
     const fetchResolve = async () => {
       try {
-        const res = await fetch(`https://apiv2.ryukomik.com/nekopoi/resolve-streampoi?url=${encodeURIComponent(src)}`);
+        const res = await fetch(`https://apiv2.ryukomik.com/nekopoi/${resolver}?url=${encodeURIComponent(src)}`);
         const json = (await res.json()) as ApiResponse<StreamData>;
         if (json.success && json.data) {
           if (isMounted) setStreamData(json.data);
