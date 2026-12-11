@@ -3,13 +3,32 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  FiAlertTriangle, FiArrowRight, FiBookOpen, FiClock, FiEdit3, FiEye, FiImage,
-  FiChevronDown, FiChevronLeft, FiChevronRight, FiPlus, FiSave, FiSend, FiTrash2, FiUser, FiX,
+  FiAlertTriangle,
+  FiArrowRight,
+  FiBookOpen,
+  FiChevronLeft,
+  FiChevronRight,
+  FiClock,
+  FiDownload,
+  FiEdit3,
+  FiExternalLink,
+  FiEye,
+  FiHome,
+  FiImage,
+  FiLock,
+  FiPlus,
+  FiSave,
+  FiSearch,
+  FiSend,
+  FiTrash2,
+  FiUpload,
+  FiUser,
+  FiX,
 } from "react-icons/fi";
 import { getSession } from "@/lib/auth/getSession";
 import { CHAPTER_BANNER_URL } from "@/lib/chapterBanner";
 import { toWebp } from "@/utils/toWebp";
-import { Button, Field, Panel, PanelHead, Row, Stat, StatusDot, Tabs, inputClass } from "@/components/scanlator/ui";
+import { Button, Field, Panel, PanelHead, Row, StatusDot, Tabs, inputClass } from "@/components/scanlator/ui";
 import RawPanel from "./RawPanel";
 
 /**
@@ -61,13 +80,15 @@ type Work = {
   review_status: string | null; review_note?: string | null; is_published: boolean; is_adult: boolean; chapters?: number;
 };
 
-type TabId = "ringkasan" | "upload" | "karya" | "profil" | "raw";
+type TabId = "ringkasan" | "karya" | "upload" | "profil" | "raw";
+type ProjectFilter = "all" | "published" | "pending" | "rejected";
 
-const TABS: Array<{ id: TabId; label: string }> = [
-  { id: "ringkasan", label: "Ringkasan" },
-  { id: "karya", label: "Project" },
-  { id: "profil", label: "Profil" },
-];
+function workStatusMeta(w: Work): { tone: "ok" | "warn" | "bad"; label: string; colorClass: string } {
+  if (w.is_published) return { tone: "ok", label: "Terbit", colorClass: "text-emerald-400" };
+  if (w.review_status === "rejected") return { tone: "bad", label: "Perlu revisi", colorClass: "text-rose-400" };
+  if (w.review_status === "approved") return { tone: "warn", label: "ACC · Tunggu chapter", colorClass: "text-amber-400" };
+  return { tone: "warn", label: "Menunggu ACC", colorClass: "text-amber-400" };
+}
 
 export default function ScanlatorStudio() {
   const [tab, setTab] = useState<TabId>("ringkasan");
@@ -81,6 +102,7 @@ export default function ScanlatorStudio() {
   const [quota, setQuota] = useState<{ usedLabel: string; limitLabel: string; percent: number; fileCount: number } | null>(null);
   const [stats, setStats] = useState<{ totalViews: number; totalChapters: number; projects: Array<{ slug: string; title: string; views: number }> } | null>(null);
 
+  // Profil
   const [teamName, setTeamName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -92,6 +114,7 @@ export default function ScanlatorStudio() {
   const [cDc, setCDc] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
 
+  // Upload seri
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
@@ -103,6 +126,7 @@ export default function ScanlatorStudio() {
   const [busySeries, setBusySeries] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
+  // Upload chapter
   const [chapterSlug, setChapterSlug] = useState("");
   const [chapterNumber, setChapterNumber] = useState("");
   const [chapterTitle, setChapterTitle] = useState("");
@@ -114,9 +138,13 @@ export default function ScanlatorStudio() {
     currentName: string; savedBytes: number; startedAt: number;
   } | null>(null);
   const [busyChapter, setBusyChapter] = useState(false);
-  const [mode, setMode] = useState<"seri" | "chapter">("seri");
+  const [mode, setMode] = useState<"seri" | "chapter">("chapter");
 
-  // Kelola project (Tahap 2): buka detail, edit, hapus
+  // Kelola project & UX state
+  const [projectFilter, setProjectFilter] = useState<ProjectFilter>("all");
+  const [projectQuery, setProjectQuery] = useState("");
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [renamingChapterId, setRenamingChapterId] = useState<string | null>(null);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [chapters, setChapters] = useState<Array<{ id: string; chapter_number: number; title: string | null; is_published: boolean; pages: number; review_status?: string | null; review_note?: string | null }>>([]);
@@ -134,7 +162,7 @@ export default function ScanlatorStudio() {
   const [editCoverUploading, setEditCoverUploading] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [chapterDraft, setChapterDraft] = useState<Record<string, string>>({});
-  const [projectTab, setProjectTab] = useState<"detail" | "chapter">("detail");
+  const [projectTab, setProjectTab] = useState<"detail" | "chapter">("chapter");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [editChapter, setEditChapter] = useState<{ id: string; number: number; titles: string; images: string[] } | null>(null);
   const [previewChapter, setPreviewChapter] = useState<{ number: number; title: string | null; images: string[] } | null>(null);
@@ -155,9 +183,6 @@ export default function ScanlatorStudio() {
 
   const token = async () => (await getSession()).data.session?.access_token || "";
 
-  // Tab RAW hanya untuk akun yang diizinkan admin; server tetap memeriksa izin.
-  const tabs = profile?.raw_access ? [...TABS, { id: "raw" as TabId, label: "RAW" }] : TABS;
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -168,7 +193,6 @@ export default function ScanlatorStudio() {
         fetch("/api/scanlator/series", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }),
       ]);
       if (pRes.status === 401) {
-        // Sesi kedaluwarsa: jangan biarkan data lama tampil seolah masih login.
         setProfile(null); setWorks([]); setChapters([]); setStats(null); setQuota(null);
         setNeedLogin(true);
         return;
@@ -177,7 +201,6 @@ export default function ScanlatorStudio() {
       if (pRes.ok) {
         const json = (await pRes.json()) as { profile?: Profile | null };
         if (!json.profile) {
-          // User dihapus/dicabut admin: jangan biarkan sisa data lama tampil.
           setProfile(null);
           setWorks([]);
           setChapters([]);
@@ -186,20 +209,22 @@ export default function ScanlatorStudio() {
           setNotScanlator(true);
           return;
         }
-        if (json.profile) {
-          const p = json.profile;
-          setProfile(p);
-          setTeamName(p.team_name || "");
-          setAvatarUrl(p.avatar_url || "");
-          setBio(p.bio || "");
-          setDana(p.support_dana || "");
-          setTrakteer(p.support_trakteer || "");
-          setTako(p.support_tako || "");
-          setLain(p.support_url_lain || "");
-          setCDc(p.contact_discord || "");
-        }
+        const p = json.profile;
+        setProfile(p);
+        setTeamName(p.team_name || "");
+        setAvatarUrl(p.avatar_url || "");
+        setBio(p.bio || "");
+        setDana(p.support_dana || "");
+        setTrakteer(p.support_trakteer || "");
+        setTako(p.support_tako || "");
+        setLain(p.support_url_lain || "");
+        setCDc(p.contact_discord || "");
       }
-      if (wRes.ok) setWorks(((await wRes.json()) as { works?: Work[] }).works || []);
+      if (wRes.ok) {
+        const loadedWorks = ((await wRes.json()) as { works?: Work[] }).works || [];
+        setWorks(loadedWorks);
+        if (loadedWorks.length === 0) setGuideOpen(true);
+      }
       const sRes = await fetch("/api/scanlator/stats", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
       if (sRes?.ok) setStats((await sRes.json()) as { totalViews: number; totalChapters: number; projects: Array<{ slug: string; title: string; views: number }> });
       const qRes = await fetch("/api/scanlator/quota", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
@@ -207,7 +232,6 @@ export default function ScanlatorStudio() {
         const qj = (await qRes.json()) as { usedLabel: string; limitLabel: string; percent: number; fileCount: number };
         setQuota(qj);
       }
-
     } catch {
       setError("Gagal memuat studio.");
     } finally {
@@ -233,7 +257,7 @@ export default function ScanlatorStudio() {
       });
       const json = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
       if (!res.ok || !json?.success) { setError(json?.error || "Gagal menyimpan."); return; }
-      setNotice("Perubahan tersimpan.");
+      setNotice("Perubahan profil tersimpan.");
       await load();
     } finally { setSavingProfile(false); }
   };
@@ -249,13 +273,10 @@ export default function ScanlatorStudio() {
     onPrepared?: (savedBytes: number) => void,
   ) => {
     const t = await token();
-    // WebP kualitas 95 tanpa ubah dimensi (mengikuti converter RyukomikBot).
     const webp = await toWebp(rawFile);
     const file = webp.file;
     if (webp.converted) onPrepared?.(webp.originalBytes - webp.bytes);
 
-    // Watermark tidak lagi ditambahkan sistem — tim Scanlator mengedit
-    // watermark mereka sendiri. Semua gambar lewat presigned URL.
     try {
       const presignRes = await fetchRetry429(
         "/api/scanlator/presign-upload",
@@ -272,8 +293,6 @@ export default function ScanlatorStudio() {
       if (!presignRes.ok) throw new Error(presign?.error || `Gagal menyiapkan upload (${presignRes.status}).`);
 
       if (presign?.presignedUrl && presign.publicUrl) {
-        // Koneksi mobile bisa terputus di tengah — coba beberapa kali sebelum
-        // menyerah dan turun ke jalur server.
         let put: Response | null = null;
         for (let attempt = 0; attempt < 3 && !(put && put.ok); attempt += 1) {
           put = await fetch(presign.presignedUrl, {
@@ -286,7 +305,6 @@ export default function ScanlatorStudio() {
           }
         }
         if (put?.ok) {
-          // Lepas slot reservasi kuota (kalau gagal, slot kedaluwarsa sendiri 30 menit).
           void fetchRetry429("/api/scanlator/upload-commit", {
             method: "POST",
             headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
@@ -296,12 +314,9 @@ export default function ScanlatorStudio() {
         }
       }
     } catch (err) {
-      // Lanjut ke jalur server di bawah.
       if (err instanceof Error && /Kuota storage habis/i.test(err.message)) throw err;
     }
 
-    // Jalur cadangan: unggah lewat server. Dicoba 2x karena "Failed to fetch"
-    // biasanya koneksi terputus, bukan file yang bermasalah.
     let lastError: unknown = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
@@ -380,7 +395,6 @@ export default function ScanlatorStudio() {
     finally { setUploadingCover(false); }
   };
 
-  /** Ganti cover dari tab Detail project (project yang sudah ada). */
   const onEditCoverFile = async (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
@@ -399,7 +413,6 @@ export default function ScanlatorStudio() {
 
   const uploadBatch = async (input: File[]) => {
     if (!input.length) return;
-    // Urutkan seperti dashboard Project: p1, p2, p10 — bukan p1, p10, p2.
     const list = [...input].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
     setUploadingChapter(true); setError(""); setNotice("");
     const startedAt = Date.now();
@@ -421,8 +434,6 @@ export default function ScanlatorStudio() {
       } catch (err) {
         const reason = err instanceof Error ? err.message : "Gagal upload";
         setProgress((p) => (p ? { ...p, failed: [...p.failed, { name: original.name, reason }], failedFiles: [...p.failedFiles, original] } : p));
-        // Kuota habis: hentikan sisa antrean, tapi catat sisanya sebagai gagal
-        // supaya progress tidak macet di "17/27" dan tombol Ulangi memuat semua.
         if (/kuota/i.test(reason)) {
           const rest = list.slice(i + 1);
           if (rest.length) {
@@ -445,7 +456,6 @@ export default function ScanlatorStudio() {
     }
     setUploadingChapter(false);
     setProgress((p) => (p ? { ...p, currentName: "" } : p));
-    // Angka kuota berubah setelah upload — ambil ulang.
     void token().then((t) => fetch("/api/scanlator/quota", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }))
       .then((r) => (r.ok ? r.json() : null))
       .then((q) => { if (q) setQuota(q); })
@@ -476,24 +486,22 @@ export default function ScanlatorStudio() {
     } finally { setBusyChapter(false); }
   };
 
-  const shell = (children: React.ReactNode) => (
-    <main className="min-h-screen bg-[var(--surface-0)] px-4 pb-20 pt-20 text-white">
-      <div className="mx-auto w-full max-w-2xl">{children}</div>
-    </main>
-  );
-
-
-
   const openProject = async (slug: string, force = false) => {
     if (openSlug === slug && !force) { setOpenSlug(null); return; }
-    setOpenSlug(slug); setDetailLoading(true); setChapters([]); setProjectTab("detail");
+    setTab("karya");
+    setOpenSlug(slug);
+    setDetailLoading(true);
+    setChapters([]);
+    setProjectTab("chapter");
+    setRenamingChapterId(null);
+    setError("");
     try {
       const t = await token();
       const res = await fetch(`/api/scanlator/series/${encodeURIComponent(slug)}`, { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" });
       if (res.ok) {
         const json = (await res.json()) as {
           project: { title: string; author: string | null; description: string | null; type: string | null; genres: unknown; is_adult: boolean; cover_url: string | null };
-          chapters: Array<{ id: string; chapter_number: number; title: string | null; is_published: boolean; pages: number }>;
+          chapters: Array<{ id: string; chapter_number: number; title: string | null; is_published: boolean; pages: number; review_status?: string | null; review_note?: string | null }>;
         };
         setEditTitle(json.project.title || "");
         setEditAuthor(json.project.author || "");
@@ -510,13 +518,13 @@ export default function ScanlatorStudio() {
         cache: "no-store",
       }).catch(() => null);
       if (statsRes?.ok) {
-        const stats = (await statsRes.json().catch(() => null)) as
+        const sJson = (await statsRes.json().catch(() => null)) as
           | { chapters?: Array<{ chapter_number: number; views: number }>; top?: { chapter_number: number; views: number } | null }
           | null;
         const map: Record<number, number> = {};
-        for (const c of stats?.chapters || []) map[c.chapter_number] = c.views;
+        for (const c of sJson?.chapters || []) map[c.chapter_number] = c.views;
         setChapterViews(map);
-        setTopChapter(stats?.top || null);
+        setTopChapter(sJson?.top || null);
       }
     } catch { setError("Gagal memuat detail project."); }
     finally { setDetailLoading(false); }
@@ -538,13 +546,13 @@ export default function ScanlatorStudio() {
       });
       const json = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
       if (!res.ok || !json?.success) { setError(json?.error || "Gagal menyimpan."); return; }
-      setNotice("Perubahan tersimpan.");
+      setNotice("Perubahan seri tersimpan.");
       await load();
     } finally { setSavingEdit(false); }
   };
 
-  const removeProject = async (slug: string, title: string) => {
-    if (!window.confirm(`Hapus project "${title}"? Project akan diturunkan dari situs.`)) return;
+  const removeProject = async (slug: string, workTitle: string) => {
+    if (!window.confirm(`Hapus project "${workTitle}"? Project akan diturunkan dari situs.`)) return;
     setError(""); setNotice("");
     try {
       const t = await token();
@@ -595,7 +603,7 @@ export default function ScanlatorStudio() {
     } catch { setError("Gagal menghapus chapter."); }
   };
 
-  const loadChapter = async (chapterId: string, number: number, title: string | null) => {
+  const loadChapter = async (chapterId: string, number: number, chTitle: string | null) => {
     if (!openSlug) return;
     setError(""); setNotice("");
     try {
@@ -606,24 +614,22 @@ export default function ScanlatorStudio() {
       });
       const json = (await res.json().catch(() => null)) as { success?: boolean; chapter?: { image_urls?: string[] }; error?: string } | null;
       if (!res.ok || !json?.success) { setError(json?.error || "Gagal memuat chapter."); return; }
-      // Banner promosi dipasang otomatis saat terbit — jangan tampil di editor
-      // supaya tidak bisa dihapus/dipindah dan jumlah halaman tetap benar.
       const images = (json.chapter?.image_urls || []).filter((url) => url !== CHAPTER_BANNER_URL);
-      return { id: chapterId, number, titles: title || "", images };
+      return { id: chapterId, number, titles: chTitle || "", images };
     } catch {
       setError("Gagal memuat chapter.");
       return null;
     }
   };
 
-  const openChapterEditor = async (chapterId: string, number: number, title: string | null) => {
-    const data = await loadChapter(chapterId, number, title);
+  const openChapterEditor = async (chapterId: string, number: number, chTitle: string | null) => {
+    const data = await loadChapter(chapterId, number, chTitle);
     if (data) { setEditBust(Date.now()); setEditChapter(data); }
   };
 
-  const openChapterPreview = async (chapterId: string, number: number, title: string | null) => {
-    const data = await loadChapter(chapterId, number, title);
-    if (data) { setPreviewBust(Date.now()); setPreviewChapter({ number, title, images: data.images }); }
+  const openChapterPreview = async (chapterId: string, number: number, chTitle: string | null) => {
+    const data = await loadChapter(chapterId, number, chTitle);
+    if (data) { setPreviewBust(Date.now()); setPreviewChapter({ number, title: chTitle, images: data.images }); }
   };
 
   const moveEditImage = (from: number, to: number) => {
@@ -688,398 +694,1123 @@ export default function ScanlatorStudio() {
 
   const saveChapterTitle = async (chapterId: string) => {
     if (!openSlug) return;
-    const title = (chapterDraft[chapterId] || "").trim();
-    if (!title) { setError("Judul chapter tidak boleh kosong."); return; }
+    const nextTitle = (chapterDraft[chapterId] || "").trim();
+    if (!nextTitle) { setError("Judul chapter tidak boleh kosong."); return; }
     setError(""); setNotice("");
     try {
       const t = await token();
       const res = await fetch(`/api/scanlator/series/${encodeURIComponent(openSlug)}/chapter/${chapterId}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ title }),
+        body: JSON.stringify({ title: nextTitle }),
       });
       const json = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
       if (!res.ok || !json?.success) { setError(json?.error || "Gagal menyimpan chapter."); return; }
-      setChapters((prev) => prev.map((c) => (c.id === chapterId ? { ...c, title } : c)));
+      setChapters((prev) => prev.map((c) => (c.id === chapterId ? { ...c, title: nextTitle } : c)));
       setChapterDraft((d) => ({ ...d, [chapterId]: "" }));
+      setRenamingChapterId(null);
       setNotice("Judul chapter tersimpan.");
     } catch { setError("Gagal menyimpan chapter."); }
   };
 
-  if (loading) return shell(<p className="py-20 text-center text-[13px] text-white/40">Memuat…</p>);
+  const startUpload = (nextMode: "seri" | "chapter", slug?: string) => {
+    setError("");
+    setNotice("");
+    setMode(nextMode);
+    if (slug) {
+      setChapterSlug(slug);
+      if (slug === openSlug && chapters.length > 0) {
+        const maxNum = Math.max(...chapters.map((c) => Number(c.chapter_number) || 0));
+        if (Number.isFinite(maxNum)) setChapterNumber(String(Math.floor(maxNum) + 1));
+      }
+    } else if (nextMode === "chapter" && !chapterSlug && works.length === 1) {
+      setChapterSlug(works[0].slug);
+    }
+    setTab("upload");
+  };
 
-  if (needLogin) return shell(
-    <Panel className="mt-6 p-6 text-center">
-      <p className="text-[13px] text-white/55">Masuk dulu untuk membuka studio.</p>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <Link href="/" className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--accent)] px-4 text-[12px] font-bold">Ke beranda</Link>
-        <Link href="/scanlator/panduan" className="inline-flex min-h-[40px] items-center rounded-lg border border-white/12 px-4 text-[12px] font-bold text-white/70">Baca panduan</Link>
-        <Link href="/scanlator/daftar" className="inline-flex min-h-[40px] items-center rounded-lg border border-white/12 px-4 text-[12px] font-bold text-white/70">Ajukan akun</Link>
-      </div>
-    </Panel>,
+  const shell = (children: React.ReactNode, wide = false) => (
+    <main className="min-h-screen bg-[var(--surface-0)] px-4 pb-24 pt-16 text-[var(--foreground)] sm:pt-20">
+      <div className={`mx-auto w-full ${wide ? "max-w-5xl" : "max-w-xl"}`}>{children}</div>
+    </main>
   );
 
-  if (notScanlator || !profile) return shell(
-    <Panel className="mt-6 p-6">
-      <p className="text-[13px] font-bold">Akun Translation tidak aktif</p>
-      <p className="mt-1.5 text-[12px] leading-relaxed text-white/45">
-        Studio hanya untuk user yang sudah ACC admin. Kalau akun kamu baru dihapus atau dicabut,
-        akses ini memang tertutup — ajukan ulang untuk membuka studio lagi.
-      </p>
-      <Link href="/scanlator/daftar" className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[var(--accent)] text-[12px] font-bold">
-        Ajukan Akun Translation
-      </Link>
-      <Link href="/scanlator/panduan" className="mt-2 inline-flex min-h-[40px] w-full items-center justify-center rounded-lg border border-white/12 text-[12px] font-bold text-white/70">
-        Baca panduan scanlator
-      </Link>
-    </Panel>,
-  );
+  if (loading) {
+    return shell(<p className="py-20 text-center text-[13px] text-[var(--muted-soft)]">Memuat studio…</p>);
+  }
+
+  if (needLogin) {
+    return shell(
+      <Panel className="mt-6 p-6 text-center">
+        <p className="text-[13px] font-semibold text-[var(--muted)]">Masuk dulu untuk membuka studio.</p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <Link href="/" className="inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--accent)] px-4 text-[12px] font-bold text-white">
+            Ke beranda
+          </Link>
+          <Link href="/scanlator/panduan" className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--foreground)]">
+            Baca panduan
+          </Link>
+          <Link href="/scanlator/daftar" className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--foreground)]">
+            Ajukan akun
+          </Link>
+        </div>
+      </Panel>,
+    );
+  }
+
+  if (notScanlator || !profile) {
+    return shell(
+      <Panel className="mt-6 p-6">
+        <p className="text-[14px] font-bold text-[var(--foreground)]">Akun Translation tidak aktif</p>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--muted)]">
+          Studio hanya untuk user yang sudah ACC admin. Kalau akun kamu baru dihapus atau dicabut,
+          akses ini memang tertutup — ajukan ulang untuk membuka studio lagi.
+        </p>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Link href="/scanlator/daftar" className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-[10px] bg-[var(--accent)] px-4 text-[12px] font-bold text-white">
+            Ajukan Akun Translation
+          </Link>
+          <Link href="/scanlator/panduan" className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--foreground)]">
+            Baca panduan
+          </Link>
+        </div>
+      </Panel>,
+    );
+  }
 
   const published = works.filter((w) => w.is_published).length;
-  const pendingWorks = works.filter((w) => w.review_status === "pending").length;
+  const pendingWorks = works.filter((w) => !w.is_published && w.review_status !== "rejected").length;
+  const rejectedWork = works.find((w) => !w.is_published && w.review_status === "rejected") || null;
   const activeWork = works.find((w) => w.slug === openSlug) || null;
   const blocked = profile.status !== "active";
 
+  const filteredWorks = works.filter((w) => {
+    const matchFilter =
+      projectFilter === "all"
+        ? true
+        : projectFilter === "published"
+          ? w.is_published
+          : projectFilter === "rejected"
+            ? !w.is_published && w.review_status === "rejected"
+            : !w.is_published && w.review_status !== "rejected";
+    const matchQuery = !projectQuery.trim() || w.title.toLowerCase().includes(projectQuery.trim().toLowerCase());
+    return matchFilter && matchQuery;
+  });
+
+  const navItems: Array<{ id: TabId; label: string; count?: number; icon: React.ReactNode }> = [
+    { id: "ringkasan", label: "Ringkasan", icon: <FiHome size={15} /> },
+    { id: "karya", label: "Project", count: works.length, icon: <FiBookOpen size={15} /> },
+    { id: "upload", label: "Upload", icon: <FiUpload size={15} /> },
+    ...(profile.raw_access ? [{ id: "raw" as TabId, label: "RAW", icon: <FiDownload size={15} /> }] : []),
+    { id: "profil", label: "Profil", icon: <FiUser size={15} /> },
+  ];
+
+  const suggestedNextCh =
+    chapterSlug && chapterSlug === openSlug && chapters.length > 0
+      ? Math.floor(Math.max(...chapters.map((c) => Number(c.chapter_number) || 0))) + 1
+      : null;
+
+  const selectedUploadWork = works.find((w) => w.slug === chapterSlug) || null;
+
+  const quotaBlock = quota ? (
+    <Panel className="p-4">
+      <div className="flex items-center justify-between gap-2 text-[12px]">
+        <span className="font-bold text-[var(--foreground)]">Kuota storage R2</span>
+        <span
+          className={`font-semibold tabular-nums ${
+            quota.percent >= 90 ? "text-rose-400" : quota.percent >= 70 ? "text-amber-400" : "text-[var(--foreground)]"
+          }`}
+        >
+          {quota.usedLabel} / {quota.limitLabel} ({Math.round(quota.percent)}%)
+        </span>
+      </div>
+      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+        <div
+          className={`h-full rounded-full ${
+            quota.percent >= 90 ? "bg-rose-400" : quota.percent >= 70 ? "bg-amber-400" : "bg-[var(--accent)]"
+          }`}
+          style={{ width: `${Math.max(2, Math.min(100, quota.percent))}%` }}
+        />
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 text-[11.5px]">
+        <span className="text-[var(--muted-soft)] tabular-nums">{quota.fileCount.toLocaleString("id-ID")} file terpakai</span>
+        <button
+          type="button"
+          onClick={() => void cleanupStorage()}
+          disabled={cleaning}
+          className="font-semibold text-[var(--accent-2)] underline-offset-2 hover:underline disabled:opacity-50"
+        >
+          {cleaning ? "Membersihkan…" : "Bersihkan sisa file"}
+        </button>
+      </div>
+    </Panel>
+  ) : null;
+
   return shell(
     <>
-      {/* Identitas user */}
-      <div className="flex items-center gap-3 pb-4">
-        {profile.avatar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.avatar_url} alt="" className="h-11 w-11 shrink-0 rounded-lg border border-white/[.08] object-cover" />
-        ) : (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/[.08] bg-white/[.04] text-base font-bold text-white/80">
-            {profile.team_name.slice(0, 1).toUpperCase()}
+      {/* Flat Studio Header */}
+      <header className="border-b border-[var(--line-soft)] pb-3 lg:pb-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {profile.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatar_url}
+                alt={profile.team_name}
+                className="h-10 w-10 shrink-0 rounded-xl border border-[var(--line-soft)] object-cover"
+              />
+            ) : (
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)] text-[14px] font-black text-[var(--foreground)]">
+                {profile.team_name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h1 className="truncate text-[15px] font-bold leading-tight text-[var(--foreground)]">{profile.team_name}</h1>
+              <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-[var(--muted-soft)]">
+                <span className="truncate">@{profile.handle}</span>
+                <span>·</span>
+                <StatusDot tone={profile.status === "active" ? "ok" : profile.status === "suspended" ? "warn" : "bad"} />
+                <span
+                  className={
+                    profile.status === "active"
+                      ? "font-semibold text-emerald-400"
+                      : profile.status === "suspended"
+                        ? "font-semibold text-amber-400"
+                        : "font-semibold text-rose-400"
+                  }
+                >
+                  {profile.status === "active" ? "Aktif" : profile.status === "suspended" ? "Suspend" : "Dicabut"}
+                </span>
+                {profile.warnings > 0 && (
+                  <>
+                    <span>·</span>
+                    <span className="text-amber-400">{profile.warnings} SP</span>
+                  </>
+                )}
+              </p>
+            </div>
           </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-bold leading-tight">{profile.team_name}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-white/35">
-            @{profile.handle}
-            <span className="text-white/15">·</span>
-            <StatusDot tone={profile.status === "active" ? "ok" : profile.status === "suspended" ? "warn" : "bad"} />
-            {profile.status === "active" ? "Aktif" : profile.status === "suspended" ? "Suspend" : "Dicabut"}
-            {profile.warnings > 0 && <><span className="text-white/15">·</span>{profile.warnings} SP</>}
-          </p>
-        </div>
-        <Link href={`/scanlator/${profile.handle}`} aria-label="Halaman publik" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[.08] text-white/40 transition-colors hover:text-white">
-          <FiArrowRight size={15} />
-        </Link>
-      </div>
 
-      <div className="-mx-4">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href={`/scanlator/${profile.handle}`}
+              aria-label="Halaman publik tim"
+              title="Halaman publik tim"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:w-auto sm:gap-1.5 sm:px-3"
+            >
+              <FiExternalLink size={14} />
+              <span className="hidden text-[12px] font-bold sm:inline">Profil Publik</span>
+            </Link>
+            <button
+              type="button"
+              disabled={blocked}
+              onClick={() => startUpload(works.length > 0 ? "chapter" : "seri")}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[var(--accent)] px-3 text-[12px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              <FiPlus size={14} />
+              <span className="sm:hidden">Upload</span>
+              <span className="hidden sm:inline">{works.length > 0 ? "Upload Chapter" : "Buat Seri"}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Underline Navigation Strip (zero collision with global bottom nav) */}
+      <div className="-mx-4 lg:hidden">
         <Tabs
-          tabs={tabs}
+          tabs={navItems.map((n) => ({ id: n.id, label: n.label, count: n.count }))}
           active={tab}
-          onChange={(id) => { setTab(id); setError(""); setNotice(""); }}
+          onChange={(id) => {
+            setTab(id);
+            if (id !== "karya") setOpenSlug(null);
+            setError("");
+            setNotice("");
+          }}
           trailing={
             <Link
               href="/scanlator/panduan"
-              className="ml-auto -mb-px flex items-center gap-1 whitespace-nowrap border-b-2 border-transparent py-3 text-[12px] font-bold text-[var(--accent-2)] hover:text-white"
+              className="-mb-px ml-auto inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap border-b-2 border-transparent text-[12px] font-bold text-[var(--accent-2)]"
             >
-              <FiBookOpen size={12} /> Panduan
+              Panduan
             </Link>
           }
         />
       </div>
 
-      {(notice || error) && (
-        <p className={`mt-3 rounded-lg px-3 py-2 text-[11px] font-semibold ${error ? "bg-rose-500/10 text-rose-200" : "bg-emerald-500/10 text-emerald-200"}`}>
-          {error || notice}
-        </p>
-      )}
+      {/* Notices & Account Status Alerts */}
+      <div className="mt-4 lg:mt-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Desktop Left Rail */}
+        <aside className="hidden lg:col-span-3 lg:block">
+          <nav className="space-y-1">
+            {navItems.map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTab(item.id);
+                    if (item.id !== "karya") setOpenSlug(null);
+                    setError("");
+                    setNotice("");
+                  }}
+                  className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] border px-3 text-[12.5px] font-bold transition-colors ${
+                    active
+                      ? "border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--foreground)]"
+                      : "border-transparent text-[var(--muted)] hover:bg-[var(--surface-1)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.count !== undefined && (
+                    <span className="text-[11.5px] font-semibold text-[var(--muted-soft)] tabular-nums">{item.count}</span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-      {blocked && (
-        <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-amber-400/20 bg-amber-500/[.06] px-3 py-2.5">
-          <FiAlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-300" />
-          <div className="text-[11px] leading-relaxed text-amber-100/80">
-            <p className="font-bold">{profile.status === "revoked" ? "Akses dicabut" : "Akun disuspend"}</p>
-            <p className="text-amber-100/50">
-              {profile.status === "revoked" ? "Tidak bisa upload." : `Upload dibekukan${profile.suspended_until ? ` s.d. ${new Date(profile.suspended_until).toLocaleDateString("id-ID")}` : ""}.`}
-            </p>
-            <Link href="/scanlator/lapor?kind=appeal" className="mt-2 inline-flex min-h-[30px] items-center rounded-md border border-amber-300/30 px-2.5 text-[11px] font-bold text-amber-200">
-              Ajukan banding
+          <div className="mt-4 space-y-1 border-t border-[var(--line-soft)] pt-3">
+            <Link
+              href="/scanlator/panduan"
+              className="flex min-h-[36px] items-center justify-between rounded-lg px-3 text-[12px] font-semibold text-[var(--muted-soft)] transition-colors hover:bg-[var(--surface-1)] hover:text-[var(--foreground)]"
+            >
+              <span>Panduan lengkap</span>
+              <FiExternalLink size={12} />
+            </Link>
+            <Link
+              href="/aturan/scanlator"
+              className="flex min-h-[36px] items-center justify-between rounded-lg px-3 text-[12px] font-semibold text-[var(--muted-soft)] transition-colors hover:bg-[var(--surface-1)] hover:text-[var(--foreground)]"
+            >
+              <span>Aturan &amp; sanksi</span>
+              <FiChevronRight size={13} />
+            </Link>
+            <Link
+              href="/scanlator/direktori"
+              className="flex min-h-[36px] items-center justify-between rounded-lg px-3 text-[12px] font-semibold text-[var(--muted-soft)] transition-colors hover:bg-[var(--surface-1)] hover:text-[var(--foreground)]"
+            >
+              <span>Direktori user</span>
+              <FiChevronRight size={13} />
             </Link>
           </div>
-        </div>
-      )}
+        </aside>
 
-      <div className="pt-4">
-        {tab === "ringkasan" && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-2">
-              <Stat label="Project" value={works.length} />
-              <Stat label="Terbit" value={published} tone="ok" />
-              <Stat label="Menunggu ACC" value={pendingWorks} tone="warn" />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label="Total tayangan" value={(stats?.totalViews ?? 0).toLocaleString("id-ID")} />
-              <Stat label="Total chapter" value={(stats?.totalChapters ?? 0).toLocaleString("id-ID")} />
-            </div>
-            {stats && stats.projects.length > 0 && (
-              <Panel>
-                <PanelHead title="Project terpopuler" desc="Berdasarkan jumlah tayangan." />
-                <ul className="divide-y divide-white/[.05]">
-                  {stats.projects.slice(0, 3).map((p) => (
-                    <li key={p.slug} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="truncate text-[12px] text-white/75">{p.title}</span>
-                      <span className="shrink-0 text-[11px] font-semibold text-white/40">{p.views.toLocaleString("id-ID")} tayangan</span>
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            )}
-
-            <Panel>
-              <PanelHead title="Cara kerja" desc="Lima langkah dari pengajuan sampai terbit." />
-              <ol className="divide-y divide-white/[.05]">
-                {[
-                  ["Ajukan Akun Translation", "Sekali saja, menunggu ACC admin."],
-                  ["Upload seri", "Judul, cover, genre, tandai 18+ bila perlu."],
-                  ["Upload chapter", "Gambar banyak sekaligus, otomatis jadi WebP."],
-                  ["Review admin", "Disetujui → seri & chapter terbit."],
-                  ["Dapat donasi", "Tautan donate tampil di halaman serimu."],
-                ].map(([t, d], i) => (
-                  <li key={t} className="flex gap-3 px-4 py-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[.1] text-[10px] font-bold text-white/45">{i + 1}</span>
-                    <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-white/85">{t}</p>
-                      <p className="text-[11px] leading-relaxed text-white/35">{d}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Panel>
-
-            <Panel>
-              <Row className="flex items-center justify-between">
-                <span className="text-[12px] text-white/60">Aturan & sanksi</span>
-                <Link href="/aturan/scanlator" className="flex items-center gap-1 text-[11px] font-bold text-[var(--accent-2)]">Baca <FiArrowRight size={11} /></Link>
-              </Row>
-              <Row className="flex items-center justify-between">
-                <span className="text-[12px] text-white/60">Direktori user</span>
-                <Link href="/scanlator/direktori" className="flex items-center gap-1 text-[11px] font-bold text-[var(--accent-2)]">Buka <FiArrowRight size={11} /></Link>
-              </Row>
-              <Row className="flex items-center justify-between">
-                <span className="text-[12px] text-white/60">Halaman publik user</span>
-                <Link href={`/scanlator/${profile.handle}`} className="flex items-center gap-1 text-[11px] font-bold text-[var(--accent-2)]">Lihat <FiArrowRight size={11} /></Link>
-              </Row>
-            </Panel>
-          </div>
-        )}
-
-        {tab === "upload" && (
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => { setTab("karya"); if (chapterSlug) void openProject(chapterSlug, true); }}
-              className="inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[11px] font-semibold text-white/45 transition-colors hover:text-white"
+        {/* Main Workspace */}
+        <section className="min-w-0 space-y-3.5 lg:col-span-9">
+          {(notice || error) && (
+            <p
+              className={`rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold ${
+                error
+                  ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
+                  : "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+              }`}
             >
-              <FiChevronLeft size={13} /> Kembali ke project
-            </button>
-            {quota && (
-              <div className="rounded-lg border border-white/[.07] bg-white/[.02] px-3 py-2.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-white/45">Kuota storage</span>
-                  <span className={`font-semibold ${quota.percent >= 90 ? "text-rose-300" : quota.percent >= 70 ? "text-amber-300" : "text-white/70"}`}>
-                    {quota.usedLabel} / {quota.limitLabel}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/[.07]">
-                  <div
-                    className={`h-full rounded-full ${quota.percent >= 90 ? "bg-rose-400" : quota.percent >= 70 ? "bg-amber-400" : "bg-[var(--accent)]"}`}
-                    style={{ width: `${Math.max(2, Math.min(100, quota.percent))}%` }}
-                  />
-                </div>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-white/30">{quota.fileCount} file terpakai</p>
-                  <button
-                    type="button"
-                    onClick={() => void cleanupStorage()}
-                    disabled={cleaning}
-                    className="text-[10px] font-semibold text-[var(--accent-2)] underline-offset-2 hover:underline disabled:opacity-50"
+              {error || notice}
+            </p>
+          )}
+
+          {blocked && (
+            <Panel className="border-l-[3px] border-l-amber-400 p-3.5">
+              <div className="flex items-start gap-2.5">
+                <FiAlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-400" />
+                <div className="min-w-0 flex-1 text-[12px] leading-relaxed">
+                  <p className="font-bold text-[var(--foreground)]">
+                    {profile.status === "revoked" ? "Akses dicabut" : "Akun disuspend"}
+                  </p>
+                  <p className="mt-0.5 text-[var(--muted)]">
+                    {profile.status === "revoked"
+                      ? "Akun tidak bisa mengunggah seri atau chapter."
+                      : `Upload dibekukan${profile.suspended_until ? ` s.d. ${new Date(profile.suspended_until).toLocaleDateString("id-ID")}` : ""}.`}
+                  </p>
+                  <Link
+                    href="/scanlator/lapor?kind=appeal"
+                    className="mt-2.5 inline-flex min-h-[34px] items-center rounded-lg border border-amber-500/35 px-3 text-[11.5px] font-bold text-amber-400 hover:bg-amber-500/10"
                   >
-                    {cleaning ? "Membersihkan…" : "Bersihkan file tak terpakai"}
-                  </button>
+                    Ajukan banding
+                  </Link>
                 </div>
               </div>
-            )}
+            </Panel>
+          )}
 
-            <div className="flex gap-1 rounded-lg border border-white/[.07] p-1">
-              {(["seri", "chapter"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setMode(m)}
-                  className={`min-h-[36px] flex-1 rounded-md text-[12px] font-bold capitalize transition-colors ${mode === m ? "bg-white/[.08] text-white" : "text-white/40"}`}>
-                  {m === "seri" ? "Seri baru" : "Chapter"}
-                </button>
-              ))}
-            </div>
-
-            {mode === "seri" ? (
-              <form onSubmit={createSeries} className="space-y-3">
-                <Panel>
-                  <PanelHead title="Upload seri" desc="Isi data, unggah cover, lalu kirim untuk review." />
-                  <div className="space-y-4 p-4">
-                    <Field label="Judul seri" htmlFor="s-title">
-                      <input id="s-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required placeholder="Judul seri" className={inputClass} />
-                    </Field>
-                    <Field label="Author komik (opsional)" htmlFor="s-author">
-                      <input id="s-author" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={100} placeholder="Nama author / kreator asli" className={inputClass} />
-                    </Field>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <p className="text-[11px] font-semibold text-white/55">Cover</p>
-                        <span className={`text-[10px] ${coverUrl ? "text-emerald-300/80" : "text-white/30"}`}>
-                          {uploadingCover ? "mengunggah…" : coverUrl ? "siap" : "wajib"}
-                        </span>
+          {/* TAB: RINGKASAN */}
+          {tab === "ringkasan" && (
+            <div className="space-y-3.5">
+              {rejectedWork && (
+                <Panel className="border-l-[3px] border-l-rose-400 p-3.5">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <FiAlertTriangle size={15} className="mt-0.5 shrink-0 text-rose-400" />
+                      <div className="min-w-0">
+                        <p className="text-[12.5px] font-bold text-[var(--foreground)]">
+                          Perlu revisi: {rejectedWork.title}
+                        </p>
+                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                          {rejectedWork.review_note || "Periksa catatan admin di halaman project lalu kirim ulang."}
+                        </p>
                       </div>
-                      <label className="flex items-center gap-3 rounded-lg border border-dashed border-white/[.14] bg-white/[.02] p-3 transition-colors hover:border-[var(--accent)]/50 hover:bg-white/[.04]">
-                        {coverUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={coverUrl} alt="Cover" className="h-16 w-12 shrink-0 rounded border border-white/[.08] object-cover" />
-                        ) : (
-                          <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded border border-white/[.08] bg-white/[.04] text-white/25">
-                            <FiImage size={16} />
-                          </span>
-                        )}
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[11.5px] font-semibold text-white/75">{coverUrl ? "Ganti cover" : "Pilih cover"}</span>
-                          <span className="mt-0.5 block text-[10px] leading-snug text-white/35">JPG/PNG/WebP · otomatis jadi WebP 95</span>
-                        </span>
-                        <input type="file" accept="image/*" onChange={(e) => void onCoverFile(e.target.files)} className="hidden" />
-                        <span className="shrink-0 rounded-md border border-white/[.12] px-2.5 py-1.5 text-[10.5px] font-bold text-white/70">Pilih</span>
-                      </label>
                     </div>
-                    <Field label="Deskripsi">
-                      <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={3000} placeholder="Ringkasan cerita…" className={inputClass} />
-                    </Field>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Field label="Tipe">
-                        <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
-                          {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => <option key={t} value={t} className="bg-[#14121c]">{t}</option>)}
-                        </select>
-                      </Field>
-                      <Field label="Genre">
-                        <input value={genres} onChange={(e) => setGenres(e.target.value)} placeholder="Aksi, Fantasi" className={inputClass} />
-                      </Field>
-                    </div>
-                    <label className="flex items-start gap-2.5 rounded-lg border border-white/[.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/55">
-                      <input type="checkbox" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5cf6]" />
-                      Konten 18+ (penentu filter, bukan genre)
-                    </label>
-                    <label className="flex items-start gap-2.5 rounded-lg border border-white/[.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/55">
-                      <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5cf6]" />
-                      Karya ini hasil terjemahan saya sendiri, bukan re-upload dari user lain.
-                    </label>
+                    <Button variant="ghost" onClick={() => void openProject(rejectedWork.slug)} className="shrink-0 self-start sm:self-center">
+                      Perbaiki
+                    </Button>
                   </div>
                 </Panel>
-                <Button type="submit" disabled={busySeries || !coverUrl || blocked || !rightsConfirmed} className="w-full">
-                  <FiSend size={13} /> {busySeries ? "Mengirim…" : "Kirim untuk review"}
-                </Button>
-              </form>
-            ) : (
-              <form onSubmit={createChapter} className="space-y-3">
-                <Panel>
-                  <PanelHead title="Upload chapter" desc="Pilih seri, isi nomor, lalu unggah gambarnya." />
-                  <div className="space-y-4 p-4">
-                    {chapterSlug && works.some((w) => w.slug === chapterSlug) ? (
-                      <div>
-                        <p className="mb-1.5 text-[11px] font-semibold text-white/55">Seri</p>
-                        <div className="flex items-center gap-2.5 rounded-lg border border-white/[.07] bg-white/[.02] p-2.5">
-                          {works.find((w) => w.slug === chapterSlug)?.cover_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={works.find((w) => w.slug === chapterSlug)?.cover_url as string} alt="" className="h-12 w-9 shrink-0 rounded border border-white/[.08] object-cover" />
-                          ) : (
-                            <span className="flex h-12 w-9 shrink-0 items-center justify-center rounded border border-white/[.08] bg-white/[.04] text-white/25"><FiBookOpen size={13} /></span>
-                          )}
-                          <p className="min-w-0 flex-1 truncate text-[12px] font-semibold text-white/85">{works.find((w) => w.slug === chapterSlug)?.title}</p>
+              )}
+
+              {/* Unified Metric Grid */}
+              <Panel className="overflow-hidden">
+                <div className="grid grid-cols-2 lg:grid-cols-4">
+                  <div className="border-b border-r border-[var(--line-soft)] p-3.5 lg:border-b-0">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Total tayangan</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-[var(--foreground)]">
+                      {(stats?.totalViews ?? 0).toLocaleString("id-ID")}
+                    </p>
+                  </div>
+                  <div className="border-b border-[var(--line-soft)] p-3.5 lg:border-b-0 lg:border-r">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Project terbit</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-emerald-400">
+                      {published}{" "}
+                      <span className="text-[12px] font-normal text-[var(--muted-soft)]">/ {works.length}</span>
+                    </p>
+                  </div>
+                  <div className="border-r border-[var(--line-soft)] p-3.5">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Total chapter</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-[var(--foreground)]">
+                      {(stats?.totalChapters ?? 0).toLocaleString("id-ID")}
+                    </p>
+                  </div>
+                  <div className="p-3.5">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Menunggu ACC</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-amber-400">{pendingWorks}</p>
+                  </div>
+                </div>
+              </Panel>
+
+              {/* Popular Projects */}
+              {stats && stats.projects.length > 0 && (
+                <Panel className="overflow-hidden">
+                  <PanelHead
+                    title="Project terpopuler"
+                    desc="Ketuk judul untuk kelola chapter."
+                    right={
+                      <button
+                        type="button"
+                        onClick={() => { setTab("karya"); setOpenSlug(null); }}
+                        className="shrink-0 text-[11.5px] font-bold text-[var(--accent-2)] hover:underline"
+                      >
+                        Lihat semua
+                      </button>
+                    }
+                  />
+                  <ul className="divide-y divide-[var(--line-soft)]">
+                    {stats.projects.slice(0, 4).map((p) => {
+                      const matched = works.find((w) => w.slug === p.slug);
+                      return (
+                        <li key={p.slug}>
                           <button
                             type="button"
-                            onClick={() => setTab("karya")}
-                            className="shrink-0 text-[10.5px] font-bold text-[var(--accent-2)]"
+                            onClick={() => void openProject(p.slug)}
+                            className="flex min-h-[58px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--surface-2)]"
                           >
-                            Ganti
+                            {matched?.cover_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={matched.cover_url}
+                                alt={p.title}
+                                loading="lazy"
+                                className="h-12 w-9 shrink-0 rounded-md border border-[var(--line-soft)] object-cover"
+                              />
+                            ) : (
+                              <span className="flex h-12 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                                <FiBookOpen size={14} />
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[12.5px] font-bold text-[var(--foreground)]">{p.title}</p>
+                              <p className="mt-0.5 text-[11px] text-[var(--muted-soft)] tabular-nums">
+                                {p.views.toLocaleString("id-ID")} tayangan
+                                {matched?.chapters ? ` · ${matched.chapters} ch` : ""}
+                              </p>
+                            </div>
+                            <FiChevronRight size={15} className="shrink-0 text-[var(--muted-soft)]" />
                           </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Panel>
+              )}
+
+              {/* Storage Quota */}
+              {quotaBlock}
+
+              {/* Collapsible Guide & Utility Links */}
+              <Panel className="overflow-hidden">
+                <div className="border-b border-[var(--line-soft)]">
+                  <button
+                    type="button"
+                    onClick={() => setGuideOpen((v) => !v)}
+                    className="flex min-h-[44px] w-full items-center justify-between px-4 text-left text-[12.5px] font-bold text-[var(--foreground)]"
+                  >
+                    <span>Alur singkat dari upload sampai terbit</span>
+                    <span className="text-[11.5px] font-semibold text-[var(--muted-soft)]">
+                      {guideOpen ? "Tutup" : "Buka"}
+                    </span>
+                  </button>
+                  {guideOpen && (
+                    <ol className="space-y-1.5 px-4 pb-3.5 text-[12px] leading-relaxed text-[var(--muted)]">
+                      <li>1. Buat seri baru (judul, cover 3:4, genre, tanda 18+ bila perlu).</li>
+                      <li>2. Upload chapter (banyak gambar sekaligus, otomatis jadi WebP 95).</li>
+                      <li>3. Review admin — disetujui maka seri &amp; chapter langsung terbit.</li>
+                      <li>4. Pasang tautan donasi di tab Profil agar tampil di halaman serimu.</li>
+                    </ol>
+                  )}
+                </div>
+                <Row className="flex items-center justify-between">
+                  <span className="text-[12px] text-[var(--muted)]">Aturan &amp; sanksi scanlator</span>
+                  <Link href="/aturan/scanlator" className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--accent-2)]">
+                    Baca <FiArrowRight size={12} />
+                  </Link>
+                </Row>
+                <Row className="flex items-center justify-between">
+                  <span className="text-[12px] text-[var(--muted)]">Direktori user scanlator</span>
+                  <Link href="/scanlator/direktori" className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--accent-2)]">
+                    Buka <FiArrowRight size={12} />
+                  </Link>
+                </Row>
+                <Row className="flex items-center justify-between">
+                  <span className="text-[12px] text-[var(--muted)]">Halaman publik tim</span>
+                  <Link href={`/scanlator/${profile.handle}`} className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[var(--accent-2)]">
+                    Lihat <FiExternalLink size={11} />
+                  </Link>
+                </Row>
+              </Panel>
+            </div>
+          )}
+
+          {/* TAB: PROJECT */}
+          {tab === "karya" && (
+            <div className="space-y-3.5">
+              {works.length === 0 ? (
+                <Panel className="px-4 py-12 text-center">
+                  <FiBookOpen size={22} className="mx-auto text-[var(--muted-soft)]" />
+                  <p className="mt-2.5 text-[13px] font-bold text-[var(--foreground)]">Belum ada project</p>
+                  <p className="mt-1 text-[12px] text-[var(--muted)]">Mulai dengan membuat seri pertama lalu unggah chapternya.</p>
+                  <Button className="mt-4" disabled={blocked} onClick={() => startUpload("seri")}>
+                    <FiPlus size={13} /> Buat seri baru
+                  </Button>
+                </Panel>
+              ) : openSlug ? (
+                <div className="space-y-3.5">
+                  {/* Project Detail Top Bar */}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setOpenSlug(null); setRenamingChapterId(null); }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-1 text-[12px] font-bold text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
+                    >
+                      <FiChevronLeft size={15} /> Semua project
+                    </button>
+                    <Button disabled={blocked} onClick={() => startUpload("chapter", openSlug)}>
+                      <FiPlus size={13} /> Chapter baru
+                    </Button>
+                  </div>
+
+                  {/* Flat Project Header + Subtabs */}
+                  {activeWork && (
+                    <Panel className="p-4">
+                      <div className="flex items-center gap-3.5">
+                        {activeWork.cover_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={activeWork.cover_url}
+                            alt={activeWork.title}
+                            className="h-16 w-12 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                            <FiBookOpen size={16} />
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[14px] font-bold leading-snug text-[var(--foreground)]">{activeWork.title}</p>
+                          <p className="mt-0.5 text-[11.5px] text-[var(--muted-soft)]">
+                            {activeWork.type || "—"} · {chapters.length} chapter{activeWork.is_adult ? " · 18+" : ""}
+                          </p>
+                          <div className="mt-1 inline-flex items-center gap-1.5 text-[11.5px] font-semibold">
+                            <StatusDot tone={workStatusMeta(activeWork).tone} />
+                            <span className={workStatusMeta(activeWork).colorClass}>{workStatusMeta(activeWork).label}</span>
+                          </div>
                         </div>
                       </div>
+
+                      {activeWork.review_status === "rejected" && activeWork.review_note && (
+                        <p className="mt-3 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-[11.5px] leading-relaxed text-rose-300">
+                          Catatan admin: {activeWork.review_note}
+                        </p>
+                      )}
+
+                      <div className="-mb-4 mt-3.5 flex gap-5 border-t border-[var(--line-soft)]">
+                        {(["chapter", "detail"] as const).map((pt) => (
+                          <button
+                            key={pt}
+                            type="button"
+                            onClick={() => setProjectTab(pt)}
+                            className={`-mb-px min-h-[42px] border-b-2 text-[12px] font-bold transition-colors ${
+                              projectTab === pt
+                                ? "border-[var(--accent)] text-[var(--foreground)]"
+                                : "border-transparent text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+                            }`}
+                          >
+                            {pt === "chapter" ? `Chapter (${chapters.length})` : "Detail seri"}
+                          </button>
+                        ))}
+                      </div>
+                    </Panel>
+                  )}
+
+                  {detailLoading ? (
+                    <Panel className="py-10 text-center text-[12px] text-[var(--muted-soft)]">Memuat detail project…</Panel>
+                  ) : projectTab === "chapter" ? (
+                    <div className="space-y-3">
+                      {topChapter && (
+                        <Panel className="flex items-center justify-between gap-2 px-4 py-2.5 text-[12px]">
+                          <span className="truncate text-[var(--muted)]">
+                            Terpopuler: <strong className="font-bold text-[var(--foreground)]">Ch. {topChapter.chapter_number}</strong>
+                          </span>
+                          <span className="shrink-0 font-semibold tabular-nums text-[var(--foreground)]">
+                            {topChapter.views.toLocaleString("id-ID")} tayangan
+                          </span>
+                        </Panel>
+                      )}
+
+                      {chapters.length === 0 ? (
+                        <Panel className="px-4 py-10 text-center">
+                          <p className="text-[12.5px] text-[var(--muted)]">Belum ada chapter di seri ini.</p>
+                          <Button className="mt-3" disabled={blocked} onClick={() => startUpload("chapter", openSlug)}>
+                            <FiPlus size={13} /> Upload chapter pertama
+                          </Button>
+                        </Panel>
+                      ) : (
+                        <Panel className="divide-y divide-[var(--line-soft)] overflow-hidden">
+                          {chapters.map((c) => {
+                            const isRenaming = renamingChapterId === c.id;
+                            return (
+                              <div key={c.id} className="space-y-2.5 p-3.5">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                      <span className="text-[12.5px] font-bold tabular-nums text-[var(--foreground)]">
+                                        Ch. {c.chapter_number}
+                                      </span>
+                                      <span className="truncate text-[12px] text-[var(--muted)]">
+                                        {c.title || "Tanpa judul"}
+                                      </span>
+                                    </div>
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--muted-soft)]">
+                                      <span>{c.pages} hal</span>
+                                      <span>·</span>
+                                      <span className="tabular-nums">{(chapterViews[c.chapter_number] ?? 0).toLocaleString("id-ID")} views</span>
+                                      <span>·</span>
+                                      <span className="inline-flex items-center gap-1 font-semibold">
+                                        <StatusDot tone={c.is_published ? "ok" : c.review_status === "rejected" ? "bad" : "warn"} />
+                                        <span className={c.is_published ? "text-emerald-400" : c.review_status === "rejected" ? "text-rose-400" : "text-amber-400"}>
+                                          {c.is_published ? "Terbit" : c.review_status === "rejected" ? "Ditolak" : "Belum terbit"}
+                                        </span>
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => void removeChapter(c.id, c.chapter_number)}
+                                    aria-label={`Hapus chapter ${c.chapter_number}`}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted-soft)] transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+                                  >
+                                    <FiTrash2 size={14} />
+                                  </button>
+                                </div>
+
+                                {!c.is_published && c.review_status === "rejected" && c.review_note && (
+                                  <p className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-[11px] leading-snug text-rose-300">
+                                    Ditolak: {c.review_note}
+                                  </p>
+                                )}
+
+                                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                                  <button
+                                    type="button"
+                                    onClick={() => void openChapterPreview(c.id, c.chapter_number, c.title)}
+                                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
+                                  >
+                                    <FiEye size={12} /> Pratinjau
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void openChapterEditor(c.id, c.chapter_number, c.title)}
+                                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--accent-2)] transition-colors hover:border-[var(--line-strong)]"
+                                  >
+                                    <FiImage size={12} /> Halaman
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isRenaming) {
+                                        setRenamingChapterId(null);
+                                      } else {
+                                        setRenamingChapterId(c.id);
+                                        setChapterDraft((d) => ({ ...d, [c.id]: d[c.id] ?? c.title ?? "" }));
+                                      }
+                                    }}
+                                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
+                                  >
+                                    <FiEdit3 size={12} /> {isRenaming ? "Batal" : "Judul"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => void openChapterHistory(c.id, c.chapter_number)}
+                                    disabled={loadingHistory}
+                                    className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)] disabled:opacity-50"
+                                  >
+                                    <FiClock size={12} /> Riwayat
+                                  </button>
+                                </div>
+
+                                {isRenaming && (
+                                  <div className="flex gap-2 pt-1">
+                                    <input
+                                      value={chapterDraft[c.id] ?? ""}
+                                      onChange={(e) => setChapterDraft((d) => ({ ...d, [c.id]: e.target.value }))}
+                                      placeholder="Judul chapter baru…"
+                                      className="min-h-[40px] min-w-0 flex-1 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[12px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] outline-none focus:border-[var(--accent)]"
+                                    />
+                                    <Button onClick={() => void saveChapterTitle(c.id)} className="shrink-0">
+                                      Simpan
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </Panel>
+                      )}
+                    </div>
+                  ) : (
+                    <Panel className="space-y-3.5 p-4">
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <p className="text-[11.5px] font-semibold text-[var(--muted)]">Cover</p>
+                          <span className={`text-[11px] ${editCover ? "text-emerald-400" : "text-[var(--muted-soft)]"}`}>
+                            {editCoverUploading ? "mengunggah…" : editCover ? "siap" : "belum ada"}
+                          </span>
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] p-3 transition-colors hover:border-[var(--accent)]">
+                          {editCover ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={editCover} alt="Cover" className="h-16 w-12 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover" />
+                          ) : (
+                            <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                              <FiImage size={16} />
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12px] font-bold text-[var(--foreground)]">{editCover ? "Ganti cover" : "Pilih cover"}</span>
+                            <span className="mt-0.5 block text-[11px] text-[var(--muted-soft)]">JPG/PNG/WebP · otomatis jadi WebP 95 · maks 30 MB</span>
+                          </span>
+                          <input type="file" accept="image/*" disabled={editCoverUploading} onChange={(e) => { void onEditCoverFile(e.target.files); e.currentTarget.value = ""; }} className="hidden" />
+                          <span className="shrink-0 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 py-1.5 text-[11px] font-bold text-[var(--foreground)]">
+                            {editCoverUploading ? "…" : "Pilih"}
+                          </span>
+                        </label>
+                      </div>
+
+                      <Field label="Judul project">
+                        <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className={inputClass} />
+                      </Field>
+                      <Field label="Author komik" hint="opsional">
+                        <input value={editAuthor} onChange={(e) => setEditAuthor(e.target.value)} maxLength={100} placeholder="Nama author / kreator asli" className={inputClass} />
+                      </Field>
+                      <Field label="Deskripsi">
+                        <textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} rows={3} className={inputClass} />
+                      </Field>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <Field label="Tipe">
+                          <select value={editType} onChange={(e) => setEditType(e.target.value)} className={inputClass}>
+                            {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => (
+                              <option key={t} value={t} className="bg-[var(--surface-1)] text-[var(--foreground)]">{t}</option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field label="Genre">
+                          <input value={editGenres} onChange={(e) => setEditGenres(e.target.value)} className={inputClass} />
+                        </Field>
+                      </div>
+                      <label className="flex min-h-[36px] items-center gap-2.5 text-[12px] text-[var(--muted)]">
+                        <input type="checkbox" checked={editAdult} onChange={(e) => setEditAdult(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+                        Konten 18+ (cover diblur di daftar publik)
+                      </label>
+                      <div className="grid grid-cols-2 gap-2 border-t border-[var(--line-soft)] pt-3">
+                        <Button variant="danger" onClick={() => void removeProject(activeWork?.slug || "", activeWork?.title || "")}>
+                          <FiTrash2 size={13} /> Hapus seri
+                        </Button>
+                        <Button onClick={() => void saveProjectEdit()} disabled={savingEdit}>
+                          <FiSave size={13} /> {savingEdit ? "Menyimpan…" : "Simpan"}
+                        </Button>
+                      </div>
+                    </Panel>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Search + Add Series */}
+                  <div className="flex gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <FiSearch size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]" />
+                      <input
+                        value={projectQuery}
+                        onChange={(e) => setProjectQuery(e.target.value)}
+                        placeholder="Cari project…"
+                        className={`${inputClass} pl-9`}
+                      />
+                    </div>
+                    <Button disabled={blocked} onClick={() => startUpload("seri")} className="shrink-0">
+                      <FiPlus size={14} /> Seri
+                    </Button>
+                  </div>
+
+                  {/* Flat Status Filter Chips */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                    {([
+                      ["all", `Semua (${works.length})`],
+                      ["published", `Terbit (${published})`],
+                      ["pending", `Menunggu ACC (${pendingWorks})`],
+                      ["rejected", "Perlu revisi"],
+                    ] as Array<[ProjectFilter, string]>).map(([k, lbl]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setProjectFilter(k)}
+                        className={`min-h-[34px] shrink-0 rounded-lg border px-3 text-[12px] font-semibold transition-colors ${
+                          projectFilter === k
+                            ? "border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--foreground)]"
+                            : "border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Mobile: Horizontal List inside 1 Panel · Desktop: 2-Column Horizontal Cards */}
+                  {filteredWorks.length === 0 ? (
+                    <Panel className="py-10 text-center text-[12px] text-[var(--muted-soft)]">
+                      Tidak ada project yang cocok.
+                    </Panel>
+                  ) : (
+                    <>
+                      <Panel className="divide-y divide-[var(--line-soft)] overflow-hidden sm:hidden">
+                        {filteredWorks.map((w) => {
+                          const meta = workStatusMeta(w);
+                          return (
+                            <button
+                              key={w.slug}
+                              type="button"
+                              onClick={() => void openProject(w.slug)}
+                              className="flex min-h-[76px] w-full items-center gap-3 px-3.5 py-3 text-left transition-colors active:bg-[var(--surface-2)]"
+                            >
+                              {w.cover_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={w.cover_url} alt={w.title} loading="lazy" className="h-16 w-12 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover" />
+                              ) : (
+                                <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                                  <FiBookOpen size={16} />
+                                </span>
+                              )}
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <p className="truncate text-[13px] font-bold text-[var(--foreground)]">{w.title}</p>
+                                <p className="truncate text-[11px] text-[var(--muted-soft)]">
+                                  {w.type || "—"}{w.chapters ? ` · ${w.chapters} ch` : ""}{w.is_adult ? " · 18+" : ""}
+                                </p>
+                                <p className="inline-flex items-center gap-1.5 pt-0.5 text-[11px] font-semibold">
+                                  <StatusDot tone={meta.tone} />
+                                  <span className={meta.colorClass}>{meta.label}</span>
+                                </p>
+                              </div>
+                              <FiChevronRight size={15} className="shrink-0 text-[var(--muted-soft)]" />
+                            </button>
+                          );
+                        })}
+                      </Panel>
+
+                      <div className="hidden gap-3 sm:grid sm:grid-cols-2">
+                        {filteredWorks.map((w) => {
+                          const meta = workStatusMeta(w);
+                          return (
+                            <button
+                              key={w.slug}
+                              type="button"
+                              onClick={() => void openProject(w.slug)}
+                              className="flex items-center gap-3.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 text-left transition-colors hover:border-[var(--line-strong)]"
+                            >
+                              {w.cover_url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={w.cover_url} alt={w.title} loading="lazy" className="h-16 w-12 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover" />
+                              ) : (
+                                <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                                  <FiBookOpen size={16} />
+                                </span>
+                              )}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <p className="truncate text-[13px] font-bold text-[var(--foreground)]">{w.title}</p>
+                                <p className="truncate text-[11.5px] text-[var(--muted-soft)]">
+                                  {w.type || "—"}{w.chapters ? ` · ${w.chapters} chapter` : ""}{w.is_adult ? " · 18+" : ""}
+                                </p>
+                                <p className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold">
+                                  <StatusDot tone={meta.tone} />
+                                  <span className={meta.colorClass}>{meta.label}</span>
+                                </p>
+                              </div>
+                              <FiChevronRight size={15} className="shrink-0 text-[var(--muted-soft)]" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* TAB: UPLOAD */}
+          {tab === "upload" && (
+            <div className="space-y-3.5">
+              {/* Flat Segmented Switch */}
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-1">
+                {(["chapter", "seri"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMode(m)}
+                    className={`min-h-[38px] rounded-lg text-[12px] font-bold transition-colors ${
+                      mode === m
+                        ? "bg-[var(--surface-3)] text-[var(--foreground)]"
+                        : "text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    {m === "chapter" ? "Upload Chapter" : "Buat Seri Baru"}
+                  </button>
+                ))}
+              </div>
+
+              {quotaBlock}
+
+              {mode === "seri" ? (
+                <form onSubmit={createSeries} className="space-y-3.5">
+                  <Panel>
+                    <PanelHead title="Buat seri baru" desc="Isi info seri, unggah cover 3:4, lalu kirim untuk review admin." />
+                    <div className="space-y-3.5 p-4">
+                      <Field label="Judul seri *" htmlFor="s-title">
+                        <input id="s-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required placeholder="Judul yang dipakai pembaca" className={inputClass} />
+                      </Field>
+                      <Field label="Author komik" hint="opsional" htmlFor="s-author">
+                        <input id="s-author" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={100} placeholder="Nama author / kreator asli" className={inputClass} />
+                      </Field>
+
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <p className="text-[11.5px] font-semibold text-[var(--muted)]">Cover *</p>
+                          <span className={`text-[11px] ${coverUrl ? "text-emerald-400" : "text-[var(--muted-soft)]"}`}>
+                            {uploadingCover ? "mengunggah…" : coverUrl ? "siap" : "wajib"}
+                          </span>
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] p-3 transition-colors hover:border-[var(--accent)]">
+                          {coverUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={coverUrl} alt="Cover" className="h-16 w-12 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover" />
+                          ) : (
+                            <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                              <FiImage size={16} />
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12px] font-bold text-[var(--foreground)]">{coverUrl ? "Ganti cover" : "Pilih cover (3:4)"}</span>
+                            <span className="mt-0.5 block text-[11px] text-[var(--muted-soft)]">JPG/PNG/WebP · otomatis jadi WebP 95</span>
+                          </span>
+                          <input type="file" accept="image/*" onChange={(e) => void onCoverFile(e.target.files)} className="hidden" />
+                          <span className="shrink-0 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 py-1.5 text-[11px] font-bold text-[var(--foreground)]">
+                            Pilih
+                          </span>
+                        </label>
+                      </div>
+
+                      <Field label="Deskripsi">
+                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={3000} placeholder="Ringkasan cerita…" className={inputClass} />
+                      </Field>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <Field label="Tipe">
+                          <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
+                            {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => (
+                              <option key={t} value={t} className="bg-[var(--surface-1)] text-[var(--foreground)]">{t}</option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field label="Genre">
+                          <input value={genres} onChange={(e) => setGenres(e.target.value)} placeholder="Aksi, Fantasi" className={inputClass} />
+                        </Field>
+                      </div>
+
+                      <label className="flex items-start gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                        <input type="checkbox" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" />
+                        <span>Konten 18+ (penentu filter pembaca, bukan genre)</span>
+                      </label>
+
+                      <label className="flex items-start gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                        <input type="checkbox" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" />
+                        <span>Karya ini hasil terjemahan saya sendiri, bukan re-upload dari user lain.</span>
+                      </label>
+                    </div>
+                  </Panel>
+
+                  <Button type="submit" disabled={busySeries || !coverUrl || blocked || !rightsConfirmed} className="min-h-[44px] w-full">
+                    <FiSend size={13} /> {busySeries ? "Mengirim…" : "Kirim seri untuk review"}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={createChapter} className="space-y-3.5">
+                  {/* Step 01: Seri & Nomor */}
+                  <Panel className="space-y-3.5 p-4">
+                    <p className="text-[12.5px] font-bold text-[var(--foreground)]">
+                      <span className="mr-1.5 font-mono text-[var(--muted-soft)]">01</span>
+                      Seri &amp; nomor chapter
+                    </p>
+
+                    {selectedUploadWork ? (
+                      <div className="flex items-center gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5">
+                        {selectedUploadWork.cover_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={selectedUploadWork.cover_url} alt="" className="h-12 w-9 shrink-0 rounded-md border border-[var(--line-soft)] object-cover" />
+                        ) : (
+                          <span className="flex h-12 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+                            <FiBookOpen size={14} />
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[12.5px] font-bold text-[var(--foreground)]">{selectedUploadWork.title}</p>
+                          <p className="text-[11px] text-[var(--muted-soft)]">{selectedUploadWork.type || "Seri"}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setChapterSlug("")}
+                          className="shrink-0 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--accent-2)] hover:bg-[var(--surface-2)]"
+                        >
+                          Ganti
+                        </button>
+                      </div>
                     ) : (
-                      <Field label="Seri">
+                      <Field label="Pilih seri *">
                         <select value={chapterSlug} onChange={(e) => setChapterSlug(e.target.value)} required className={inputClass}>
-                          <option value="" className="bg-[#14121c]">Pilih seri…</option>
-                          {works.map((w) => <option key={w.slug} value={w.slug} className="bg-[#14121c]">{w.title}</option>)}
+                          <option value="" className="bg-[var(--surface-1)] text-[var(--foreground)]">Pilih seri…</option>
+                          {works.map((w) => (
+                            <option key={w.slug} value={w.slug} className="bg-[var(--surface-1)] text-[var(--foreground)]">{w.title}</option>
+                          ))}
                         </select>
                       </Field>
                     )}
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Field label="Nomor">
-                        <input value={chapterNumber} onChange={(e) => setChapterNumber(e.target.value)} placeholder="12 / 12.5" inputMode="decimal" required className={inputClass} />
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Field
+                        label="Nomor chapter *"
+                        right={
+                          suggestedNextCh !== null ? (
+                            <button
+                              type="button"
+                              onClick={() => setChapterNumber(String(suggestedNextCh))}
+                              className="text-[11px] font-semibold text-[var(--accent-2)] hover:underline"
+                            >
+                              Isi Ch. {suggestedNextCh}
+                            </button>
+                          ) : undefined
+                        }
+                      >
+                        <input
+                          value={chapterNumber}
+                          onChange={(e) => setChapterNumber(e.target.value)}
+                          placeholder="12 atau 12.5"
+                          inputMode="decimal"
+                          required
+                          className={inputClass}
+                        />
                       </Field>
-                      <Field label="Judul">
-                        <input value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)} placeholder="Opsional" className={inputClass} />
+                      <Field label="Judul chapter" hint="opsional">
+                        <input
+                          value={chapterTitle}
+                          onChange={(e) => setChapterTitle(e.target.value)}
+                          placeholder="Mis. Pertarungan Terakhir"
+                          className={inputClass}
+                        />
                       </Field>
                     </div>
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <p className="text-[11px] font-semibold text-white/55">Gambar chapter</p>
-                        <span className="text-[10px] text-white/30">{chapterImages.length}/100</span>
-                      </div>
-                      <label
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          if (e.dataTransfer.files?.length) void uploadBatch(Array.from(e.dataTransfer.files));
-                        }}
-                        className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/[.14] bg-white/[.02] px-4 py-6 text-center transition-colors hover:border-[var(--accent)]/50 hover:bg-white/[.04]"
-                      >
-                        <FiImage size={20} className="text-white/30" />
-                        <span className="text-[12px] font-semibold text-white/75">
-                          {uploadingChapter ? "Mengunggah gambar…" : "Tarik gambar ke sini, atau ketuk untuk pilih"}
-                        </span>
-                        <span className="text-[10px] leading-snug text-white/35">
-                          Bisa banyak file sekaligus · diurutkan otomatis (p1, p2, p10) · maks 30 MB/gambar
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          disabled={uploadingChapter}
-                          onChange={(e) => { void onChapterFiles(e.target.files); e.currentTarget.value = ""; }}
-                          className="hidden"
-                        />
-                      </label>
-                      {chapterImages.length > 0 && (
-                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-white/35">
-                          <span>{chapterImages.length} gambar · {formatSize(chapterBytes)}</span>
-                          <button
-                            type="button"
-                            onClick={() => { setChapterImages([]); setChapterBytes(0); setProgress(null); }}
-                            className="font-semibold text-white/45 transition-colors hover:text-rose-300"
-                          >
-                            Kosongkan
-                          </button>
-                        </div>
-                      )}
+                  </Panel>
+
+                  {/* Step 02: Gambar Chapter */}
+                  <Panel className="space-y-3.5 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12.5px] font-bold text-[var(--foreground)]">
+                        <span className="mr-1.5 font-mono text-[var(--muted-soft)]">02</span>
+                        Gambar chapter
+                      </p>
+                      <span className="text-[11.5px] tabular-nums text-[var(--muted-soft)]">
+                        {chapterImages.length}/100{chapterImages.length > 0 ? ` · ${formatSize(chapterBytes)}` : ""}
+                      </span>
                     </div>
 
+                    <label
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (e.dataTransfer.files?.length) void uploadBatch(Array.from(e.dataTransfer.files));
+                      }}
+                      className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] px-4 py-6 text-center transition-colors hover:border-[var(--accent)]"
+                    >
+                      <FiImage size={20} className="text-[var(--muted-soft)]" />
+                      <span className="text-[12.5px] font-bold text-[var(--foreground)]">
+                        {uploadingChapter ? "Mengunggah gambar…" : "Ketuk untuk pilih gambar, atau tarik ke sini"}
+                      </span>
+                      <span className="text-[11px] leading-snug text-[var(--muted-soft)]">
+                        Urut natural (p1, p2, p10) · otomatis jadi WebP 95 · maks 30 MB/gambar
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={uploadingChapter}
+                        onChange={(e) => { void onChapterFiles(e.target.files); e.currentTarget.value = ""; }}
+                        className="hidden"
+                      />
+                    </label>
+
                     {progress && (
-                      <div className="rounded-lg border border-white/[.07] bg-white/[.02] p-3">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-semibold text-white/70">
+                      <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
+                        <div className="flex items-center justify-between text-[11.5px]">
+                          <span className="font-bold text-[var(--foreground)]">
                             {uploadingChapter
                               ? `Mengunggah ${progress.done + progress.failed.length + 1}/${progress.total}`
                               : `Selesai ${progress.done}/${progress.total}`}
                           </span>
-                          <span className="text-white/35">
+                          <span className="tabular-nums text-[var(--muted-soft)]">
                             {Math.round(((progress.done + progress.failed.length) / Math.max(1, progress.total)) * 100)}%
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[.07]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
                           <div
                             className={`h-full rounded-full transition-[width] ${progress.failed.length > 0 ? "bg-amber-400" : "bg-[var(--accent)]"}`}
                             style={{ width: `${Math.max(2, ((progress.done + progress.failed.length) / Math.max(1, progress.total)) * 100)}%` }}
                           />
                         </div>
-                        <p className="mt-1.5 truncate text-[10px] text-white/35">
+                        <p className="mt-1.5 truncate text-[11px] text-[var(--muted-soft)]">
                           {uploadingChapter
                             ? progress.currentName || "menyiapkan…"
                             : `${progress.done} berhasil${progress.failed.length ? ` · ${progress.failed.length} gagal` : ""}`}
@@ -1088,7 +1819,7 @@ export default function ScanlatorStudio() {
                           <button
                             type="button"
                             onClick={() => void uploadBatch(progress.failedFiles)}
-                            className="mt-2 flex min-h-[32px] w-full items-center justify-center rounded-md border border-amber-300/30 text-[11px] font-bold text-amber-200"
+                            className="mt-2.5 flex min-h-[36px] w-full items-center justify-center rounded-lg border border-amber-500/35 text-[11.5px] font-bold text-amber-400 hover:bg-amber-500/10"
                           >
                             Ulangi {progress.failedFiles.length} gambar yang gagal
                           </button>
@@ -1096,20 +1827,31 @@ export default function ScanlatorStudio() {
                         {progress.failed.length > 0 && (
                           <ul className="mt-2 space-y-1">
                             {progress.failed.slice(0, 5).map((f, i) => (
-                              <li key={`${f.name}-${i}`} className="truncate rounded bg-rose-500/10 px-2 py-1 text-[10px] text-rose-200">
+                              <li key={`${f.name}-${i}`} className="truncate rounded-md bg-rose-500/10 px-2.5 py-1 text-[10.5px] text-rose-300">
                                 {f.name}: {f.reason}
                               </li>
                             ))}
-                            {progress.failed.length > 5 && <li className="text-[10px] text-white/35">+{progress.failed.length - 5} lainnya</li>}
+                            {progress.failed.length > 5 && (
+                              <li className="text-[10.5px] text-[var(--muted-soft)]">+{progress.failed.length - 5} lainnya</li>
+                            )}
                           </ul>
                         )}
                       </div>
                     )}
 
                     {chapterImages.length > 0 && (
-                      <div>
-                        <p className="mb-1.5 text-[11px] font-semibold text-white/55">Pratinjau urutan ({chapterImages.length})</p>
-                        <div className="grid grid-cols-4 gap-1.5">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-[11.5px]">
+                          <span className="font-semibold text-[var(--muted)]">Urutan halaman ({chapterImages.length})</span>
+                          <button
+                            type="button"
+                            onClick={() => { setChapterImages([]); setChapterBytes(0); setProgress(null); }}
+                            className="font-semibold text-rose-400 hover:underline"
+                          >
+                            Kosongkan
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
                           {chapterImages.map((url, i) => (
                             <div
                               key={`${url}-${i}`}
@@ -1118,18 +1860,22 @@ export default function ScanlatorStudio() {
                               onDragOver={(e) => e.preventDefault()}
                               onDrop={() => { if (dragIndex !== null) moveImage(dragIndex, i); setDragIndex(null); }}
                               onDragEnd={() => setDragIndex(null)}
-                              className={`relative select-none overflow-hidden rounded-md border ${dragIndex === i ? "border-[var(--accent)]" : "border-white/[.07]"}`}
+                              className={`relative select-none overflow-hidden rounded-lg border ${
+                                dragIndex === i ? "border-[var(--accent)]" : "border-[var(--line-soft)]"
+                              }`}
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={url} alt={`Halaman ${i + 1}`} loading="lazy" draggable={false} className="aspect-[3/4] w-full object-cover" />
-                              <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[9px] font-bold text-white/80">{i + 1}</span>
+                              <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
+                                {i + 1}
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => setChapterImages((prev) => prev.filter((_, idx) => idx !== i))}
                                 aria-label={`Hapus halaman ${i + 1}`}
-                                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded bg-black/70 text-rose-300"
+                                className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded bg-black/75 text-rose-300"
                               >
-                                <FiX size={11} />
+                                <FiX size={12} />
                               </button>
                               <div className="absolute inset-x-0 bottom-0 flex">
                                 <button
@@ -1137,349 +1883,153 @@ export default function ScanlatorStudio() {
                                   onClick={() => moveImage(i, i - 1)}
                                   disabled={i === 0}
                                   aria-label={`Geser halaman ${i + 1} ke kiri`}
-                                  className="flex h-6 flex-1 items-center justify-center bg-black/60 text-white/70 disabled:opacity-25"
+                                  className="flex h-7 flex-1 items-center justify-center bg-black/65 text-white disabled:opacity-25"
                                 >
-                                  <FiChevronLeft size={12} />
+                                  <FiChevronLeft size={13} />
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => moveImage(i, i + 1)}
                                   disabled={i === chapterImages.length - 1}
                                   aria-label={`Geser halaman ${i + 1} ke kanan`}
-                                  className="flex h-6 flex-1 items-center justify-center bg-black/60 text-white/70 disabled:opacity-25"
+                                  className="flex h-7 flex-1 items-center justify-center bg-black/65 text-white disabled:opacity-25"
                                 >
-                                  <FiChevronRight size={12} />
+                                  <FiChevronRight size={13} />
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
-                        <p className="mt-1 text-[10px] text-white/30">Tarik gambar untuk mengubah urutan, atau pakai tombol panah.</p>
+                        <p className="text-[11px] text-[var(--muted-soft)]">Tarik gambar untuk mengubah urutan, atau pakai tombol panah.</p>
                       </div>
                     )}
-                  </div>
-                </Panel>
-                <div className="flex items-center justify-between rounded-lg border border-white/[.07] bg-white/[.02] px-3 py-2 text-[10.5px]">
-                  <span className={chapterImages.length ? "text-white/60" : "text-white/30"}>
-                    {chapterImages.length ? `${chapterImages.length} gambar · ${formatSize(chapterBytes)}` : "Belum ada gambar"}
-                  </span>
-                  <span className={chapterSlug ? "text-emerald-300/80" : "text-amber-300/70"}>
-                    {chapterSlug ? "seri dipilih" : "pilih seri dulu"}
-                  </span>
-                </div>
-                <Button type="submit" disabled={busyChapter || !chapterSlug || chapterImages.length === 0 || blocked} className="w-full">
-                  <FiSend size={13} /> {busyChapter ? "Mengirim…" : `Kirim chapter${chapterImages.length ? ` (${chapterImages.length} gambar)` : ""}`}
-                </Button>
-              </form>
-            )}
-          </div>
-        )}
+                  </Panel>
 
-        {tab === "karya" && (
-          <div className="space-y-3">
-          <Panel>
-            <PanelHead
-              title={`Project (${works.length})`}
-              desc={pendingWorks > 0 ? `${pendingWorks} menunggu review` : "Ketuk salah satu project untuk kelola chapter"}
-              right={works.length > 0 ? <Button variant="ghost" onClick={() => { setTab("upload"); setMode("seri"); }}><FiPlus size={12} /> Seri</Button> : undefined}
-            />
-            {works.length === 0 ? (
-              <div className="px-4 py-10 text-center">
-                <FiBookOpen size={20} className="mx-auto text-white/20" />
-                <p className="mt-2 text-[12px] text-white/35">Belum ada project.</p>
-                <Button className="mt-3" onClick={() => { setTab("upload"); setMode("seri"); }}><FiPlus size={12} /> Upload seri</Button>
-              </div>
-            ) : openSlug ? (
-              <div className="p-3">
-                <button
-                  type="button"
-                  onClick={() => setOpenSlug(null)}
-                  className="mb-2 inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[11px] font-semibold text-white/45 transition-colors hover:text-white"
-                >
-                  <FiChevronLeft size={13} /> Semua project
-                </button>
-                {activeWork && (
-                  <div className="mb-3 flex items-center gap-2.5">
-                    {activeWork.cover_url ? (
+                  <Button type="submit" disabled={busyChapter || !chapterSlug || chapterImages.length === 0 || blocked} className="min-h-[44px] w-full">
+                    <FiSend size={13} />{" "}
+                    {busyChapter
+                      ? "Mengirim…"
+                      : `Kirim chapter${chapterNumber ? ` ${chapterNumber}` : ""}${chapterImages.length ? ` (${chapterImages.length} gambar)` : ""}`}
+                  </Button>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* TAB: RAW */}
+          {tab === "raw" && profile.raw_access && <RawPanel getToken={token} />}
+
+          {/* TAB: PROFIL */}
+          {tab === "profil" && (
+            <form onSubmit={saveProfile} className="space-y-3.5">
+              <Panel>
+                <PanelHead title="Identitas publik" desc={`Handle @${profile.handle} bersifat permanen dan tidak bisa diubah.`} />
+                <div className="space-y-3.5 p-4">
+                  <div className="flex items-center gap-3.5">
+                    {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={activeWork.cover_url} alt="" className="h-12 w-9 shrink-0 rounded border border-white/[.08] object-cover" />
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="truncate text-[12.5px] font-bold text-white/90">{activeWork.title}</p>
-                      <p className="text-[10px] text-white/35">{chapters.length} chapter · {activeWork.type || "—"}</p>
+                      <img src={avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl border border-[var(--line-soft)] object-cover" />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)] text-lg font-black text-[var(--foreground)]">
+                        {teamName.slice(0, 1).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <label className="mb-1 block text-[11.5px] font-semibold text-[var(--muted)]">
+                        Foto grup {uploadingAvatar && <span className="font-normal text-[var(--accent-2)]">mengunggah…</span>}
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => void onAvatarFile(e.target.files)}
+                        className="w-full text-[11.5px] text-[var(--muted)] file:mr-2.5 file:rounded-lg file:border file:border-[var(--line-soft)] file:bg-[var(--surface-2)] file:px-3 file:py-1.5 file:text-[11.5px] file:font-bold file:text-[var(--foreground)]"
+                      />
+                      <p className="mt-1 text-[11px] text-[var(--muted-soft)]">Kosongkan untuk memakai foto profil akunmu.</p>
                     </div>
                   </div>
-                )}
-                                        {detailLoading ? (
-                          <p className="py-4 text-center text-[11px] text-white/35">Memuat…</p>
-                        ) : (
-                          <div className="space-y-3">
-                            <div className="flex gap-1 rounded-lg border border-white/[.07] p-1">
-                              {(["detail", "chapter"] as const).map((pt) => (
-                                <button
-                                  key={pt}
-                                  type="button"
-                                  onClick={() => setProjectTab(pt)}
-                                  className={`min-h-[32px] flex-1 rounded-md text-[11px] font-bold capitalize transition-colors ${projectTab === pt ? "bg-white/[.08] text-white" : "text-white/40"}`}
-                                >
-                                  {pt === "detail" ? "Detail" : `Chapter (${chapters.length})`}
-                                </button>
-                              ))}
-                            </div>
 
-                            {projectTab === "detail" && (
-                            <div className="space-y-3">
-                            <div>
-                              <div className="mb-1.5 flex items-center justify-between">
-                                <p className="text-[11px] font-semibold text-white/55">Cover</p>
-                                <span className={`text-[10px] ${editCover ? "text-emerald-300/80" : "text-white/30"}`}>
-                                  {editCoverUploading ? "mengunggah…" : editCover ? "siap" : "belum ada"}
-                                </span>
-                              </div>
-                              <label className="flex items-center gap-3 rounded-lg border border-dashed border-white/[.14] bg-white/[.02] p-3 transition-colors hover:border-[var(--accent)]/50 hover:bg-white/[.04]">
-                                {editCover ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img src={editCover} alt="Cover" className="h-16 w-12 shrink-0 rounded border border-white/[.08] object-cover" />
-                                ) : (
-                                  <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded border border-white/[.08] bg-white/[.04] text-white/25">
-                                    <FiImage size={16} />
-                                  </span>
-                                )}
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[11.5px] font-semibold text-white/75">{editCover ? "Ganti cover" : "Pilih cover"}</span>
-                                  <span className="mt-0.5 block text-[10px] leading-snug text-white/35">JPG/PNG/WebP · otomatis jadi WebP 95 · maks 30 MB</span>
-                                </span>
-                                <input type="file" accept="image/*" disabled={editCoverUploading} onChange={(e) => { void onEditCoverFile(e.target.files); e.currentTarget.value = ""; }} className="hidden" />
-                                <span className="shrink-0 rounded-md border border-white/[.12] px-2.5 py-1.5 text-[10.5px] font-bold text-white/70">{editCoverUploading ? "…" : "Pilih"}</span>
-                              </label>
-                            </div>
-                            <Field label="Judul project"><input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className={inputClass} /></Field>
-                            <Field label="Author komik (opsional)"><input value={editAuthor} onChange={(e) => setEditAuthor(e.target.value)} maxLength={100} placeholder="Nama author / kreator asli" className={inputClass} /></Field>
-                            <Field label="Deskripsi"><textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} rows={3} className={inputClass} /></Field>
-                            <div className="grid grid-cols-2 gap-2.5">
-                              <Field label="Tipe">
-                                <select value={editType} onChange={(e) => setEditType(e.target.value)} className={inputClass}>
-                                  {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => <option key={t} value={t} className="bg-[#14121c]">{t}</option>)}
-                                </select>
-                              </Field>
-                              <Field label="Genre"><input value={editGenres} onChange={(e) => setEditGenres(e.target.value)} className={inputClass} /></Field>
-                            </div>
-                            <label className="flex items-center gap-2 text-[11px] text-white/55">
-                              <input type="checkbox" checked={editAdult} onChange={(e) => setEditAdult(e.target.checked)} className="h-4 w-4 accent-[#8b5cf6]" />
-                              Konten 18+
-                            </label>
+                  <Field label="Nama tim">
+                    <input value={teamName} onChange={(e) => setTeamName(e.target.value)} maxLength={80} className={inputClass} />
+                  </Field>
+                  <Field label="Bio">
+                    <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={1000} placeholder="Tentang tim kamu…" className={inputClass} />
+                  </Field>
+                </div>
+              </Panel>
 
-                            <div className="grid grid-cols-2 gap-2">
-                              <Button onClick={() => void saveProjectEdit()} disabled={savingEdit}><FiSave size={12} /> {savingEdit ? "Menyimpan…" : "Simpan"}</Button>
-                              <Button variant="danger" onClick={() => void removeProject(activeWork?.slug || "", activeWork?.title || "")}><FiTrash2 size={12} /> Hapus</Button>
-                            </div>
-                            </div>
-                            )}
-
-                            {projectTab === "chapter" && (
-                            <div className="pt-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (!openSlug || !activeWork) return;
-                                  setChapterSlug(openSlug);
-                                  setMode("chapter");
-                                  setTab("upload");
-                                }}
-                                className="mb-2 flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[11.5px] font-bold text-white"
-                              >
-                                <FiPlus size={13} /> Chapter baru
-                              </button>
-                              {topChapter && (
-                                <p className="mb-2 rounded-md border border-white/[.06] bg-white/[.02] px-2.5 py-1.5 text-[10px] text-white/45">
-                                  Terpopuler: <strong className="font-bold text-white/75">Ch. {topChapter.chapter_number}</strong> · {topChapter.views.toLocaleString("id-ID")} tayangan
-                                </p>
-                              )}
-                              <div className="mt-1.5 space-y-1.5">
-                                {chapters.map((c) => (
-                                  <div key={c.id} className="rounded-md border border-white/[.06] bg-white/[.02] p-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <p className="min-w-0 truncate text-[11px] text-white/70">
-                                        Ch. {c.chapter_number} · {c.title || "Tanpa judul"} · {c.pages} gambar
-                                        <span className="ml-1 text-[10px] text-white/35">· 👁 {chapterViews[c.chapter_number] ?? 0}</span>
-                                        {!c.is_published && (
-                                          <span className={`ml-1 text-[10px] ${c.review_status === "rejected" ? "text-rose-300" : "text-amber-300"}`}>
-                                            {c.review_status === "rejected" ? "(ditolak)" : "(belum terbit)"}
-                                          </span>
-                                        )}
-                                      </p>
-                                      <button type="button" onClick={() => void removeChapter(c.id, c.chapter_number)} aria-label={`Hapus chapter ${c.chapter_number}`} className="shrink-0 rounded p-1 text-rose-300/70 transition-colors hover:text-rose-300">
-                                        <FiTrash2 size={12} />
-                                      </button>
-                                    </div>
-                                    {!c.is_published && c.review_status === "rejected" && c.review_note && (
-                                      <p className="mt-1.5 rounded-md border border-rose-400/20 bg-rose-400/[.06] px-2 py-1 text-[10px] leading-snug text-rose-200/90">
-                                        Ditolak: {c.review_note}
-                                      </p>
-                                    )}
-                                    <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => void openChapterPreview(c.id, c.chapter_number, c.title)}
-                                        className="flex min-h-[30px] items-center justify-center gap-1 rounded-md border border-white/[.08] text-[10px] font-bold text-white/60 transition-colors hover:bg-white/[.04] hover:text-white"
-                                      >
-                                        <FiEye size={11} /> Pratinjau
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => void openChapterEditor(c.id, c.chapter_number, c.title)}
-                                        className="flex min-h-[30px] items-center justify-center gap-1 rounded-md border border-white/[.08] text-[10px] font-bold text-[var(--accent-2)] transition-colors hover:bg-white/[.04]"
-                                      >
-                                        <FiImage size={11} /> Edit halaman
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => void openChapterHistory(c.id, c.chapter_number)}
-                                        disabled={loadingHistory}
-                                        className="flex min-h-[30px] items-center justify-center gap-1 rounded-md border border-white/[.08] text-[10px] font-bold text-white/55 transition-colors hover:bg-white/[.04] hover:text-white"
-                                      >
-                                        <FiClock size={11} /> Riwayat
-                                      </button>
-                                    </div>
-
-                                    <div className="mt-1.5 flex gap-1.5">
-                                      <input
-                                        value={chapterDraft[c.id] ?? ""}
-                                        onChange={(e) => setChapterDraft((d) => ({ ...d, [c.id]: e.target.value }))}
-                                        placeholder="Ubah judul chapter…"
-                                        className="min-w-0 flex-1 rounded-md border border-white/[.08] bg-white/[.03] px-2 py-1.5 text-[11px] text-white placeholder:text-white/25 outline-none focus:border-[var(--accent)]/60"
-                                      />
-                                      <button type="button" onClick={() => void saveChapterTitle(c.id)} className="shrink-0 rounded-md border border-white/[.1] px-2.5 text-[11px] font-bold text-white/70 transition-colors hover:text-white">
-                                        Simpan
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                                {chapters.length === 0 && <p className="py-3 text-center text-[11px] text-white/30">Belum ada chapter.</p>}
-                              </div>
-                            </div>
-                            )}
-                          </div>
-                        )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-3">
-                {works.map((w) => (
-                  <button
-                    key={w.slug}
-                    type="button"
-                    onClick={() => void openProject(w.slug)}
-                    className="group min-w-0 text-left"
-                  >
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white/[.07] bg-white/[.04]">
-                      {w.cover_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={w.cover_url} alt={w.title} loading="lazy" className="h-full w-full object-cover transition-opacity group-hover:opacity-85" />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-white/20"><FiBookOpen size={18} /></div>
-                      )}
-                      <span className={`absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[8.5px] font-black uppercase tracking-wide ${
-                        w.is_published ? "bg-emerald-400/90 text-black" : w.review_status === "rejected" ? "bg-rose-400/90 text-black" : "bg-amber-300/90 text-black"
-                      }`}>
-                        {w.is_published ? "Terbit" : w.review_status === "approved" ? "Sudah ACC · Tunggu Ch" : w.review_status === "rejected" ? "Ditolak" : "Menunggu ACC"}
-                      </span>
-                      {w.chapters ? (
-                        <span className="absolute right-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[8.5px] font-bold text-white/80">{w.chapters} ch</span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1.5 truncate text-[11.5px] font-semibold leading-tight text-white/85">{w.title}</p>
-                    <p className="truncate text-[10px] text-white/35">{w.type || "—"}{w.is_adult ? " · 18+" : ""}</p>
-                  </button>
-                ))}
-              </div>
-            )}
-          </Panel>
-          </div>
-        )}
-
-        {tab === "raw" && profile.raw_access && (
-          <div className="mt-4">
-            <RawPanel getToken={token} />
-          </div>
-        )}
-
-        {tab === "profil" && (
-          <form onSubmit={saveProfile} className="space-y-3">
-            <Panel>
-              <PanelHead title="Identitas" desc={`Handle @${profile.handle} tidak bisa diubah.`} />
-              <div className="space-y-3 p-4">
-                <div className="flex items-center gap-3">
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-white/[.08] object-cover" />
-                  ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-white/[.08] bg-white/[.04] text-lg font-bold text-white/60">
-                      {teamName.slice(0, 1).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <label className="mb-1 block text-[11px] font-semibold text-white/60">
-                      Foto grup {uploadingAvatar && <span className="font-normal text-[var(--accent-2)]">mengunggah…</span>}
-                    </label>
-                    <input type="file" accept="image/*" onChange={(e) => void onAvatarFile(e.target.files)} className="w-full text-[11px] text-white/45 file:mr-2 file:rounded-md file:border-0 file:bg-white/[.08] file:px-2.5 file:py-1.5 file:text-[11px] file:font-bold file:text-white/80" />
-                    <p className="mt-1 text-[10px] text-white/30">Kosongkan = pakai foto profil akunmu.</p>
+              <Panel>
+                <PanelHead title="Tautan donasi" desc="Tampil di halaman seri milikmu. 100% langsung masuk ke akunmu." />
+                <div className="space-y-3.5 p-4">
+                  <Field label="DANA / GoPay">
+                    <input value={dana} onChange={(e) => setDana(e.target.value)} placeholder="https://dana.link/…" className={inputClass} />
+                  </Field>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Trakteer">
+                      <input value={trakteer} onChange={(e) => setTrakteer(e.target.value)} placeholder="https://trakteer.id/…" className={inputClass} />
+                    </Field>
+                    <Field label="Tako">
+                      <input value={tako} onChange={(e) => setTako(e.target.value)} placeholder="https://tako.id/…" className={inputClass} />
+                    </Field>
                   </div>
+                  <Field label="Lainnya">
+                    <input value={lain} onChange={(e) => setLain(e.target.value)} placeholder="https://…" className={inputClass} />
+                  </Field>
                 </div>
-                <Field label="Nama user">
-                  <input value={teamName} onChange={(e) => setTeamName(e.target.value)} maxLength={80} className={inputClass} />
-                </Field>
-                <Field label="Bio">
-                  <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={1000} placeholder="Tentang kamu…" className={inputClass} />
-                </Field>
-              </div>
-            </Panel>
+              </Panel>
 
-            <Panel>
-              <PanelHead title="Kontak" desc="Discord — dipakai admin untuk menghubungi. Tidak tampil publik." />
-              <div className="space-y-3 p-4">
-                <Field label="Username Discord" hint="tanpa @">
-                  <input value={cDc} onChange={(e) => setCDc(e.target.value)} placeholder="username" className={inputClass} />
-                </Field>
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHead title="Tautan donate" desc="Tampil di seri milikmu. Uang langsung ke akunmu." />
-              <div className="space-y-3 p-4">
-                <Field label="DANA / GoPay"><input value={dana} onChange={(e) => setDana(e.target.value)} placeholder="https://dana.link/…" className={inputClass} /></Field>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Field label="Trakteer"><input value={trakteer} onChange={(e) => setTrakteer(e.target.value)} placeholder="https://trakteer.id/…" className={inputClass} /></Field>
-                  <Field label="Tako"><input value={tako} onChange={(e) => setTako(e.target.value)} placeholder="https://tako.id/…" className={inputClass} /></Field>
+              <Panel>
+                <PanelHead
+                  title="Kontak Discord"
+                  desc="Dipakai admin untuk menghubungi tim saat review."
+                  right={
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--muted-soft)]">
+                      <FiLock size={11} /> Privat
+                    </span>
+                  }
+                />
+                <div className="p-4">
+                  <Field label="Username Discord" hint="tanpa @">
+                    <input value={cDc} onChange={(e) => setCDc(e.target.value)} placeholder="username" className={inputClass} />
+                  </Field>
                 </div>
-                <Field label="Lainnya"><input value={lain} onChange={(e) => setLain(e.target.value)} placeholder="https://…" className={inputClass} /></Field>
-              </div>
-            </Panel>
+              </Panel>
 
-            <Button type="submit" disabled={savingProfile} className="w-full">
-              <FiEdit3 size={13} /> {savingProfile ? "Menyimpan…" : "Simpan perubahan"}
-            </Button>
-          </form>
-        )}
+              <Button type="submit" disabled={savingProfile} className="min-h-[44px] w-full">
+                <FiSave size={13} /> {savingProfile ? "Menyimpan…" : "Simpan perubahan"}
+              </Button>
+            </form>
+          )}
+        </section>
       </div>
 
-      {/* Riwayat revisi chapter */}
+      {/* Modal: Riwayat revisi chapter */}
       {historyChapter && (
-        <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-t-xl border border-white/[.08] bg-[#111115] sm:rounded-xl">
-            <div className="flex items-center justify-between border-b border-white/[.07] px-4 py-3">
+        <div
+          className="fixed inset-0 z-[130] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => { if (e.target === e.currentTarget) setHistoryChapter(null); }}
+        >
+          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-t-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] sm:rounded-xl">
+            <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
               <div>
-                <p className="text-[13px] font-bold">Riwayat · Ch. {historyChapter.number}</p>
-                <p className="text-[10px] text-white/35">{historyChapter.items.length} catatan terakhir</p>
+                <p className="text-[13px] font-bold text-[var(--foreground)]">Riwayat · Ch. {historyChapter.number}</p>
+                <p className="text-[11px] text-[var(--muted-soft)]">{historyChapter.items.length} catatan terakhir</p>
               </div>
-              <button type="button" onClick={() => setHistoryChapter(null)} aria-label="Tutup" className="rounded-md p-1.5 text-white/60">
+              <button
+                type="button"
+                onClick={() => setHistoryChapter(null)}
+                aria-label="Tutup"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"
+              >
                 <FiX size={16} />
               </button>
             </div>
             <div className="max-h-[60vh] overflow-y-auto">
               {historyChapter.items.length === 0 ? (
-                <p className="py-10 text-center text-[11px] text-white/30">Belum ada catatan revisi.</p>
+                <p className="py-10 text-center text-[12px] text-[var(--muted-soft)]">Belum ada catatan revisi.</p>
               ) : (
-                <ul className="divide-y divide-white/[.05]">
+                <ul className="divide-y divide-[var(--line-soft)]">
                   {historyChapter.items.map((r) => {
                     const label =
                       r.action === "edit_pages" ? "Ganti halaman"
@@ -1490,15 +2040,15 @@ export default function ScanlatorStudio() {
                       : "Dibuat";
                     const pages = (r.after?.pages ?? r.before?.pages) as number | undefined;
                     return (
-                      <li key={r.id} className="px-4 py-2.5">
+                      <li key={r.id} className="px-4 py-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-white/80">{label}</span>
-                          <span className="shrink-0 text-[10px] text-white/30">
+                          <span className="text-[12px] font-semibold text-[var(--foreground)]">{label}</span>
+                          <span className="shrink-0 text-[11px] text-[var(--muted-soft)]">
                             {new Date(r.created_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </div>
                         {pages !== undefined && (
-                          <p className="mt-0.5 text-[10px] text-white/35">
+                          <p className="mt-0.5 text-[11px] text-[var(--muted-soft)]">
                             {r.before?.pages !== undefined && r.action === "edit_pages"
                               ? `${r.before.pages} → ${pages} gambar`
                               : `${pages} gambar`}
@@ -1514,21 +2064,26 @@ export default function ScanlatorStudio() {
         </div>
       )}
 
-      {/* Editor halaman chapter — hapus / ubah urutan */}
+      {/* Modal: Editor halaman chapter */}
       {editChapter && (
-        <div className="fixed inset-0 z-[130] flex flex-col bg-black/85" role="dialog" aria-modal="true">
-          <div className="flex items-center justify-between border-b border-white/[.08] px-4 py-3">
+        <div className="fixed inset-0 z-[130] flex flex-col bg-[var(--surface-0)]" role="dialog" aria-modal="true">
+          <div className="flex items-center justify-between border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold">Edit halaman · Ch. {editChapter.number}</p>
-              <p className="text-[10px] text-white/35">{editChapter.images.length} gambar · tarik atau pakai panah</p>
+              <p className="truncate text-[13px] font-bold text-[var(--foreground)]">Edit halaman · Ch. {editChapter.number}</p>
+              <p className="text-[11px] text-[var(--muted-soft)]">{editChapter.images.length} gambar · tarik atau pakai panah</p>
             </div>
-            <button type="button" onClick={() => setEditChapter(null)} aria-label="Tutup" className="rounded-md p-1.5 text-white/60">
+            <button
+              type="button"
+              onClick={() => setEditChapter(null)}
+              aria-label="Tutup"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"
+            >
               <FiX size={16} />
             </button>
           </div>
 
           <div className="flex-1 overflow-y-auto px-3 py-3">
-            <div className="mx-auto grid max-w-2xl grid-cols-3 gap-1.5">
+            <div className="mx-auto grid max-w-2xl grid-cols-3 gap-2 sm:grid-cols-4">
               {editChapter.images.map((url, i) => (
                 <div
                   key={`${url}-${i}`}
@@ -1537,25 +2092,25 @@ export default function ScanlatorStudio() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => { if (dragIndex !== null) moveEditImage(dragIndex, i); setDragIndex(null); }}
                   onDragEnd={() => setDragIndex(null)}
-                  className={`relative overflow-hidden rounded-md border ${dragIndex === i ? "border-[var(--accent)]" : "border-white/[.08]"}`}
+                  className={`relative overflow-hidden rounded-lg border ${dragIndex === i ? "border-[var(--accent)]" : "border-[var(--line-soft)]"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={withBust(url, editBust)} alt={`Halaman ${i + 1}`} loading="lazy" draggable={false} className="aspect-[3/4] w-full object-cover" />
-                  <span className="absolute left-1 top-1 rounded bg-black/75 px-1 text-[9px] font-bold">{i + 1}</span>
+                  <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">{i + 1}</span>
                   <button
                     type="button"
                     onClick={() => setEditChapter((prev) => (prev ? { ...prev, images: prev.images.filter((_, idx) => idx !== i) } : prev))}
                     aria-label={`Hapus halaman ${i + 1}`}
-                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded bg-black/75 text-rose-300"
+                    className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded bg-black/75 text-rose-300"
                   >
-                    <FiX size={11} />
+                    <FiX size={12} />
                   </button>
                   <div className="absolute inset-x-0 bottom-0 flex">
-                    <button type="button" onClick={() => moveEditImage(i, i - 1)} disabled={i === 0} aria-label="Geser kiri" className="flex h-6 flex-1 items-center justify-center bg-black/65 text-white/70 disabled:opacity-25">
-                      <FiChevronLeft size={12} />
+                    <button type="button" onClick={() => moveEditImage(i, i - 1)} disabled={i === 0} aria-label="Geser kiri" className="flex h-7 flex-1 items-center justify-center bg-black/65 text-white disabled:opacity-25">
+                      <FiChevronLeft size={13} />
                     </button>
-                    <button type="button" onClick={() => moveEditImage(i, i + 1)} disabled={i === editChapter.images.length - 1} aria-label="Geser kanan" className="flex h-6 flex-1 items-center justify-center bg-black/65 text-white/70 disabled:opacity-25">
-                      <FiChevronRight size={12} />
+                    <button type="button" onClick={() => moveEditImage(i, i + 1)} disabled={i === editChapter.images.length - 1} aria-label="Geser kanan" className="flex h-7 flex-1 items-center justify-center bg-black/65 text-white disabled:opacity-25">
+                      <FiChevronRight size={13} />
                     </button>
                   </div>
                 </div>
@@ -1563,26 +2118,33 @@ export default function ScanlatorStudio() {
             </div>
           </div>
 
-          <div className="border-t border-white/[.08] px-4 py-3">
+          <div className="border-t border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
             <div className="mx-auto flex max-w-2xl gap-2">
               <Button variant="ghost" onClick={() => setEditChapter(null)} className="flex-1">Batal</Button>
               <Button onClick={() => void saveChapterPages()} disabled={savingPages} className="flex-1">
-                <FiSave size={12} /> {savingPages ? "Menyimpan…" : "Simpan halaman"}
+                <FiSave size={13} /> {savingPages ? "Menyimpan…" : "Simpan halaman"}
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Pratinjau baca chapter */}
+      {/* Modal: Pratinjau baca chapter */}
       {previewChapter && (
         <div className="fixed inset-0 z-[130] flex flex-col bg-black" role="dialog" aria-modal="true">
-          <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-black px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-black px-4 py-3 text-white">
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold">Ch. {previewChapter.number}{previewChapter.title ? ` · ${previewChapter.title}` : ""}</p>
-              <p className="text-[10px] text-white/40">{previewChapter.images.length} gambar · pratinjau</p>
+              <p className="truncate text-[13px] font-bold">
+                Ch. {previewChapter.number}{previewChapter.title ? ` · ${previewChapter.title}` : ""}
+              </p>
+              <p className="text-[11px] text-white/45">{previewChapter.images.length} gambar · pratinjau</p>
             </div>
-            <button type="button" onClick={() => setPreviewChapter(null)} aria-label="Tutup" className="rounded-md p-1.5 text-white/70">
+            <button
+              type="button"
+              onClick={() => setPreviewChapter(null)}
+              aria-label="Tutup"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white"
+            >
               <FiX size={16} />
             </button>
           </div>
@@ -1599,17 +2161,23 @@ export default function ScanlatorStudio() {
                   className="block w-full select-none"
                 />
               ))}
-              {previewChapter.images.length === 0 && <p className="py-16 text-center text-[12px] text-white/35">Belum ada gambar.</p>}
+              {previewChapter.images.length === 0 && (
+                <p className="py-16 text-center text-[12px] text-white/40">Belum ada gambar.</p>
+              )}
               {previewChapter.images.length > 0 && (
-                <p className="py-8 text-center text-[11px] text-white/30">Akhir chapter · {previewChapter.images.length} halaman</p>
+                <p className="py-8 text-center text-[11px] text-white/35">Akhir chapter · {previewChapter.images.length} halaman</p>
               )}
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-white/10 bg-black px-4 py-2.5">
+          <div className="shrink-0 border-t border-white/10 bg-black px-4 py-2.5 text-white">
             <div className="mx-auto flex max-w-2xl items-center justify-between gap-2">
-              <span className="text-[10px] text-white/35">Pratinjau · tidak dihitung sebagai tayangan</span>
-              <button type="button" onClick={() => setPreviewChapter(null)} className="rounded-md border border-white/[.12] px-3 py-1.5 text-[11px] font-bold text-white/70">
+              <span className="text-[11px] text-white/45">Pratinjau · tidak dihitung sebagai tayangan</span>
+              <button
+                type="button"
+                onClick={() => setPreviewChapter(null)}
+                className="min-h-[34px] rounded-lg border border-white/15 px-3.5 text-[11.5px] font-bold text-white/80"
+              >
                 Tutup
               </button>
             </div>
@@ -1617,5 +2185,6 @@ export default function ScanlatorStudio() {
         </div>
       )}
     </>,
+    true,
   );
 }

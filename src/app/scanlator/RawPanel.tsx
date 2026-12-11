@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { FiAlertTriangle, FiChevronLeft, FiDownload, FiLoader, FiSearch } from "react-icons/fi";
+import { inputClass } from "@/components/scanlator/ui";
 
 const SOURCES = [
   { id: "asura", label: "Asura" },
@@ -24,9 +25,6 @@ const SOURCES = [
 
 type SearchItem = { title: string; slug: string; image: string | null; update: string | null; type: string | null };
 type ChapterItem = { title: string; slug: string; date: string | null };
-
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-[13px] text-white outline-none transition focus:border-[var(--accent)]/50";
 
 /**
  * Tab RAW di Studio Scanlator.
@@ -167,124 +165,145 @@ export default function RawPanel({ getToken }: { getToken: () => Promise<string>
   };
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-xl border border-white/[.07] bg-white/[.02] p-3">
-        <p className="text-[12px] font-bold">Unduh RAW</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+    <div className="space-y-3.5">
+      <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5">
+        <p className="text-[13px] font-bold text-[var(--foreground)]">Unduh RAW (ZIP)</p>
+        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
           Pilih sumber, cari judul, lalu unduh chapter sebagai ZIP. File langsung tersimpan ke perangkat —
-          tidak disimpan di server.
+          tidak mengurangi kuota storage server.
         </p>
       </div>
 
-      <form onSubmit={search} className="space-y-2">
-        <select value={source} onChange={(e) => setSource(e.target.value)} className={inputClass}>
-          {SOURCES.map((item) => (
-            <option key={item.id} value={item.id} className="bg-[#14121c]">{item.label}</option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={14} />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Judul seri…"
-              className={`${inputClass} pl-9`}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-xl bg-[var(--accent)] px-4 text-[12px] font-bold text-white disabled:opacity-50"
-          >
-            {loading ? "…" : "Cari"}
-          </button>
+      {/* Pemilih sumber cepat — satu ketuk di mobile */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        {SOURCES.map((item) => {
+          const active = source === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSource(item.id)}
+              className={`min-h-[34px] shrink-0 rounded-lg border px-3 text-[12px] font-semibold transition-colors ${
+                active
+                  ? "border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--foreground)]"
+                  : "border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <form onSubmit={search} className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]" size={14} />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari judul seri RAW…"
+            className={`${inputClass} pl-9`}
+          />
         </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="min-h-[42px] shrink-0 rounded-[10px] bg-[var(--accent)] px-4 text-[12px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {loading ? "…" : "Cari"}
+        </button>
       </form>
 
       {error && (
-        <p className="flex items-start gap-2 rounded-lg bg-rose-500/10 px-3 py-2 text-[11.5px] text-rose-200">
-          <FiAlertTriangle size={13} className="mt-0.5 shrink-0" /> {error}
+        <p className="flex items-start gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-[12px] text-rose-300">
+          <FiAlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}
-      {notice && <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-[11.5px] text-emerald-200">{notice}</p>}
+      {notice && (
+        <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-[12px] text-emerald-400">
+          {notice}
+        </p>
+      )}
 
       {series ? (
-        <div className="rounded-xl border border-white/[.07]">
-          <div className="flex items-center gap-2 border-b border-white/[.06] px-3 py-2.5">
-            <button type="button" onClick={() => { setSeries(null); setChapters([]); setLockedCount(0); }} className="rounded-lg p-1 text-white/45 hover:bg-white/[.06] hover:text-white">
-              <FiChevronLeft size={15} />
+        <div className="overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+          <div className="flex items-center gap-2 border-b border-[var(--line-soft)] px-3 py-2.5">
+            <button
+              type="button"
+              onClick={() => { setSeries(null); setChapters([]); setLockedCount(0); }}
+              aria-label="Kembali ke hasil pencarian"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+            >
+              <FiChevronLeft size={16} />
             </button>
-            <p className="min-w-0 flex-1 truncate text-[12.5px] font-bold">{series.title}</p>
-            <span className="text-[10px] text-white/35">{chapters.length} chapter</span>
+            <p className="min-w-0 flex-1 truncate text-[13px] font-bold text-[var(--foreground)]">{series.title}</p>
+            <span className="shrink-0 text-[11px] text-[var(--muted-soft)] tabular-nums">{chapters.length} ch</span>
           </div>
           {lockedCount > 0 && (
-            <p className="border-b border-white/[.06] bg-amber-300/[.06] px-3 py-2 text-[10.5px] leading-relaxed text-amber-200/80">
+            <p className="border-b border-[var(--line-soft)] bg-amber-500/10 px-3.5 py-2 text-[11px] leading-relaxed text-amber-300">
               {lockedCount} chapter berbayar di sumber ini tidak ditampilkan — hanya chapter gratis yang bisa diunduh.
             </p>
           )}
-          <div className="max-h-[420px] overflow-y-auto">
+          <div className="max-h-[440px] divide-y divide-[var(--line-soft)] overflow-y-auto">
             {chapters.map((chapter) => (
-              <div key={chapter.slug} className="flex items-center gap-2 border-b border-white/[.04] px-3 py-2 last:border-0">
+              <div key={chapter.slug} className="flex items-center gap-3 px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] text-white/80">{chapter.title || chapter.slug}</p>
-                  {chapter.date && <p className="text-[10px] text-white/30">{chapter.date}</p>}
+                  <p className="truncate text-[12.5px] font-semibold text-[var(--foreground)]">{chapter.title || chapter.slug}</p>
+                  {chapter.date && <p className="mt-0.5 text-[11px] text-[var(--muted-soft)]">{chapter.date}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => void download(chapter)}
                   disabled={busyChapter === chapter.slug}
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-2.5 py-1.5 text-[11px] font-bold text-white/90 disabled:opacity-50"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--accent-2)] transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-3)] disabled:opacity-50"
                 >
-                  <FiDownload size={11} /> {busyChapter === chapter.slug ? "…" : "RAW"}
+                  <FiDownload size={12} /> {busyChapter === chapter.slug ? "…" : "ZIP"}
                 </button>
               </div>
             ))}
           </div>
         </div>
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
+      ) : results.length > 0 ? (
+        <div className="grid gap-2.5 sm:grid-cols-2">
           {results.map((item) => (
             <button
               key={item.slug}
               type="button"
               onClick={() => void openSeries(item)}
-              className="flex items-center gap-3 rounded-xl border border-white/[.07] bg-[#13131a] p-2 text-left transition hover:border-[var(--accent)]/40"
+              className="flex items-center gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-2.5 text-left transition-colors hover:border-[var(--line-strong)]"
             >
               {item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.image} alt="" loading="lazy" className="h-14 w-10 shrink-0 rounded-md object-cover" />
+                <img src={item.image} alt="" loading="lazy" className="h-14 w-10 shrink-0 rounded-lg border border-[var(--line-soft)] object-cover" />
               ) : (
-                <div className="h-14 w-10 shrink-0 rounded-md bg-white/[.05]" />
+                <div className="h-14 w-10 shrink-0 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)]" />
               )}
-              <div className="min-w-0">
-                <p className="truncate text-[12px] font-bold text-white/85">{item.title}</p>
-                <p className="mt-0.5 truncate text-[10.5px] text-white/35">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12.5px] font-bold text-[var(--foreground)]">{item.title}</p>
+                <p className="mt-0.5 truncate text-[11px] text-[var(--muted-soft)]">
                   {[item.type, item.update].filter(Boolean).join(" · ") || "—"}
                 </p>
               </div>
             </button>
           ))}
         </div>
-      )}
+      ) : null}
 
       {progress && progress.stage !== "done" && progress.stage !== "error" && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 px-6 backdrop-blur-sm">
-          <div className="w-full max-w-xs rounded-2xl border border-white/10 bg-[#13131a] p-5 text-center">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 px-5">
+          <div className="w-full max-w-xs rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-5 text-center">
             <FiLoader className="mx-auto animate-spin text-[var(--accent-2)]" size={20} />
-            <p className="mt-3 text-[13px] font-bold">
+            <p className="mt-3 text-[13px] font-bold text-[var(--foreground)]">
               {progress.stage === "fetch"
                 ? "Mengunduh gambar"
                 : progress.stage === "convert"
                   ? "Menggabung jadi strip"
                   : "Membungkus ZIP"}
             </p>
-            <p className="mt-1 text-[11px] text-white/45">
-              {progress.total > 0
-                ? `${progress.done} dari ${progress.total}`
-                : "Menyiapkan…"}
+            <p className="mt-1 text-[11.5px] text-[var(--muted)] tabular-nums">
+              {progress.total > 0 ? `${progress.done} dari ${progress.total}` : "Menyiapkan…"}
             </p>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-3)]">
               <div
                 className="h-full rounded-full bg-[var(--accent)] transition-all"
                 style={{
@@ -292,7 +311,7 @@ export default function RawPanel({ getToken }: { getToken: () => Promise<string>
                 }}
               />
             </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-white/30">
+            <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted-soft)]">
               Jangan tutup halaman ini. Chapter besar bisa memakan 30–60 detik.
             </p>
           </div>
