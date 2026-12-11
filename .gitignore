@@ -51,3 +51,5 @@ data/cover-cache/
 
 # snapshot sitemap chapter (dibangun scripts/build-chapter-sitemap.mjs)
 .sitemap-cache/
+next-sfw/
+next-preview/

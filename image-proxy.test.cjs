@@ -50,7 +50,7 @@ test('reader and thumbnails skip unsupported proxy hosts', () => {
 
 test('backend double-proxy exception remains intact', () => {
   const api = loader()('lib/imageProxy.ts');
-  const url = 'https://api.ryukomik.web.id/doujindesu/image?url=https%3A%2F%2Fpic.desu.xxx%2Fa.jpg';
+  const url = 'https://api.ryukomik.com/doujindesu/image?url=https%3A%2F%2Fpic.desu.xxx%2Fa.jpg';
   assert.deepEqual(Array.from(api.getChapterImageCandidates('doujindesu',url)),[url]);
   assert.equal(api.getProxiedThumbnailUrl(url,'doujindesu'),url);
 });
