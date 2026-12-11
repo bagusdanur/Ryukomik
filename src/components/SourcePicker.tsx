@@ -96,11 +96,12 @@ export default function SourcePicker({ source, onSelect, onAdultGate }: SourcePi
     <div
       className={`
         fixed bottom-0 left-0 right-0 z-[70]
+        flex max-h-[85vh] flex-col
         rk-card rounded-t-2xl p-5 pt-4 pb-safe
         animate-slideUp
 
         md:absolute md:bottom-auto md:left-auto md:right-0 md:top-full
-        md:mt-2 md:min-w-[240px] md:rounded-2xl md:p-4
+        md:mt-2 md:max-h-[70vh] md:min-w-[240px] md:rounded-2xl md:p-4
         md:animate-fadeIn
       `}
     >
@@ -109,8 +110,7 @@ export default function SourcePicker({ source, onSelect, onAdultGate }: SourcePi
         <div className="w-10 h-1 rounded-full bg-white/20" />
       </div>
 
-      <div className="space-y-0">
-        {/* Translate Group (Project) */}
+      <div className="min-h-0 flex-1 space-y-0 overflow-y-auto overscroll-contain">
         <div>
           <p className="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-400/80 uppercase tracking-wider mb-3">
             <FaBookOpen className="text-[11px]" /> Project
