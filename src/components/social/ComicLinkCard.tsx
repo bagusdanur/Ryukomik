@@ -47,13 +47,21 @@ export default function ComicLinkCard({
   const resolvedImage = imageUrl ? (isNobar ? thumbUrl(imageUrl) || imageUrl : imageUrl) : null;
 
   return (
-    <div
-      className={`mt-3 flex gap-3 rounded-2xl border p-2.5 transition ${
-        isNobar
-          ? "border-rose-400/20 bg-rose-500/[0.04] hover:border-rose-400/35 hover:bg-rose-500/[0.07]"
-          : "border-white/[0.08] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.035]"
-      }`}
-    >
+    <>
+      {/* Teks/opini pemosting tampil DI LUAR kartu supaya terbaca sebagai
+          komentar biasa, bukan terkunci di dalam kotak link komik. */}
+      {comic.note && (
+        <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
+          {comic.note}
+        </p>
+      )}
+      <div
+        className={`mt-3 flex gap-3 rounded-2xl border p-2.5 transition ${
+          isNobar
+            ? "border-rose-400/20 bg-rose-500/[0.04] hover:border-rose-400/35 hover:bg-rose-500/[0.07]"
+            : "border-white/[0.08] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.035]"
+        }`}
+      >
       <Link href={comic.href} className="relative shrink-0">
         {resolvedImage ? (
           <img
@@ -80,11 +88,6 @@ export default function ComicLinkCard({
           <p className="line-clamp-2 text-sm font-black leading-snug text-white/90 hover:text-white">
             {comic.title}
           </p>
-          {comic.note && (
-            <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-xs leading-relaxed text-white/45">
-              {comic.note}
-            </p>
-          )}
         </Link>
         <div className="mt-2 flex items-center gap-2">
           <Link
@@ -118,6 +121,7 @@ export default function ComicLinkCard({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
