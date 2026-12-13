@@ -36,6 +36,8 @@ export async function GET(request: Request) {
     const status = (searchParams.get("status") || "").trim();
     const genre = (searchParams.get("genre") || "").trim();
     const genre2 = (searchParams.get("genre2") || "").trim();
+    // "all" (default) | "ryukomik" (project Ryukomik) | "scanlator"
+    const owner = (searchParams.get("owner") || "").trim().toLowerCase();
 
     // Cek jika microservice project PostgreSQL (ryukomik-project-db) aktif
     const upstreamParams = new URLSearchParams({ page: String(page), limit: String(limit) });
@@ -43,6 +45,7 @@ export async function GET(request: Request) {
     if (status) upstreamParams.set("status", status);
     if (genre) upstreamParams.set("genre", genre);
     if (genre2) upstreamParams.set("genre2", genre2);
+    if (owner === "ryukomik" || owner === "scanlator") upstreamParams.set("owner", owner);
     const projectUrl = projectApiUrl(`/projects?${upstreamParams.toString()}`);
     if (projectUrl) {
       try {

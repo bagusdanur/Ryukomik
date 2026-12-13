@@ -47,7 +47,6 @@ const LISTING_CACHE_TTL = 5 * 60 * 1000;
 import { VALID_SOURCE_IDS, DEFAULT_SOURCE, sourceHasFilter } from "@/config/sources";
 import { getAndClearPendingSource } from "@/store/pendingSource";
 const VALID_SOURCES = VALID_SOURCE_IDS;
-
 async function fetchJson<T = unknown>(url: string, options: FetchOptions = {}): Promise<T> {
   const res = await fetch(url, options);
   const contentType = res.headers.get("content-type") || "";
@@ -106,6 +105,8 @@ function normalizeListingItems(items: unknown, source: SourceId): UpdateItem[] {
     .filter((item): item is UpdateItem => Boolean(item));
 }
 
+type ProjectOwner = "all" | "ryukomik" | "scanlator";
+
 function getListingCacheKey(
   source: SourceId,
   page: number,
@@ -114,6 +115,7 @@ function getListingCacheKey(
   genre: string,
   genre2: string,
   status: string,
+  owner?: string,
 ) {
   return [
     LISTING_CACHE_PREFIX,
@@ -124,6 +126,7 @@ function getListingCacheKey(
     genre || "-",
     genre2 || "-",
     status || "-",
+    owner || "-",
   ].join(":");
 }
 
@@ -299,6 +302,8 @@ export default function TerbaruPage({
   const [genre, setGenre] = useState("");
   const [genre2, setGenre2] = useState("");
   const [status, setStatus] = useState("");
+  // Pemisah katalog Project: semua / milik Ryukomik / milik scanlator.
+  const [projectOwner, setProjectOwner] = useState<ProjectOwner>("all");
   const initialListingUsedRef = useRef(initialListing.length > 0);
   const dataLengthRef = useRef(initialListing.length);
 
@@ -546,6 +551,7 @@ export default function TerbaruPage({
       genre,
       genre2,
       status,
+      currentSource === "project" ? projectOwner : "-",
     );
     // Cache listing Project bisa berisi seri 18+ (dibuat saat toggle mati),
     // jadi jangan dipakai saat filter 18+ aktif.
@@ -592,6 +598,10 @@ export default function TerbaruPage({
         if (genre) params.append("genre", genre);
         if (genre2) params.append("genre2", genre2);
         if (status) params.append("status", status);
+      }
+      // Project: pisahkan katalog Ryukomik vs scanlator.
+      if (currentSource === "project" && projectOwner !== "all") {
+        params.set("owner", projectOwner);
       }
 
       switch (currentSource) {
@@ -679,7 +689,7 @@ export default function TerbaruPage({
         }
       }
     }
-  }, [source, orderby, tipe, genre, genre2, status]);
+  }, [source, orderby, tipe, genre, genre2, status, projectOwner]);
 
   // ✅ SCROLL: debounce + cleanup
   useEffect(() => {
@@ -765,7 +775,7 @@ export default function TerbaruPage({
         abortRef.current = null;
       }
     };
-  }, [source, initialSource, orderby, tipe, genre, genre2, status, fetchData, resetListing]);
+  }, [source, initialSource, orderby, tipe, genre, genre2, status, projectOwner, fetchData, resetListing]);
 
   // ✅ LOCALSTORAGE
   useEffect(() => {
@@ -936,8 +946,36 @@ export default function TerbaruPage({
         fetchData={fetchData}
       />
 
+      {/* Project: pisahkan katalog Ryukomik (upload sendiri) vs scanlator */}
+      {source === "project" && (
+        <div className="mb-3 flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 text-[11px] font-bold">
+          {([
+            ["all", "Semua Project"],
+            ["ryukomik", "Ryukomik"],
+            ["scanlator", "Scanlator"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                if (projectOwner === id) return;
+                resetListing();
+                setProjectOwner(id);
+              }}
+              className={`flex-1 rounded-lg px-3 py-2 transition active:scale-[0.98] ${
+                projectOwner === id
+                  ? "bg-[var(--accent-2)] text-black"
+                  : "text-white/45 hover:text-white/70"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div
-        key={`${source}:${orderby}:${tipe}:${genre}:${genre2}:${status}`}
+        key={`${source}:${orderby}:${tipe}:${genre}:${genre2}:${status}:${projectOwner}`}
         className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6"
       >
         {data.map((item, i) => (
