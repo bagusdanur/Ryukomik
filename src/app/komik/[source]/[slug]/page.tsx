@@ -15,8 +15,12 @@ import {
   normalizeSource,
 } from "@/lib/canonicalUrl";
 
-export const revalidate = 300;
-export const dynamic = "force-static";
+// Halaman detail dulu force-static + ISR 300s. Masalahnya cache ISR di server
+// ini tidak pernah regenerate: halaman yang sudah pernah di-prerender terus
+// menyajikan daftar chapter lama (kosong) walau API sumber sudah pulih.
+// Jadi render per-request, dan biarkan data API yang di-cache singkat.
+export const revalidate = 0;
+export const dynamic = "force-dynamic";
 
 interface DetailPageProps {
   params: Promise<{
@@ -135,7 +139,7 @@ const getDetail = async (source: string, slug: string): Promise<ComicDetail | nu
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const res = await fetch(endpoint, {
-        next: { revalidate: 300 },
+        next: { revalidate: 60 },
         headers: {
           Accept: "application/json",
         },
