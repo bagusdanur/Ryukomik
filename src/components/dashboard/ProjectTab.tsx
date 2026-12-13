@@ -1549,7 +1549,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               {mangaForm.cover_url ? (
                 <>
                   <img src={mangaForm.cover_url} alt="Cover" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-black/45 md:bg-black/60 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-[2px] md:backdrop-blur-sm">
                     <button
                       type="button"
                       onClick={() => coverInputRef.current?.click()}
