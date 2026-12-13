@@ -1,6 +1,7 @@
 // app/lib/komiku.js
 import type { Dict } from "@/types/common";
 import { CONTENT_API_URL, fetchContentJson } from "@/lib/contentApi";
+import { fixKomikuCoverUrl } from "@/lib/komikuCover";
 
 type KomikuListItem = {
   link: string;
@@ -109,16 +110,16 @@ export async function getTerbaru(): Promise<KomikuListItem[]> {
     );
 
     if (Array.isArray(json)) {
-      const items = toKomikuList(json);
+      const items = fixKomikuCoverUrl(toKomikuList(json));
       if (items.length) return items;
     }
     const data = json as Dict;
     if (Array.isArray(data.data)) {
-      const items = toKomikuList(data.data);
+      const items = fixKomikuCoverUrl(toKomikuList(data.data));
       if (items.length) return items;
     }
     const found = Object.values(data).find((v) => Array.isArray(v));
-    const items = toKomikuList(found);
+    const items = fixKomikuCoverUrl(toKomikuList(found));
     if (!items.length) throw new Error("Content API returned an empty latest update list");
     return items;
   } catch (e) {
@@ -137,9 +138,9 @@ export async function getHomeKomiku(): Promise<KomikuHomeData> {
     const d = ((json as Dict).data || {}) as Dict;
 
     const result = {
-      manga: toKomikuList(d.populer_manga),
-      manhwa: toKomikuList(d.populer_manhwa),
-      manhua: toKomikuList(d.populer_manhua),
+      manga: fixKomikuCoverUrl(toKomikuList(d.populer_manga)),
+      manhwa: fixKomikuCoverUrl(toKomikuList(d.populer_manhwa)),
+      manhua: fixKomikuCoverUrl(toKomikuList(d.populer_manhua)),
     };
     if (!result.manga.length && !result.manhwa.length && !result.manhua.length) {
       throw new Error("Content API returned empty popular lists");
