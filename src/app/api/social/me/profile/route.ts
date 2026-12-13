@@ -2,10 +2,11 @@ import { assertSameOrigin, requireUserId } from "@/lib/social/auth";
 import { socialQuery } from "@/lib/social/db";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
-import { AVATAR_BORDERS, isAdminOnlyBorder } from "@/lib/avatarBorders";
+import { AVATAR_BORDERS, isAdminOnlyBorder, isShopOwnedBorder } from "@/lib/avatarBorders";
 import { getCachedRole } from "@/lib/serverRoleCache";
 import { getMarathonStanding } from "@/lib/social/marathonChampion";
 import { authErrorResponse } from "@/lib/social/authResponse";
+import { userOwnsCosmetic } from "@/lib/rewards/ledger";
 
 function mediaUrl(value: unknown) {
   if (value === null || value === "") return null;
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
     const userId = await requireUserId(request);
     await ensureSocialProfile(userId);
     const result = await socialQuery(
-      "select user_id as id,username,avatar_url,avatar_border,banner_url,bio,level,is_premium,premium_until from social_profiles where user_id=$1",
+      "select user_id as id,username,avatar_url,avatar_border,banner_url,banner_preset,name_color,comment_bubble,profile_title,bio,level,is_premium,premium_until from social_profiles where user_id=$1",
       [userId],
     );
     // Dipakai UI untuk menyembunyikan border yang terkunci; penegakannya tetap
@@ -95,6 +96,29 @@ export async function PATCH(request: Request) {
     const role = await getCachedRole(userId);
     if (isAdminOnlyBorder(nextBorder) && !role.isAdmin) {
       return socialJson({ error: "Border ini khusus admin." }, { status: 403 });
+    }
+
+    // Frame toko Shards wajib dimiliki dulu di user_cosmetics (anti-bypass).
+    if (nextBorder && isShopOwnedBorder(nextBorder) && !role.isAdmin) {
+      const ownsBorder = await userOwnsCosmetic(userId, `border:${nextBorder}`);
+      if (!ownsBorder) {
+        return socialJson({ error: "Frame ini perlu dibeli dulu di Toko Shards (/rewards)." }, { status: 403 });
+      }
+    }
+
+    // Banner kustom URL baru wajib memiliki lisensi `banner:custom-upload` (kecuali admin / menghapus banner / mempertahankan URL lama).
+    if ("banner_url" in updates && updates.banner_url && !role.isAdmin) {
+      const existing = await socialQuery<{ banner_url: string | null }>(
+        "select banner_url from social_profiles where user_id = $1",
+        [userId],
+      );
+      const changed = existing.rows[0]?.banner_url !== updates.banner_url;
+      if (changed) {
+        const ownsBanner = await userOwnsCosmetic(userId, "banner:custom-upload");
+        if (!ownsBanner) {
+          return socialJson({ error: "Pasang banner kustom butuh Lisensi Banner Kustom di Toko Shards (/rewards)." }, { status: 403 });
+        }
+      }
     }
 
     // Border premium (mis. Red Wings / Black Wings) hanya untuk member premium.

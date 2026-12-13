@@ -30,11 +30,12 @@ import LinkifiedText from "@/components/social/LinkifiedText";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { stickers } from "@/data/stickers";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import { resolveCommentBubble, resolveNameColor, resolveProfileTitle } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
 
-type Author = { username?: string; avatar_url?: string | null; avatar_border?: string | null; level?: number; role?: string | null; is_premium?: boolean | null; total_reads?: number | null };
+type Author = { username?: string; avatar_url?: string | null; avatar_border?: string | null; name_color?: string | null; comment_bubble?: string | null; profile_title?: string | null; level?: number; role?: string | null; is_premium?: boolean | null; total_reads?: number | null };
 type Post = {
   id: string;
   author_id: string;
@@ -510,8 +511,22 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
   }
 
   const profileHref = `/u/${encodeURIComponent(author.username || post.author_id)}`;
+  const customNameColor = resolveNameColor(author.name_color);
+  const customBubble = resolveCommentBubble(author.comment_bubble);
+  const customTitle = resolveProfileTitle(author.profile_title);
   return (
-    <article className="relative overflow-hidden border-b border-white/[0.08] bg-[var(--surface-0)] transition last:border-b-0 hover:bg-white/[0.02]">
+    <article
+      className="relative overflow-hidden border-b border-white/[0.08] bg-[var(--surface-0)] transition last:border-b-0 hover:bg-white/[0.02]"
+      style={
+        customBubble
+          ? {
+              backgroundColor: customBubble.bg,
+              borderLeftWidth: 3,
+              borderLeftColor: customBubble.accentLeft,
+            }
+          : undefined
+      }
+    >
       <ExclusiveCommentWallpaper type={authorVisualType(author)} />
       <div className="relative z-[1] flex gap-3 p-4">
         <Link href={profileHref} className="shrink-0">
@@ -521,9 +536,21 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <Link href={profileHref} className="block max-w-[10rem] truncate text-sm font-black hover:underline sm:max-w-[14rem]">
+                <Link
+                  href={profileHref}
+                  className="block max-w-[10rem] truncate text-sm font-black hover:underline sm:max-w-[14rem]"
+                  style={customNameColor ? { color: customNameColor } : undefined}
+                >
                   {author.username || "User"}
                 </Link>
+                {customTitle && (
+                  <span
+                    className="rounded border px-1.5 py-0.5 text-[9.5px] font-bold leading-none"
+                    style={{ color: customTitle.accent, borderColor: customTitle.accent }}
+                  >
+                    {customTitle.label}
+                  </span>
+                )}
                 <UserBadges user={author} />
               </div>
               <span className="text-[11px] text-white/35">

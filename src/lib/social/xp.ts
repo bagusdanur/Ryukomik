@@ -45,7 +45,7 @@ export async function recordReads(
   userId: string,
   chapterSlugs: string[],
   xpPerChapter = READ_XP,
-): Promise<{ recorded: number; xpAdded: number }> {
+): Promise<{ recorded: number; xpAdded: number; insertedSlugs: string[] }> {
   const slugs = Array.from(
     new Set(
       chapterSlugs
@@ -54,7 +54,7 @@ export async function recordReads(
         .filter(Boolean),
     ),
   ).slice(0, 20);
-  if (!slugs.length) return { recorded: 0, xpAdded: 0 };
+  if (!slugs.length) return { recorded: 0, xpAdded: 0, insertedSlugs: [] };
 
   return socialTransaction(async (client) => {
     const inserted = await client.query<{ chapter_slug: string }>(
@@ -64,8 +64,9 @@ export async function recordReads(
        returning chapter_slug`,
       [userId, slugs],
     );
-    const recorded = inserted.rowCount || 0;
-    if (!recorded) return { recorded: 0, xpAdded: 0 };
+    const insertedSlugs = inserted.rows.map((r) => r.chapter_slug);
+    const recorded = insertedSlugs.length;
+    if (!recorded) return { recorded: 0, xpAdded: 0, insertedSlugs: [] };
 
     const xpAdded = recorded * Math.max(0, Math.floor(Number(xpPerChapter) || 0));
     await client.query(
@@ -82,6 +83,6 @@ export async function recordReads(
       [userId, JSON.stringify({ xp: xpAdded, total_reads: recorded }), "xp/read"],
     );
 
-    return { recorded, xpAdded };
+    return { recorded, xpAdded, insertedSlugs };
   });
 }

@@ -4,6 +4,7 @@ import { socialQuery, socialTransaction } from "@/lib/social/db";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { allowsSocialNotification } from "@/lib/social/notifications";
 import { authErrorResponse } from "@/lib/social/authResponse";
+import { bumpDailyCounter } from "@/lib/rewards/ledger";
 
 async function mutate(request: Request, remove: boolean) {
   assertSameOrigin(request); const userId = await requireUserId(request);
@@ -13,8 +14,18 @@ async function mutate(request: Request, remove: boolean) {
   const postResult = await socialQuery<{ id: string; author_id: string; content: string }>("select id,author_id,content from social_posts where id=$1", [postId]);
   const post = postResult.rows[0];
   if (!post) return socialJson({ error: "Post tidak ditemukan." }, { status: 404 });
-  if (remove) await socialQuery("delete from social_post_likes where post_id=$1 and user_id=$2", [postId, userId]);
-  else await socialQuery("insert into social_post_likes(post_id,user_id) values($1,$2) on conflict do nothing", [postId, userId]);
+  if (remove) {
+    await socialQuery("delete from social_post_likes where post_id=$1 and user_id=$2", [postId, userId]);
+  } else {
+    const ins = await socialQuery<{ post_id: string }>(
+      "insert into social_post_likes(post_id,user_id) values($1,$2) on conflict do nothing returning post_id",
+      [postId, userId],
+    );
+    // Hanya hitung quest like jika benar-benar insert baru & bukan like post sendiri.
+    if (ins.rowCount && post.author_id !== userId) {
+      void bumpDailyCounter(userId, "likes", 1);
+    }
+  }
   if (!remove && post.author_id !== userId && await allowsSocialNotification(post.author_id, "likes")) {
     await ensureSocialProfile(post.author_id);
     await socialTransaction(async (client) => {

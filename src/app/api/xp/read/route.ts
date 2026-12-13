@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserId } from "@/lib/social/auth";
 import { recordMarathonReads } from "@/lib/marathon/repository";
 import { recordReads } from "@/lib/social/xp";
+import { bumpDailyCounter } from "@/lib/rewards/ledger";
 import { checkReadRate, filterSeenSlugs, filterValidSlugs } from "@/lib/social/readGuard";
 import { authErrorResponse } from "@/lib/social/authResponse";
 export const runtime = "nodejs";
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
       void recordMarathonReads(userId, chapterSlugs).catch((e) =>
         console.error("[marathon] record failed:", e instanceof Error ? e.message : e),
       );
+      void bumpDailyCounter(userId, "reads", recorded);
     }
 
     return NextResponse.json({ success: true, recorded_count: recorded, xp_added: xpAdded });

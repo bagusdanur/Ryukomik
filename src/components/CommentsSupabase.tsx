@@ -6,6 +6,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import { resolveCommentBubble, resolveNameColor, resolveProfileTitle } from "@/lib/cosmetics";
 import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import LoginModal from "@/components/LoginModal";
@@ -37,6 +38,9 @@ type Profile = {
   is_premium?: boolean | null;
   xp?: number | null;
   total_reads?: number | null;
+  name_color?: string | null;
+  comment_bubble?: string | null;
+  profile_title?: string | null;
 };
 
 type CommentRow = {
@@ -495,10 +499,25 @@ const CommentItem = memo(({
   };
 
   const cardBorderClass = type !== "normal" ? "border-white/15" : "";
+  const customBubble = resolveCommentBubble(profile?.comment_bubble);
+  const customNameColor = resolveNameColor(profile?.name_color);
+  const customTitle = resolveProfileTitle(profile?.profile_title);
 
   return (
     <div className={isReply ? "ml-10 md:ml-14 border-l-2 border-white/5 pl-4" : ""}>
-      <div className={`rk-card-soft relative overflow-visible rounded-2xl border p-4 ${cardBorderClass}`}>
+      <div
+        className={`rk-card-soft relative overflow-visible rounded-2xl border p-4 ${cardBorderClass}`}
+        style={
+          customBubble
+            ? {
+                backgroundColor: customBubble.bg,
+                borderColor: customBubble.border,
+                borderLeftWidth: 3,
+                borderLeftColor: customBubble.accentLeft,
+              }
+            : undefined
+        }
+      >
         <ExclusiveCommentWallpaper type={type} />
         <AccentBar type={type} />
         <div className="relative z-[1] flex gap-3">
@@ -515,13 +534,27 @@ const CommentItem = memo(({
               <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
                 {profileHref ? (
                   <ProfilePopover profile={profile} href={profileHref}>
-                    <span className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-cyan-200 sm:max-w-[14rem]">
+                    <span
+                      className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-cyan-200 sm:max-w-[14rem]"
+                      style={customNameColor ? { color: customNameColor } : undefined}
+                    >
                     {displayName}
                     </span>
                   </ProfilePopover>
                 ) : (
-                  <span className="max-w-[9rem] truncate text-[13px] font-black text-white sm:max-w-[14rem]">
+                  <span
+                    className="max-w-[9rem] truncate text-[13px] font-black text-white sm:max-w-[14rem]"
+                    style={customNameColor ? { color: customNameColor } : undefined}
+                  >
                     {displayName}
+                  </span>
+                )}
+                {customTitle && (
+                  <span
+                    className="rounded border px-1.5 py-0.5 text-[9.5px] font-bold leading-none"
+                    style={{ color: customTitle.accent, borderColor: customTitle.accent }}
+                  >
+                    {customTitle.label}
                   </span>
                 )}
                 <CommentBadge

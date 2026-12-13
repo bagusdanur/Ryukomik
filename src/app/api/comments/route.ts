@@ -8,6 +8,8 @@ import { createSocialNotification } from "@/lib/social/notifications";
 import { verifyAdminRequest, adminErrorResponse } from "@/lib/adminApi";
 import { requireUserId } from "@/lib/social/auth";
 import { resolveActorUserId } from "@/lib/requestAuthPolicy";
+import { socialLimit } from "@/lib/social/http";
+import { bumpDailyCounter } from "@/lib/rewards/ledger";
 
 /**
  * Komentar sekarang dibaca/ditulis dari Postgres lokal (`comments`), bukan
@@ -148,6 +150,9 @@ async function fetchComments(
         is_premium: person?.is_premium ?? false,
         total_reads: person?.total_reads ?? 0,
         avatar_border: person?.avatar_border ?? null,
+        name_color: person?.name_color ?? null,
+        comment_bubble: person?.comment_bubble ?? null,
+        profile_title: person?.profile_title ?? null,
       },
     };
   });
@@ -356,6 +361,9 @@ export async function POST(req: NextRequest) {
 
     const user_id = resolveActorUserId(tokenUserId);
     if (!user_id) return NextResponse.json({ error: "Harus login dulu" }, { status: 401 });
+    if (!socialLimit(req, user_id, 15)) {
+      return NextResponse.json({ error: "Terlalu banyak komentar, tunggu sebentar." }, { status: 429 });
+    }
     // Lampiran gambar: hanya https, panjang wajar, host lokal ditolak.
     let image_url: string | null = null;
     if (imageUrl !== undefined && imageUrl !== null && String(imageUrl).trim() !== "") {
@@ -438,6 +446,10 @@ export async function POST(req: NextRequest) {
       console.error("Gagal tambah XP:", error instanceof Error ? error.message : error),
     );
     await recountAuthor(user_id);
+    // Cek panjang komentar mentah (>= 10 karakter) SEBELUM @mention ditempel.
+    if (content.length >= 10) {
+      void bumpDailyCounter(user_id, "comments", 1);
+    }
 
     invalidateComments(type, slug ?? null, chapter ?? null);
     revalidateTag("comments", { expire: 0 });

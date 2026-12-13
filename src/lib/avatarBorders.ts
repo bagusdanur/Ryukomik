@@ -36,7 +36,10 @@ export type AvatarBorderId =
   | "shop-118"
   | "marathon-1"
   | "marathon-2"
-  | "marathon-3";
+  | "marathon-3"
+  | "ryu-scale"
+  | "ryu-jade"
+  | "ryu-crown";
 
 export type AvatarBorder = {
   id: AvatarBorderId;
@@ -60,6 +63,8 @@ export type AvatarBorder = {
   hidden?: boolean;
   /** true = hanya untuk member premium (non-admin). */
   premiumOnly?: boolean;
+  /** true = harus dibeli dulu di Toko Shards (/rewards?tab=shop). */
+  shopOwned?: boolean;
   /** hanya untuk peringkat Marathon minggu berjalan (1..3). */
   rankOnly?: 1 | 2 | 3;
 };
@@ -142,16 +147,17 @@ export const AVATAR_BORDERS: Record<AvatarBorderId, AvatarBorder> = {
   "marathon-1": { id: "marathon-1", label: "Juara 1 Marathon", type: "image", ring: "#f5c542", src: "/borders/marathon-1-v3.webp", group: "event", rankOnly: 1, scale: 1.64 },
   "marathon-2": { id: "marathon-2", label: "Juara 2 Marathon", type: "image", ring: "#cbd5e1", src: "/borders/marathon-2-v3.webp", group: "event", rankOnly: 2, scale: 1.56 },
   "marathon-3": { id: "marathon-3", label: "Juara 3 Marathon", type: "image", ring: "#d6a17a", src: "/borders/marathon-3-v3.webp", group: "event", rankOnly: 3, scale: 1.55 },
-
+  "ryu-scale": { id: "ryu-scale", hidden: true, shopOwned: true, label: "Sisik Naga", type: "image", ring: "#8b5cf6", src: "/borders/ryu-scale.svg", group: "shop", scale: 1.22 },
+  "ryu-jade": { id: "ryu-jade", hidden: true, shopOwned: true, label: "Aura Zamrud", type: "image", ring: "#10b981", src: "/borders/ryu-jade.svg", group: "shop", scale: 1.22 },
+  "ryu-crown": { id: "ryu-crown", hidden: true, shopOwned: true, label: "Mahkota Ryu", type: "image", ring: "#f59e0b", src: "/borders/ryu-crown.svg", group: "shop", scale: 1.25 },
 };
 
 /**
- * Frame shop (aset yang diimpor dari Ryzukomik) dikunci sementara: hanya admin
- * yang boleh memakainya. Belum ada pencatatan kepemilikan item, jadi membuka
- * frame ini untuk semua user = barang jualan dibagikan gratis.
- * Untuk membuka untuk semua, cukup kosongkan daftar ini.
+ * Border yang wajib dibeli melalui Toko Shards (/rewards?tab=shop).
+ * Dipakai oleh PATCH /api/social/me/profile & /api/rewards/inventory/equip
+ * untuk memverifikasi kepemilikan di tabel user_cosmetics.
  */
-export const ADMIN_ONLY_BORDERS = new Set<AvatarBorderId>([
+export const SHOP_OWNED_BORDERS = new Set<AvatarBorderId>([
   "shop-105",
   "shop-108",
   "shop-109",
@@ -160,7 +166,20 @@ export const ADMIN_ONLY_BORDERS = new Set<AvatarBorderId>([
   "shop-115",
   "shop-117",
   "shop-118",
+  "ryu-scale",
+  "ryu-jade",
+  "ryu-crown",
 ]);
+
+export function isShopOwnedBorder(id?: string | null): boolean {
+  return Boolean(id) && SHOP_OWNED_BORDERS.has(id as AvatarBorderId);
+}
+
+/**
+ * Disimpan untuk kompatibilitas picker lama (sekarang semua frame shop-* dikelola
+ * lewat kepemilikan Toko Shards di `SHOP_OWNED_BORDERS`).
+ */
+export const ADMIN_ONLY_BORDERS = new Set<AvatarBorderId>();
 
 export function isAdminOnlyBorder(id?: string | null): boolean {
   return Boolean(id) && ADMIN_ONLY_BORDERS.has(id as AvatarBorderId);

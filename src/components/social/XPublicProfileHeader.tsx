@@ -26,6 +26,12 @@ import UserBadges from "@/components/UserBadges";
 import ScanlatorGroupCard from "@/components/social/ScanlatorGroupCard";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
+import {
+  bannerPresetSvgDataUri,
+  resolveBannerPreset,
+  resolveNameColor,
+  resolveProfileTitle,
+} from "@/lib/cosmetics";
 
 type SocialProfile = {
   id: string;
@@ -33,6 +39,10 @@ type SocialProfile = {
   avatar_url?: string | null;
   avatar_border?: string | null;
   banner_url?: string | null;
+  banner_preset?: string | null;
+  name_color?: string | null;
+  comment_bubble?: string | null;
+  profile_title?: string | null;
   bio?: string | null;
   level?: number;
   xp?: number | null;
@@ -168,9 +178,24 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
   const menuItem =
     "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-white/75 transition hover:bg-white/[0.06] hover:text-white";
 
+  const bannerPreset = !profile.banner_url ? resolveBannerPreset(profile.banner_preset) : null;
+  const nameColor = resolveNameColor(profile.name_color);
+  const equippedTitle = resolveProfileTitle(profile.profile_title);
+
   return (
     <header className="mx-auto max-w-2xl overflow-visible border-x border-b border-white/[0.09] bg-[var(--surface-0)] text-white sm:rounded-b-2xl">
-      <div className="relative h-36 overflow-hidden bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_35%,var(--surface-2)),color-mix(in_srgb,var(--accent-2)_18%,var(--surface-0)))] sm:h-48 sm:rounded-t-2xl">
+      <div
+        className="relative h-36 overflow-hidden bg-[var(--surface-2)] sm:h-48 sm:rounded-t-2xl"
+        style={
+          bannerPreset
+            ? {
+                backgroundColor: bannerPreset.bg,
+                backgroundImage: bannerPresetSvgDataUri(bannerPreset),
+                backgroundSize: "48px 48px",
+              }
+            : undefined
+        }
+      >
         {profile.banner_url && (
           <img
             src={profile.banner_url}
@@ -280,8 +305,25 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="break-words text-xl font-black leading-tight">{profile.username}</h1>
+          <h1
+            className="break-words text-xl font-black leading-tight"
+            style={nameColor ? { color: nameColor } : undefined}
+          >
+            {profile.username}
+          </h1>
           <UserBadges user={profile} />
+          {equippedTitle && (
+            <span
+              className="rounded-md border px-2 py-0.5 text-[10.5px] font-bold"
+              style={{
+                color: equippedTitle.accent,
+                borderColor: equippedTitle.accent,
+                backgroundColor: "var(--surface-1)",
+              }}
+            >
+              {equippedTitle.label}
+            </span>
+          )}
         </div>
         <p className="break-all text-sm text-white/40">
           @{profile.username.toLowerCase().replace(/\s+/g, "_")}
@@ -299,6 +341,12 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Link
+            href="/rewards"
+            className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-amber-400 transition hover:border-amber-400/40"
+          >
+            Hadiah &amp; Toko Shards
+          </Link>
           <Link
             href="/border"
             className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-white/60 transition hover:text-white"
