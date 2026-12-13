@@ -6,6 +6,7 @@ import { FiBookOpen, FiCheck, FiCopy, FiRadio } from "react-icons/fi";
 import { parseComicPost } from "@/lib/social/comicLink";
 import { buildCanonicalUrl, copyTextToClipboard } from "@/utils/shareLink";
 import { thumbUrl } from "@/lib/anime/thumb";
+import LinkifiedText from "@/components/social/LinkifiedText";
 
 /**
  * Kartu kompak untuk postingan yang menautkan komik/chapter Ryukomik
@@ -51,9 +52,10 @@ export default function ComicLinkCard({
       {/* Teks/opini pemosting tampil DI LUAR kartu supaya terbaca sebagai
           komentar biasa, bukan terkunci di dalam kotak link komik. */}
       {comic.note && (
-        <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
-          {comic.note}
-        </p>
+        <LinkifiedText
+          text={comic.note}
+          className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85"
+        />
       )}
       <div
         className={`mt-3 flex gap-3 rounded-2xl border p-2.5 transition ${

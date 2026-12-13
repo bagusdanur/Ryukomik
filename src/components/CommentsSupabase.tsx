@@ -10,6 +10,7 @@ import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import LoginModal from "@/components/LoginModal";
 import UserBadges from "@/components/UserBadges";
+import LinkifiedText from "@/components/social/LinkifiedText";
 import ProfilePopover from "@/components/profile/ProfilePopover";
 import Button from "@/components/Button";
 import { stickers } from "@/data/stickers";
@@ -320,7 +321,12 @@ const CommentContent = memo(({ text, replyTarget: replyTargetProp, knownNames, i
           </a>
         </p>
       )}
-      {parsed.texts.join(" ").trim() && <p className="mb-2">{parsed.texts.join(" ")}</p>}
+      {parsed.texts.join(" ").trim() && (
+        <LinkifiedText
+          text={parsed.texts.join(" ")}
+          className="mb-2 whitespace-pre-wrap break-words"
+        />
+      )}
       {parsed.images.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {parsed.images.map((url, i) => (

@@ -26,6 +26,7 @@ import { uploadImageToImgbb } from "@/utils/uploadImage";
 import { parseComicPost } from "@/lib/social/comicLink";
 import { relativeTime } from "@/lib/social/relativeTime";
 import ComicLinkCard from "@/components/social/ComicLinkCard";
+import LinkifiedText from "@/components/social/LinkifiedText";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { stickers } from "@/data/stickers";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
@@ -547,9 +548,10 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
           ) : (
             <>
               {post.content !== "[sticker]" && (
-                <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
-                  {post.content}
-                </p>
+                <LinkifiedText
+                  text={post.content}
+                  className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85"
+                />
               )}
               {post.image_url && (
                 <SensitiveMedia

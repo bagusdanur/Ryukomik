@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { parseComicPost } from "@/lib/social/comicLink";
 import { relativeTime } from "@/lib/social/relativeTime";
 import ComicLinkCard from "@/components/social/ComicLinkCard";
+import LinkifiedText from "@/components/social/LinkifiedText";
 import SensitiveMedia from "@/components/social/SensitiveMedia";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import UserBadges from "@/components/UserBadges";
@@ -102,7 +103,12 @@ export default function PublicProfilePosts({ username }: { username: string }) {
                 <ComicLinkCard content={post.content} imageUrl={post.image_url} />
               ) : (
                 <>
-                  {post.content !== "[sticker]" && <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-white/90">{post.content}</p>}
+                  {post.content !== "[sticker]" && (
+                    <LinkifiedText
+                      text={post.content}
+                      className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-white/90"
+                    />
+                  )}
                   {post.image_url && (
                     <SensitiveMedia
                       postId={post.id}

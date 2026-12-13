@@ -19,6 +19,7 @@ import {
 import { socialFetch } from "@/lib/social/client";
 import { parseComicPost } from "@/lib/social/comicLink";
 import ComicLinkCard from "@/components/social/ComicLinkCard";
+import LinkifiedText from "@/components/social/LinkifiedText";
 import SensitiveMedia from "@/components/social/SensitiveMedia";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import UserBadges from "@/components/UserBadges";
@@ -245,7 +246,7 @@ export default function PostDetailClient({ id }: { id: string }) {
           </div>
 
           <div className="mt-5">
-            {editing ? <textarea value={content} onChange={(event) => setContent(event.target.value.slice(0, 500))} className="rk-input min-h-36 w-full rounded-xl p-4" /> : parseComicPost(post.content) ? null : post.content !== "[sticker]" && <p className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-white/90 sm:text-[17px]">{post.content}</p>}
+            {editing ? <textarea value={content} onChange={(event) => setContent(event.target.value.slice(0, 500))} className="rk-input min-h-36 w-full rounded-xl p-4" /> : parseComicPost(post.content) ? null : post.content !== "[sticker]" && <LinkifiedText text={post.content} className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-white/90 sm:text-[17px]" />}
             {parseComicPost(post.content) ? (
               <ComicLinkCard content={post.content} imageUrl={post.image_url} />
             ) : post.image_url && (
