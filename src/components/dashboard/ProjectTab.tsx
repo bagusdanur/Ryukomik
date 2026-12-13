@@ -1130,7 +1130,15 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
       }
 
       // 3. Set URL publik ke form
-      setMangaForm({ ...mangaForm, cover_url: publicUrl });
+      // Penting: object key cover selalu sama (`covers/<slug>/cover.<ext>`) dan
+      // storage mengirim `Cache-Control: immutable, max-age=31536000`. Tanpa
+      // versi di URL, browser/CDN terus menyajikan cover lama walau file sudah
+      // ditimpa — gejalanya "sudah ganti tapi tidak berubah". Tambahkan ?v=
+      // supaya URL-nya baru dan file baru benar-benar diambil.
+      const versionedUrl = publicUrl
+        ? `${publicUrl}${publicUrl.includes("?") ? "&" : "?"}v=${Date.now()}`
+        : publicUrl;
+      setMangaForm({ ...mangaForm, cover_url: versionedUrl });
     } catch (err: any) {
       alert(`Gagal upload cover: ${err.message || "Network error"}`);
     } finally {
