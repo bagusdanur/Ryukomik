@@ -33,6 +33,8 @@ type Winner = {
   prize_label: string | null;
   premium_days: number;
   status: "pending" | "granted" | "void";
+  // NULL = diberikan otomatis oleh cron, bukan oleh admin.
+  granted_by?: string | null;
   created_at: string;
 };
 
@@ -443,6 +445,7 @@ export default function MarathonTab({ getAdminToken }: Props) {
                       </p>
                       <p className="truncate text-[9px] text-white/30">
                         {w.period_type} {w.period_key} · {w.chapters} ch · +{w.premium_days}d
+                        {w.status === "granted" && !w.granted_by ? " · otomatis" : ""}
                       </p>
                     </div>
                     <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase ${STATUS_STYLE[w.status]}`}>
