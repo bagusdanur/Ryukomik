@@ -13,7 +13,6 @@ import LoginModal from "@/components/LoginModal";
 import AgeModal from "@/components/AgeModal";
 import Button from "@/components/Button";
 import UserAvatar from "@/components/UserAvatar";
-import ShardsBadge from "@/components/rewards/ShardsBadge";
 import {
   TITLE_RUSH_EVENT_TYPE,
 } from "@/utils/titleRushNotification";
@@ -351,8 +350,6 @@ useEffect(() => {
               </>
             )}
           </div>
-
-          <ShardsBadge />
 
           <NotificationDropdown
             user={user}

@@ -9,6 +9,7 @@ export type BadgeUser = {
   title_rush_rank?: number | null;
   xp_rank?: number | null;
   marathon?: { rank: number; period: "weekly" | "monthly" } | null;
+  profile_title?: string | null;
 };
 
 /**
@@ -25,6 +26,7 @@ export default function UserBadges({
   xpRank,
   totalReads,
   marathon,
+  profileTitle,
   max,
   className = "",
 }: {
@@ -36,6 +38,7 @@ export default function UserBadges({
   xpRank?: number | null;
   totalReads?: number | null;
   marathon?: { rank: number; period: "weekly" | "monthly" } | null;
+  profileTitle?: string | null;
   max?: number;
   className?: string;
 }) {
@@ -47,6 +50,7 @@ export default function UserBadges({
     xpRank: xpRank ?? user?.xp_rank,
     totalReads: totalReads ?? user?.total_reads,
     marathon: marathon ?? user?.marathon,
+    profileTitle: profileTitle ?? user?.profile_title,
   };
 
   return <BadgeList ctx={ctx} max={max} className={className} />;

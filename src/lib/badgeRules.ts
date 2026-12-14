@@ -15,6 +15,7 @@ export type BadgeContext = {
   xpRank?: number | null;
   titleRushRank?: number | null;
   marathon?: { rank: number; period: "weekly" | "monthly" } | null;
+  profileTitle?: string | null;
 };
 
 export type BadgeId =
@@ -24,6 +25,7 @@ export type BadgeId =
   | "vip"
   | "marathon"
   | "community"
+  | "profileTitle"
   | "xpRank"
   | "titleRush";
 
@@ -51,6 +53,11 @@ export const BADGE_RULES: BadgeRule[] = [
     id: "community",
     order: 40,
     visible: (c) => Number(c.totalReads || 0) >= COMMUNITY_THRESHOLDS.rajin,
+  },
+  {
+    id: "profileTitle",
+    order: 45,
+    visible: (c) => Boolean(c.profileTitle),
   },
   {
     id: "xpRank",

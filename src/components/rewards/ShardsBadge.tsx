@@ -32,7 +32,13 @@ export function notifyRewardsUpdated(nextBalance?: number, hasAction?: boolean) 
   }
 }
 
-export default function ShardsBadge({ className = "" }: { className?: string }) {
+export default function ShardsBadge({
+  className = "",
+  onClick,
+}: {
+  className?: string;
+  onClick?: () => void;
+}) {
   const { user } = useSupabaseUser();
   const userId = user?.id || null;
   const [balance, setBalance] = useState<number | null>(() =>
@@ -103,20 +109,26 @@ export default function ShardsBadge({ className = "" }: { className?: string }) 
 
   if (!userId) return null;
 
-  return (
-    <Link
-      href="/rewards"
-      title="Hadiah & Toko Shards"
-      className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 text-[12px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] ${className}`}
-    >
+  const baseCls = `relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[12px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] ${className}`;
+  const inner = (
+    <>
       <ShardIcon size={13} className="text-amber-400" />
       <span className="tabular-nums">{balance === null ? "…" : balance.toLocaleString("id-ID")}</span>
-      {hasAction && (
-        <span
-          className="h-1.5 w-1.5 rounded-full bg-rose-400"
-          aria-label="Ada hadiah bisa diklaim"
-        />
-      )}
+      {hasAction && <span className="h-1.5 w-1.5 rounded-full bg-rose-400" aria-label="Ada hadiah bisa diklaim" />}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} title="Shards & Toko Komunitas" className={baseCls}>
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <Link href="/files?tab=shards" title="Shards & Toko Komunitas" className={baseCls}>
+      {inner}
     </Link>
   );
 }

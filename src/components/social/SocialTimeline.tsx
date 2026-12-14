@@ -30,7 +30,7 @@ import LinkifiedText from "@/components/social/LinkifiedText";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { stickers } from "@/data/stickers";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
-import { resolveCommentBubble, resolveNameColor, resolveProfileTitle } from "@/lib/cosmetics";
+import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
@@ -513,7 +513,6 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
   const profileHref = `/u/${encodeURIComponent(author.username || post.author_id)}`;
   const customNameColor = resolveNameColor(author.name_color);
   const customBubble = resolveCommentBubble(author.comment_bubble);
-  const customTitle = resolveProfileTitle(author.profile_title);
   return (
     <article
       className="relative overflow-hidden border-b border-white/[0.08] bg-[var(--surface-0)] transition last:border-b-0 hover:bg-white/[0.02]"
@@ -543,14 +542,6 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
                 >
                   {author.username || "User"}
                 </Link>
-                {customTitle && (
-                  <span
-                    className="rounded border px-1.5 py-0.5 text-[9.5px] font-bold leading-none"
-                    style={{ color: customTitle.accent, borderColor: customTitle.accent }}
-                  >
-                    {customTitle.label}
-                  </span>
-                )}
                 <UserBadges user={author} />
               </div>
               <span className="text-[11px] text-white/35">

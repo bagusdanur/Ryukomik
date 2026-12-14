@@ -7,6 +7,7 @@ import CommunityBadges from "@/components/CommunityBadges";
 import XpLeaderboardBadge from "@/components/XpLeaderboardBadge";
 import TitleRushWinnerBadge from "@/components/TitleRushWinnerBadge";
 import MarathonWinnerBadge from "@/components/MarathonWinnerBadge";
+import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 
 /**
  * Render badge berdasarkan registry (badgeRules). Semua tempat memakai ini,
@@ -70,6 +71,8 @@ export default function BadgeList({
             ) : null;
           case "community":
             return <CommunityBadges key={id} totalReads={ctx.totalReads} className={className} />;
+          case "profileTitle":
+            return <ProfileTitleBadge key={id} titleId={ctx.profileTitle} className={className} />;
           case "xpRank":
             return <XpLeaderboardBadge key={id} rank={ctx.xpRank} className={className} />;
           case "titleRush":

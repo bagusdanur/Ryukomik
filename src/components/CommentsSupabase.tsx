@@ -6,7 +6,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
-import { resolveCommentBubble, resolveNameColor, resolveProfileTitle } from "@/lib/cosmetics";
+import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import LoginModal from "@/components/LoginModal";
@@ -501,7 +501,6 @@ const CommentItem = memo(({
   const cardBorderClass = type !== "normal" ? "border-white/15" : "";
   const customBubble = resolveCommentBubble(profile?.comment_bubble);
   const customNameColor = resolveNameColor(profile?.name_color);
-  const customTitle = resolveProfileTitle(profile?.profile_title);
 
   return (
     <div className={isReply ? "ml-10 md:ml-14 border-l-2 border-white/5 pl-4" : ""}>
@@ -547,14 +546,6 @@ const CommentItem = memo(({
                     style={customNameColor ? { color: customNameColor } : undefined}
                   >
                     {displayName}
-                  </span>
-                )}
-                {customTitle && (
-                  <span
-                    className="rounded border px-1.5 py-0.5 text-[9.5px] font-bold leading-none"
-                    style={{ color: customTitle.accent, borderColor: customTitle.accent }}
-                  >
-                    {customTitle.label}
                   </span>
                 )}
                 <CommentBadge

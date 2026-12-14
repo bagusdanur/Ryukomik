@@ -6,13 +6,14 @@ import dynamicImport from "next/dynamic";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiBookOpen, FiClock, FiFolder, FiBookmark, FiSearch, FiTrendingUp, FiUsers } from "react-icons/fi";
+import { FiBookOpen, FiClock, FiFolder, FiBookmark, FiGift, FiSearch, FiUsers } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 import CommunityNotifications from "@/components/social/CommunityNotifications";
+import ShardsBadge from "@/components/rewards/ShardsBadge";
 import { socialFetch } from "@/lib/social/client";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 
-type FilesTab = "timeline" | "scanlator" | "favorite" | "history" | "collections" | "stats";
+type FilesTab = "timeline" | "shards" | "scanlator" | "favorite" | "history" | "collections" | "stats";
 type MiniProfile = { id: string; username: string; avatar_url?: string | null;
   avatar_border?: string | null; level?: number };
 
@@ -37,10 +38,11 @@ const CollectionTab = dynamicImport(() => import("./CollectionTab"), {
 const SocialTimeline = dynamicImport(() => import("@/components/social/SocialTimeline"), { loading: TabLoading, ssr: false });
 const StatsPanel = dynamicImport(() => import("@/components/stats/StatsPanel"), { loading: TabLoading, ssr: false });
 const ScanlatorGroupsPanel = dynamicImport(() => import("@/components/scanlator/ScanlatorGroupsPanel"), { loading: TabLoading, ssr: false });
+const ShardsPanel = dynamicImport(() => import("@/components/rewards/ShardsPanel"), { loading: TabLoading, ssr: false });
 
 function normalizeTab(value: string | null): FilesTab {
   if (value === "download") return "collections";
-  if (value === "timeline" || value === "scanlator" || value === "favorite" || value === "history" || value === "collections" || value === "stats") {
+  if (value === "timeline" || value === "shards" || value === "scanlator" || value === "favorite" || value === "history" || value === "collections" || value === "stats") {
     return value;
   }
   return "timeline";
@@ -85,7 +87,8 @@ export default function FilesClient() {
             <h1 className="text-2xl font-black sm:text-3xl">Komunitas</h1>
             <p className="mt-1 text-xs text-white/40 sm:text-sm">Timeline, notifikasi, dan semua bacaan tersimpan.</p>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            <ShardsBadge onClick={() => changeTab("shards")} />
             <Link href="/border" aria-label="Koleksi border avatar" title="Koleksi border" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-amber-200/70 transition hover:bg-white/5 hover:text-amber-200"><FaCrown /></Link>
             <Link href="/connections" aria-label="Koneksi sosial" title="Koneksi sosial" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/55 transition hover:bg-white/5 hover:text-white"><FiUsers /></Link>
             <CommunityNotifications />
@@ -95,9 +98,10 @@ export default function FilesClient() {
           </div>
         </div>
         {/* TAB HEADER */}
-        <div className="rk-card-soft mb-5 grid grid-cols-5 gap-1 overflow-hidden rounded-2xl p-1.5 text-[10px] font-semibold shadow-[0_10px_35px_rgba(0,0,0,.12)] sm:text-xs">
+        <div className="rk-card-soft mb-5 flex gap-1 overflow-x-auto rounded-2xl p-1.5 text-[10px] font-semibold no-scrollbar sm:grid sm:grid-cols-6 sm:text-xs">
           {[
             { id: "timeline", label: "Timeline", icon: FiBookOpen },
+            { id: "shards", label: "Shards", icon: FiGift },
             { id: "scanlator", label: "Scanlator", icon: FiUsers },
             { id: "favorite", label: "Bookmark", icon: FiBookmark },
             { id: "history", label: "Riwayat", icon: FiClock },
@@ -108,7 +112,7 @@ export default function FilesClient() {
             <button
               key={t.id}
               onClick={() => changeTab(t.id as FilesTab)}
-              className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 transition sm:flex-row sm:gap-2 sm:px-3 ${
+              className={`flex min-h-12 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition sm:min-w-0 sm:flex-row sm:gap-2 sm:px-3 ${
                 tab === t.id
                   ? "bg-violet-500/15 text-cyan-100"
                   : "text-white/50 hover:bg-white/[0.06] hover:text-white/80"
@@ -135,6 +139,7 @@ export default function FilesClient() {
 
         {/* CONTENT */}
         {tab === "timeline" && <SocialTimeline />}
+        {tab === "shards" && <ShardsPanel />}
         {tab === "scanlator" && <ScanlatorGroupsPanel />}
         {tab === "favorite" && <FavoriteTab search={search} />}
         {tab === "history" && <HistoryTab search={search} />}
