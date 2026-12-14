@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { assertSameOrigin, requireUserId } from "@/lib/social/auth";
 import { socialQuery } from "@/lib/social/db";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
@@ -7,6 +8,7 @@ import { getCachedRole } from "@/lib/serverRoleCache";
 import { getMarathonStanding } from "@/lib/social/marathonChampion";
 import { authErrorResponse } from "@/lib/social/authResponse";
 import { userOwnsCosmetic } from "@/lib/rewards/ledger";
+import { clearAllCommentsCache } from "@/lib/commentsCacheControl";
 
 function mediaUrl(value: unknown) {
   if (value === null || value === "") return null;
@@ -157,6 +159,24 @@ export async function PATCH(request: Request) {
       `update social_profiles set ${assignments.join(", ")}, updated_at = now() where user_id = $1`,
       [userId, ...Object.values(updates)],
     );
+
+    // Sinkronkan status equipped di user_cosmetics untuk border agar Inventaris & Toko selalu konsisten.
+    if ("avatar_border" in updates) {
+      await socialQuery(
+        "update user_cosmetics set equipped = false where user_id = $1 and kind = 'border' and equipped = true",
+        [userId],
+      );
+      if (nextBorder) {
+        await socialQuery(
+          "update user_cosmetics set equipped = true where user_id = $1 and kind = 'border' and item_slug = $2",
+          [userId, `border:${nextBorder}`],
+        );
+      }
+      clearAllCommentsCache();
+      revalidateTag("comments", { expire: 0 });
+      revalidateTag("social-posts", { expire: 0 });
+    }
+
     return socialJson({ success: true, ...updates });
   } catch (error) {
     const authResponse = authErrorResponse(error);

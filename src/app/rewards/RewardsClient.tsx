@@ -27,7 +27,7 @@ export default function RewardsClient() {
             href="/border"
             className="rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2 text-[12px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)]"
           >
-            Galeri Border
+            Inventaris
           </Link>
         </div>
 

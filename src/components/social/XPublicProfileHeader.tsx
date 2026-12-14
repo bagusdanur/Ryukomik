@@ -337,7 +337,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
             href="/border"
             className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-white/60 transition hover:text-white"
           >
-            Koleksi border
+            Inventaris
           </Link>
           <button
             type="button"

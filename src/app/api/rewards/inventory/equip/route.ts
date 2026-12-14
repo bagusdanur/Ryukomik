@@ -1,7 +1,9 @@
+import { revalidateTag } from "next/cache";
 import { assertSameOrigin, requireUserId } from "@/lib/social/auth";
 import { authErrorResponse } from "@/lib/social/authResponse";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import { setCosmeticEquipped } from "@/lib/rewards/ledger";
+import { clearAllCommentsCache } from "@/lib/commentsCacheControl";
 
 export const runtime = "nodejs";
 
@@ -18,6 +20,11 @@ export async function POST(request: Request) {
     if (!slug) return socialJson({ ok: false, message: "Item tidak valid." }, { status: 400 });
 
     const result = await setCosmeticEquipped(userId, slug, equip);
+    if (result.ok) {
+      clearAllCommentsCache();
+      revalidateTag("comments", { expire: 0 });
+      revalidateTag("social-posts", { expire: 0 });
+    }
     return socialJson(result, {
       status: result.ok ? 200 : 403,
       headers: { "Cache-Control": "private, no-store" },

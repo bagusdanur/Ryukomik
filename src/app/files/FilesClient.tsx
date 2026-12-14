@@ -6,8 +6,7 @@ import dynamicImport from "next/dynamic";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiBookOpen, FiClock, FiFolder, FiBookmark, FiGift, FiSearch, FiUsers } from "react-icons/fi";
-import { FaCrown } from "react-icons/fa";
+import { FiBookOpen, FiClock, FiFolder, FiBookmark, FiGift, FiPackage, FiSearch, FiUsers } from "react-icons/fi";
 import CommunityNotifications from "@/components/social/CommunityNotifications";
 import ShardsBadge from "@/components/rewards/ShardsBadge";
 import { socialFetch } from "@/lib/social/client";
@@ -72,6 +71,7 @@ export default function FilesClient() {
   }, [searchParams]);
 
   function changeTab(id: FilesTab) {
+    if (id === tab) return;
     setTab(id);
     window.history.replaceState(null, "", `/files?tab=${id}`);
   }
@@ -95,11 +95,11 @@ export default function FilesClient() {
                 <ShardsBadge onClick={() => changeTab("shards")} />
                 <Link
                   href="/border"
-                  aria-label="Koleksi border avatar"
-                  title="Koleksi border"
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-amber-200/70 transition hover:bg-white/5 hover:text-amber-200"
+                  aria-label="Inventaris kosmetik"
+                  title="Inventaris"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line-soft)] text-amber-400/85 transition hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)] hover:text-amber-400"
                 >
-                  <FaCrown />
+                  <FiPackage size={16} />
                 </Link>
                 <Link
                   href="/connections"
@@ -127,9 +127,9 @@ export default function FilesClient() {
             <ShardsBadge onClick={() => changeTab("shards")} className="h-9 px-2.5 text-[11.5px]" />
             <Link
               href="/border"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[11.5px] font-bold text-amber-200/85"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[11.5px] font-bold text-amber-400"
             >
-              <FaCrown size={12} /> Border
+              <FiPackage size={12} /> Inventaris
             </Link>
             <Link
               href="/connections"

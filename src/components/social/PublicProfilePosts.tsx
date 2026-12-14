@@ -13,11 +13,15 @@ import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
+import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 
 type Author = {
   username?: string;
   avatar_url?: string | null;
   avatar_border?: string | null;
+  name_color?: string | null;
+  comment_bubble?: string | null;
+  profile_title?: string | null;
   level?: number;
   role?: string | null;
   is_premium?: boolean | null;
@@ -81,6 +85,8 @@ export default function PublicProfilePosts({ username }: { username: string }) {
       {items.map((post) => {
         const author = postAuthor(post);
         const displayName = author.username || username;
+        const customNameColor = resolveNameColor(author.name_color);
+        const customBubble = resolveCommentBubble(author.comment_bubble);
         return (
           <article key={post.id} className="relative overflow-hidden border-b border-white/[0.08]">
             <ExclusiveCommentWallpaper type={visualType(author)} />
@@ -91,7 +97,13 @@ export default function PublicProfilePosts({ username }: { username: string }) {
                 </Link>
                 <div className="min-w-0">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <Link href={`/u/${encodeURIComponent(displayName)}`} className="max-w-[10rem] truncate text-sm font-black hover:underline sm:max-w-[14rem]">{displayName}</Link>
+                    <Link
+                      href={`/u/${encodeURIComponent(displayName)}`}
+                      className="max-w-[10rem] truncate text-sm font-black hover:underline sm:max-w-[14rem]"
+                      style={customNameColor ? { color: customNameColor } : undefined}
+                    >
+                      {displayName}
+                    </Link>
                     <UserBadges user={author} />
                   </div>
                   <time className="text-[10px] text-white/40">
@@ -104,10 +116,24 @@ export default function PublicProfilePosts({ username }: { username: string }) {
               ) : (
                 <>
                   {post.content !== "[sticker]" && (
-                    <LinkifiedText
-                      text={post.content}
-                      className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-white/90"
-                    />
+                    <div
+                      className={customBubble ? "mt-3 rounded-xl border px-3 py-2" : ""}
+                      style={
+                        customBubble
+                          ? {
+                              backgroundColor: customBubble.bg,
+                              borderColor: customBubble.border,
+                              borderLeftWidth: 3,
+                              borderLeftColor: customBubble.accentLeft,
+                            }
+                          : undefined
+                      }
+                    >
+                      <LinkifiedText
+                        text={post.content}
+                        className={`${customBubble ? "" : "mt-3"} whitespace-pre-wrap text-[15px] leading-relaxed text-white/90`}
+                      />
+                    </div>
                   )}
                   {post.image_url && (
                     <SensitiveMedia

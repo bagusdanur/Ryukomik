@@ -1,36 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiShoppingBag } from "react-icons/fi";
 import BorderGallery from "@/components/border/BorderGallery";
 
 export const metadata: Metadata = {
-  title: "Koleksi Border Avatar - Ryukomik",
+  title: "Inventaris Kosmetik - Ryukomik",
   description:
-    "Semua border avatar Ryukomik: ring warna, frame klasik, frame premium, dan frame juara marathon. Pilih dan pakai langsung dari profilmu.",
+    "Semua kosmetik yang kamu miliki di Ryukomik: frame avatar, warna nama, gelembung komentar, banner profil, gelar, serta frame VIP dan Marathon.",
   alternates: { canonical: "https://ryukomik.com/border" },
   openGraph: {
-    title: "Koleksi Border Avatar - Ryukomik",
-    description: "Pilih border avatar yang tampil di komentar, leaderboard, dan profil publik.",
+    title: "Inventaris Kosmetik - Ryukomik",
+    description: "Pasang atau lepas semua kosmetik profilmu langsung dari Inventaris Ryukomik.",
     type: "website",
   },
 };
 
 export default function BorderGalleryPage() {
   return (
-    <main className="rk-page min-h-dvh pb-24 text-white">
-      <div className="mx-auto max-w-2xl px-4 pt-20">
-        <div className="mb-4 flex items-center gap-3">
-          <Link
-            href="/social-settings"
-            aria-label="Kembali ke pengaturan profil"
-            className="grid h-9 w-9 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.07] hover:text-white"
-          >
-            <FiArrowLeft />
-          </Link>
-          <div>
-            <h1 className="text-lg font-black tracking-tight">Koleksi Border</h1>
-            <p className="text-[11px] text-white/40">Pilih border, langsung tersimpan di profilmu.</p>
+    <main className="min-h-dvh bg-[var(--background)] pb-24 text-[var(--foreground)]">
+      <div className="mx-auto max-w-3xl px-4 pt-20">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/files?tab=shards"
+              aria-label="Kembali ke Komunitas"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+            >
+              <FiArrowLeft size={16} />
+            </Link>
+            <div>
+              <h1 className="text-[19px] font-black tracking-tight text-[var(--foreground)]">Inventaris</h1>
+              <p className="text-[11.5px] text-[var(--muted-soft)]">
+                Semua kosmetik milikmu — pasang langsung tanpa pindah halaman.
+              </p>
+            </div>
           </div>
+
+          <Link
+            href="/files?tab=shards&view=toko"
+            className="rk-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3.5 text-[12px] font-bold"
+          >
+            <FiShoppingBag size={13} />
+            <span>Toko Shards</span>
+          </Link>
         </div>
 
         <BorderGallery />

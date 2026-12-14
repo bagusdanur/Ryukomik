@@ -1,26 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import UserAvatar from "@/components/UserAvatar";
-import ShardIcon from "@/components/rewards/ShardIcon";
-import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
+import { FiCheck, FiImage, FiLock, FiShoppingBag } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
+import UserAvatar from "@/components/UserAvatar";
+import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
+import ShardIcon from "@/components/rewards/ShardIcon";
+import { AVATAR_BORDERS, type AvatarBorder } from "@/lib/avatarBorders";
 import {
-  AVATAR_BORDERS,
-  borderGroup,
-  isAdminOnlyBorder,
-  type AvatarBorderGroup,
-} from "@/lib/avatarBorders";
-import { RARITY_META, type CosmeticRarity } from "@/lib/cosmetics";
+  BANNER_PRESETS,
+  COMMENT_BUBBLES,
+  KIND_LABELS,
+  NAME_COLORS,
+  RARITY_META,
+  bannerPresetSvgDataUri,
+  type BannerPresetId,
+  type CommentBubbleId,
+  type CosmeticKind,
+  type CosmeticRarity,
+  type NameColorId,
+  type ProfileTitleId,
+} from "@/lib/cosmetics";
 import { getSession } from "@/lib/auth/getSession";
 
-type GalleryTab = AvatarBorderGroup | "shards";
+export type InventoryCategory = "all" | CosmeticKind;
 
-type ShopBorderItem = {
+type ShopCosmeticItem = {
   slug: string;
-  kind: string;
+  kind: CosmeticKind;
   label: string;
+  description: string | null;
   price: number;
   rarity: CosmeticRarity;
   payload: Record<string, unknown>;
@@ -30,336 +40,698 @@ type ShopBorderItem = {
   equipped: boolean;
 };
 
-const TABS: Array<{ key: GalleryTab; label: string; hint: string }> = [
-  { key: "dasar", label: "Warna", hint: "Ring warna sederhana, gratis untuk semua member." },
-  { key: "klasik", label: "Klasik", hint: "Frame orisinal Ryukomik." },
-  { key: "shards", label: "Toko Shards", hint: "Frame eksklusif yang bisa ditukar pakai Shards dari aktivitas Komunitas." },
-  { key: "shop", label: "Premium", hint: "Frame khusus member premium — aktif otomatis selama langganan." },
-  { key: "event", label: "Event", hint: "Hadiah event, contohnya Juara 1 Marathon mingguan." },
+export type EquippedCosmeticsSnapshot = {
+  avatar_border?: string | null;
+  name_color?: string | null;
+  comment_bubble?: string | null;
+  banner_preset?: string | null;
+  profile_title?: string | null;
+};
+
+const CATEGORIES: Array<{ key: InventoryCategory; label: string }> = [
+  { key: "all", label: "Semua" },
+  { key: "border", label: "Frame" },
+  { key: "name_color", label: "Warna Nama" },
+  { key: "comment_bubble", label: "Gelembung" },
+  { key: "banner", label: "Banner" },
+  { key: "title", label: "Gelar" },
 ];
 
-export default function BorderGallery() {
-  const [tab, setTab] = useState<GalleryTab>("dasar");
+function isValidCategory(value: string | null): value is InventoryCategory {
+  return value === "all" || value === "border" || value === "name_color" || value === "comment_bubble" || value === "banner" || value === "title";
+}
+
+export default function BorderGallery({
+  embedded = false,
+  onEquippedChange,
+}: {
+  /** Jika true, dipakai di dalam /social-settings (tanpa footer & tanpa ubah URL). */
+  embedded?: boolean;
+  /** Callback live ketika user memasang/melepas kosmetik agar pratinjau profil ikut update instan. */
+  onEquippedChange?: (patch: EquippedCosmeticsSnapshot) => void;
+}) {
+  const [cat, setCat] = useState<InventoryCategory>("all");
+  const [loading, setLoading] = useState(true);
+  const [needLogin, setNeedLogin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
-  const [userLevel, setUserLevel] = useState(1);
   const [marathonRank, setMarathonRank] = useState(0);
-  const [current, setCurrent] = useState<string | null>(null);
-  const [saving, setSaving] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
-  const [shardBalance, setShardBalance] = useState<number>(0);
-  const [shopBorders, setShopBorders] = useState<ShopBorderItem[]>([]);
+  const [shardBalance, setShardBalance] = useState(0);
+  const [username, setUsername] = useState("Member");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [activeBorder, setActiveBorder] = useState<string | null>(null);
+  const [shopItems, setShopItems] = useState<ShopCosmeticItem[]>([]);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
 
-  const loadData = useCallback(async () => {
+  // Baca kategori terakhir dari URL bila standalone (/border?cat=...)
+  useEffect(() => {
+    if (embedded || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get("cat");
+    if (isValidCategory(initial)) setCat(initial);
+  }, [embedded]);
+
+  const selectCategory = (next: InventoryCategory) => {
+    setCat(next);
+    if (!embedded && typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (next === "all") url.searchParams.delete("cat");
+      else url.searchParams.set("cat", next);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    }
+  };
+
+  const showToast = useCallback((text: string, isError = false) => {
+    setToast({ text, isError });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const { data: sessionData } = await getSession();
       const token = sessionData.session?.access_token;
-      const headers: HeadersInit = token ? { authorization: `Bearer ${token}` } : {};
+      if (!token) {
+        setNeedLogin(true);
+        setLoading(false);
+        return;
+      }
 
-      const shopRes = await fetch("/api/rewards/shop", { cache: "no-store", headers });
+      const headers: HeadersInit = { Authorization: `Bearer ${token}` };
+      const [shopRes, profileRes] = await Promise.all([
+        fetch("/api/rewards/shop", { cache: "no-store", headers }),
+        fetch("/api/social/me/profile", { cache: "no-store", headers }),
+      ]);
+
       if (shopRes.ok) {
         const sj = (await shopRes.json()) as {
           balance?: number;
-          level?: number;
-          items?: ShopBorderItem[];
+          isAdmin?: boolean;
+          isVip?: boolean;
+          items?: ShopCosmeticItem[];
         };
         setShardBalance(Number(sj.balance ?? 0));
-        if (sj.level) setUserLevel(Number(sj.level));
-        setShopBorders((sj.items || []).filter((i) => i.kind === "border"));
+        setShopItems(sj.items || []);
+        if (typeof sj.isAdmin === "boolean") setIsAdmin(sj.isAdmin);
+        if (typeof sj.isVip === "boolean") setIsPremium(sj.isVip);
       }
 
-      if (!token) return;
-      const res = await fetch("/api/social/me/profile", {
-        cache: "no-store",
-        headers,
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        is_admin?: boolean;
-        marathon_rank?: number;
-        profile?: { is_premium?: boolean; avatar_border?: string | null; level?: number } | null;
-      };
-      setIsAdmin(Boolean(data.is_admin));
-      setIsPremium(Boolean(data.profile?.is_premium));
-      if (data.profile?.level) setUserLevel(Number(data.profile.level));
-      setMarathonRank(Number(data.marathon_rank) || 0);
-      setCurrent(data.profile?.avatar_border ?? null);
+      if (profileRes.status === 401) {
+        setNeedLogin(true);
+        return;
+      }
+
+      if (profileRes.ok) {
+        const data = (await profileRes.json()) as {
+          is_admin?: boolean;
+          marathon_rank?: number;
+          profile?: {
+            username?: string;
+            avatar_url?: string | null;
+            is_premium?: boolean;
+            avatar_border?: string | null;
+          } | null;
+        };
+        setNeedLogin(false);
+        setIsAdmin(Boolean(data.is_admin));
+        setIsPremium(Boolean(data.profile?.is_premium));
+        setMarathonRank(Number(data.marathon_rank) || 0);
+        setUsername(data.profile?.username || "Member");
+        setAvatarUrl(data.profile?.avatar_url ?? null);
+        setActiveBorder(data.profile?.avatar_border ?? null);
+      }
     } catch {
       /* non-fatal */
+    } finally {
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadData();
+    void loadData(false);
   }, [loadData]);
 
-  const visible = Object.values(AVATAR_BORDERS).filter(
-    (border) => !border.hidden && (isAdmin || !isAdminOnlyBorder(border.id)),
+  // Daftar item Shards yang dimiliki user (atau semua milik admin jika sudah dimiliki di user_cosmetics)
+  const ownedShopItems = useMemo(
+    () => shopItems.filter((item) => item.owned),
+    [shopItems],
   );
-  const items = tab === "shards" ? [] : visible.filter((border) => borderGroup(border) === tab);
 
-  async function apply(id: string | null) {
-    setSaving(id ?? "default");
-    setMessage("");
+  // Frame spesial non-shop: Premium (VIP) & Juara Marathon
+  const specialBorders = useMemo<AvatarBorder[]>(() => {
+    return Object.values(AVATAR_BORDERS).filter(
+      (b) => !b.hidden && (b.premiumOnly || b.rankOnly),
+    );
+  }, []);
+
+  const accessibleSpecialBorders = useMemo(() => {
+    return specialBorders.filter((b) => {
+      if (b.premiumOnly) return isPremium || isAdmin;
+      if (b.rankOnly) return marathonRank === b.rankOnly || isAdmin;
+      return false;
+    });
+  }, [specialBorders, isPremium, isAdmin, marathonRank]);
+
+  const lockedPremiumBorders = useMemo(() => {
+    if (isPremium || isAdmin) return [];
+    return specialBorders.filter((b) => b.premiumOnly);
+  }, [specialBorders, isPremium, isAdmin]);
+
+  const countForCategory = useCallback(
+    (key: InventoryCategory) => {
+      if (key === "all") return ownedShopItems.length + accessibleSpecialBorders.length;
+      if (key === "border") {
+        return ownedShopItems.filter((i) => i.kind === "border").length + accessibleSpecialBorders.length;
+      }
+      return ownedShopItems.filter((i) => i.kind === key).length;
+    },
+    [ownedShopItems, accessibleSpecialBorders],
+  );
+
+  const visibleOwnedItems = useMemo(() => {
+    if (cat === "all") return ownedShopItems;
+    return ownedShopItems.filter((i) => i.kind === cat);
+  }, [ownedShopItems, cat]);
+
+  const showBorderExtras = cat === "all" || cat === "border";
+
+  // Pasang/lepas border spesial (default, VIP, Marathon) via /api/social/me/profile tanpa reset scroll
+  async function applySpecialBorder(borderId: string | null, label: string) {
+    const key = `special:${borderId ?? "default"}`;
+    setBusyKey(key);
     try {
       const { data } = await getSession();
       const token = data.session?.access_token;
       if (!token) {
-        setMessage("Login dulu untuk memakai border.");
+        setNeedLogin(true);
         return;
       }
+
+      // Optimistic update agar tidak ada flicker
+      setActiveBorder(borderId);
+      setShopItems((prev) =>
+        prev.map((i) => (i.kind === "border" ? { ...i, equipped: false } : i)),
+      );
+      onEquippedChange?.({ avatar_border: borderId });
+
       const res = await fetch("/api/social/me/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ avatar_border: id }),
+        body: JSON.stringify({ avatar_border: borderId }),
       });
-      const json = await res.json().catch(() => ({}));
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
-      setCurrent(id);
-      setMessage("Border tersimpan.");
+
+      showToast(borderId ? `Frame ${label} dipasang.` : "Frame avatar dilepas (Default).");
+      void loadData(true);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Gagal menyimpan border.");
+      showToast(error instanceof Error ? error.message : "Gagal menyimpan frame.", true);
+      void loadData(true);
     } finally {
-      setSaving(null);
+      setBusyKey(null);
     }
   }
 
-  async function buyShopBorder(item: ShopBorderItem) {
-    if (!window.confirm(`Beli frame "${item.label}" seharga ${item.price.toLocaleString("id-ID")} Shards?`)) return;
-    setSaving(item.slug);
-    setMessage("");
+  // Pasang/lepas kosmetik milik user via /api/rewards/inventory/equip tanpa reset scroll
+  async function toggleCosmetic(item: ShopCosmeticItem, equip: boolean) {
+    setBusyKey(item.slug);
     try {
       const { data } = await getSession();
       const token = data.session?.access_token;
       if (!token) {
-        setMessage("Login dulu untuk membeli frame.");
+        setNeedLogin(true);
         return;
       }
-      const res = await fetch("/api/rewards/shop/buy", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ slug: item.slug }),
-      });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; balance?: number; message?: string; error?: string };
-      if (!res.ok || !json.ok) throw new Error(json.message || json.error || `HTTP ${res.status}`);
-      if (typeof json.balance === "number") notifyRewardsUpdated(json.balance);
-      setMessage(`${item.label} berhasil dibeli! Sekarang bisa langsung dipakai.`);
-      await loadData();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Gagal membeli frame.");
-    } finally {
-      setSaving(null);
-    }
-  }
 
-  async function equipShopBorder(item: ShopBorderItem) {
-    setSaving(item.slug);
-    setMessage("");
-    try {
-      const { data } = await getSession();
-      const token = data.session?.access_token;
-      if (!token) {
-        setMessage("Login dulu untuk memakai frame.");
-        return;
+      // Optimistic state update
+      setShopItems((prev) =>
+        prev.map((it) => {
+          if (it.kind !== item.kind) return it;
+          if (it.slug === item.slug) return { ...it, equipped: equip };
+          return { ...it, equipped: false };
+        }),
+      );
+
+      const p = item.payload || {};
+      const patch: EquippedCosmeticsSnapshot = {};
+      if (item.kind === "border") {
+        const nextId = equip ? String(p.borderId || item.slug.replace(/^border:/, "")) : null;
+        setActiveBorder(nextId);
+        patch.avatar_border = nextId;
+      } else if (item.kind === "name_color") {
+        patch.name_color = equip ? String(p.colorId || item.slug.replace(/^name:/, "")) : null;
+      } else if (item.kind === "comment_bubble") {
+        patch.comment_bubble = equip ? String(p.bubbleId || item.slug.replace(/^bubble:/, "")) : null;
+      } else if (item.kind === "banner" && item.slug !== "banner:custom-upload") {
+        patch.banner_preset = equip ? String(p.bannerId || item.slug.replace(/^banner:/, "")) : null;
+      } else if (item.kind === "title") {
+        patch.profile_title = equip ? String(p.titleId || item.slug.replace(/^title:/, "")) : null;
       }
+      onEquippedChange?.(patch);
+
       const res = await fetch("/api/rewards/inventory/equip", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ slug: item.slug, equip: true }),
+        body: JSON.stringify({ slug: item.slug, equip }),
       });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
       if (!res.ok || !json.ok) throw new Error(json.message || json.error || `HTTP ${res.status}`);
-      const borderId = String(item.payload?.borderId || item.slug.replace(/^border:/, ""));
-      setCurrent(borderId);
-      setMessage(`Frame ${item.label} dipakai.`);
-      await loadData();
+
+      showToast(equip ? `${item.label} dipasang.` : `${item.label} dilepas.`);
+      void loadData(true);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Gagal memasang frame.");
+      showToast(error instanceof Error ? error.message : "Gagal mengubah kosmetik.", true);
+      void loadData(true);
     } finally {
-      setSaving(null);
+      setBusyKey(null);
     }
   }
 
-  return (
-    <div className="pb-24">
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        {TABS.map((t) => {
-          const count =
-            t.key === "shards"
-              ? shopBorders.length
-              : visible.filter((border) => borderGroup(border) === t.key).length;
-          if (count === 0) return null;
-          const active = tab === t.key;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setTab(t.key)}
-              className={`rounded-lg border px-3 py-1.5 text-[11px] font-bold transition ${
-                active
-                  ? "border-cyan-300/60 bg-cyan-300/10 text-cyan-100"
-                  : "border-white/[0.08] bg-white/[0.02] text-white/45 hover:text-white/70"
-              }`}
-            >
-              {t.label} <span className="ml-1 text-white/30">{count}</span>
-            </button>
-          );
-        })}
-
-        {tab === "shards" && (
-          <Link
-            href="/files?tab=shards"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[var(--surface-1)] px-2.5 py-1.5 text-[11px] font-bold text-amber-400"
-          >
-            <ShardIcon size={12} />
-            <span className="tabular-nums">{shardBalance.toLocaleString("id-ID")} Shards</span>
-          </Link>
-        )}
-      </div>
-
-      <p className="mb-4 text-[11px] text-white/40">{TABS.find((t) => t.key === tab)?.hint}</p>
-
-      {tab === "shards" ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {shopBorders.map((item) => {
-            const borderId = String(item.payload?.borderId || item.slug.replace(/^border:/, ""));
-            const active = current === borderId;
-            const rarity = RARITY_META[item.rarity] || RARITY_META.uncommon;
-            const levelLocked = !isAdmin && item.min_level > 0 && userLevel < item.min_level;
-            const canBuy = !item.owned && !levelLocked && shardBalance >= item.price;
-
-            return (
-              <div
-                key={item.slug}
-                className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
-                  active ? "border-cyan-300/50 bg-cyan-300/[.06]" : "border-white/[0.08] bg-white/[0.02]"
-                }`}
-              >
-                <UserAvatar name="R" size={64} shape="circle" border={borderId} />
-                <div className="text-center">
-                  <p className="text-[11.5px] font-bold text-white/90">{item.label}</p>
-                  <p className={`text-[9.5px] font-black uppercase ${rarity.textClass}`}>
-                    {rarity.label}
-                    {item.min_level > 0 ? ` · LV ${item.min_level}` : ""}
-                  </p>
-                </div>
-
-                {item.owned || isAdmin ? (
-                  <button
-                    type="button"
-                    onClick={() => (item.owned ? void equipShopBorder(item) : void apply(borderId))}
-                    disabled={active || saving === item.slug || saving === borderId}
-                    className={`w-full rounded-lg px-2 py-1.5 text-[10px] font-black uppercase transition ${
-                      active
-                        ? "cursor-default bg-white/[0.06] text-white/40"
-                        : "bg-cyan-300/15 text-cyan-100 hover:bg-cyan-300/25 disabled:opacity-50"
-                    }`}
-                  >
-                    {active ? "Dipakai" : saving === item.slug ? "Menyimpan..." : "Pakai"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void buyShopBorder(item)}
-                    disabled={!canBuy || saving === item.slug}
-                    className={`inline-flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-black uppercase transition ${
-                      canBuy
-                        ? "bg-[var(--accent)] text-white hover:opacity-90"
-                        : "bg-white/[0.05] text-white/35"
-                    }`}
-                  >
-                    {saving === item.slug ? (
-                      "Membeli..."
-                    ) : levelLocked ? (
-                      `Butuh Lv ${item.min_level}`
-                    ) : (
-                      <>
-                        <span>{item.price.toLocaleString("id-ID")}</span>
-                        <ShardIcon size={10} className={canBuy ? "text-white" : "text-amber-400"} />
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-            );
-          })}
+  const renderCosmeticPreview = (item: ShopCosmeticItem) => {
+    const p = item.payload || {};
+    if (item.kind === "border") {
+      const borderId = String(p.borderId || item.slug.replace(/^border:/, ""));
+      return (
+        <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+          <UserAvatar src={avatarUrl} name={username} size={46} border={borderId} />
         </div>
-      ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/40">
-          Belum ada border di kelas ini.
-        </p>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {items.map((border) => {
-            const active = (current || "default") === border.id;
-            return (
-              <div
-                key={border.id}
-                className={`flex flex-col items-center gap-2 rounded-2xl border p-4 transition ${
-                  active ? "border-cyan-300/50 bg-cyan-300/[.06]" : "border-white/[0.08] bg-white/[0.02]"
-                }`}
-              >
-                <UserAvatar
-                  name="R"
-                  size={64}
-                  shape="circle"
-                  border={border.id === "default" ? null : border.id}
-                />
-                <p className="flex items-center gap-1 text-[11px] font-bold text-white/80">
-                  {border.label}
-                  {border.premiumOnly ? (
-                    <FaCrown size={10} className="text-amber-300" aria-label="Khusus premium" />
-                  ) : null}
-                  {border.rankOnly ? (
-                    <span className="rounded bg-yellow-400/20 px-1 py-0.5 text-[8px] font-black text-yellow-300">
-                      JUARA {border.rankOnly}
-                    </span>
-                  ) : null}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => apply(border.id === "default" ? null : border.id)}
-                  disabled={
-                    active ||
-                    saving === border.id ||
-                    Boolean(border.premiumOnly && !isPremium && !isAdmin) ||
-                    Boolean(border.rankOnly && marathonRank !== border.rankOnly && !isAdmin)
+      );
+    }
+    if (item.kind === "name_color") {
+      const colorId = String(p.colorId || item.slug.replace(/^name:/, "")) as NameColorId;
+      return (
+        <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2">
+          <span className="truncate text-[14px] font-black" style={{ color: NAME_COLORS[colorId]?.color }}>
+            {username}
+          </span>
+        </div>
+      );
+    }
+    if (item.kind === "comment_bubble") {
+      const bubbleId = String(p.bubbleId || item.slug.replace(/^bubble:/, "")) as CommentBubbleId;
+      const bubble = COMMENT_BUBBLES[bubbleId];
+      return (
+        <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2.5">
+          <div
+            className="w-full truncate rounded-lg border px-2.5 py-1.5 text-center text-[11px] font-semibold text-[var(--foreground)]"
+            style={
+              bubble
+                ? {
+                    backgroundColor: bubble.bg,
+                    borderColor: bubble.border,
+                    borderLeftWidth: 3,
+                    borderLeftColor: bubble.accentLeft,
                   }
-                  className={`w-full rounded-lg px-2 py-1.5 text-[10px] font-black uppercase transition ${
-                    active
-                      ? "cursor-default bg-white/[0.06] text-white/40"
-                      : "bg-cyan-300/15 text-cyan-100 hover:bg-cyan-300/25 disabled:opacity-50"
-                  }`}
-                >
-                  {active
-                    ? "Dipakai"
-                    : saving === border.id
-                      ? "Menyimpan..."
-                      : border.premiumOnly && !isPremium && !isAdmin
-                        ? "Khusus Premium"
-                        : border.rankOnly && marathonRank !== border.rankOnly && !isAdmin
-                          ? `Khusus Juara ${border.rankOnly}`
-                          : "Pakai"}
-                </button>
-              </div>
-            );
-          })}
+                : undefined
+            }
+          >
+            Seru banget chapter ini!
+          </div>
+        </div>
+      );
+    }
+    if (item.kind === "banner") {
+      const bannerId = String(p.bannerId || item.slug.replace(/^banner:/, ""));
+      if (bannerId === "custom-upload") {
+        return (
+          <div className="flex h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] text-[var(--muted)]">
+            <FiImage size={16} />
+            <span className="text-[10.5px] font-semibold">URL Banner Kustom</span>
+          </div>
+        );
+      }
+      const preset = BANNER_PRESETS[bannerId as BannerPresetId];
+      return (
+        <div
+          className="h-20 rounded-lg border border-[var(--line-soft)]"
+          style={
+            preset
+              ? {
+                  backgroundColor: preset.bg,
+                  backgroundImage: bannerPresetSvgDataUri(preset),
+                  backgroundSize: "36px 36px",
+                }
+              : { backgroundColor: "var(--surface-2)" }
+          }
+        />
+      );
+    }
+    const titleId = String(p.titleId || item.slug.replace(/^title:/, "")) as ProfileTitleId;
+    return (
+      <div className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2">
+        <span className="truncate text-[12px] font-bold text-[var(--muted)]">{username}</span>
+        <ProfileTitleBadge titleId={titleId} />
+      </div>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="rk-card rounded-xl py-10 text-center text-[12.5px] text-[var(--muted-soft)]">
+        Memuat Inventaris…
+      </div>
+    );
+  }
+
+  if (needLogin) {
+    return (
+      <div className="rk-card flex flex-col items-center gap-3 rounded-xl p-6 text-center">
+        <p className="text-[13.5px] font-bold text-[var(--foreground)]">Masuk untuk membuka Inventaris</p>
+        <p className="text-[12px] text-[var(--muted)]">
+          Semua frame avatar, warna nama, gelembung komentar, banner, dan gelar milikmu tersimpan di sini.
+        </p>
+        <Link
+          href="/files?tab=shards&view=toko"
+          className="rk-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold"
+        >
+          <FiShoppingBag size={13} /> Lihat Toko Shards
+        </Link>
+      </div>
+    );
+  }
+
+  const totalOwned = ownedShopItems.length + accessibleSpecialBorders.length;
+
+  return (
+    <div className="space-y-4">
+      {/* Ringkasan Inventaris (standalone) */}
+      {!embedded && (
+        <div className="rk-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
+          <div className="flex items-center gap-3">
+            <UserAvatar src={avatarUrl} name={username} size={44} border={activeBorder} />
+            <div>
+              <p className="text-[13px] font-bold text-[var(--foreground)]">
+                {totalOwned} kosmetik siap pakai
+              </p>
+              <p className="text-[11px] text-[var(--muted-soft)]">
+                {isPremium ? "Akses Frame VIP aktif · " : ""}
+                Saldo{" "}
+                <span className="font-bold text-amber-500 tabular-nums">
+                  {shardBalance.toLocaleString("id-ID")} Shards
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/files?tab=shards&view=toko"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-amber-500 transition-colors hover:border-[var(--line-strong)]"
+            >
+              <ShardIcon size={12} />
+              <span className="tabular-nums">{shardBalance.toLocaleString("id-ID")}</span>
+            </Link>
+            <Link
+              href="/social-settings"
+              className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
+            >
+              Atur Profil
+            </Link>
+          </div>
         </div>
       )}
 
-      {message && <p className="mt-4 text-[11px] font-semibold text-cyan-200">{message}</p>}
+      {/* Filter kategori */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        {CATEGORIES.map((c) => {
+          const count = countForCategory(c.key);
+          const active = cat === c.key;
+          return (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => selectCategory(c.key)}
+              className={`min-h-[34px] shrink-0 rounded-lg border px-3 text-[11.5px] font-bold transition-colors ${
+                active
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {c.label}
+              <span className={`ml-1.5 tabular-nums ${active ? "text-white/80" : "text-[var(--muted-soft)]"}`}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-      <p className="mt-6 text-[11px] text-white/35">
-        Border tampil di komentar, leaderboard, marathon, dan profil publik. Kumpulkan Shards di{" "}
-        <Link href="/files?tab=shards" className="font-bold text-amber-300 hover:underline">
-          Komunitas → Shards
-        </Link>{" "}
-        atau ubah dari{" "}
-        <Link href="/social-settings" className="font-bold text-cyan-200 hover:text-cyan-100">
-          pengaturan profil
-        </Link>
-        .
-      </p>
+      {/* Bagian Frame Khusus (Default + VIP + Juara Marathon) */}
+      {showBorderExtras && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-soft)]">
+              Frame Dasar &amp; Eksklusif
+            </p>
+            {activeBorder && (
+              <button
+                type="button"
+                disabled={busyKey === "special:default"}
+                onClick={() => void applySpecialBorder(null, "Default")}
+                className="text-[11px] font-bold text-[var(--muted)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
+              >
+                Lepas frame aktif
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {/* Opsi Default (Tanpa Frame) */}
+            <div
+              className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
+                !activeBorder
+                  ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                  : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+              }`}
+            >
+              <div className="space-y-2">
+                <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+                  <UserAvatar src={avatarUrl} name={username} size={46} border={null} />
+                </div>
+                <div>
+                  <p className="truncate text-[12px] font-bold text-[var(--foreground)]">Default</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-soft)]">
+                    Gratis · Frame
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={!activeBorder || busyKey === "special:default"}
+                onClick={() => void applySpecialBorder(null, "Default")}
+                className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
+                  !activeBorder
+                    ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                    : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                }`}
+              >
+                {!activeBorder ? "Terpasang ✓" : busyKey === "special:default" ? "…" : "Pakai Default"}
+              </button>
+            </div>
+
+            {/* Frame VIP & Marathon yang terbuka untuk user */}
+            {accessibleSpecialBorders.map((border) => {
+              const equipped = activeBorder === border.id;
+              const isBusy = busyKey === `special:${border.id}`;
+              return (
+                <div
+                  key={border.id}
+                  className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
+                    equipped
+                      ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                      : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+                      <UserAvatar src={avatarUrl} name={username} size={46} border={border.id} />
+                    </div>
+                    <div>
+                      <p className="flex items-center gap-1 truncate text-[12px] font-bold text-[var(--foreground)]">
+                        <span className="truncate">{border.label}</span>
+                        {border.premiumOnly && <FaCrown size={10} className="shrink-0 text-amber-500" />}
+                      </p>
+                      <p className="text-[10px] font-black uppercase tracking-wide text-amber-500">
+                        {border.premiumOnly ? "Eksklusif VIP" : `Juara ${border.rankOnly} Marathon`}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void applySpecialBorder(equipped ? null : border.id, border.label)}
+                    className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
+                      equipped
+                        ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                        : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                    }`}
+                  >
+                    {isBusy ? "…" : equipped ? "Terpasang ✓" : "Pasang"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Kosmetik milik user dari Toko Shards */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-soft)]">
+            {cat === "all" ? "Koleksi Kosmetik Milikmu" : `${CATEGORIES.find((c) => c.key === cat)?.label} Milikmu`}
+          </p>
+          <Link
+            href={cat === "all" ? "/files?tab=shards&view=toko" : `/files?tab=shards&view=toko&cat=${cat}`}
+            className="text-[11px] font-bold text-[var(--accent-2)] hover:underline"
+          >
+            Cari di Toko →
+          </Link>
+        </div>
+
+        {visibleOwnedItems.length === 0 ? (
+          <div className="rk-card flex flex-col items-center gap-2.5 rounded-xl px-4 py-8 text-center">
+            <p className="text-[12.5px] font-semibold text-[var(--muted)]">
+              Belum ada kosmetik di kategori ini.
+            </p>
+            <Link
+              href={cat === "all" ? "/files?tab=shards&view=toko" : `/files?tab=shards&view=toko&cat=${cat}`}
+              className="rk-btn-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold"
+            >
+              <FiShoppingBag size={13} /> Buka Toko Shards
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {visibleOwnedItems.map((item) => {
+              const rarity = RARITY_META[item.rarity] || RARITY_META.uncommon;
+              const borderId =
+                item.kind === "border"
+                  ? String(item.payload?.borderId || item.slug.replace(/^border:/, ""))
+                  : null;
+              const isEquipped = item.kind === "border" ? activeBorder === borderId : item.equipped;
+              const isBusy = busyKey === item.slug;
+
+              return (
+                <div
+                  key={item.slug}
+                  className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
+                    isEquipped
+                      ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                      : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    {renderCosmeticPreview(item)}
+                    <div>
+                      <p className="truncate text-[12px] font-bold text-[var(--foreground)]">{item.label}</p>
+                      <p className="mt-0.5 text-[10px] font-black uppercase tracking-wide">
+                        <span className={rarity.textClass}>{rarity.label}</span>
+                        <span className="mx-1 text-[var(--muted-soft)]">·</span>
+                        <span className="text-[var(--muted-soft)]">{KIND_LABELS[item.kind] || item.kind}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {item.slug === "banner:custom-upload" ? (
+                    embedded ? (
+                      <span className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-emerald-500/35 bg-emerald-500/10 text-[11px] font-bold text-emerald-500">
+                        <FiCheck size={12} className="mr-1" /> Aktif di bawah
+                      </span>
+                    ) : (
+                      <Link
+                        href="/social-settings"
+                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-emerald-500/35 bg-emerald-500/10 text-[11.5px] font-bold text-emerald-500"
+                      >
+                        Atur URL Banner →
+                      </Link>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void toggleCosmetic(item, !isEquipped)}
+                      className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
+                        isEquipped
+                          ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15"
+                          : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                      }`}
+                    >
+                      {isBusy ? "…" : isEquipped ? "Terpasang ✓" : "Pasang"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Info Frame Eksklusif VIP untuk member non-VIP di kategori Frame */}
+      {cat === "border" && lockedPremiumBorders.length > 0 && (
+        <div className="rk-card space-y-3 rounded-xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-black uppercase text-black">
+                <FaCrown size={10} /> VIP
+              </span>
+              <p className="text-[12.5px] font-bold text-[var(--foreground)]">
+                Frame Eksklusif Premium ({lockedPremiumBorders.length})
+              </p>
+            </div>
+            <Link
+              href="/premium"
+              className="inline-flex min-h-[30px] items-center rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 text-[11px] font-bold text-amber-500"
+            >
+              Lihat VIP →
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {lockedPremiumBorders.map((border) => (
+              <div
+                key={border.id}
+                className="flex flex-col items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5 text-center"
+              >
+                <UserAvatar src={avatarUrl} name={username} size={40} border={border.id} />
+                <p className="w-full truncate text-[10.5px] font-bold text-[var(--muted)]">{border.label}</p>
+                <span className="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-amber-500">
+                  <FiLock size={9} /> VIP
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Floating toast ringan — zero layout shift & zero scroll jump */}
+      {toast && (
+        <div
+          role="status"
+          className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-4 py-2 text-[12px] font-bold shadow-lg sm:bottom-6 ${
+            toast.isError
+              ? "border-rose-500/40 bg-[var(--surface-2)] text-rose-400"
+              : "border-emerald-500/40 bg-[var(--surface-2)] text-emerald-500"
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
+
+      {!embedded && (
+        <p className="pt-2 text-[11.5px] text-[var(--muted-soft)]">
+          Semua kosmetik tampil di komentar, timeline komunitas, dan profil publik. Beli item baru dengan Shards di{" "}
+          <Link href="/files?tab=shards&view=toko" className="font-bold text-amber-500 hover:underline">
+            Komunitas → Toko Shards
+          </Link>
+          .
+        </p>
+      )}
     </div>
   );
 }

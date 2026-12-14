@@ -10,6 +10,7 @@ import { requireUserId } from "@/lib/social/auth";
 import { resolveActorUserId } from "@/lib/requestAuthPolicy";
 import { socialLimit } from "@/lib/social/http";
 import { bumpDailyCounter } from "@/lib/rewards/ledger";
+import { getCommentsCacheStore } from "@/lib/commentsCacheControl";
 
 /**
  * Komentar sekarang dibaca/ditulis dari Postgres lokal (`comments`), bukan
@@ -62,8 +63,7 @@ const EDIT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_EDITS = 3;
 const MAX_CONTENT = 2000;
 
-const commentsCache = new Map<string, { at: number; data: unknown[] }>();
-const commentsRequests = new Map<string, Promise<unknown[]>>();
+const { cache: commentsCache, requests: commentsRequests } = getCommentsCacheStore();
 
 function commentsPrefix(type: string, slug: string | null, chapter: string | null) {
   return `${type}\u0000${slug || ""}\u0000${chapter || ""}\u0000`;
