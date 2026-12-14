@@ -56,7 +56,7 @@ export default function ScanlatorHomeSection() {
           <p className="mt-1 text-[11px] text-white/35">Akun yang menerbitkan hasil TL sendiri di sini.</p>
         </div>
         <Link
-          href="/files?tab=scanlator"
+          href="/komunitas?tab=scanlator"
           className="mt-1 shrink-0 rounded-full border border-white/[.09] bg-white/[.03] px-3.5 py-1.5 text-[11px] font-bold text-white/70 transition-colors hover:border-violet-200/40 hover:text-white"
         >
           Lihat Semua

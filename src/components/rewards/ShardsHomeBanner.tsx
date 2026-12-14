@@ -143,7 +143,7 @@ export default function ShardsHomeBanner() {
             </div>
           </div>
           <Link
-            href="/files?tab=shards"
+            href="/komunitas?tab=shards"
             className="rk-btn-primary inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold"
           >
             <span>Lihat Shards</span>
@@ -170,7 +170,7 @@ export default function ShardsHomeBanner() {
       <div className="rk-card rounded-xl border-l-[3px] border-l-amber-400 px-3.5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Kiri: Saldo Shards + status Streak / Bonus Streak */}
-          <Link href="/files?tab=shards" className="flex min-w-0 flex-1 items-center gap-3">
+          <Link href="/komunitas?tab=shards" className="flex min-w-0 flex-1 items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-amber-400">
               <ShardIcon size={17} />
             </span>
@@ -235,7 +235,7 @@ export default function ShardsHomeBanner() {
               </button>
             ) : data.claimableCount > 0 ? (
               <Link
-                href="/files?tab=shards"
+                href="/komunitas?tab=shards"
                 className="rk-btn-primary inline-flex min-h-[34px] items-center gap-1 rounded-lg px-3 text-[11.5px] font-bold"
               >
                 <span>Klaim ({data.claimableCount})</span>
@@ -243,7 +243,7 @@ export default function ShardsHomeBanner() {
               </Link>
             ) : (
               <Link
-                href="/files?tab=shards&view=toko"
+                href="/komunitas?tab=shards&view=toko"
                 className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
               >
                 <FiShoppingBag size={12} className="text-amber-400" />

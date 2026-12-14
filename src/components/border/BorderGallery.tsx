@@ -499,7 +499,7 @@ export default function BorderGallery({
           Semua frame avatar, warna nama, gelembung komentar, banner, dan gelar milikmu tersimpan di sini.
         </p>
         <Link
-          href="/files?tab=shards&view=toko"
+          href="/komunitas?tab=shards&view=toko"
           className="rk-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold"
         >
           <FiShoppingBag size={13} /> Lihat Toko Shards
@@ -531,7 +531,7 @@ export default function BorderGallery({
 
           <div className="flex items-center gap-2">
             <Link
-              href="/files?tab=shards&view=toko"
+              href="/komunitas?tab=shards&view=toko"
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-amber-500 transition-colors hover:border-[var(--line-strong)]"
             >
               <ShardIcon size={12} />
@@ -786,7 +786,7 @@ export default function BorderGallery({
             {cat === "all" ? "Koleksi Kosmetik Milikmu" : `${CATEGORIES.find((c) => c.key === cat)?.label} Milikmu`}
           </p>
           <Link
-            href={cat === "all" ? "/files?tab=shards&view=toko" : `/files?tab=shards&view=toko&cat=${cat}`}
+            href={cat === "all" ? "/komunitas?tab=shards&view=toko" : `/komunitas?tab=shards&view=toko&cat=${cat}`}
             className="text-[11px] font-bold text-[var(--accent-2)] hover:underline"
           >
             Cari di Toko →
@@ -799,7 +799,7 @@ export default function BorderGallery({
               Belum ada kosmetik di kategori ini.
             </p>
             <Link
-              href={cat === "all" ? "/files?tab=shards&view=toko" : `/files?tab=shards&view=toko&cat=${cat}`}
+              href={cat === "all" ? "/komunitas?tab=shards&view=toko" : `/komunitas?tab=shards&view=toko&cat=${cat}`}
               className="rk-btn-primary inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold"
             >
               <FiShoppingBag size={13} /> Buka Toko Shards
@@ -968,7 +968,7 @@ export default function BorderGallery({
       {!embedded && (
         <p className="pt-2 text-[11.5px] text-[var(--muted-soft)]">
           Semua kosmetik tampil di komentar, timeline komunitas, dan profil publik. Beli item baru dengan Shards di{" "}
-          <Link href="/files?tab=shards&view=toko" className="font-bold text-amber-500 hover:underline">
+          <Link href="/komunitas?tab=shards&view=toko" className="font-bold text-amber-500 hover:underline">
             Komunitas → Toko Shards
           </Link>
           .

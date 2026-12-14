@@ -40,7 +40,7 @@ function writeTimelineSeen(ts = Date.now()) {
 function useUnreadCount(path: string) {
   const { user } = useSupabaseUser();
   const [count, setCount] = useState(0);
-  const onTimeline = path.startsWith("/files");
+  const onTimeline = path.startsWith("/komunitas") || path.startsWith("/files");
 
   const refresh = useCallback(async () => {
     if (!user?.id) {
@@ -115,7 +115,7 @@ export default function BottomNav() {
     { href: "/", icon: FiHome, label: "Home" },
     { href: "/tonton", icon: TbPlayerSkipForward, label: "Tonton" },
     { href: "/terbaru", icon: FiClock, label: "Terbaru" },
-    { href: "/files", icon: FiUsers, label: "Komunitas" },
+    { href: "/komunitas", icon: FiUsers, label: "Komunitas" },
     { href: "/setting", icon: FiSettings, label: "Setting" },
   ];
 
@@ -125,7 +125,7 @@ export default function BottomNav() {
         {menu.map((item) => {
           const Icon = item.icon;
           const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
-          const showBadge = item.href === "/files" && unread > 0;
+          const showBadge = item.href === "/komunitas" && unread > 0;
 
           return (
             <Link

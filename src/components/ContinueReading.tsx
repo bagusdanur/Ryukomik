@@ -115,7 +115,7 @@ export default function ContinueReading() {
           <h3 className="rk-section-title text-xl font-black">Lanjut Baca</h3>
         </div>
         <Link
-          href="/files?tab=history"
+          href="/komunitas?tab=history"
           className="rk-chip rounded-full px-3 py-1.5 text-xs font-bold transition-colors duration-200 hover:border-cyan-200/40 hover:text-cyan-100"
         >
           View All

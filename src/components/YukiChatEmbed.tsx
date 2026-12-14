@@ -67,7 +67,8 @@ export default function YukiChatEmbed() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [embedContext, setEmbedContext] = useState("");
-  const hasMobileCommunityComposer = pathname === "/feed" || pathname === "/files";
+  const hasMobileCommunityComposer =
+    pathname === "/feed" || pathname === "/komunitas" || pathname === "/files";
 
   useEffect(() => {
     if (!open) return;

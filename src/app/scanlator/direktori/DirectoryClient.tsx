@@ -44,7 +44,7 @@ export default function DirectoryClient() {
           type="button"
           onClick={() => {
             if (window.history.length > 1) router.back();
-            else router.push("/files?tab=scanlator");
+            else router.push("/komunitas?tab=scanlator");
           }}
           className="inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[11px] font-semibold text-white/40 transition-colors hover:text-white/75"
         >

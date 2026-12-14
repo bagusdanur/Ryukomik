@@ -16,7 +16,7 @@ export default function RewardsClient() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <Link
-              href="/files?tab=shards"
+              href="/komunitas?tab=shards"
               className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--muted-soft)] transition-colors hover:text-[var(--foreground)]"
             >
               <FiArrowLeft size={13} /> Komunitas

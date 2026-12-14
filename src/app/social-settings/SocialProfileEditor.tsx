@@ -190,7 +190,7 @@ export default function SocialProfileEditor() {
           </div>
           <div className="flex items-center gap-2">
             <Link
-              href="/files?tab=shards&view=toko"
+              href="/komunitas?tab=shards&view=toko"
               className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2.5 py-1.5 text-[11px] font-bold text-amber-500 transition-colors hover:border-[var(--line-strong)]"
             >
               Toko Shards

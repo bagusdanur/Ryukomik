@@ -106,6 +106,7 @@ const nextConfig = {
       ...[
         "/dashboard/:path*",
         "/setting/:path*",
+        "/komunitas/:path*",
         "/files/:path*",
         "/bookmark/:path*",
         "/history/:path*",
@@ -137,6 +138,7 @@ const nextConfig = {
         "/search",
         "/bookmark/:path*",
         "/history/:path*",
+        "/komunitas/:path*",
         "/files/:path*",
         "/setting/:path*",
         "/settings/:path*",

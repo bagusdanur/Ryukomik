@@ -344,7 +344,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Link
-            href="/files?tab=shards"
+            href="/komunitas?tab=shards"
             className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-amber-400 transition hover:border-amber-400/40"
           >
             Shards &amp; Toko

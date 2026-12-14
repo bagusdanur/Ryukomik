@@ -136,7 +136,7 @@ export default function ShardsBadge({
   }
 
   return (
-    <Link href="/files?tab=shards" title="Shards & Toko Komunitas" className={baseCls}>
+    <Link href="/komunitas?tab=shards" title="Shards & Toko Komunitas" className={baseCls}>
       {inner}
     </Link>
   );

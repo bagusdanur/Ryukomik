@@ -1,16 +1,21 @@
-import { Suspense } from "react";
-import FilesClient from "./FilesClient";
+import { permanentRedirect } from "next/navigation";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export default function FilesPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="text-center mt-20 text-white/60">Loading files...</div>
-      }
-    >
-      <FilesClient />
-    </Suspense>
-  );
+export default async function FilesRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(sp)) {
+    if (Array.isArray(value)) {
+      for (const item of value) qs.append(key, item);
+    } else if (typeof value === "string") {
+      qs.set(key, value);
+    }
+  }
+  const suffix = qs.toString();
+  permanentRedirect(suffix ? `/komunitas?${suffix}` : "/komunitas");
 }

@@ -180,7 +180,7 @@ export default function PostDetailClient({ id }: { id: string }) {
     if (!post || !confirm("Hapus postingan ini? Semua balasan di dalamnya juga akan ikut terhapus.")) return;
     try {
       await socialFetch("/api/social/posts", { method: "DELETE", body: JSON.stringify({ id: post.id }) });
-      window.location.assign("/files?tab=timeline");
+      window.location.assign("/komunitas?tab=timeline");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Postingan gagal dihapus.");
     }
@@ -228,7 +228,7 @@ export default function PostDetailClient({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <div className="sticky top-14 z-30 flex h-14 items-center gap-3 border-y border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_90%,transparent)] px-3 backdrop-blur-xl sm:top-16 sm:rounded-2xl sm:border-x">
-        <Link href="/files?tab=timeline" aria-label="Kembali ke timeline" className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/[0.07] hover:text-white"><FiArrowLeft /></Link>
+        <Link href="/komunitas?tab=timeline" aria-label="Kembali ke timeline" className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/[0.07] hover:text-white"><FiArrowLeft /></Link>
         <div><h1 className="font-black">Postingan</h1><p className="text-[10px] text-white/35">RyuSpace Community</p></div>
       </div>
 

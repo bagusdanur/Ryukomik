@@ -73,7 +73,7 @@ export default function FilesClient() {
   function changeTab(id: FilesTab) {
     if (id === tab) return;
     setTab(id);
-    window.history.replaceState(null, "", `/files?tab=${id}`);
+    window.history.replaceState(null, "", `/komunitas?tab=${id}`);
   }
 
  

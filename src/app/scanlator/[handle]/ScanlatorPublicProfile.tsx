@@ -87,7 +87,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
   /** Kembali ke halaman sebelumnya; kalau dibuka langsung, ke daftar grup. */
   const goBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) router.back();
-    else router.push("/files?tab=scanlator");
+    else router.push("/komunitas?tab=scanlator");
   };
 
   const shell = (children: React.ReactNode) => (
@@ -115,7 +115,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
         <div className="rounded-xl border border-white/[.07] bg-white/[.02] px-5 py-10 text-center">
           <p className="text-[13px] text-white/45">User tidak ditemukan.</p>
           <Link
-            href="/files?tab=scanlator"
+            href="/komunitas?tab=scanlator"
             className="mt-4 inline-flex min-h-[38px] items-center rounded-lg border border-white/[.1] px-4 text-[12px] font-bold text-white/75"
           >
             Lihat daftar grup

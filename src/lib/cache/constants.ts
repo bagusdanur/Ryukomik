@@ -10,6 +10,7 @@ export const CACHE_TTL = {
 export const PRIVATE_PATH_PREFIXES = [
   "/dashboard",
   "/setting",
+  "/komunitas",
   "/files",
   "/bookmark",
   "/history",

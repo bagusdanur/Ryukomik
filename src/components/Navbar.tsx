@@ -264,6 +264,7 @@ useEffect(() => {
   if (
     pathname.startsWith("/chapter") ||
     pathname.startsWith("/list-komik") ||
+    pathname.startsWith("/komunitas") ||
     pathname.startsWith("/files") ||
     pathname.startsWith("/game") ||
     pathname.startsWith("/apk") ||
