@@ -6,6 +6,7 @@ import UserAvatar from "@/components/UserAvatar";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import BorderGallery, { type EquippedCosmeticsSnapshot } from "@/components/border/BorderGallery";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
+import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import { socialFetch } from "@/lib/social/client";
 import {
   bannerPresetSvgDataUri,
@@ -148,7 +149,7 @@ export default function SocialProfileEditor() {
           {activeBubble && (
             <div className="mx-auto mt-2 max-w-sm">
               <div
-                className="rounded-lg border px-3 py-2 text-left text-[12px] text-[var(--foreground)]"
+                className="relative overflow-hidden rounded-xl border px-3.5 py-2.5 text-left text-[12px] text-[var(--foreground)]"
                 style={{
                   backgroundColor: activeBubble.bg,
                   borderColor: activeBubble.border,
@@ -156,7 +157,14 @@ export default function SocialProfileEditor() {
                   borderLeftColor: activeBubble.accentLeft,
                 }}
               >
-                Pratinjau gelembung komentarmu saat aktif.
+                {defaultRoleWallpaper && (
+                  <ExclusiveCommentWallpaper
+                    type={defaultRoleWallpaper}
+                    overlayColor={activeBubble.gifOverlay}
+                  />
+                )}
+                <CommentBubbleDecor bubble={activeBubble} roundedClass="rounded-xl" compact />
+                <p className="relative z-[1]">Pratinjau card gelembung komentarmu saat aktif.</p>
               </div>
             </div>
           )}

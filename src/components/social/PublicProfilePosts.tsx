@@ -10,6 +10,7 @@ import ComicLinkCard from "@/components/social/ComicLinkCard";
 import LinkifiedText from "@/components/social/LinkifiedText";
 import SensitiveMedia from "@/components/social/SensitiveMedia";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
@@ -102,7 +103,11 @@ export default function PublicProfilePosts({ username }: { username: string }) {
                 : undefined
             }
           >
-            {!customBubble && <ExclusiveCommentWallpaper type={visualType(author)} />}
+            <ExclusiveCommentWallpaper
+              type={visualType(author)}
+              overlayColor={customBubble?.gifOverlay}
+            />
+            <CommentBubbleDecor bubble={customBubble} />
             <div className="relative z-[1] p-4">
               <div className="flex items-center gap-3">
                 <Link href={`/u/${encodeURIComponent(displayName)}`} className="shrink-0">

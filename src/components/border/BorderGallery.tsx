@@ -6,6 +6,7 @@ import { FiImage, FiLock, FiShoppingBag } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 import UserAvatar from "@/components/UserAvatar";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
+import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import ShardIcon from "@/components/rewards/ShardIcon";
 import { AVATAR_BORDERS, type AvatarBorder } from "@/lib/avatarBorders";
 import {
@@ -427,7 +428,7 @@ export default function BorderGallery({
       return (
         <div className="flex h-20 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2.5">
           <div
-            className="w-full truncate rounded-lg border px-2.5 py-1.5 text-center text-[11px] font-semibold text-[var(--foreground)]"
+            className="relative w-full overflow-hidden rounded-lg border px-2.5 py-2.5 text-left"
             style={
               bubble
                 ? {
@@ -439,7 +440,10 @@ export default function BorderGallery({
                 : undefined
             }
           >
-            Seru banget chapter ini!
+            <CommentBubbleDecor bubble={bubble || null} roundedClass="rounded-lg" compact />
+            <p className="relative z-[1] truncate text-[11px] font-semibold text-[var(--foreground)]">
+              Seru banget chapter ini!
+            </p>
           </div>
         </div>
       );

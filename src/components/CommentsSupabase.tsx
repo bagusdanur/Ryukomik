@@ -6,6 +6,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
@@ -517,7 +518,8 @@ const CommentItem = memo(({
             : undefined
         }
       >
-        {!customBubble && <ExclusiveCommentWallpaper type={type} />}
+        <ExclusiveCommentWallpaper type={type} overlayColor={customBubble?.gifOverlay} />
+        <CommentBubbleDecor bubble={customBubble} roundedClass="rounded-2xl" />
         {!customBubble && <AccentBar type={type} />}
         <div className="relative z-[1] flex gap-3">
           {profileHref ? (

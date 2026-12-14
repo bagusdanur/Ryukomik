@@ -24,8 +24,11 @@ const OVERLAY_BY_TYPE: Record<string, string> = {
 
 export default function ExclusiveCommentWallpaper({
   type,
+  overlayColor,
 }: {
   type: ExclusiveCommentType;
+  /** Opsional: warna overlay kustom saat di-blend bersama Gelembung Komentar agar GIF tetap terlihat. */
+  overlayColor?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -65,13 +68,16 @@ export default function ExclusiveCommentWallpaper({
       {visible && (
         <img
           src={wallpaperUrl}
-          className="h-full w-full object-cover opacity-35"
+          className={`h-full w-full object-cover ${overlayColor ? "opacity-45" : "opacity-35"}`}
           alt=""
           loading="lazy"
           decoding="async"
         />
       )}
-      <div className={`absolute inset-0 ${OVERLAY_BY_TYPE[type] || OVERLAY_BY_TYPE.premium}`} />
+      <div
+        className={`absolute inset-0 ${overlayColor ? "" : OVERLAY_BY_TYPE[type] || OVERLAY_BY_TYPE.premium}`}
+        style={overlayColor ? { backgroundColor: overlayColor } : undefined}
+      />
     </div>
   );
 }

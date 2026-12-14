@@ -67,13 +67,21 @@ export function resolveNameColor(id?: string | null): string | undefined {
 
 export type CommentBubbleId = "violet" | "cyan" | "emerald" | "crimson" | "gold";
 
+export type CommentBubblePattern = "screentone" | "speedlines" | "diamond" | "slash" | "scales";
+
 export type CommentBubbleStyle = {
   id: CommentBubbleId;
   label: string;
   slug: string;
+  /** Warna latar saat berdiri sendiri (tanpa GIF wallpaper). */
   bg: string;
+  /** Warna overlay semi-transparan saat di-blend dengan GIF eksklusif Admin/Staff/VIP. */
+  gifOverlay: string;
   border: string;
   accentLeft: string;
+  /** Warna garis motif SVG & ornamen sudut. */
+  motifColor: string;
+  pattern: CommentBubblePattern;
 };
 
 export const COMMENT_BUBBLES: Record<CommentBubbleId, CommentBubbleStyle> = {
@@ -81,41 +89,56 @@ export const COMMENT_BUBBLES: Record<CommentBubbleId, CommentBubbleStyle> = {
     id: "violet",
     label: "Gelembung Violet",
     slug: "bubble:violet",
-    bg: "rgba(139, 92, 246, 0.16)",
-    border: "rgba(139, 92, 246, 0.42)",
+    bg: "rgba(139, 92, 246, 0.14)",
+    gifOverlay: "rgba(20, 12, 38, 0.72)",
+    border: "rgba(167, 139, 250, 0.42)",
     accentLeft: "#8b5cf6",
+    motifColor: "rgba(167, 139, 250, 0.22)",
+    pattern: "screentone",
   },
   cyan: {
     id: "cyan",
     label: "Gelembung Sian",
     slug: "bubble:cyan",
-    bg: "rgba(34, 211, 238, 0.15)",
-    border: "rgba(34, 211, 238, 0.40)",
+    bg: "rgba(34, 211, 238, 0.13)",
+    gifOverlay: "rgba(8, 22, 32, 0.72)",
+    border: "rgba(34, 211, 238, 0.42)",
     accentLeft: "#22d3ee",
+    motifColor: "rgba(34, 211, 238, 0.22)",
+    pattern: "speedlines",
   },
   emerald: {
     id: "emerald",
     label: "Gelembung Zamrud",
     slug: "bubble:emerald",
-    bg: "rgba(16, 185, 129, 0.15)",
-    border: "rgba(16, 185, 129, 0.40)",
+    bg: "rgba(16, 185, 129, 0.13)",
+    gifOverlay: "rgba(8, 26, 20, 0.72)",
+    border: "rgba(52, 211, 153, 0.42)",
     accentLeft: "#10b981",
+    motifColor: "rgba(52, 211, 153, 0.22)",
+    pattern: "diamond",
   },
   crimson: {
     id: "crimson",
     label: "Gelembung Crimson",
     slug: "bubble:crimson",
-    bg: "rgba(244, 63, 94, 0.16)",
-    border: "rgba(244, 63, 94, 0.42)",
+    bg: "rgba(244, 63, 94, 0.14)",
+    gifOverlay: "rgba(30, 8, 14, 0.72)",
+    border: "rgba(251, 113, 133, 0.44)",
     accentLeft: "#f43f5e",
+    motifColor: "rgba(251, 113, 133, 0.24)",
+    pattern: "slash",
   },
   gold: {
     id: "gold",
     label: "Gelembung Emas",
     slug: "bubble:gold",
-    bg: "rgba(245, 158, 11, 0.17)",
-    border: "rgba(245, 158, 11, 0.48)",
+    bg: "rgba(245, 158, 11, 0.15)",
+    gifOverlay: "rgba(26, 18, 6, 0.70)",
+    border: "rgba(251, 191, 36, 0.50)",
     accentLeft: "#f59e0b",
+    motifColor: "rgba(251, 191, 36, 0.26)",
+    pattern: "scales",
   },
 };
 
@@ -123,6 +146,33 @@ export function resolveCommentBubble(id?: string | null): CommentBubbleStyle | n
   if (!id) return null;
   const clean = id.replace(/^bubble:/, "") as CommentBubbleId;
   return COMMENT_BUBBLES[clean] ?? null;
+}
+
+/** Pola SVG ringan orisinal untuk latar gelembung komentar/postingan (0 byte network). */
+export function commentBubblePatternDataUri(bubble: CommentBubbleStyle): {
+  image: string;
+  size: string;
+} {
+  const c = bubble.motifColor;
+  if (bubble.pattern === "screentone") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="3" cy="3" r="1.15" fill="${c}"/><circle cx="12" cy="12" r="0.9" fill="${c}"/></svg>`;
+    return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: "18px 18px" };
+  }
+  if (bubble.pattern === "speedlines") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><path d="M-4 36L36 -4M8 48L48 8" stroke="${c}" stroke-width="1"/><path d="M18 48L48 18" stroke="${c}" stroke-width="0.6" stroke-dasharray="6 6"/></svg>`;
+    return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: "44px 44px" };
+  }
+  if (bubble.pattern === "diamond") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><polygon points="14,2 26,14 14,26 2,14" fill="none" stroke="${c}" stroke-width="0.9"/></svg>`;
+    return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: "28px 28px" };
+  }
+  if (bubble.pattern === "slash") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path d="M6 40L32 0M16 40L42 0" stroke="${c}" stroke-width="1.3"/><path d="M24 40L40 16" stroke="${c}" stroke-width="0.7"/></svg>`;
+    return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: "40px 40px" };
+  }
+  // scales — sisik naga prestige Ryukomik
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="20" viewBox="0 0 32 20"><path d="M0 10A8 8 0 0 1 16 10A8 8 0 0 1 32 10M-8 20A8 8 0 0 1 8 20A8 8 0 0 1 24 20A8 8 0 0 1 40 20" fill="none" stroke="${c}" stroke-width="1"/></svg>`;
+  return { image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, size: "32px 20px" };
 }
 
 /* ---------------- Banner Profil Preset (SVG pola ringan) ---------------- */

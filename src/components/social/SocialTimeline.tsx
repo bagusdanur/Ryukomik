@@ -30,6 +30,7 @@ import LinkifiedText from "@/components/social/LinkifiedText";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { stickers } from "@/data/stickers";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
@@ -527,7 +528,11 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
           : undefined
       }
     >
-      {!customBubble && <ExclusiveCommentWallpaper type={authorVisualType(author)} />}
+      <ExclusiveCommentWallpaper
+        type={authorVisualType(author)}
+        overlayColor={customBubble?.gifOverlay}
+      />
+      <CommentBubbleDecor bubble={customBubble} />
       <div className="relative z-[1] flex gap-3 p-4">
         <Link href={profileHref} className="shrink-0">
           <UserAvatar src={author.avatar_url} name={author.username} size={44} border={author.avatar_border} />
