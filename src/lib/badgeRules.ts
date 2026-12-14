@@ -11,6 +11,7 @@ export type BadgeContext = {
   /** Punya grup Scanlator aktif — tetap tampil walau role-nya admin/staff. */
   isScanlator?: boolean | null;
   isPremium?: boolean | null;
+  level?: number | null;
   totalReads?: number | null;
   xpRank?: number | null;
   titleRushRank?: number | null;
@@ -36,7 +37,10 @@ export type BadgeRule = {
   visible: (ctx: BadgeContext) => boolean;
 };
 
-/** Ambang komunitas, dipakai juga oleh CommunityBadges. */
+/** Ambang minimum level untuk menampilkan badge Rank Murim otomatis (Rank II · Disciple). */
+export const MIN_LEVEL_RANK_BADGE = 5;
+
+/** Disimpan untuk kompatibilitas impor lama. */
 export const COMMUNITY_THRESHOLDS = { veteran: 1000, rajin: 300 } as const;
 
 export const BADGE_RULES: BadgeRule[] = [
@@ -49,15 +53,17 @@ export const BADGE_RULES: BadgeRule[] = [
   },
   { id: "vip", order: 30, visible: (c) => Boolean(c.isPremium) },
   { id: "marathon", order: 35, visible: (c) => Boolean(c.marathon && c.marathon.rank > 0) },
+  // 1 slot gelar tunggal: kalau user memasang Gelar Toko Shards (`profileTitle`),
+  // gelar toko yang tampil; kalau tidak, otomatis tampil Rank Murim sesuai level.
+  {
+    id: "profileTitle",
+    order: 40,
+    visible: (c) => Boolean(c.profileTitle),
+  },
   {
     id: "community",
     order: 40,
-    visible: (c) => Number(c.totalReads || 0) >= COMMUNITY_THRESHOLDS.rajin,
-  },
-  {
-    id: "profileTitle",
-    order: 45,
-    visible: (c) => Boolean(c.profileTitle),
+    visible: (c) => !c.profileTitle && Number(c.level || 0) >= MIN_LEVEL_RANK_BADGE,
   },
   {
     id: "xpRank",

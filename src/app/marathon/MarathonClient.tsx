@@ -166,6 +166,7 @@ function PodiumCard({ row, index }: { row: LeaderboardRow; index: number }) {
         <UserBadges
           role={row.role}
           isPremium={row.is_premium}
+          level={row.level}
           totalReads={row.total_reads}
           className="text-[8px]"
         />
@@ -233,6 +234,7 @@ function RankRow({
           <UserBadges
             role={row.role}
             isPremium={row.is_premium}
+            level={row.level}
             totalReads={row.total_reads}
             className="text-[8px]"
           />

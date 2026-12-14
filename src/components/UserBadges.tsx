@@ -5,6 +5,7 @@ export type BadgeUser = {
   role?: string | null;
   is_scanlator?: boolean | null;
   is_premium?: boolean | null;
+  level?: number | null;
   total_reads?: number | null;
   title_rush_rank?: number | null;
   xp_rank?: number | null;
@@ -22,6 +23,7 @@ export default function UserBadges({
   role,
   isScanlator,
   isPremium,
+  level,
   titleRushRank,
   xpRank,
   totalReads,
@@ -34,6 +36,7 @@ export default function UserBadges({
   role?: string | null;
   isScanlator?: boolean | null;
   isPremium?: boolean | null;
+  level?: number | null;
   titleRushRank?: number | null;
   xpRank?: number | null;
   totalReads?: number | null;
@@ -46,6 +49,7 @@ export default function UserBadges({
     role: role ?? user?.role,
     isScanlator: isScanlator ?? user?.is_scanlator,
     isPremium: isPremium ?? user?.is_premium,
+    level: level ?? user?.level,
     titleRushRank: titleRushRank ?? user?.title_rush_rank,
     xpRank: xpRank ?? user?.xp_rank,
     totalReads: totalReads ?? user?.total_reads,

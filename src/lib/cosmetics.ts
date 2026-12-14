@@ -337,12 +337,137 @@ export function resolveProfileTitle(id?: string | null): { id: ProfileTitleId; l
   return found ? { id: found.id, label: found.label, accent: found.accent } : null;
 }
 
+/** Struktur Rank Level Murim Ryukomik — satu sumber kebenaran untuk badge & kartu level. */
+export type MurimRankTier = {
+  key: string;
+  rank: string;
+  label: string;
+  minLevel: number;
+  showBadge: boolean;
+  edgeFrom: string;
+  edgeTo: string;
+  core: string;
+  text: string;
+  ring: string;
+};
+
+export const MURIM_RANK_TIERS: readonly MurimRankTier[] = [
+  {
+    key: "immortal",
+    rank: "Rank VIII",
+    label: "IMMORTAL",
+    minLevel: 250,
+    showBadge: true,
+    edgeFrom: "#5c3b09",
+    edgeTo: "#fde68a",
+    core: "#171106",
+    text: "#fef08a",
+    ring: "rgba(253, 230, 138, 0.38)",
+  },
+  {
+    key: "sovereign",
+    rank: "Rank VII",
+    label: "SOVEREIGN",
+    minLevel: 150,
+    showBadge: true,
+    edgeFrom: "#4a3306",
+    edgeTo: "#f5c542",
+    core: "#14100a",
+    text: "#f7d67a",
+    ring: "rgba(245, 197, 66, 0.35)",
+  },
+  {
+    key: "transcender",
+    rank: "Rank VI",
+    label: "TRANSCENDER",
+    minLevel: 90,
+    showBadge: true,
+    edgeFrom: "#4c0d20",
+    edgeTo: "#fb7185",
+    core: "#19090f",
+    text: "#fda4af",
+    ring: "rgba(251, 113, 133, 0.35)",
+  },
+  {
+    key: "grandmaster",
+    rank: "Rank V",
+    label: "GRANDMASTER",
+    minLevel: 55,
+    showBadge: true,
+    edgeFrom: "#3b124a",
+    edgeTo: "#e879f9",
+    core: "#160a1c",
+    text: "#f0abfc",
+    ring: "rgba(232, 121, 249, 0.35)",
+  },
+  {
+    key: "master",
+    rank: "Rank IV",
+    label: "MASTER",
+    minLevel: 30,
+    showBadge: true,
+    edgeFrom: "#241640",
+    edgeTo: "#a78bfa",
+    core: "#120e1e",
+    text: "#c9b6ff",
+    ring: "rgba(167, 139, 250, 0.35)",
+  },
+  {
+    key: "warrior",
+    rank: "Rank III",
+    label: "WARRIOR",
+    minLevel: 15,
+    showBadge: true,
+    edgeFrom: "#0c3534",
+    edgeTo: "#2dd4bf",
+    core: "#091616",
+    text: "#5eead4",
+    ring: "rgba(45, 212, 191, 0.32)",
+  },
+  {
+    key: "disciple",
+    rank: "Rank II",
+    label: "DISCIPLE",
+    minLevel: 5,
+    showBadge: true,
+    edgeFrom: "#152b44",
+    edgeTo: "#7dd3fc",
+    core: "#0b131d",
+    text: "#bae6fd",
+    ring: "rgba(125, 211, 252, 0.30)",
+  },
+  {
+    key: "initiate",
+    rank: "Rank I",
+    label: "INITIATE",
+    minLevel: 1,
+    showBadge: false,
+    edgeFrom: "#1e293b",
+    edgeTo: "#94a3b8",
+    core: "#0f172a",
+    text: "#cbd5e1",
+    ring: "rgba(148, 163, 184, 0.25)",
+  },
+] as const;
+
+export const MIN_MURIM_BADGE_LEVEL = 5;
+
+/** Ambil tier Rank Murim berdasarkan level user. */
+export function resolveMurimRank(level?: number | null): MurimRankTier {
+  const lv = Math.max(1, Math.floor(Number(level) || 1));
+  return MURIM_RANK_TIERS.find((tier) => lv >= tier.minLevel) || MURIM_RANK_TIERS[MURIM_RANK_TIERS.length - 1];
+}
+
+/** Ambil tier berikutnya (untuk info progres rank), atau null jika sudah di puncak Immortal. */
+export function nextMurimRank(level?: number | null): MurimRankTier | null {
+  const lv = Math.max(1, Math.floor(Number(level) || 1));
+  const asc = [...MURIM_RANK_TIERS].reverse();
+  return asc.find((tier) => tier.minLevel > lv) ?? null;
+}
+
 /** Gelar otomatis berdasarkan level (fallback kalau user belum pasang gelar toko). */
 export function levelRankTitle(level: number): string {
-  if (level >= 100) return "Penguasa Naga";
-  if (level >= 50) return "Pendekar Utama";
-  if (level >= 25) return "Pembaca Veteran";
-  if (level >= 10) return "Penjelajah Komik";
-  if (level >= 5) return "Pembaca Aktif";
-  return "Pembaca Baru";
+  const tier = resolveMurimRank(level);
+  const nice = tier.label.charAt(0) + tier.label.slice(1).toLowerCase();
+  return `${tier.rank} · ${nice}`;
 }

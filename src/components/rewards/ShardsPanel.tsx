@@ -31,6 +31,7 @@ import {
   RARITY_META,
   bannerPresetSvgDataUri,
   levelRankTitle,
+  nextMurimRank,
   resolveProfileTitle,
   type BannerPresetId,
   type CommentBubbleId,
@@ -721,6 +722,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     {summary.profile.xpNextLevel - summary.profile.xpInLevel} XP
                   </strong>{" "}
                   ke Lv {summary.profile.level + 1}
+                  {(() => {
+                    const nextRank = nextMurimRank(summary.profile.level);
+                    if (!nextRank) return " · Puncak Rank VIII";
+                    const nice = nextRank.label.charAt(0) + nextRank.label.slice(1).toLowerCase();
+                    return ` · ${nextRank.rank} ${nice} di Lv ${nextRank.minLevel}`;
+                  })()}
                 </p>
               </div>
 

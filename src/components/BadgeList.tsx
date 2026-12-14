@@ -70,7 +70,7 @@ export default function BadgeList({
               />
             ) : null;
           case "community":
-            return <CommunityBadges key={id} totalReads={ctx.totalReads} className={className} />;
+            return <CommunityBadges key={id} level={ctx.level} className={className} />;
           case "profileTitle":
             return <ProfileTitleBadge key={id} titleId={ctx.profileTitle} className={className} />;
           case "xpRank":
