@@ -9,6 +9,7 @@ import { getMarathonStanding } from "@/lib/social/marathonChampion";
 import { authErrorResponse } from "@/lib/social/authResponse";
 import { userOwnsCosmetic } from "@/lib/rewards/ledger";
 import { clearAllCommentsCache } from "@/lib/commentsCacheControl";
+import { EXCLUSIVE_BANNERS, type ExclusiveBannerId } from "@/lib/cosmetics";
 
 function mediaUrl(value: unknown) {
   if (value === null || value === "") return null;
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
     const userId = await requireUserId(request);
     await ensureSocialProfile(userId);
     const result = await socialQuery(
-      "select user_id as id,username,avatar_url,avatar_border,banner_url,banner_preset,name_color,comment_bubble,profile_title,bio,level,is_premium,premium_until from social_profiles where user_id=$1",
+      "select user_id as id,username,avatar_url,avatar_border,banner_url,banner_preset,name_color,comment_bubble,profile_title,bio,level,role,is_premium,premium_until from social_profiles where user_id=$1",
       [userId],
     );
     // Dipakai UI untuk menyembunyikan border yang terkunci; penegakannya tetap
@@ -53,6 +54,7 @@ export async function GET(request: Request) {
             }
           : null,
         is_admin: role.isAdmin,
+        is_staff: role.isStaff,
         // Dipakai galeri border: peringkat minggu ini + title terbaik yang pernah diraih.
         ...(await getMarathonStanding(userId).then((standing) => ({
           marathon_rank: standing.current,
@@ -85,6 +87,22 @@ export async function PATCH(request: Request) {
     }
     if ("banner_url" in body) {
       updates.banner_url = mediaUrl(body.banner_url);
+      // Jika user memasang URL banner kustom baru, lepas preset banner agar gambar kustom langsung terlihat.
+      if (updates.banner_url && !("banner_preset" in body)) {
+        updates.banner_preset = null;
+      }
+    }
+    if ("banner_preset" in body) {
+      const raw = body.banner_preset;
+      if (raw === null || raw === "") {
+        updates.banner_preset = null;
+      } else if (raw === "none") {
+        updates.banner_preset = "none";
+      } else if (typeof raw === "string" && Object.hasOwn(EXCLUSIVE_BANNERS, raw)) {
+        updates.banner_preset = raw;
+      } else {
+        return socialJson({ error: "Banner tidak valid." }, { status: 400 });
+      }
     }
     if ("avatar_border" in body) {
       updates.avatar_border = avatarBorderId(body.avatar_border);
@@ -154,11 +172,44 @@ export async function PATCH(request: Request) {
       }
     }
 
+    // Validasi hak pakai untuk Banner Eksklusif (VIP / Staff / Admin)
+    const nextBannerPreset = updates.banner_preset as string | null | undefined;
+    if (nextBannerPreset && Object.hasOwn(EXCLUSIVE_BANNERS, nextBannerPreset)) {
+      const ex = EXCLUSIVE_BANNERS[nextBannerPreset as ExclusiveBannerId];
+      if (ex.roleOnly === "admin" && !role.isAdmin) {
+        return socialJson({ error: "Banner ini khusus Admin." }, { status: 403 });
+      }
+      if (ex.roleOnly === "staff" && !role.isStaff && !role.isAdmin) {
+        return socialJson({ error: "Banner ini khusus Staff." }, { status: 403 });
+      }
+      if (ex.premiumOnly && !role.isAdmin) {
+        const { rows } = await socialQuery<{ is_premium: boolean; premium_until: string | null }>(
+          "select is_premium, premium_until from social_profiles where user_id = $1",
+          [userId],
+        );
+        const row = rows[0];
+        const activePremium = Boolean(
+          row?.is_premium && (!row.premium_until || Date.parse(row.premium_until) > Date.now()),
+        );
+        if (!activePremium) {
+          return socialJson({ error: "Banner ini khusus member VIP / Premium." }, { status: 403 });
+        }
+      }
+    }
+
     const assignments = Object.keys(updates).map((key, index) => `${key} = $${index + 2}`);
     await socialQuery(
       `update social_profiles set ${assignments.join(", ")}, updated_at = now() where user_id = $1`,
       [userId, ...Object.values(updates)],
     );
+
+    // Sinkronkan status equipped di user_cosmetics untuk banner saat user mengganti ke banner eksklusif/default/URL kustom.
+    if ("banner_preset" in updates) {
+      await socialQuery(
+        "update user_cosmetics set equipped = false where user_id = $1 and kind = 'banner' and equipped = true",
+        [userId],
+      );
+    }
 
     // Sinkronkan status equipped di user_cosmetics untuk border agar Inventaris & Toko selalu konsisten.
     if ("avatar_border" in updates) {

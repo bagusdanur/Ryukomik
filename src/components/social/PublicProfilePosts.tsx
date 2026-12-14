@@ -88,8 +88,21 @@ export default function PublicProfilePosts({ username }: { username: string }) {
         const customNameColor = resolveNameColor(author.name_color);
         const customBubble = resolveCommentBubble(author.comment_bubble);
         return (
-          <article key={post.id} className="relative overflow-hidden border-b border-white/[0.08]">
-            <ExclusiveCommentWallpaper type={visualType(author)} />
+          <article
+            key={post.id}
+            className="relative overflow-hidden border-b border-white/[0.08]"
+            style={
+              customBubble
+                ? {
+                    backgroundColor: customBubble.bg,
+                    borderLeftWidth: 3,
+                    borderLeftColor: customBubble.accentLeft,
+                    borderBottomColor: customBubble.border,
+                  }
+                : undefined
+            }
+          >
+            {!customBubble && <ExclusiveCommentWallpaper type={visualType(author)} />}
             <div className="relative z-[1] p-4">
               <div className="flex items-center gap-3">
                 <Link href={`/u/${encodeURIComponent(displayName)}`} className="shrink-0">
@@ -116,24 +129,10 @@ export default function PublicProfilePosts({ username }: { username: string }) {
               ) : (
                 <>
                   {post.content !== "[sticker]" && (
-                    <div
-                      className={customBubble ? "mt-3 rounded-xl border px-3 py-2" : ""}
-                      style={
-                        customBubble
-                          ? {
-                              backgroundColor: customBubble.bg,
-                              borderColor: customBubble.border,
-                              borderLeftWidth: 3,
-                              borderLeftColor: customBubble.accentLeft,
-                            }
-                          : undefined
-                      }
-                    >
-                      <LinkifiedText
-                        text={post.content}
-                        className={`${customBubble ? "" : "mt-3"} whitespace-pre-wrap text-[15px] leading-relaxed text-white/90`}
-                      />
-                    </div>
+                    <LinkifiedText
+                      text={post.content}
+                      className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-white/90"
+                    />
                   )}
                   {post.image_url && (
                     <SensitiveMedia

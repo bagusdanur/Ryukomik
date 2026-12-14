@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import UserAvatar from "@/components/UserAvatar";
+import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import BorderGallery, { type EquippedCosmeticsSnapshot } from "@/components/border/BorderGallery";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import { socialFetch } from "@/lib/social/client";
@@ -10,6 +11,7 @@ import {
   bannerPresetSvgDataUri,
   resolveBannerPreset,
   resolveCommentBubble,
+  resolveExclusiveBanner,
   resolveNameColor,
 } from "@/lib/cosmetics";
 
@@ -23,6 +25,7 @@ type Profile = {
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
+  role?: string | null;
   is_premium?: boolean | null;
   premium_until?: string | null;
 };
@@ -81,7 +84,16 @@ export default function SocialProfileEditor() {
     }
   }
 
-  const bannerPreset = !profile.banner_url ? resolveBannerPreset(profile.banner_preset) : null;
+  const explicitExclusive = resolveExclusiveBanner(profile.banner_preset);
+  const bannerPreset = !explicitExclusive ? resolveBannerPreset(profile.banner_preset) : null;
+  const showCustomBannerUrl = !explicitExclusive && !bannerPreset && Boolean(profile.banner_url);
+  const defaultRoleWallpaper =
+    profile.role === "admin" ? "admin" : profile.role === "staff" ? "staff" : profile.is_premium ? "premium" : null;
+  const effectiveExclusiveType = explicitExclusive
+    ? explicitExclusive.wallpaperType
+    : !bannerPreset && !showCustomBannerUrl && profile.banner_preset !== "none"
+      ? defaultRoleWallpaper
+      : null;
   const nameColor = resolveNameColor(profile.name_color);
   const activeBubble = resolveCommentBubble(profile.comment_bubble);
 
@@ -90,7 +102,7 @@ export default function SocialProfileEditor() {
       {/* Pratinjau Langsung Profil & Kosmetik Aktif */}
       <div className="rk-card overflow-hidden rounded-2xl">
         <div
-          className="relative h-28 bg-[var(--surface-2)]"
+          className="relative h-28 overflow-hidden bg-[var(--surface-2)]"
           style={
             bannerPreset
               ? {
@@ -101,10 +113,11 @@ export default function SocialProfileEditor() {
               : undefined
           }
         >
-          {profile.banner_url && (
+          {showCustomBannerUrl && profile.banner_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.banner_url} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
           )}
+          {effectiveExclusiveType && <ExclusiveCommentWallpaper type={effectiveExclusiveType} />}
           <div className="absolute inset-0 bg-black/20" />
         </div>
 
@@ -226,7 +239,7 @@ export default function SocialProfileEditor() {
             className={`rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold ${
               isError
                 ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
-                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+                : "border-[var(--line-strong)] bg-[var(--surface-0)] text-[var(--foreground)]"
             }`}
           >
             {message}

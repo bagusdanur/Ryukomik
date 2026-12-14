@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FiCheck, FiImage, FiLock, FiShoppingBag } from "react-icons/fi";
+import { FiImage, FiLock, FiShoppingBag } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 import UserAvatar from "@/components/UserAvatar";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
@@ -11,14 +11,17 @@ import { AVATAR_BORDERS, type AvatarBorder } from "@/lib/avatarBorders";
 import {
   BANNER_PRESETS,
   COMMENT_BUBBLES,
+  EXCLUSIVE_BANNERS,
   KIND_LABELS,
   NAME_COLORS,
   RARITY_META,
   bannerPresetSvgDataUri,
+  defaultExclusiveBannerForRole,
   type BannerPresetId,
   type CommentBubbleId,
   type CosmeticKind,
   type CosmeticRarity,
+  type ExclusiveBanner,
   type NameColorId,
   type ProfileTitleId,
 } from "@/lib/cosmetics";
@@ -58,7 +61,14 @@ const CATEGORIES: Array<{ key: InventoryCategory; label: string }> = [
 ];
 
 function isValidCategory(value: string | null): value is InventoryCategory {
-  return value === "all" || value === "border" || value === "name_color" || value === "comment_bubble" || value === "banner" || value === "title";
+  return (
+    value === "all" ||
+    value === "border" ||
+    value === "name_color" ||
+    value === "comment_bubble" ||
+    value === "banner" ||
+    value === "title"
+  );
 }
 
 export default function BorderGallery({
@@ -74,12 +84,16 @@ export default function BorderGallery({
   const [loading, setLoading] = useState(true);
   const [needLogin, setNeedLogin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [marathonRank, setMarathonRank] = useState(0);
   const [shardBalance, setShardBalance] = useState(0);
   const [username, setUsername] = useState("Member");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [activeBorder, setActiveBorder] = useState<string | null>(null);
+  const [activeBannerPreset, setActiveBannerPreset] = useState<string | null>(null);
+  const [activeBannerUrl, setActiveBannerUrl] = useState<string | null>(null);
   const [shopItems, setShopItems] = useState<ShopCosmeticItem[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
@@ -108,7 +122,7 @@ export default function BorderGallery({
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
+    const t = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -150,21 +164,29 @@ export default function BorderGallery({
       if (profileRes.ok) {
         const data = (await profileRes.json()) as {
           is_admin?: boolean;
+          is_staff?: boolean;
           marathon_rank?: number;
           profile?: {
             username?: string;
             avatar_url?: string | null;
+            role?: string | null;
             is_premium?: boolean;
             avatar_border?: string | null;
+            banner_preset?: string | null;
+            banner_url?: string | null;
           } | null;
         };
         setNeedLogin(false);
         setIsAdmin(Boolean(data.is_admin));
+        setIsStaff(Boolean(data.is_staff));
         setIsPremium(Boolean(data.profile?.is_premium));
+        setUserRole(data.profile?.role ?? null);
         setMarathonRank(Number(data.marathon_rank) || 0);
         setUsername(data.profile?.username || "Member");
         setAvatarUrl(data.profile?.avatar_url ?? null);
         setActiveBorder(data.profile?.avatar_border ?? null);
+        setActiveBannerPreset(data.profile?.banner_preset ?? null);
+        setActiveBannerUrl(data.profile?.banner_url ?? null);
       }
     } catch {
       /* non-fatal */
@@ -177,17 +199,12 @@ export default function BorderGallery({
     void loadData(false);
   }, [loadData]);
 
-  // Daftar item Shards yang dimiliki user (atau semua milik admin jika sudah dimiliki di user_cosmetics)
-  const ownedShopItems = useMemo(
-    () => shopItems.filter((item) => item.owned),
-    [shopItems],
-  );
+  // Daftar item Shards yang dimiliki user
+  const ownedShopItems = useMemo(() => shopItems.filter((item) => item.owned), [shopItems]);
 
   // Frame spesial non-shop: Premium (VIP) & Juara Marathon
   const specialBorders = useMemo<AvatarBorder[]>(() => {
-    return Object.values(AVATAR_BORDERS).filter(
-      (b) => !b.hidden && (b.premiumOnly || b.rankOnly),
-    );
+    return Object.values(AVATAR_BORDERS).filter((b) => !b.hidden && (b.premiumOnly || b.rankOnly));
   }, []);
 
   const accessibleSpecialBorders = useMemo(() => {
@@ -203,15 +220,52 @@ export default function BorderGallery({
     return specialBorders.filter((b) => b.premiumOnly);
   }, [specialBorders, isPremium, isAdmin]);
 
+  // Banner spesial non-shop: VIP, Staff, Admin (selalu tampil di Inventaris bagi pemilik hak akses)
+  const accessibleExclusiveBanners = useMemo<ExclusiveBanner[]>(() => {
+    return Object.values(EXCLUSIVE_BANNERS).filter((b) => {
+      if (b.roleOnly === "admin") return isAdmin;
+      if (b.roleOnly === "staff") return isStaff || isAdmin;
+      if (b.premiumOnly) return isPremium || isAdmin;
+      return false;
+    });
+  }, [isAdmin, isStaff, isPremium]);
+
+  const lockedVipBanner = useMemo(() => {
+    if (isPremium || isAdmin) return null;
+    return EXCLUSIVE_BANNERS["exclusive-vip"];
+  }, [isPremium, isAdmin]);
+
+  // Banner eksklusif mana yang sedang aktif tampil (termasuk fallback default VIP/Staff/Admin)
+  const effectiveActiveExclusiveBannerId = useMemo(() => {
+    if (activeBannerPreset && Object.hasOwn(EXCLUSIVE_BANNERS, activeBannerPreset)) {
+      return activeBannerPreset;
+    }
+    if (!activeBannerPreset && !activeBannerUrl) {
+      return defaultExclusiveBannerForRole({
+        role: isAdmin ? "admin" : isStaff ? "staff" : userRole,
+        is_premium: isPremium,
+      });
+    }
+    return null;
+  }, [activeBannerPreset, activeBannerUrl, isAdmin, isStaff, userRole, isPremium]);
+
+  const isPlainDefaultBannerActive =
+    activeBannerPreset === "none" || (!activeBannerPreset && !activeBannerUrl && !effectiveActiveExclusiveBannerId);
+
   const countForCategory = useCallback(
     (key: InventoryCategory) => {
-      if (key === "all") return ownedShopItems.length + accessibleSpecialBorders.length;
+      if (key === "all") {
+        return ownedShopItems.length + accessibleSpecialBorders.length + accessibleExclusiveBanners.length;
+      }
       if (key === "border") {
         return ownedShopItems.filter((i) => i.kind === "border").length + accessibleSpecialBorders.length;
       }
+      if (key === "banner") {
+        return ownedShopItems.filter((i) => i.kind === "banner").length + accessibleExclusiveBanners.length;
+      }
       return ownedShopItems.filter((i) => i.kind === key).length;
     },
-    [ownedShopItems, accessibleSpecialBorders],
+    [ownedShopItems, accessibleSpecialBorders, accessibleExclusiveBanners],
   );
 
   const visibleOwnedItems = useMemo(() => {
@@ -220,8 +274,10 @@ export default function BorderGallery({
   }, [ownedShopItems, cat]);
 
   const showBorderExtras = cat === "all" || cat === "border";
+  const showBannerExtras =
+    (cat === "all" && accessibleExclusiveBanners.length > 0) || cat === "banner";
 
-  // Pasang/lepas border spesial (default, VIP, Marathon) via /api/social/me/profile tanpa reset scroll
+  // Pasang/lepas border spesial (default, VIP, Marathon) via /api/social/me/profile
   async function applySpecialBorder(borderId: string | null, label: string) {
     const key = `special:${borderId ?? "default"}`;
     setBusyKey(key);
@@ -233,11 +289,8 @@ export default function BorderGallery({
         return;
       }
 
-      // Optimistic update agar tidak ada flicker
       setActiveBorder(borderId);
-      setShopItems((prev) =>
-        prev.map((i) => (i.kind === "border" ? { ...i, equipped: false } : i)),
-      );
+      setShopItems((prev) => prev.map((i) => (i.kind === "border" ? { ...i, equipped: false } : i)));
       onEquippedChange?.({ avatar_border: borderId });
 
       const res = await fetch("/api/social/me/profile", {
@@ -248,7 +301,7 @@ export default function BorderGallery({
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
 
-      showToast(borderId ? `Frame ${label} dipasang.` : "Frame avatar dilepas (Default).");
+      showToast(borderId ? `Frame ${label} dipasang.` : "Frame avatar dilepas.");
       void loadData(true);
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Gagal menyimpan frame.", true);
@@ -258,7 +311,41 @@ export default function BorderGallery({
     }
   }
 
-  // Pasang/lepas kosmetik milik user via /api/rewards/inventory/equip tanpa reset scroll
+  // Pasang/lepas banner eksklusif VIP/Staff/Admin atau default polos via /api/social/me/profile
+  async function applySpecialBanner(presetValue: string, label: string) {
+    const key = `banner:${presetValue}`;
+    setBusyKey(key);
+    try {
+      const { data } = await getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        setNeedLogin(true);
+        return;
+      }
+
+      setActiveBannerPreset(presetValue);
+      setShopItems((prev) => prev.map((i) => (i.kind === "banner" ? { ...i, equipped: false } : i)));
+      onEquippedChange?.({ banner_preset: presetValue });
+
+      const res = await fetch("/api/social/me/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ banner_preset: presetValue }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+
+      showToast(presetValue === "none" ? "Banner dikembalikan ke polos." : `${label} dipasang.`);
+      void loadData(true);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Gagal menyimpan banner.", true);
+      void loadData(true);
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  // Pasang/lepas kosmetik milik user via /api/rewards/inventory/equip
   async function toggleCosmetic(item: ShopCosmeticItem, equip: boolean) {
     setBusyKey(item.slug);
     try {
@@ -269,7 +356,6 @@ export default function BorderGallery({
         return;
       }
 
-      // Optimistic state update
       setShopItems((prev) =>
         prev.map((it) => {
           if (it.kind !== item.kind) return it;
@@ -289,7 +375,9 @@ export default function BorderGallery({
       } else if (item.kind === "comment_bubble") {
         patch.comment_bubble = equip ? String(p.bubbleId || item.slug.replace(/^bubble:/, "")) : null;
       } else if (item.kind === "banner" && item.slug !== "banner:custom-upload") {
-        patch.banner_preset = equip ? String(p.bannerId || item.slug.replace(/^banner:/, "")) : null;
+        const nextBanner = equip ? String(p.bannerId || item.slug.replace(/^banner:/, "")) : null;
+        setActiveBannerPreset(nextBanner);
+        patch.banner_preset = nextBanner;
       } else if (item.kind === "title") {
         patch.profile_title = equip ? String(p.titleId || item.slug.replace(/^title:/, "")) : null;
       }
@@ -416,7 +504,7 @@ export default function BorderGallery({
     );
   }
 
-  const totalOwned = ownedShopItems.length + accessibleSpecialBorders.length;
+  const totalOwned = ownedShopItems.length + accessibleSpecialBorders.length + accessibleExclusiveBanners.length;
 
   return (
     <div className="space-y-4">
@@ -426,11 +514,9 @@ export default function BorderGallery({
           <div className="flex items-center gap-3">
             <UserAvatar src={avatarUrl} name={username} size={44} border={activeBorder} />
             <div>
-              <p className="text-[13px] font-bold text-[var(--foreground)]">
-                {totalOwned} kosmetik siap pakai
-              </p>
+              <p className="text-[13px] font-bold text-[var(--foreground)]">{totalOwned} kosmetik siap pakai</p>
               <p className="text-[11px] text-[var(--muted-soft)]">
-                {isPremium ? "Akses Frame VIP aktif · " : ""}
+                {isPremium ? "Akses VIP aktif · " : ""}
                 Saldo{" "}
                 <span className="font-bold text-amber-500 tabular-nums">
                   {shardBalance.toLocaleString("id-ID")} Shards
@@ -506,7 +592,7 @@ export default function BorderGallery({
             <div
               className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
                 !activeBorder
-                  ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                  ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
                   : "border-[var(--line-soft)] bg-[var(--surface-1)]"
               }`}
             >
@@ -527,11 +613,11 @@ export default function BorderGallery({
                 onClick={() => void applySpecialBorder(null, "Default")}
                 className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
                   !activeBorder
-                    ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                    ? "cursor-default border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)]"
                     : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
                 }`}
               >
-                {!activeBorder ? "Terpasang ✓" : busyKey === "special:default" ? "…" : "Pakai Default"}
+                {!activeBorder ? "Terpasang" : busyKey === "special:default" ? "…" : "Pakai Default"}
               </button>
             </div>
 
@@ -544,7 +630,7 @@ export default function BorderGallery({
                   key={border.id}
                   className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
                     equipped
-                      ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                      ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
                       : "border-[var(--line-soft)] bg-[var(--surface-1)]"
                   }`}
                 >
@@ -568,11 +654,119 @@ export default function BorderGallery({
                     onClick={() => void applySpecialBorder(equipped ? null : border.id, border.label)}
                     className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
                       equipped
-                        ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                        ? "border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)] hover:text-[var(--foreground)]"
                         : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
                     }`}
                   >
-                    {isBusy ? "…" : equipped ? "Terpasang ✓" : "Pasang"}
+                    {isBusy ? "…" : equipped ? "Terpasang" : "Pasang"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Bagian Banner Eksklusif (VIP / Staff / Admin + Default Polos) */}
+      {showBannerExtras && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-soft)]">
+              Banner Dasar &amp; Eksklusif
+            </p>
+            {!isPlainDefaultBannerActive && (
+              <button
+                type="button"
+                disabled={busyKey === "banner:none"}
+                onClick={() => void applySpecialBanner("none", "Polos")}
+                className="text-[11px] font-bold text-[var(--muted)] underline-offset-2 hover:text-[var(--foreground)] hover:underline"
+              >
+                Lepas banner aktif
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {/* Banner Default Polos */}
+            {cat === "banner" && (
+              <div
+                className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
+                  isPlainDefaultBannerActive
+                    ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
+                    : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="h-20 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)]" />
+                  <div>
+                    <p className="truncate text-[12px] font-bold text-[var(--foreground)]">Banner Polos</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-soft)]">
+                      Default · Banner
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isPlainDefaultBannerActive || busyKey === "banner:none"}
+                  onClick={() => void applySpecialBanner("none", "Banner Polos")}
+                  className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
+                    isPlainDefaultBannerActive
+                      ? "cursor-default border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)]"
+                      : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                  }`}
+                >
+                  {isPlainDefaultBannerActive ? "Terpasang" : busyKey === "banner:none" ? "…" : "Pakai Polos"}
+                </button>
+              </div>
+            )}
+
+            {/* Banner Eksklusif VIP / Staff / Admin */}
+            {accessibleExclusiveBanners.map((banner) => {
+              const equipped = effectiveActiveExclusiveBannerId === banner.id;
+              const isBusy = busyKey === `banner:${banner.id}`;
+              return (
+                <div
+                  key={banner.id}
+                  className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
+                    equipped
+                      ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
+                      : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="relative h-20 overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={banner.previewUrl}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover opacity-55"
+                      />
+                      <div className={`absolute inset-0 ${banner.overlayClass}`} />
+                    </div>
+                    <div>
+                      <p className="flex items-center gap-1 truncate text-[12px] font-bold text-[var(--foreground)]">
+                        <span className="truncate">{banner.label}</span>
+                        {banner.premiumOnly && <FaCrown size={10} className="shrink-0 text-amber-500" />}
+                      </p>
+                      <p className="text-[10px] font-black uppercase tracking-wide text-amber-500">
+                        {banner.badge}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() =>
+                      void applySpecialBanner(equipped ? "none" : banner.id, banner.label)
+                    }
+                    className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
+                      equipped
+                        ? "border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                        : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                    }`}
+                  >
+                    {isBusy ? "…" : equipped ? "Terpasang" : "Pasang"}
                   </button>
                 </div>
               );
@@ -615,7 +809,16 @@ export default function BorderGallery({
                 item.kind === "border"
                   ? String(item.payload?.borderId || item.slug.replace(/^border:/, ""))
                   : null;
-              const isEquipped = item.kind === "border" ? activeBorder === borderId : item.equipped;
+              const bannerId =
+                item.kind === "banner" && item.slug !== "banner:custom-upload"
+                  ? String(item.payload?.bannerId || item.slug.replace(/^banner:/, ""))
+                  : null;
+              const isEquipped =
+                item.kind === "border"
+                  ? activeBorder === borderId
+                  : bannerId
+                    ? activeBannerPreset === bannerId
+                    : item.equipped;
               const isBusy = busyKey === item.slug;
 
               return (
@@ -623,7 +826,7 @@ export default function BorderGallery({
                   key={item.slug}
                   className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
                     isEquipped
-                      ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                      ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
                       : "border-[var(--line-soft)] bg-[var(--surface-1)]"
                   }`}
                 >
@@ -641,13 +844,13 @@ export default function BorderGallery({
 
                   {item.slug === "banner:custom-upload" ? (
                     embedded ? (
-                      <span className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-emerald-500/35 bg-emerald-500/10 text-[11px] font-bold text-emerald-500">
-                        <FiCheck size={12} className="mr-1" /> Aktif di bawah
+                      <span className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface-3)] text-[11px] font-bold text-[var(--muted)]">
+                        Lisensi aktif
                       </span>
                     ) : (
                       <Link
                         href="/social-settings"
-                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-emerald-500/35 bg-emerald-500/10 text-[11.5px] font-bold text-emerald-500"
+                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                       >
                         Atur URL Banner →
                       </Link>
@@ -659,11 +862,11 @@ export default function BorderGallery({
                       onClick={() => void toggleCosmetic(item, !isEquipped)}
                       className={`min-h-[34px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
                         isEquipped
-                          ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15"
+                          ? "border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)] hover:text-[var(--foreground)]"
                           : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
                       }`}
                     >
-                      {isBusy ? "…" : isEquipped ? "Terpasang ✓" : "Pasang"}
+                      {isBusy ? "…" : isEquipped ? "Terpasang" : "Pasang"}
                     </button>
                   )}
                 </div>
@@ -709,14 +912,49 @@ export default function BorderGallery({
         </div>
       )}
 
-      {/* Floating toast ringan — zero layout shift & zero scroll jump */}
+      {/* Info Banner Eksklusif VIP untuk member non-VIP di kategori Banner */}
+      {cat === "banner" && lockedVipBanner && (
+        <div className="rk-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lockedVipBanner.previewUrl}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover opacity-55"
+              />
+              <div className={`absolute inset-0 ${lockedVipBanner.overlayClass}`} />
+            </div>
+            <div>
+              <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-[var(--foreground)]">
+                <span>{lockedVipBanner.label}</span>
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-black uppercase text-amber-500">
+                  <FiLock size={9} /> VIP
+                </span>
+              </p>
+              <p className="text-[11px] text-[var(--muted-soft)]">
+                Banner animasi eksklusif terbuka otomatis selama langganan VIP aktif.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/premium"
+            className="inline-flex min-h-[32px] items-center rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 text-[11px] font-bold text-amber-500"
+          >
+            Lihat VIP →
+          </Link>
+        </div>
+      )}
+
+      {/* Floating toast netral — zero layout shift & zero scroll jump */}
       {toast && (
         <div
           role="status"
           className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-4 py-2 text-[12px] font-bold shadow-lg sm:bottom-6 ${
             toast.isError
               ? "border-rose-500/40 bg-[var(--surface-2)] text-rose-400"
-              : "border-emerald-500/40 bg-[var(--surface-2)] text-emerald-500"
+              : "border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--foreground)]"
           }`}
         >
           {toast.text}

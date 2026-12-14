@@ -472,3 +472,54 @@ img {
     outline-offset: 2px;
   }
 }
+
+@keyframes rk-shard-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rk-shard-slide-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes rk-shard-countdown {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.rk-shard-toast-in {
+  animation: rk-shard-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rk-shard-toast-out {
+  animation: rk-shard-slide-out 260ms ease-in forwards;
+}
+
+.rk-shard-toast-bar {
+  animation: rk-shard-countdown 4200ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-shard-toast-in,
+  .rk-shard-toast-out,
+  .rk-shard-toast-bar {
+    animation: none !important;
+  }
+}

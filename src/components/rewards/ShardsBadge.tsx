@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth/getSession";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ShardIcon from "./ShardIcon";
+import { announceShardGain, wasShardGainRecentlyAnnounced } from "./ShardsToastHost";
 
 type CachedRewards = {
   userId: string;
@@ -83,6 +84,14 @@ export default function ShardsBadge({
           json.wallet?.checked_in_today === false ||
           Boolean(json.quests?.some((q) => q.claimable)) ||
           Boolean(json.achievements?.some((a) => a.claimable));
+        const prevBalance = cache && cache.userId === userId ? cache.balance : null;
+        if (prevBalance !== null && bal > prevBalance && !wasShardGainRecentlyAnnounced()) {
+          announceShardGain({
+            shards: bal - prevBalance,
+            kicker: "SHARDS DITERIMA",
+            title: `Saldo sekarang ${bal.toLocaleString("id-ID")} Shards`,
+          });
+        }
         cache = { userId, balance: bal, hasAction: action, fetchedAt: Date.now() };
         setBalance(bal);
         setHasAction(action);

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  FiCheck,
+  FiAward,
   FiChevronDown,
   FiChevronUp,
   FiGift,
   FiImage,
   FiLock,
   FiPackage,
+  FiShoppingBag,
   FiSlash,
   FiUnlock,
   FiZap,
@@ -20,6 +21,7 @@ import UserAvatar from "@/components/UserAvatar";
 import ShardIcon from "@/components/rewards/ShardIcon";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
+import { announceShardGain } from "@/components/rewards/ShardsToastHost";
 import {
   BANNER_PRESETS,
   COMMENT_BUBBLES,
@@ -282,8 +284,15 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
       if (json?.already_checked_in) {
         showToast("Kamu sudah absen hari ini.");
       } else {
-        const extra = json?.streak_bonus ? ` (bonus streak +${json.streak_bonus})` : "";
-        showToast(`Absen sukses: +${json?.shards_awarded ?? 5} Shards & +${json?.xp_awarded ?? 10} XP${extra}.`);
+        const shardsAwarded = Number(json?.shards_awarded ?? 5);
+        const xpAwarded = Number(json?.xp_awarded ?? 10);
+        const bonus = Number(json?.streak_bonus ?? 0);
+        announceShardGain({
+          shards: shardsAwarded,
+          xp: xpAwarded,
+          kicker: bonus > 0 ? "ABSEN & BONUS STREAK" : "ABSEN HARIAN",
+          title: bonus > 0 ? `Bonus streak +${bonus} Shards` : "Absen harian selesai",
+        });
       }
       await loadAll(true);
     } finally {
@@ -304,12 +313,29 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ slug }),
       });
-      const json = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; error?: string } | null;
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        awarded?: number;
+        message?: string;
+        error?: string;
+      } | null;
       if (!res.ok || !json?.ok) {
         showToast(json?.message || json?.error || "Gagal klaim.", true);
         return;
       }
-      showToast(json.message || "Hadiah berhasil diklaim.");
+      const questMeta =
+        summary?.quests.find((q) => q.slug === slug) ||
+        summary?.achievements.find((a) => a.slug === slug);
+      const awarded = Number(json.awarded ?? questMeta?.effectiveShards ?? 0);
+      if (awarded > 0) {
+        announceShardGain({
+          shards: awarded,
+          kicker: questMeta?.period === "once" ? "PENCAPAIAN TERCAPAI" : "MISI SELESAI",
+          title: questMeta?.title || "Hadiah misi diklaim",
+        });
+      } else {
+        showToast(json.message || "Hadiah berhasil diklaim.");
+      }
       await loadAll(true);
     } finally {
       setBusyKey(null);
@@ -503,7 +529,85 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
 
   return (
     <div className="space-y-4">
-      {/* Ringkasan Saldo, Absen Harian, Level & Bonus Streak */}
+      {/* Navigasi Utama di Paling Atas — Misi & Toko Kosmetik langsung terlihat tanpa scroll */}
+      <div className="rk-card grid grid-cols-2 gap-1.5 rounded-xl p-1.5">
+        <button
+          type="button"
+          onClick={() => changeMode("misi")}
+          className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[10px] text-[12.5px] font-bold transition-colors ${
+            mode === "misi"
+              ? "bg-[var(--accent)] text-white"
+              : "bg-[var(--surface-0)] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          <FiAward size={14} className="shrink-0" />
+          <span>Misi &amp; Absen</span>
+          {claimableCount > 0 && (
+            <span
+              className={`rounded px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                mode === "misi" ? "bg-white/20 text-white" : "bg-[var(--accent)] text-white"
+              }`}
+            >
+              {claimableCount}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => changeMode("toko")}
+          className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[10px] text-[12.5px] font-bold transition-colors ${
+            mode === "toko"
+              ? "bg-[var(--accent)] text-white"
+              : "bg-[var(--surface-0)] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+          }`}
+        >
+          <FiShoppingBag size={14} className="shrink-0" />
+          <span>Toko Kosmetik</span>
+          {shop?.items && shop.items.length > 0 && (
+            <span
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                mode === "toko" ? "bg-white/20 text-white" : "bg-[var(--surface-2)] text-[var(--muted-soft)]"
+              }`}
+            >
+              {shop.items.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Ringkasan Saldo Ringkas saat di mode Toko agar katalog langsung tampil di layar pertama */}
+      {mode === "toko" && (
+        <div className="rk-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-amber-500">
+              <ShardIcon size={16} />
+            </div>
+            <div>
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted-soft)]">
+                Saldo Shards
+              </p>
+              <p className="text-[16px] font-black leading-tight tabular-nums text-[var(--foreground)]">
+                {(shop?.balance ?? summary?.wallet.balance ?? 0).toLocaleString("id-ID")}{" "}
+                <span className="text-[11px] font-semibold text-[var(--muted-soft)]">
+                  · {summary?.ownedCount ?? shop?.items.filter((i) => i.owned).length ?? 0} dimiliki
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/border"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
+            >
+              <FiPackage size={12} /> Inventaris
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Ringkasan Lengkap Saldo, Absen Harian, Level & Bonus Streak (tampil di mode Misi) */}
+      {mode === "misi" && (
       <div className="rk-card rounded-xl p-4">
         {needLogin || !summary ? (
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -552,14 +656,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                 onClick={() => void handleCheckin()}
                 className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold transition-opacity ${
                   summary.wallet.checked_in_today
-                    ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                    ? "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)]"
                     : "rk-btn-primary hover:opacity-90 disabled:opacity-50"
                 }`}
               >
                 {summary.wallet.checked_in_today ? (
-                  <>
-                    <FiCheck size={14} /> Sudah absen hari ini
-                  </>
+                  "Sudah absen hari ini"
                 ) : busyKey === "checkin" ? (
                   "Memproses…"
                 ) : (
@@ -620,8 +722,8 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { day: 7, bonus: summary.profile.is_vip ? 100 : 50, accent: "text-emerald-500" },
-                    { day: 14, bonus: summary.profile.is_vip ? 150 : 75, accent: "text-sky-500" },
+                    { day: 7, bonus: summary.profile.is_vip ? 100 : 50, accent: "text-[var(--accent-2)]" },
+                    { day: 14, bonus: summary.profile.is_vip ? 150 : 75, accent: "text-sky-400" },
                     { day: 30, bonus: summary.profile.is_vip ? 300 : 150, accent: "text-amber-500" },
                   ].map((m) => {
                     const reached = summary.wallet.streak_days >= m.day;
@@ -630,11 +732,9 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                       <div
                         key={m.day}
                         className={`rounded-lg border px-2 py-1.5 text-center ${
-                          reached
-                            ? "border-emerald-500/35 bg-emerald-500/10"
-                            : isNext
-                              ? "border-[var(--line-strong)] bg-[var(--surface-2)]"
-                              : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                          reached || isNext
+                            ? "border-[var(--line-strong)] bg-[var(--surface-2)]"
+                            : "border-[var(--line-soft)] bg-[var(--surface-1)]"
                         }`}
                       >
                         <p className="text-[10px] font-bold uppercase text-[var(--muted-soft)]">Hari {m.day}</p>
@@ -660,8 +760,8 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                   <span className="text-[12.5px] font-bold text-[var(--foreground)]">Keuntungan VIP / Premium</span>
                 </div>
                 {summary.profile.is_vip ? (
-                  <span className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-500">
-                    VIP Aktif ✓
+                  <span className="rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-500">
+                    VIP Aktif
                   </span>
                 ) : (
                   <Link
@@ -699,7 +799,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                   <span>Frame eksklusif VIP</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
-                  <FiUnlock size={12} className="shrink-0 text-emerald-500" />
+                  <FiUnlock size={12} className="shrink-0 text-sky-400" />
                   <span>Akses awal chapter</span>
                 </span>
               </div>
@@ -707,60 +807,26 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-2.5 text-[11px] text-[var(--muted-soft)]">
               <span>100% kosmetik — chapter tetap gratis dibaca semua member.</span>
-              <Link
-                href="/border"
-                className="inline-flex items-center gap-1 font-bold text-[var(--accent-2)] hover:underline"
-              >
-                <FiPackage size={12} /> Inventaris →
-              </Link>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => changeMode("toko")}
+                  className="inline-flex items-center gap-1 font-bold text-amber-500 hover:underline"
+                >
+                  <FiShoppingBag size={12} /> Toko Kosmetik →
+                </button>
+                <Link
+                  href="/border"
+                  className="inline-flex items-center gap-1 font-bold text-[var(--accent-2)] hover:underline"
+                >
+                  <FiPackage size={12} /> Inventaris →
+                </Link>
+              </div>
             </div>
           </div>
         )}
       </div>
-
-      {/* 2-Mode Switcher: Misi & Pencapaian | Toko Kosmetik */}
-      <div className="rk-card grid grid-cols-2 gap-1 rounded-xl p-1">
-        <button
-          type="button"
-          onClick={() => changeMode("misi")}
-          className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition-colors ${
-            mode === "misi"
-              ? "bg-[var(--accent)] text-white"
-              : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
-          }`}
-        >
-          <span>Misi &amp; Pencapaian</span>
-          {claimableCount > 0 && (
-            <span
-              className={`rounded px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
-                mode === "misi" ? "bg-white/20 text-white" : "bg-[var(--accent)] text-white"
-              }`}
-            >
-              {claimableCount}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => changeMode("toko")}
-          className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-[12px] font-bold transition-colors ${
-            mode === "toko"
-              ? "bg-[var(--accent)] text-white"
-              : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
-          }`}
-        >
-          <span>Toko Kosmetik</span>
-          {summary && summary.ownedCount > 0 && (
-            <span
-              className={`text-[11px] font-semibold tabular-nums ${
-                mode === "toko" ? "text-white/80" : "text-[var(--muted-soft)]"
-              }`}
-            >
-              ({summary.ownedCount})
-            </span>
-          )}
-        </button>
-      </div>
+      )}
 
       {/* MODE 1: MISI & PENCAPAIAN */}
       {mode === "misi" && summary && (
@@ -792,7 +858,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                           <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">{q.description}</p>
                           <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
                             <div
-                              className={`h-full rounded-full ${q.claimed ? "bg-emerald-500" : "bg-[var(--accent)]"}`}
+                              className="h-full rounded-full bg-[var(--accent)]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -804,7 +870,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                           onClick={() => void handleClaim(q.slug)}
                           className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] px-3 text-[11.5px] font-bold tabular-nums ${
                             q.claimed
-                              ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                              ? "border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted-soft)]"
                               : q.claimable
                                 ? "rk-btn-primary hover:opacity-90"
                                 : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]"
@@ -863,7 +929,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                       onClick={() => void handleClaim(a.slug)}
                       className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] px-3 text-[11.5px] font-bold tabular-nums ${
                         a.claimed
-                          ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500"
+                          ? "border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted-soft)]"
                           : a.claimable
                             ? "rk-btn-primary hover:opacity-90"
                             : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]"
@@ -909,7 +975,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                       </div>
                       <span
                         className={`shrink-0 font-bold tabular-nums ${
-                          r.delta >= 0 ? "text-emerald-500" : "text-rose-500"
+                          r.delta >= 0 ? "text-amber-500" : "text-rose-500"
                         }`}
                       >
                         {r.delta >= 0 ? `+${r.delta}` : r.delta}
@@ -1060,7 +1126,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     key={item.slug}
                     className={`flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors ${
                       item.equipped
-                        ? "border-emerald-500/40 bg-[var(--surface-1)]"
+                        ? "border-[var(--line-strong)] bg-[var(--surface-1)]"
                         : "border-[var(--line-soft)] bg-[var(--surface-1)]"
                     }`}
                   >
@@ -1088,7 +1154,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                         item.slug === "banner:custom-upload" ? (
                           <Link
                             href="/social-settings"
-                            className="inline-flex min-h-[36px] w-full items-center justify-center rounded-[10px] border border-emerald-500/35 bg-emerald-500/10 text-[11.5px] font-bold text-emerald-500"
+                            className="inline-flex min-h-[36px] w-full items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                           >
                             Atur di Profil →
                           </Link>
@@ -1099,11 +1165,11 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                             onClick={() => void handleEquip(item, !item.equipped)}
                             className={`min-h-[36px] w-full rounded-[10px] text-[11.5px] font-bold transition-colors ${
                               item.equipped
-                                ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15"
+                                ? "border border-[var(--line-strong)] bg-[var(--surface-3)] text-[var(--muted)] hover:text-[var(--foreground)]"
                                 : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
                             }`}
                           >
-                            {busyKey === `equip:${item.slug}` ? "…" : item.equipped ? "Terpasang ✓" : "Pasang"}
+                            {busyKey === `equip:${item.slug}` ? "…" : item.equipped ? "Terpasang" : "Pasang"}
                           </button>
                         )
                       ) : (
@@ -1136,14 +1202,14 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
         </div>
       )}
 
-      {/* Floating toast ringan — zero layout shift & zero scroll jump */}
+      {/* Floating toast netral — zero layout shift & zero scroll jump */}
       {toast && (
         <div
           role="status"
           className={`fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-4 py-2 text-[12px] font-bold shadow-lg sm:bottom-6 ${
             toast.isError
               ? "border-rose-500/40 bg-[var(--surface-2)] text-rose-400"
-              : "border-emerald-500/40 bg-[var(--surface-2)] text-emerald-500"
+              : "border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--foreground)]"
           }`}
         >
           {toast.text}

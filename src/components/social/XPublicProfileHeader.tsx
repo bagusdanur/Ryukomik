@@ -29,6 +29,7 @@ import { getSession } from "@/lib/auth/getSession";
 import {
   bannerPresetSvgDataUri,
   resolveBannerPreset,
+  resolveExclusiveBanner,
   resolveNameColor,
 } from "@/lib/cosmetics";
 
@@ -177,7 +178,20 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
   const menuItem =
     "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-white/75 transition hover:bg-white/[0.06] hover:text-white";
 
-  const bannerPreset = !profile.banner_url ? resolveBannerPreset(profile.banner_preset) : null;
+  // Prioritas banner: jangan pernah menimpa banner pilihan user dengan wallpaper VIP/Admin.
+  // 1) Exclusive banner eksplisit (`exclusive-admin` / `exclusive-staff` / `exclusive-vip`)
+  // 2) Shop banner preset (`midnight-grid`, dll.)
+  // 3) Custom `banner_url`
+  // 4) `banner_preset === "none"` -> polos default
+  // 5) Fallback default VIP/Staff/Admin (jika belum pasang banner lain)
+  const explicitExclusive = resolveExclusiveBanner(profile.banner_preset);
+  const bannerPreset = !explicitExclusive ? resolveBannerPreset(profile.banner_preset) : null;
+  const showCustomBannerUrl = !explicitExclusive && !bannerPreset && Boolean(profile.banner_url);
+  const effectiveExclusiveType = explicitExclusive
+    ? explicitExclusive.wallpaperType
+    : !bannerPreset && !showCustomBannerUrl && profile.banner_preset !== "none"
+      ? profileVisualType(profile)
+      : null;
   const nameColor = resolveNameColor(profile.name_color);
 
   return (
@@ -194,7 +208,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
             : undefined
         }
       >
-        {profile.banner_url && (
+        {showCustomBannerUrl && profile.banner_url && (
           <img
             src={profile.banner_url}
             alt=""
@@ -202,7 +216,9 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
             referrerPolicy="no-referrer"
           />
         )}
-        <ExclusiveCommentWallpaper type={profileVisualType(profile)} />
+        {effectiveExclusiveType && effectiveExclusiveType !== "normal" && (
+          <ExclusiveCommentWallpaper type={effectiveExclusiveType} />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
       </div>
 

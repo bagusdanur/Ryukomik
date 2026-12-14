@@ -506,10 +506,19 @@ const CommentItem = memo(({
     <div className={isReply ? "ml-10 md:ml-14 border-l-2 border-white/5 pl-4" : ""}>
       <div
         className={`rk-card-soft relative overflow-visible rounded-2xl border p-4 ${cardBorderClass}`}
-        style={customBubble ? { borderColor: customBubble.border } : undefined}
+        style={
+          customBubble
+            ? {
+                backgroundColor: customBubble.bg,
+                borderColor: customBubble.border,
+                borderLeftWidth: 3,
+                borderLeftColor: customBubble.accentLeft,
+              }
+            : undefined
+        }
       >
-        <ExclusiveCommentWallpaper type={type} />
-        <AccentBar type={type} />
+        {!customBubble && <ExclusiveCommentWallpaper type={type} />}
+        {!customBubble && <AccentBar type={type} />}
         <div className="relative z-[1] flex gap-3">
           {profileHref ? (
             <ProfilePopover profile={profile} href={profileHref}>
@@ -556,23 +565,7 @@ const CommentItem = memo(({
               {data.edited_at ? " · diedit" : ""}
             </span>
 
-            <div
-              className={`text-[14px] leading-relaxed font-medium ${
-                customBubble
-                  ? "mt-1.5 rounded-xl border px-3 py-2 text-[var(--foreground)]"
-                  : "py-1 text-gray-300"
-              }`}
-              style={
-                customBubble
-                  ? {
-                      backgroundColor: customBubble.bg,
-                      borderColor: customBubble.border,
-                      borderLeftWidth: 3,
-                      borderLeftColor: customBubble.accentLeft,
-                    }
-                  : undefined
-              }
-            >
+            <div className="py-1 text-[14px] leading-relaxed font-medium text-gray-200">
               {editing ? (
                 <div>
                   <textarea

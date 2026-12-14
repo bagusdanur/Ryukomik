@@ -129,6 +129,68 @@ export function resolveCommentBubble(id?: string | null): CommentBubbleStyle | n
 
 export type BannerPresetId = "midnight-grid" | "ocean-wave" | "crimson-peak" | "jade-mist";
 
+export type ExclusiveBannerId = "exclusive-vip" | "exclusive-staff" | "exclusive-admin";
+
+export type ExclusiveBanner = {
+  id: ExclusiveBannerId;
+  label: string;
+  badge: string;
+  wallpaperType: "premium" | "staff" | "admin";
+  previewUrl: string;
+  overlayClass: string;
+  premiumOnly?: boolean;
+  roleOnly?: "staff" | "admin";
+};
+
+export const EXCLUSIVE_BANNERS: Record<ExclusiveBannerId, ExclusiveBanner> = {
+  "exclusive-vip": {
+    id: "exclusive-vip",
+    label: "Banner VIP",
+    badge: "Eksklusif VIP",
+    wallpaperType: "premium",
+    previewUrl:
+      "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExOGhhMzlyejhqdjh2dnZzM2s0eXUxYmkzcmkwMHFoaWVzNmk2djNlNCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QU7IFSUto0kIV0l5H8/giphy.gif",
+    overlayClass: "bg-[rgba(12,8,24,0.68)]",
+    premiumOnly: true,
+  },
+  "exclusive-staff": {
+    id: "exclusive-staff",
+    label: "Banner Staff",
+    badge: "Eksklusif Staff",
+    wallpaperType: "staff",
+    previewUrl:
+      "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZG05MXBnaGJ5dmhwbTB2M2puY3JvNnF4dGhkdGczanB5bGZsMHU5dCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/XnZacC7iFtMcj5eQsW/giphy.gif",
+    overlayClass: "bg-[rgba(4,18,12,0.68)]",
+    roleOnly: "staff",
+  },
+  "exclusive-admin": {
+    id: "exclusive-admin",
+    label: "Banner Admin",
+    badge: "Eksklusif Admin",
+    wallpaperType: "admin",
+    previewUrl:
+      "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExODVtZGc5bnFoMmMycjhvMnd2eTF5eDRtZ2syazM4cGZuaGFjdHVmcyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/lH6DWLFh4mWtk7ou9f/giphy.gif",
+    overlayClass: "bg-[rgba(18,4,8,0.68)]",
+    roleOnly: "admin",
+  },
+};
+
+export function resolveExclusiveBanner(id?: string | null): ExclusiveBanner | null {
+  if (!id) return null;
+  const clean = id.replace(/^banner:/, "") as ExclusiveBannerId;
+  return EXCLUSIVE_BANNERS[clean] ?? null;
+}
+
+export function defaultExclusiveBannerForRole(input: {
+  role?: string | null;
+  is_premium?: boolean | null;
+}): ExclusiveBannerId | null {
+  if (input.role === "admin") return "exclusive-admin";
+  if (input.role === "staff") return "exclusive-staff";
+  if (input.is_premium) return "exclusive-vip";
+  return null;
+}
+
 export type BannerPreset = {
   id: BannerPresetId;
   label: string;
