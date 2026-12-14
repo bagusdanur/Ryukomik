@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FiCheck, FiChevronDown, FiChevronUp, FiImage, FiLock } from "react-icons/fi";
+import { FiCheck, FiChevronDown, FiChevronUp, FiGift, FiImage, FiLock } from "react-icons/fi";
+import { FaCrown } from "react-icons/fa";
 import { getSession } from "@/lib/auth/getSession";
 import UserAvatar from "@/components/UserAvatar";
 import ShardIcon from "@/components/rewards/ShardIcon";
@@ -16,6 +17,8 @@ import {
   PROFILE_TITLES,
   RARITY_META,
   bannerPresetSvgDataUri,
+  levelRankTitle,
+  resolveProfileTitle,
   type BannerPresetId,
   type CommentBubbleId,
   type CosmeticKind,
@@ -47,8 +50,11 @@ type SummaryData = {
   profile: {
     username: string;
     avatar_url: string | null;
+    profile_title: string | null;
     level: number;
     xp: number;
+    xpInLevel: number;
+    xpNextLevel: number;
     is_vip: boolean;
     is_admin: boolean;
   };
@@ -389,7 +395,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                   <ShardIcon size={20} />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[20px] font-black leading-none tabular-nums text-[var(--foreground)]">
                       {summary.wallet.balance.toLocaleString("id-ID")}
                     </span>
@@ -401,7 +407,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     )}
                   </div>
                   <p className="mt-1 text-[11.5px] text-[var(--muted-soft)] tabular-nums">
-                    Streak {summary.wallet.streak_days} hari (terbaik {summary.wallet.best_streak_days}) · Bonus ke-{summary.wallet.next_milestone.day}: +{summary.wallet.next_milestone.bonus}
+                    Streak {summary.wallet.streak_days} hari (terbaik {summary.wallet.best_streak_days}) · Reset 00:00 WIB
                   </p>
                 </div>
               </div>
@@ -410,7 +416,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                 type="button"
                 disabled={summary.wallet.checked_in_today || busyKey === "checkin"}
                 onClick={() => void handleCheckin()}
-                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold transition-opacity ${
+                className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[12px] font-bold transition-opacity ${
                   summary.wallet.checked_in_today
                     ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                     : "bg-[var(--accent)] text-white hover:opacity-90 disabled:opacity-50"
@@ -418,16 +424,81 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
               >
                 {summary.wallet.checked_in_today ? (
                   <>
-                    <FiCheck size={14} /> Sudah absen
+                    <FiCheck size={14} /> Sudah absen hari ini
                   </>
                 ) : busyKey === "checkin" ? (
                   "Memproses…"
                 ) : (
                   <>
-                    Absen +{summary.wallet.checkin_reward_shards} <ShardIcon size={12} />
+                    Absen +{summary.wallet.checkin_reward_xp} XP &amp; +{summary.wallet.checkin_reward_shards}{" "}
+                    <ShardIcon size={12} />
                   </>
                 )}
               </button>
+            </div>
+
+            {/* Info Level & XP + Bonus Streak Berikutnya */}
+            <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--line-soft)] pt-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
+                <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                  <span className="font-bold text-[var(--foreground)]">
+                    Lv {summary.profile.level} ·{" "}
+                    {resolveProfileTitle(summary.profile.profile_title)?.label || levelRankTitle(summary.profile.level)}
+                  </span>
+                  <span className="tabular-nums text-[var(--muted-soft)]">
+                    {summary.profile.xpInLevel}/{summary.profile.xpNextLevel} XP
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: `${Math.max(2, summary.profile.xpInLevel)}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] text-[var(--muted-soft)] tabular-nums">
+                  Total {summary.profile.xp.toLocaleString("id-ID")} XP · butuh{" "}
+                  {summary.profile.xpNextLevel - summary.profile.xpInLevel} XP ke Lv {summary.profile.level + 1}
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
+                <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--foreground)]">
+                  <FiGift size={13} className="shrink-0 text-amber-400" />
+                  <span>Bonus Streak Berikutnya</span>
+                </div>
+                <p className="mt-1 text-[11.5px] text-[var(--muted)]">
+                  Hari ke-{summary.wallet.next_milestone.day} berturut-turut →{" "}
+                  <strong className="text-amber-400">+{summary.wallet.next_milestone.bonus} Shards</strong>
+                </p>
+                <p className="mt-1 text-[10.5px] text-[var(--muted-soft)]">
+                  Milestone: hari ke-7 (+50), ke-14 (+75), ke-30 (+150) · VIP ×2.
+                </p>
+              </div>
+            </div>
+
+            {/* Info Keuntungan VIP / Premium */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--foreground)]">
+                  <FaCrown size={12} className="shrink-0 text-amber-400" />
+                  <span>Keuntungan VIP / Premium</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+                  XP ×1.5 saat absen · Shards ×2 absen &amp; misi · Bebas iklan · Badge VIP · Frame eksklusif VIP · Akses awal chapter project
+                </p>
+              </div>
+              {summary.profile.is_vip ? (
+                <span className="shrink-0 self-start rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-400 sm:self-center">
+                  VIP Aktif
+                </span>
+              ) : (
+                <Link
+                  href="/premium"
+                  className="inline-flex min-h-[34px] shrink-0 items-center self-start rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)] sm:self-center"
+                >
+                  Lihat VIP →
+                </Link>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-2.5 text-[11px] text-[var(--muted-soft)]">
