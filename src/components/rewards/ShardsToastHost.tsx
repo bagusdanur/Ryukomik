@@ -21,7 +21,7 @@ let lastDirectAnnounceAt = 0;
 
 /**
  * Panggil dari mana saja di client saat user menerima Shards.
- * Memunculkan notifikasi slide-in bergaya game dari sisi kanan layar.
+ * Memunculkan pill ringkas dari pojok kanan bawah agar tidak menutupi bacaan / komentar.
  */
 export function announceShardGain(payload: ShardGainPayload) {
   if (typeof window === "undefined") return;
@@ -35,8 +35,8 @@ export function wasShardGainRecentlyAnnounced(withinMs = 3000): boolean {
   return Date.now() - lastDirectAnnounceAt < withinMs;
 }
 
-const DISPLAY_MS = 4200;
-const EXIT_MS = 280;
+const DISPLAY_MS = 2800;
+const EXIT_MS = 240;
 
 export default function ShardsToastHost() {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -77,53 +77,42 @@ export default function ShardsToastHost() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed right-3 top-16 z-[75] flex w-[min(19rem,calc(100vw-1.5rem))] flex-col gap-2 sm:right-5 sm:top-20"
+      className="pointer-events-none fixed bottom-20 right-3 z-[75] flex flex-col items-end gap-1.5 sm:bottom-5 sm:right-5"
     >
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() =>
-            setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, leaving: true } : it)))
-          }
-          className={`pointer-events-auto relative overflow-hidden rounded-xl border border-[var(--line-strong)] border-l-[3px] border-l-amber-400 bg-[var(--surface-1)] text-left shadow-2xl ${
-            item.leaving ? "rk-shard-toast-out" : "rk-shard-toast-in"
-          }`}
-        >
-          <div className="flex items-center gap-3 px-3.5 py-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-amber-400">
-              <ShardIcon size={18} />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[9.5px] font-black uppercase tracking-[0.14em] text-amber-500">
-                {item.kicker || "SHARDS DITERIMA"}
-              </p>
-              <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-[15px] font-black leading-none tabular-nums text-[var(--foreground)]">
-                  +{item.shards.toLocaleString("id-ID")} Shards
+      {items.map((item) => {
+        const shortLabel = item.title || item.subtitle || "";
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() =>
+              setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, leaving: true } : it)))
+            }
+            className={`pointer-events-auto relative max-w-[230px] overflow-hidden rounded-lg border border-[var(--line-strong)] border-l-2 border-l-amber-400 bg-[var(--surface-1)] text-left shadow-lg ${
+              item.leaving ? "rk-shard-toast-out" : "rk-shard-toast-in"
+            }`}
+          >
+            <div className="flex items-center gap-2 px-2.5 py-1.5">
+              <ShardIcon size={13} className="shrink-0 text-amber-400" />
+              <span className="shrink-0 text-[12px] font-black tabular-nums text-[var(--foreground)]">
+                +{item.shards.toLocaleString("id-ID")} Shards
+              </span>
+              {item.xp && item.xp > 0 ? (
+                <span className="shrink-0 text-[10.5px] font-bold tabular-nums text-[var(--accent-2)]">
+                  +{item.xp} XP
                 </span>
-                {item.xp && item.xp > 0 ? (
-                  <span className="text-[11.5px] font-bold tabular-nums text-[var(--accent-2)]">
-                    +{item.xp} XP
-                  </span>
-                ) : null}
-              </div>
-              {(item.title || item.subtitle) && (
-                <p className="mt-0.5 truncate text-[11px] font-medium text-[var(--muted)]">
-                  {item.title}
-                  {item.title && item.subtitle ? " · " : ""}
-                  {item.subtitle}
-                </p>
-              )}
+              ) : shortLabel ? (
+                <span className="truncate text-[10.5px] font-medium text-[var(--muted-soft)]">
+                  · {shortLabel}
+                </span>
+              ) : null}
             </div>
-          </div>
-
-          <div className="h-[2px] w-full bg-[var(--surface-3)]">
-            <div className="rk-shard-toast-bar h-full bg-amber-400" />
-          </div>
-        </button>
-      ))}
+            <div className="h-[1.5px] w-full bg-[var(--surface-3)]">
+              <div className="rk-shard-toast-bar h-full bg-amber-400" />
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }

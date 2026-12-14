@@ -513,7 +513,7 @@ img {
 }
 
 .rk-shard-toast-bar {
-  animation: rk-shard-countdown 4200ms linear forwards;
+  animation: rk-shard-countdown 2800ms linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
