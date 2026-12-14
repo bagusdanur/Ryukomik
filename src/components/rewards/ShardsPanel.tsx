@@ -705,6 +705,86 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
         </div>
       )}
 
+      {/* Tabel Aturan Transparan: Cara Mendapat XP & Shards (tampil di mode Misi) */}
+      {mode === "misi" && (
+        <div className="overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+          <div className="border-b border-[var(--line-soft)] px-4 py-3">
+            <p className="text-[13px] font-bold text-[var(--foreground)]">Cara Mendapat XP &amp; Shards</p>
+            <p className="mt-0.5 text-[11px] text-[var(--muted-soft)]">
+              Dibatasi keras per hari (maks. 55 Shards/hari normal · 110 VIP) supaya kosmetik tetap langka &amp; bernilai jangka panjang (7–30 hari menabung per item).
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[12px]">
+              <thead className="border-b border-[var(--line-soft)] text-[10.5px] uppercase tracking-wider text-[var(--muted-soft)]">
+                <tr>
+                  <th className="px-4 py-2 font-bold">Aktivitas</th>
+                  <th className="px-2.5 py-2 text-right font-bold">XP</th>
+                  <th className="px-2.5 py-2 text-right font-bold">Shards</th>
+                  <th className="px-4 py-2 text-right font-bold">Batas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line-soft)]">
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Absen harian</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Reset pukul 00:00 WIB</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-[var(--foreground)]">+10</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+5</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">1×/hari</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Baca chapter unik</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Chapter sama hanya dihitung sekali (klaim di Misi 5 &amp; 15 ch)</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-[var(--foreground)]">+5</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+30</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">Misi harian</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Menulis komentar</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Minimal 10 karakter asli (tanpa @mention)</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-[var(--foreground)]">+10</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+10</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">2×/hari</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Like post anggota lain</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Like post sendiri &amp; spam like-unlike tidak dihitung</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right text-[var(--muted-soft)]">—</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+5</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">3×/hari</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Postingan komunitas</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Buat postingan baru di timeline Komunitas</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right text-[var(--muted-soft)]">—</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+5</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">1×/hari</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <p className="font-semibold text-[var(--foreground)]">Bonus streak &amp; Misi mingguan</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Streak ke-7 (+50), ke-14 (+75), ke-30 (+150) · Mingguan (+100)</p>
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right text-[var(--muted-soft)]">—</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-400">+50–150</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">Berkala</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* MODE 2: TOKO KOSMETIK (+ Filter Milikku terpadu) */}
       {mode === "toko" && (
         <div className="space-y-3">
