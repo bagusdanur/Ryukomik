@@ -9,6 +9,18 @@ export type CosmeticRarity = "uncommon" | "rare" | "epic" | "prestige";
 
 export type CosmeticKind = "border" | "name_color" | "comment_bubble" | "banner" | "title";
 
+export type CosmeticVisualType = "admin" | "staff" | "premium" | "normal";
+
+export function resolveVisualType(user?: {
+  role?: string | null;
+  is_premium?: boolean | null;
+} | null): CosmeticVisualType {
+  if (user?.role === "admin") return "admin";
+  if (user?.role === "staff") return "staff";
+  if (user?.is_premium) return "premium";
+  return "normal";
+}
+
 export const RARITY_META: Record<CosmeticRarity, { label: string; textClass: string; borderClass: string; bgClass: string }> = {
   uncommon: {
     label: "UNCOMMON",

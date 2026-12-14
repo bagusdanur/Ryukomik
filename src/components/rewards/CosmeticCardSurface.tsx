@@ -3,19 +3,9 @@
 import type { ReactNode } from "react";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
-import { resolveCommentBubble } from "@/lib/cosmetics";
+import { resolveCommentBubble, type CosmeticVisualType } from "@/lib/cosmetics";
 
-export type CosmeticVisualType = "admin" | "staff" | "premium" | "normal";
-
-export function resolveVisualType(user?: {
-  role?: string | null;
-  is_premium?: boolean | null;
-} | null): CosmeticVisualType {
-  if (user?.role === "admin") return "admin";
-  if (user?.role === "staff") return "staff";
-  if (user?.is_premium) return "premium";
-  return "normal";
-}
+export type { CosmeticVisualType };
 
 /**
  * Satu komponen permukaan card bersama untuk SEMUA komentar & postingan sosial:
