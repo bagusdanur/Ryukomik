@@ -79,21 +79,63 @@ export default function FilesClient() {
  
 
   return (
-    <div className="rk-page px-3 pb-28 pt-3 text-white sm:px-5 sm:pt-20">
-      <div className="rk-shell max-w-4xl">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">Social & Library</p>
-            <h1 className="text-2xl font-black sm:text-3xl">Komunitas</h1>
-            <p className="mt-1 text-xs text-white/40 sm:text-sm">Timeline, notifikasi, dan semua bacaan tersimpan.</p>
+    <div className="rk-page overflow-x-clip px-3 pb-28 pt-3 text-white sm:px-5 sm:pt-20">
+      <div className="rk-shell min-w-0 max-w-4xl">
+        <div className="mb-4 space-y-3 sm:mb-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">Social &amp; Library</p>
+              <h1 className="truncate text-2xl font-black sm:text-3xl">Komunitas</h1>
+              <p className="mt-0.5 hidden text-xs text-white/40 sm:block sm:text-sm">
+                Timeline, notifikasi, Shards, dan semua bacaan tersimpan.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden items-center gap-2 sm:flex">
+                <ShardsBadge onClick={() => changeTab("shards")} />
+                <Link
+                  href="/border"
+                  aria-label="Koleksi border avatar"
+                  title="Koleksi border"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-amber-200/70 transition hover:bg-white/5 hover:text-amber-200"
+                >
+                  <FaCrown />
+                </Link>
+                <Link
+                  href="/connections"
+                  aria-label="Koneksi sosial"
+                  title="Koneksi sosial"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/55 transition hover:bg-white/5 hover:text-white"
+                >
+                  <FiUsers />
+                </Link>
+              </div>
+              <CommunityNotifications />
+              <Link
+                href={profile?.username ? `/u/${encodeURIComponent(profile.username)}` : "/social-settings"}
+                aria-label="Buka profil sosial"
+                title="Profil sosial"
+                className="shrink-0"
+              >
+                <UserAvatar src={profile?.avatar_url} name={profile?.username} size={38} border={profile?.avatar_border} />
+              </Link>
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <ShardsBadge onClick={() => changeTab("shards")} />
-            <Link href="/border" aria-label="Koleksi border avatar" title="Koleksi border" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-amber-200/70 transition hover:bg-white/5 hover:text-amber-200"><FaCrown /></Link>
-            <Link href="/connections" aria-label="Koneksi sosial" title="Koneksi sosial" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/55 transition hover:bg-white/5 hover:text-white"><FiUsers /></Link>
-            <CommunityNotifications />
-            <Link href={profile?.username ? `/u/${encodeURIComponent(profile.username)}` : "/social-settings"} aria-label="Buka profil sosial" title="Profil sosial" className="shrink-0">
-              <UserAvatar src={profile?.avatar_url} name={profile?.username} size={40} border={profile?.avatar_border} />
+
+          {/* Mobile quick actions bar — aman di 320px–390px, avatar tidak pernah kepotong */}
+          <div className="flex flex-wrap items-center gap-2 sm:hidden">
+            <ShardsBadge onClick={() => changeTab("shards")} className="h-9 px-2.5 text-[11.5px]" />
+            <Link
+              href="/border"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[11.5px] font-bold text-amber-200/85"
+            >
+              <FaCrown size={12} /> Border
+            </Link>
+            <Link
+              href="/connections"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[11.5px] font-bold text-white/70"
+            >
+              <FiUsers size={12} /> Koneksi
             </Link>
           </div>
         </div>
