@@ -250,6 +250,9 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
         const data = (await sumRes.json()) as SummaryData;
         setSummary(data);
         setNeedLogin(false);
+        if (!silent && data.achievements.some((a) => a.claimable)) {
+          setOpenAch(true);
+        }
         const hasAction =
           !data.wallet.checked_in_today ||
           data.quests.some((q) => q.claimable) ||
@@ -894,7 +897,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                             "…"
                           ) : (
                             <>
-                              +{q.effectiveShards}{" "}
+                              {q.claimable ? "Klaim " : ""}+{q.effectiveShards}{" "}
                               <ShardIcon size={11} className={q.claimable ? "text-white" : "text-amber-500"} />
                             </>
                           )}
@@ -907,53 +910,75 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
             );
           })}
 
-          {/* Pencapaian Permanen */}
-          <div className="rk-card overflow-hidden rounded-xl">
-            <button
-              type="button"
-              onClick={() => setOpenAch((v) => !v)}
-              className="flex min-h-[44px] w-full items-center justify-between px-4 text-left text-[12.5px] font-bold text-[var(--foreground)]"
-            >
-              <span>
-                Pencapaian Permanen ({summary.achievements.filter((a) => a.claimed).length}/
-                {summary.achievements.length})
-              </span>
-              <span className="text-[var(--muted-soft)]">
-                {openAch ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
-              </span>
-            </button>
-            {openAch && (
-              <div className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
-                {summary.achievements.map((a) => (
-                  <div key={a.slug} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-bold text-[var(--foreground)]">{a.title}</p>
-                      <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">
-                        {a.description} ·{" "}
-                        <span className="tabular-nums text-[var(--muted-soft)]">
-                          {a.progress.toLocaleString("id-ID")}/{a.target.toLocaleString("id-ID")}
-                        </span>
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!a.claimable || busyKey === `claim:${a.slug}`}
-                      onClick={() => void handleClaim(a.slug)}
-                      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] px-3 text-[11.5px] font-bold tabular-nums ${
-                        a.claimed
-                          ? "border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted-soft)]"
-                          : a.claimable
-                            ? "rk-btn-primary hover:opacity-90"
-                            : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]"
-                      }`}
-                    >
-                      {a.claimed ? "Terklaim" : `+${a.effectiveShards}`}
-                    </button>
+          {/* Pencapaian Permanen (otomatis terbuka bila ada yang siap diklaim) */}
+          {(() => {
+            const achClaimable = summary.achievements.filter((a) => a.claimable).length;
+            const sortedAch = [...summary.achievements].sort((a, b) => Number(b.claimable) - Number(a.claimable));
+            return (
+              <div className="rk-card overflow-hidden rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setOpenAch((v) => !v)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 px-4 text-left text-[12.5px] font-bold text-[var(--foreground)]"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span>
+                      Pencapaian Permanen ({summary.achievements.filter((a) => a.claimed).length}/
+                      {summary.achievements.length})
+                    </span>
+                    {achClaimable > 0 && (
+                      <span className="rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-black text-white tabular-nums">
+                        {achClaimable} siap diklaim
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-[var(--muted-soft)]">
+                    {openAch ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+                  </span>
+                </button>
+                {openAch && (
+                  <div className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
+                    {sortedAch.map((a) => (
+                      <div key={a.slug} className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[12.5px] font-bold text-[var(--foreground)]">{a.title}</p>
+                          <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">
+                            {a.description} ·{" "}
+                            <span className="tabular-nums text-[var(--muted-soft)]">
+                              {a.progress.toLocaleString("id-ID")}/{a.target.toLocaleString("id-ID")}
+                            </span>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!a.claimable || busyKey === `claim:${a.slug}`}
+                          onClick={() => void handleClaim(a.slug)}
+                          className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] px-3 text-[11.5px] font-bold tabular-nums ${
+                            a.claimed
+                              ? "border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted-soft)]"
+                              : a.claimable
+                                ? "rk-btn-primary hover:opacity-90"
+                                : "border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]"
+                          }`}
+                        >
+                          {a.claimed ? (
+                            "Terklaim"
+                          ) : busyKey === `claim:${a.slug}` ? (
+                            "…"
+                          ) : (
+                            <>
+                              {a.claimable ? "Klaim " : ""}+{a.effectiveShards}{" "}
+                              <ShardIcon size={11} className={a.claimable ? "text-white" : "text-amber-500"} />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
 
           {/* Riwayat Shards */}
           <div className="rk-card overflow-hidden rounded-xl">
