@@ -27,12 +27,14 @@ export default function CommentBubbleDecor({
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${roundedClass}`}
     >
-      {/* Pola motif SVG ringan (screentone / speedlines / diamond / slash / dragon-scale) */}
+      {/* Pola motif SVG ringan — dibatasi di sisi kanan agar area teks di kiri tetap bersih & tajam dibaca */}
       <div
-        className="absolute inset-0 opacity-85"
+        className="absolute inset-y-0 right-0 w-[44%] opacity-75"
         style={{
           backgroundImage: pattern.image,
           backgroundSize: pattern.size,
+          WebkitMaskImage: "linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
+          maskImage: "linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
         }}
       />
 
