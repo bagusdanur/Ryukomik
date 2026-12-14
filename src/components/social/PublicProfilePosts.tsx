@@ -9,12 +9,11 @@ import { relativeTime } from "@/lib/social/relativeTime";
 import ComicLinkCard from "@/components/social/ComicLinkCard";
 import LinkifiedText from "@/components/social/LinkifiedText";
 import SensitiveMedia from "@/components/social/SensitiveMedia";
-import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
-import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
+import CosmeticCardSurface from "@/components/rewards/CosmeticCardSurface";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
-import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
+import { resolveNameColor } from "@/lib/cosmetics";
 
 type Author = {
   username?: string;
@@ -87,27 +86,14 @@ export default function PublicProfilePosts({ username }: { username: string }) {
         const author = postAuthor(post);
         const displayName = author.username || username;
         const customNameColor = resolveNameColor(author.name_color);
-        const customBubble = resolveCommentBubble(author.comment_bubble);
         return (
-          <article
+          <CosmeticCardSurface
             key={post.id}
-            className="relative overflow-hidden border-b border-white/[0.08]"
-            style={
-              customBubble
-                ? {
-                    backgroundColor: customBubble.bg,
-                    borderLeftWidth: 3,
-                    borderLeftColor: customBubble.accentLeft,
-                    borderBottomColor: customBubble.border,
-                  }
-                : undefined
-            }
+            as="article"
+            variant="row"
+            visualType={visualType(author)}
+            commentBubble={author.comment_bubble}
           >
-            <ExclusiveCommentWallpaper
-              type={visualType(author)}
-              overlayColor={customBubble?.gifOverlay}
-            />
-            <CommentBubbleDecor bubble={customBubble} />
             <div className="relative z-[1] p-4">
               <div className="flex items-center gap-3">
                 <Link href={`/u/${encodeURIComponent(displayName)}`} className="shrink-0">
@@ -155,7 +141,7 @@ export default function PublicProfilePosts({ username }: { username: string }) {
                 <span className="flex items-center gap-2"><FiHeart />{post.likes_count}</span>
               </div>
             </div>
-          </article>
+          </CosmeticCardSurface>
         );
       })}
       {!loading && !items.length && <p className="border-b border-white/[0.08] px-4 py-10 text-center text-sm text-white/35">Belum ada postingan publik.</p>}

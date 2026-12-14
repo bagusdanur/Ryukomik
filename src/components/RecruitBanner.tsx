@@ -13,127 +13,76 @@ import {
   FaRobot,
   FaBullhorn,
 } from "react-icons/fa";
-import Button from "@/components/Button";
 import type { IconType } from "react-icons";
 
 type SlideIconKey = "ban" | "whatsapp" | "star" | "coffee" | "gamepad" | "robot" | "bullhorn";
 
 type Slide = {
   iconKey: SlideIconKey;
-  iconBg: string;
   iconColor: string;
   title: string;
-  badge: { label: string; className: string } | null;
+  tag?: string;
   sub: string;
   btn: {
     label: string;
     href: string;
     external?: boolean;
-    className: string;
-    iconKey?: SlideIconKey;
   };
 };
 
 const SLIDES: Slide[] = [
- 
   {
     iconKey: "ban",
-    iconBg: "bg-cyan-400/10",
-    iconColor: "text-cyan-200",
-    title: "Hilangkan Iklan",
-    badge: { label: "Premium", className: "bg-violet-500/20 text-violet-200" },
-    sub: "Nikmati baca komik tanpa gangguan iklan dengan Premium.",
-    btn: {
-      label: "Premium",
-      href: "/premium-pay",
-      className: "rk-btn-primary text-white",
-      iconKey: "star",
-    },
-  },
-  {
-    iconKey: "whatsapp",
-    iconBg: "bg-green-500/20",
-    iconColor: "text-green-400",
-    title: "Komunitas WA",
-    badge: { label: "Gratis", className: "bg-green-500/20 text-green-300" },
-    sub: "Gabung grup WhatsApp komunitas Ryukomik sekarang!",
-    btn: {
-      label: "Join WA",
-      href: "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2",
-      external: true,
-      className: "bg-green-700 hover:bg-green-600 text-white",
-      iconKey: "whatsapp",
-    },
+    iconColor: "text-amber-400",
+    title: "VIP Bebas Iklan",
+    tag: "VIP",
+    sub: "Tanpa iklan, Shards ×2, XP ×1.5, dan frame eksklusif.",
+    btn: { label: "Lihat VIP", href: "/premium" },
   },
   {
     iconKey: "robot",
-    iconBg: "bg-[var(--accent-2)]/20",
     iconColor: "text-[var(--accent-2)]",
     title: "Yuki AI",
-    badge: { label: "AI", className: "bg-[var(--accent-2)]/20 text-[var(--accent-2)]" },
-    sub: "Tanya jawab seputar komik dengan asisten AI kami.",
-    btn: {
-      label: "Coba AI",
-      href: "https://yuki.ryukomik.com",
-      external: true,
-      className: "bg-[var(--accent)] hover:bg-[var(--accent-2)] text-white",
-      iconKey: "robot",
-    },
-  },
-   {
-    iconKey: "gamepad",
-    iconBg: "bg-cyan-500/20",
-    iconColor: "text-cyan-300",
-    title: "Ryukomik Games",
-    badge: { label: "Baru", className: "bg-cyan-500/20 text-cyan-200" },
-    sub: "Main tebak judul komik dari cover HD.",
-    btn: {
-      label: "Main",
-      href: "/game",
-      className: "bg-cyan-600 hover:bg-cyan-500 text-white",
-      iconKey: "gamepad",
-    },
+    tag: "AI",
+    sub: "Tanya rekomendasi atau cari komik lewat asisten AI Ryukomik.",
+    btn: { label: "Coba AI", href: "https://yuki.ryukomik.com", external: true },
   },
   {
-    iconKey: "star",
-    iconBg: "bg-violet-500/20",
-    iconColor: "text-violet-400",
-    title: "Premium",
-    badge: { label: "Baru", className: "bg-violet-500/20 text-violet-300" },
-    sub: "Akses fitur eksklusif tanpa batas dengan Premium.",
+    iconKey: "gamepad",
+    iconColor: "text-sky-400",
+    title: "Ryukomik Games",
+    tag: "Game",
+    sub: "Main tebak judul komik dari cover HD & kejar papan peringkat.",
+    btn: { label: "Main", href: "/game" },
+  },
+  {
+    iconKey: "whatsapp",
+    iconColor: "text-sky-400",
+    title: "Komunitas WhatsApp",
+    sub: "Gabung grup pembaca Ryukomik untuk info rilis & diskusi.",
     btn: {
-      label: "Premium",
-      href: "/premium-pay",
-      className: "rk-btn-primary text-white",
+      label: "Gabung",
+      href: "https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2",
+      external: true,
     },
   },
   {
     iconKey: "bullhorn",
-    iconBg: "bg-orange-500/20",
     iconColor: "text-orange-400",
     title: "Pasang Iklan",
-    badge: { label: "Ads", className: "bg-orange-500/20 text-orange-300" },
-    sub: "Kenalkan brand Anda kepada pembaca komik Ryukomik.",
-    btn: {
-      label: "Pasang",
-      href: "/ads",
-      className: "bg-orange-600 hover:bg-orange-500 text-white",
-      iconKey: "bullhorn",
-    },
+    tag: "Ads",
+    sub: "Kenalkan brand atau produkmu ke ribuan pembaca harian.",
+    btn: { label: "Pasang", href: "/ads" },
   },
   {
     iconKey: "coffee",
-    iconBg: "bg-yellow-500/20",
-    iconColor: "text-yellow-400",
+    iconColor: "text-amber-400",
     title: "Dukung Ryukomik",
-    badge: null,
-    sub: "Traktir kopi biar web terus jalan & diupdate!",
+    sub: "Traktir kopi agar server tetap cepat & update tiap hari.",
     btn: {
-      label: "Donate",
+      label: "Dukung",
       href: "https://trakteer.id/quartz_square",
       external: true,
-      className: "bg-yellow-400 hover:bg-yellow-300 text-black",
-      iconKey: "coffee",
     },
   },
 ];
@@ -148,11 +97,6 @@ const ICONS: Record<SlideIconKey, IconType> = {
   bullhorn: FaBullhorn,
 };
 
-function Icon({ name }: { name: SlideIconKey }) {
-  const Component = ICONS[name];
-  return <Component />;
-}
-
 export default function RecruitBanner() {
   const [cur, setCur] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -164,56 +108,43 @@ export default function RecruitBanner() {
   useEffect(() => {
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.05 }
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.05 },
     );
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, []);
 
   const resetTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (!isVisible) return;
     timerRef.current = setInterval(() => {
-      startTransition(() => {
-        setCur((c) => (c + 1) % total);
-      });
-    }, 3500);
+      startTransition(() => setCur((c) => (c + 1) % total));
+    }, 4500);
   };
 
   const goTo = (n: number) => {
-    startTransition(() => {
-      setCur(((n % total) + total) % total);
-    });
+    startTransition(() => setCur(((n % total) + total) % total));
     resetTimer();
   };
 
   useEffect(() => {
     if (!isVisible) return;
     timerRef.current = setInterval(() => {
-      startTransition(() => {
-        setCur((c) => (c + 1) % total);
-      });
-    }, 3500);
+      startTransition(() => setCur((c) => (c + 1) % total));
+    }, 4500);
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [total, isVisible]);
 
   const slide = SLIDES[cur];
+  const IconComp = ICONS[slide.iconKey];
 
   return (
-    <div ref={containerRef} className="p-3 sm:px-6">
+    <div ref={containerRef} className="px-3 pt-2.5 sm:px-6">
       <div
-        className="rk-card relative overflow-hidden rounded-3xl"
+        className="rk-card overflow-hidden rounded-xl"
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0].clientX;
         }}
@@ -222,83 +153,72 @@ export default function RecruitBanner() {
           if (Math.abs(dx) > 40) goTo(cur + (dx < 0 ? 1 : -1));
         }}
       >
-        {/* Prev */}
-        <Button
-          variant="ghost"
-          onClick={() => goTo(cur - 1)}
-          className="absolute left-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full"
-        >
-          <FaChevronLeft className="text-[10px]" />
-        </Button>
-
-        {/* Next */}
-        <Button
-          variant="ghost"
-          onClick={() => goTo(cur + 1)}
-          className="absolute right-1.5 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full"
-        >
-          <FaChevronRight className="text-[10px]" />
-        </Button>
-
-        {/* Slide */}
-        <div className="relative flex items-center gap-3 px-8 py-4">
-          {/* Icon */}
-          <div
-            className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl border border-white/[0.08] text-base ${slide.iconBg} ${slide.iconColor}`}
+        <div className="flex items-center gap-3 px-3.5 py-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-sm ${slide.iconColor}`}
           >
-            <Icon name={slide.iconKey} />
-          </div>
+            <IconComp />
+          </span>
 
-          {/* Text */}
-          <div className="flex-1 min-w-0">
-            <h3 className="flex items-center gap-1.5 truncate text-sm font-bold text-white">
-              {slide.title}
-              {slide.badge && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${slide.badge.className}`}
-                >
-                  {slide.badge.label}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <h3 className="truncate text-[13px] font-bold text-[var(--foreground)]">
+                {slide.title}
+              </h3>
+              {slide.tag && (
+                <span className="shrink-0 rounded border border-[var(--line-soft)] bg-[var(--surface-0)] px-1.5 py-px text-[9.5px] font-bold uppercase text-[var(--muted)]">
+                  {slide.tag}
                 </span>
               )}
-            </h3>
-            <p className="mt-0.5 text-[11px] leading-snug text-white/60 line-clamp-2">
-              {slide.sub}
-            </p>
+            </div>
+            <p className="mt-0.5 truncate text-[11px] text-[var(--muted)]">{slide.sub}</p>
           </div>
 
-          {/* Button */}
-          <div className="flex-shrink-0">
-            <Link
-                href={slide.btn.href}
-                {...(slide.btn.external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${slide.btn.className}`}
-              >
-                {slide.btn.iconKey && (
-                  <span className="text-sm">
-                    <Icon name={slide.btn.iconKey} />
-                  </span>
-                )}
-                {slide.btn.label}
-              </Link>
-          </div>
+          <Link
+            href={slide.btn.href}
+            {...(slide.btn.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="inline-flex min-h-[32px] shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
+          >
+            {slide.btn.label}
+          </Link>
         </div>
 
-        {/* Dots */}
-        <div className="flex justify-center gap-1.5 pb-2.5">
-          {SLIDES.map((_, i) => (
+        {/* Bar kontrol bawah: titik indikator & panah rapi tanpa menimpa teks */}
+        <div className="flex items-center justify-between border-t border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-1.5">
+          <div className="flex items-center gap-1.5">
+            {SLIDES.map((s, i) => (
+              <button
+                key={s.title}
+                type="button"
+                aria-label={`Slide ${i + 1}: ${s.title}`}
+                onClick={() => goTo(i)}
+                className={`h-[3px] rounded-full transition-all ${
+                  i === cur ? "w-5 bg-[var(--accent)]" : "w-2.5 bg-[var(--surface-3)]"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1">
             <button
-              key={i}
-              onClick={() => goTo(i)}
-              className={`h-[3px] rounded-full transition-all duration-300 ${
-                i === cur ? "w-7 bg-cyan-200" : "w-5 bg-white/20"
-              }`}
-            />
-          ))}
+              type="button"
+              aria-label="Sebelumnya"
+              onClick={() => goTo(cur - 1)}
+              className="grid h-6 w-6 place-items-center rounded-md text-[var(--muted-soft)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+            >
+              <FaChevronLeft size={9} />
+            </button>
+            <button
+              type="button"
+              aria-label="Berikutnya"
+              onClick={() => goTo(cur + 1)}
+              className="grid h-6 w-6 place-items-center rounded-md text-[var(--muted-soft)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+            >
+              <FaChevronRight size={9} />
+            </button>
+          </div>
         </div>
       </div>
-
     </div>
   );
 }

@@ -31,9 +31,8 @@ import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { announceShardGain } from "@/components/rewards/ShardsToastHost";
 import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
 import { stickers } from "@/data/stickers";
-import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
-import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
-import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
+import CosmeticCardSurface from "@/components/rewards/CosmeticCardSurface";
+import { resolveNameColor } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
@@ -530,26 +529,14 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
 
   const profileHref = `/u/${encodeURIComponent(author.username || post.author_id)}`;
   const customNameColor = resolveNameColor(author.name_color);
-  const customBubble = resolveCommentBubble(author.comment_bubble);
   return (
-    <article
-      className="relative overflow-hidden border-b border-white/[0.08] bg-[var(--surface-0)] transition last:border-b-0 hover:bg-white/[0.02]"
-      style={
-        customBubble
-          ? {
-              backgroundColor: customBubble.bg,
-              borderLeftWidth: 3,
-              borderLeftColor: customBubble.accentLeft,
-              borderBottomColor: customBubble.border,
-            }
-          : undefined
-      }
+    <CosmeticCardSurface
+      as="article"
+      variant="row"
+      visualType={authorVisualType(author)}
+      commentBubble={author.comment_bubble}
+      className="hover:bg-white/[0.02]"
     >
-      <ExclusiveCommentWallpaper
-        type={authorVisualType(author)}
-        overlayColor={customBubble?.gifOverlay}
-      />
-      <CommentBubbleDecor bubble={customBubble} />
       <div className="relative z-[1] flex gap-3 p-4">
         <Link href={profileHref} className="shrink-0">
           <UserAvatar src={author.avatar_url} name={author.username} size={44} border={author.avatar_border} />
@@ -652,7 +639,7 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
           )}
         </div>
       )}
-    </article>
+    </CosmeticCardSurface>
   );
 }
 

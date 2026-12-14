@@ -5,11 +5,10 @@ import { useEffect, useState, useRef, useCallback, useMemo, memo } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
-import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
-import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
+import CosmeticCardSurface from "@/components/rewards/CosmeticCardSurface";
 import { announceShardGain } from "@/components/rewards/ShardsToastHost";
 import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
-import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
+import { resolveNameColor } from "@/lib/cosmetics";
 import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import LoginModal from "@/components/LoginModal";
@@ -501,28 +500,18 @@ const CommentItem = memo(({
     }
   };
 
-  const cardBorderClass = type !== "normal" ? "border-white/15" : "";
-  const customBubble = resolveCommentBubble(profile?.comment_bubble);
   const customNameColor = resolveNameColor(profile?.name_color);
 
   return (
     <div className={isReply ? "ml-10 md:ml-14 border-l-2 border-white/5 pl-4" : ""}>
-      <div
-        className={`rk-card-soft relative overflow-visible rounded-2xl border p-4 ${cardBorderClass}`}
-        style={
-          customBubble
-            ? {
-                backgroundColor: customBubble.bg,
-                borderColor: customBubble.border,
-                borderLeftWidth: 3,
-                borderLeftColor: customBubble.accentLeft,
-              }
-            : undefined
-        }
+      <CosmeticCardSurface
+        as="div"
+        variant="card"
+        visualType={type}
+        commentBubble={profile?.comment_bubble}
+        showDefaultAccentBar
+        className="p-4"
       >
-        <ExclusiveCommentWallpaper type={type} overlayColor={customBubble?.gifOverlay} />
-        <CommentBubbleDecor bubble={customBubble} roundedClass="rounded-2xl" />
-        {!customBubble && <AccentBar type={type} />}
         <div className="relative z-[1] flex gap-3">
           {profileHref ? (
             <ProfilePopover profile={profile} href={profileHref}>
@@ -667,7 +656,7 @@ const CommentItem = memo(({
             </div>
           </div>
         </div>
-      </div>
+      </CosmeticCardSurface>
 
       {isReplying && (
         <div className="mt-3 ml-4">
@@ -726,9 +715,13 @@ CommentItem.displayName = "CommentItem";
 
 const PremiumPromoComment = memo(() => {
   return (
-    <div className="relative overflow-visible rounded-2xl border border-[var(--accent)]/35 p-4 rk-card-soft">
-      <ExclusiveCommentWallpaper type="premium" />
-      <AccentBar type="premium" />
+    <CosmeticCardSurface
+      as="div"
+      variant="card"
+      visualType="premium"
+      showDefaultAccentBar
+      className="border-[var(--accent)]/35 p-4"
+    >
       <div className="relative z-[1] flex gap-3">
         <div className="shrink-0 flex flex-col items-center">
           <CommentAvatar avatar_url="/icon.png" author_name="Ryukomik" type="premium" />
@@ -761,7 +754,7 @@ const PremiumPromoComment = memo(() => {
           </a>
         </div>
       </div>
-    </div>
+    </CosmeticCardSurface>
   );
 });
 PremiumPromoComment.displayName = "PremiumPromoComment";

@@ -17,6 +17,7 @@ import ScanlatorHomeSection from "@/components/scanlator/ScanlatorHomeSection";
 import { getProjectUpdates } from "@/lib/projectUpdates";
 import FirstRunOnboarding from "@/components/onboarding/FirstRunOnboarding";
 import DomainMoveNotice from "@/components/DomainMoveNotice";
+import ShardsHomeBanner from "@/components/rewards/ShardsHomeBanner";
 
 // Update Komiku harus tetap segar; backend memakai stale-while-refresh agar
 // revalidasi singkat tidak membuat homepage kosong saat sumber sedang lambat.
@@ -43,8 +44,9 @@ export default async function Home() {
         </Suspense>
         <ContinueReading />
         <DomainMoveNotice />
-        <RecruitBanner />
+        <ShardsHomeBanner />
         <RyukomikDiscordBanner />
+        <RecruitBanner />
         {titleRushStatus.enabled && <TitleRushNotice className="pb-3" />}
         <UpdateList list={list} source="kiryuu" />
         <ProjectUpdateList list={projectUpdates} />

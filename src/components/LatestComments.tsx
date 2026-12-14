@@ -8,7 +8,8 @@ import { getAdultProjectSlugs } from "@/lib/adultProjectSlugs";
 import { listAwardedTitleRushWinners } from "@/lib/social/titleRushStore";
 import { getSocialProfiles } from "@/lib/social/profileLookup";
 import { getXpLeadersCached, type XpLeaderRow } from "@/lib/profileServerCache";
-import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
+import CosmeticCardSurface, { resolveVisualType } from "@/components/rewards/CosmeticCardSurface";
+import { resolveNameColor } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import ProfilePopover from "@/components/profile/ProfilePopover";
@@ -44,6 +45,9 @@ const DEFAULT_PROFILE = Object.freeze({
   username: "",
   avatar_url: "",
   avatar_border: null,
+  name_color: null,
+  comment_bubble: null,
+  profile_title: null,
   total_comments: 0,
   total_reads: 0,
 });
@@ -61,6 +65,9 @@ type CommentProfile = {
   username?: string;
   avatar_url?: string;
   avatar_border?: string | null;
+  name_color?: string | null;
+  comment_bubble?: string | null;
+  profile_title?: string | null;
   total_comments?: number;
   total_reads?: number | null;
 };
@@ -210,18 +217,18 @@ function isAdultComment(slug: string | null | undefined, adultSlugs: Set<string>
 
 const getLatestCommentsCached = unstable_cache(
   async () => {
-    // Komentar dibaca dari Postgres lokal (migrasi komentar).
+    // Komentar dibaca dari Postgres lokal (migrasi komentar). Ambil 20 agar
+    // dipakai bersama oleh beranda (10) dan halaman /komentar (20) dari satu cache.
     const { rows: allRows } = await socialQuery<LatestComment>(
       `select id, user_id, slug, content, created_at, is_spoiler, author_name, avatar_url
          from comments
         where parent_id is null and deleted_at is null
         order by created_at desc
-        limit 10`,
+        limit 20`,
     );
     const adultSlugs = ADULT_ENABLED ? new Set<string>() : new Set(await getAdultProjectSlugs());
     const rows = ADULT_ENABLED ? allRows : allRows.filter((comment) => !isAdultComment(comment.slug, adultSlugs));
-    // Identitas + border avatar dari PostgreSQL lokal: satu query per halaman,
-    // menggantikan join profiles di Supabase (payload lebih kecil, nol egress).
+    // Identitas + seluruh kosmetik profil dari PostgreSQL lokal (satu query batch).
     const people = await getSocialProfiles(rows.map((comment) => comment.user_id));
 
     return rows.map((comment) => {
@@ -240,13 +247,16 @@ const getLatestCommentsCached = unstable_cache(
               avatar_url: person.avatar_url ?? undefined,
               total_reads: person.total_reads,
               avatar_border: person.avatar_border,
+              name_color: person.name_color ?? null,
+              comment_bubble: person.comment_bubble ?? null,
+              profile_title: person.profile_title ?? null,
             }
           : null,
         content: compactContent(comment.content),
       };
     });
   },
-  ["latest-comments-v2"],
+  ["latest-comments-v3"],
   { revalidate: LATEST_COMMENTS_TTL, tags: ["comments"] }
 );
 
@@ -348,24 +358,18 @@ function CommentCard({
   const profileLink = getProfileLink(profile.username);
   const { texts, images } = parseContent(comment.content);
 
-  const type: CommentType =
-    profile.role === "admin"
-      ? "admin"
-      : profile.role === "staff"
-      ? "staff"
-      : profile.is_premium
-      ? "premium"
-      : "normal";
-
-  const cardClass = [
-    "rk-card-soft group relative overflow-visible rounded-2xl border hover:border-[var(--accent-2)]/20",
-    type !== "normal" ? "border-white/15" : "",
-  ].join(" ");
+  const type: CommentType = resolveVisualType(profile);
+  const customNameColor = resolveNameColor(profile.name_color);
 
   return (
-    <article className={`${cardClass} font-sans`}>
-      <ExclusiveCommentWallpaper type={type} />
-      <AccentBar type={type} />
+    <CosmeticCardSurface
+      as="article"
+      variant="card"
+      visualType={type}
+      commentBubble={profile.comment_bubble}
+      showDefaultAccentBar
+      className="group font-sans hover:border-[var(--accent-2)]/20"
+    >
 
       <div className="relative z-[1] flex gap-3 px-4 py-3.5">
         {profileLink ? (
@@ -392,12 +396,18 @@ function CommentCard({
             <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
               {profileLink ? (
                 <ProfilePopover profile={profile} href={profileLink}>
-                  <span className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 hover:text-cyan-200 sm:max-w-[14rem]">
+                  <span
+                    className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 hover:text-cyan-200 sm:max-w-[14rem]"
+                    style={customNameColor ? { color: customNameColor } : undefined}
+                  >
                     {authorName}
                   </span>
                 </ProfilePopover>
               ) : (
-                <span className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 sm:max-w-[14rem]">
+                <span
+                  className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 sm:max-w-[14rem]"
+                  style={customNameColor ? { color: customNameColor } : undefined}
+                >
                   {authorName}
                 </span>
               )}
@@ -481,7 +491,7 @@ function CommentCard({
           </div>
         </div>
       </div>
-    </article>
+    </CosmeticCardSurface>
   );
 }
 
@@ -525,18 +535,27 @@ function CommentsError() {
 // MAIN COMPONENT
 // ============================================
 
-export default async function LatestComments() {
-  let comments = [];
+export default async function LatestComments({
+  limit = 10,
+  standalone = false,
+}: {
+  limit?: number;
+  standalone?: boolean;
+} = {}) {
+  let comments: LatestComment[] = [];
   let titleRushWinners: TitleRushWinnerRow[] = [];
   let xpLeaders: XpLeaderRow[] = [];
   let hasError = false;
 
   try {
-    [comments, titleRushWinners, xpLeaders] = await Promise.all([
+    const [allComments, winners, leaders] = await Promise.all([
       getLatestComments(),
       getActiveTitleRushWinnersCached(),
       getXpLeadersCached(),
     ]);
+    comments = allComments.slice(0, limit);
+    titleRushWinners = winners;
+    xpLeaders = leaders;
   } catch (err) {
     console.error("[LatestComments] Render error:", err);
     hasError = true;
@@ -549,7 +568,7 @@ export default async function LatestComments() {
   );
 
   return (
-    <div className="mx-auto mt-5 max-w-2xl p-4">
+    <div className={standalone ? "mx-auto max-w-2xl px-4 pb-24 pt-20" : "mx-auto mt-5 max-w-2xl p-4"}>
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
