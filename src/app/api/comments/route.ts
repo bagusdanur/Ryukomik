@@ -9,7 +9,7 @@ import { verifyAdminRequest, adminErrorResponse } from "@/lib/adminApi";
 import { requireUserId } from "@/lib/social/auth";
 import { resolveActorUserId } from "@/lib/requestAuthPolicy";
 import { socialLimit } from "@/lib/social/http";
-import { bumpDailyCounter } from "@/lib/rewards/ledger";
+import { awardActivityShards, bumpDailyCounter } from "@/lib/rewards/ledger";
 import { getCommentsCacheStore } from "@/lib/commentsCacheControl";
 
 /**
@@ -447,8 +447,10 @@ export async function POST(req: NextRequest) {
     );
     await recountAuthor(user_id);
     // Cek panjang komentar mentah (>= 10 karakter) SEBELUM @mention ditempel.
+    let shardReward = { awarded: 0, balance: 0 };
     if (content.length >= 10) {
       void bumpDailyCounter(user_id, "comments", 1);
+      shardReward = await awardActivityShards(user_id, "comment", String(comment.id));
     }
 
     invalidateComments(type, slug ?? null, chapter ?? null);
@@ -501,7 +503,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, comment });
+    return NextResponse.json({
+      success: true,
+      comment,
+      shards_awarded: shardReward.awarded,
+      shards_balance: shardReward.balance,
+    });
   } catch (err) {
     console.error("POST Error:", err);
     return NextResponse.json({ error: err instanceof Error ? err.message : "Terjadi kesalahan" }, { status: 500 });

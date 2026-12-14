@@ -3,10 +3,12 @@ import { useEffect } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
 import { getSession } from "@/lib/auth/getSession";
+import { announceShardGain } from "@/components/rewards/ShardsToastHost";
+import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
 
 interface UseXpReadArgs { user: User | null; slugStr: string }
 interface XpQueueItem { user_id: string; chapter_slug: string; retryCount: number }
-const QUEUE_KEY = "xp_queue", BATCH_SIZE = 10, MAX_BATCH = 20, FLUSH_MS = 5 * 60 * 1000;
+const QUEUE_KEY = "xp_queue", BATCH_SIZE = 3, MAX_BATCH = 20, FLUSH_MS = 90 * 1000;
 const sentReads = new Set<string>();
 let flushPromise: Promise<void> | null = null;
 
@@ -35,6 +37,11 @@ async function flushXpQueue(uid:string){
     try{
       const response=await fetch("/api/xp/read",{method:"POST",headers:{"Content-Type":"application/json",authorization:`Bearer ${token}`},body:JSON.stringify({chapter_slugs:slugs}),keepalive:true});
       if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      const resJson=(await response.json().catch(()=>null)) as {shards_awarded?:number;shards_balance?:number}|null;
+      if(resJson?.shards_awarded && resJson.shards_awarded>0){
+        announceShardGain({shards:resJson.shards_awarded,title:"Baca chapter"});
+        notifyRewardsUpdated(resJson.shards_balance);
+      }
       markTracked(uid,slugs); const sent=new Set(slugs);
       writeQueue(readQueue().filter((x)=>x.user_id!==uid||!sent.has(x.chapter_slug)));
     }catch{

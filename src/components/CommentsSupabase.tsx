@@ -7,6 +7,8 @@ import type { User } from "@supabase/supabase-js";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
+import { announceShardGain } from "@/components/rewards/ShardsToastHost";
+import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
 import { resolveCommentBubble, resolveNameColor } from "@/lib/cosmetics";
 import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
@@ -944,6 +946,14 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
       });
 
       if (res.ok) {
+        const resJson = (await res.json().catch(() => null)) as {
+          shards_awarded?: number;
+          shards_balance?: number;
+        } | null;
+        if (resJson?.shards_awarded && resJson.shards_awarded > 0) {
+          announceShardGain({ shards: resJson.shards_awarded, title: "Komentar" });
+          notifyRewardsUpdated(resJson.shards_balance);
+        }
         setIsSpoiler(false);
         if (isReply) {
           setReplyContent("");

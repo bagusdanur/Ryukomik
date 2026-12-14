@@ -141,6 +141,14 @@ function reasonLabel(reason: string) {
       return "Klaim misi";
     case "achievement":
       return "Pencapaian";
+    case "comment":
+      return "Komentar";
+    case "read":
+      return "Baca chapter";
+    case "like":
+      return "Like postingan";
+    case "post":
+      return "Postingan baru";
     case "purchase":
       return "Beli item";
     case "admin_adjust":
@@ -999,8 +1007,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
           <div className="border-b border-[var(--line-soft)] px-4 py-3">
             <p className="text-[13px] font-bold text-[var(--foreground)]">Cara Mendapat XP &amp; Shards</p>
             <p className="mt-0.5 text-[11px] text-[var(--muted-soft)]">
-              Dibatasi keras per hari (maks. 55 Shards/hari normal · 110 VIP) agar kosmetik tetap langka dan bernilai
-              jangka panjang (7–30 hari menabung per item).
+              Pembaca aktif bisa menabung lebih banyak lewat baca chapter unik (maks. 40 ch/hari), tetap dibatasi harian agar item langka &amp; prestige bernilai jangka panjang.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -1027,20 +1034,20 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                   <td className="px-4 py-2.5">
                     <p className="font-semibold text-[var(--foreground)]">Baca chapter unik</p>
                     <p className="text-[10.5px] text-[var(--muted-soft)]">
-                      Chapter sama hanya dihitung sekali (klaim di Misi 5 &amp; 15 ch)
+                      Chapter sama hanya dihitung sekali (+ bonus Misi 5 &amp; 15 ch)
                     </p>
                   </td>
                   <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-[var(--foreground)]">+5</td>
-                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+30</td>
-                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">Misi harian</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+1/ch</td>
+                  <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">40×/hari</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5">
                     <p className="font-semibold text-[var(--foreground)]">Menulis komentar</p>
-                    <p className="text-[10.5px] text-[var(--muted-soft)]">Minimal 10 karakter asli (tanpa @mention)</p>
+                    <p className="text-[10.5px] text-[var(--muted-soft)]">Minimal 10 karakter asli (+ bonus Misi 2 komentar)</p>
                   </td>
                   <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-[var(--foreground)]">+10</td>
-                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+10</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+2</td>
                   <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">2×/hari</td>
                 </tr>
                 <tr>
@@ -1051,7 +1058,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     </p>
                   </td>
                   <td className="px-2.5 py-2.5 text-right text-[var(--muted-soft)]">—</td>
-                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+5</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+1</td>
                   <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">3×/hari</td>
                 </tr>
                 <tr>
@@ -1060,7 +1067,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     <p className="text-[10.5px] text-[var(--muted-soft)]">Buat postingan baru di timeline Komunitas</p>
                   </td>
                   <td className="px-2.5 py-2.5 text-right text-[var(--muted-soft)]">—</td>
-                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+5</td>
+                  <td className="px-2.5 py-2.5 text-right font-bold tabular-nums text-amber-500">+3</td>
                   <td className="px-4 py-2.5 text-right text-[11px] text-[var(--muted-soft)]">1×/hari</td>
                 </tr>
                 <tr>

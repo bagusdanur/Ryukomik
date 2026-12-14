@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserId } from "@/lib/social/auth";
 import { recordMarathonReads } from "@/lib/marathon/repository";
 import { recordReads } from "@/lib/social/xp";
-import { bumpDailyCounter } from "@/lib/rewards/ledger";
+import { awardActivityShards, bumpDailyCounter } from "@/lib/rewards/ledger";
 import { checkReadRate, filterSeenSlugs, filterValidSlugs } from "@/lib/social/readGuard";
 import { authErrorResponse } from "@/lib/social/authResponse";
 export const runtime = "nodejs";
@@ -43,14 +43,27 @@ export async function POST(request: Request) {
 
     // Event Marathon Baca (database lokal). Sengaja tidak di-await dan semua
     // error ditelan: tracking XP tidak boleh gagal karena DB event bermasalah.
+    let shardReward = { awarded: 0, balance: 0 };
     if (recorded > 0) {
       void recordMarathonReads(userId, chapterSlugs).catch((e) =>
         console.error("[marathon] record failed:", e instanceof Error ? e.message : e),
       );
       void bumpDailyCounter(userId, "reads", recorded);
+      shardReward = await awardActivityShards(
+        userId,
+        "read",
+        [...chapterSlugs].sort().join(","),
+        recorded,
+      );
     }
 
-    return NextResponse.json({ success: true, recorded_count: recorded, xp_added: xpAdded });
+    return NextResponse.json({
+      success: true,
+      recorded_count: recorded,
+      xp_added: xpAdded,
+      shards_awarded: shardReward.awarded,
+      shards_balance: shardReward.balance,
+    });
   } catch (error) {
     const authResponse = authErrorResponse(error);
     if (authResponse) return authResponse;

@@ -28,6 +28,8 @@ import { relativeTime } from "@/lib/social/relativeTime";
 import ComicLinkCard from "@/components/social/ComicLinkCard";
 import LinkifiedText from "@/components/social/LinkifiedText";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
+import { announceShardGain } from "@/components/rewards/ShardsToastHost";
+import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
 import { stickers } from "@/data/stickers";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
@@ -252,7 +254,11 @@ function Composer({
     setError("");
 
     try {
-      const result = await socialFetch<{ post: { id: string; author_id: string; created_at: string; reply_to_name?: string | null; profiles: Author } }>("/api/social/posts", {
+      const result = await socialFetch<{
+        post: { id: string; author_id: string; created_at: string; reply_to_name?: string | null; profiles: Author };
+        shards_awarded?: number;
+        shards_balance?: number;
+      }>("/api/social/posts", {
         method: "POST",
         body: JSON.stringify({
           content: submittedContent === "[sticker]" ? "" : submittedContent,
@@ -263,6 +269,13 @@ function Composer({
           is_sensitive: submittedImage ? sensitive : false,
         }),
       });
+      if (result.shards_awarded && result.shards_awarded > 0) {
+        announceShardGain({
+          shards: result.shards_awarded,
+          title: parentId ? "Komentar" : "Postingan",
+        });
+        notifyRewardsUpdated(result.shards_balance);
+      }
       const createdPost: Post = {
         id: result.post.id,
         author_id: result.post.author_id,
@@ -448,10 +461,14 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
     setLiked(next);
     setLikes((value) => Math.max(0, value + (next ? 1 : -1)));
     try {
-      await socialFetch("/api/social/posts/like", {
+      const res = await socialFetch<{ liked?: boolean; shards_awarded?: number; shards_balance?: number }>("/api/social/posts/like", {
         method: next ? "POST" : "DELETE",
         body: JSON.stringify({ postId: post.id }),
       });
+      if (next && res?.shards_awarded && res.shards_awarded > 0) {
+        announceShardGain({ shards: res.shards_awarded, title: "Like" });
+        notifyRewardsUpdated(res.shards_balance);
+      }
     } catch {
       setLiked(!next);
       setLikes((value) => Math.max(0, value + (next ? -1 : 1)));

@@ -6,7 +6,7 @@ import { socialQuery, socialTransaction } from "@/lib/social/db";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import { allowsSocialNotification } from "@/lib/social/notifications";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
-import { bumpDailyCounter } from "@/lib/rewards/ledger";
+import { awardActivityShards, bumpDailyCounter } from "@/lib/rewards/ledger";
 
 function validMedia(value: unknown) {
   if (value === null || value === "" || value === undefined) return null;
@@ -71,12 +71,15 @@ export async function POST(request: Request) {
     const notificationTarget=replyTarget||parent;
     const notify=notificationTarget&&notificationTarget.author_id!==userId?await allowsSocialNotification(notificationTarget.author_id,"replies"):false;
     const post=await socialTransaction(async client=>{const actor=await client.query<{username:string;avatar_url:string|null;avatar_border:string|null;name_color:string|null;comment_bubble:string|null;profile_title:string|null;level:number;role:string|null;is_premium:boolean}>("select username,avatar_url,avatar_border,name_color,comment_bubble,profile_title,level,role,is_premium from social_profiles where user_id=$1",[userId]);const profile=actor.rows[0]||{username:"User",avatar_url:null,avatar_border:null,name_color:null,comment_bubble:null,profile_title:null,level:1,role:null,is_premium:false};const name=profile.username;const inserted=await client.query<{id:string;author_id:string;parent_id:string|null;reply_to_id:string|null;content:string;image_url:string|null;visibility:string;likes_count:number;replies_count:number;created_at:string}>("insert into social_posts(author_id,parent_id,reply_to_id,content,image_url,visibility,context_type,context_id,is_sensitive) values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id,author_id,parent_id,reply_to_id,content,image_url,is_sensitive,visibility,likes_count,replies_count,created_at",[userId,parent?.id||null,replyTarget?.id||parent?.id||null,content,media,visibility,contextType,contextId,sensitive]);if(notificationTarget&&notify)await client.query("insert into social_notifications(user_id,actor_id,actor_name,type,slug,target_id) values($1,$2,$3,'social_reply',$5,$4)",[notificationTarget.author_id,userId,name,parent?.id||notificationTarget.id,parent?.context_id?`anime:${parent.context_id}:${inserted.rows[0].id}`:inserted.rows[0].id]);if(!contextType)await client.query("insert into social_activity_events(actor_id,actor_name,event_type,entity_id,entity_label,visibility) values($1,$2,$3,$4,$5,$6)",[userId,name,parent?"replied_post":"created_post",inserted.rows[0].id,content.slice(0,80),visibility]);return {...inserted.rows[0],reply_to_name:replyTarget?.username||parent?.username||null,profiles:profile};});
+    let shardReward = { awarded: 0, balance: 0 };
     if (!contextType && !parent && content.length >= 5) {
       void bumpDailyCounter(userId, "posts", 1);
-    } else if (contextType === "anime" && content.length >= 10) {
+      shardReward = await awardActivityShards(userId, "post", post.id);
+    } else if (content.length >= 10 && (parent || contextType === "anime")) {
       void bumpDailyCounter(userId, "comments", 1);
+      shardReward = await awardActivityShards(userId, "comment", post.id);
     }
-    revalidateTag("social-posts",{expire:0});return socialJson({post},{status:201});
+    revalidateTag("social-posts",{expire:0});return socialJson({post,shards_awarded:shardReward.awarded,shards_balance:shardReward.balance},{status:201});
   }catch(error){if(error instanceof Error&&error.message==="INVALID_MEDIA")return socialJson({error:"Gambar wajib URL HTTPS publik."},{status:400});return socialError(error);}
 }
 

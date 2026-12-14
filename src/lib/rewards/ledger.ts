@@ -85,6 +85,64 @@ export async function awardShards(input: {
   return rows[0] ?? { balance: 0, awarded: 0 };
 }
 
+export type ActivityRewardKind = "comment" | "read" | "like" | "post";
+
+const ACTIVITY_REWARD_CONFIG: Record<
+  ActivityRewardKind,
+  { perUnit: number; dailyCap: number; reason: string }
+> = {
+  comment: { perUnit: 2, dailyCap: 4, reason: "comment" }, // maks 2 komentar/hari (VIP ×2)
+  read: { perUnit: 1, dailyCap: 40, reason: "read" },      // maks 40 chapter unik/hari (VIP ×2)
+  like: { perUnit: 1, dailyCap: 3, reason: "like" },       // maks 3 like/hari (VIP ×2)
+  post: { perUnit: 3, dailyCap: 3, reason: "post" },       // maks 1 post/hari (VIP ×2)
+};
+
+/**
+ * Berikan Shards langsung (berbatas keras harian WIB + idempoten) untuk aktivitas
+ * komentar, baca chapter unik, like post orang lain, atau postingan baru.
+ * Non-fatal bila gagal agar tidak mengganggu alur utama.
+ */
+export async function awardActivityShards(
+  userId: string,
+  kind: ActivityRewardKind,
+  refId: string,
+  units = 1,
+): Promise<{ awarded: number; balance: number }> {
+  const cfg = ACTIVITY_REWARD_CONFIG[kind];
+  const n = Math.max(1, Math.min(20, Math.floor(units)));
+  if (!userId || !cfg) return { awarded: 0, balance: 0 };
+
+  try {
+    const prof = await socialQuery<{ is_premium: boolean; premium_until: string | null }>(
+      "select coalesce(is_premium, false) as is_premium, premium_until from social_profiles where user_id = $1",
+      [userId],
+    );
+    const row = prof.rows[0];
+    const isVip = Boolean(
+      row?.is_premium && (!row.premium_until || Date.parse(row.premium_until) > Date.now()),
+    );
+    const mult = isVip ? 2 : 1;
+    const amount = cfg.perUnit * n * mult;
+    const capPerReason = cfg.dailyCap * mult;
+    const capDailyTotal = isVip ? 200 : 100;
+    const idem = `act:${kind}:${userId}:${refId.slice(0, 120)}`;
+
+    return await awardShards({
+      userId,
+      amount,
+      reason: cfg.reason,
+      capPerReason,
+      capDailyTotal,
+      refType: kind,
+      refId: refId.slice(0, 120),
+      idem,
+    });
+  } catch (error) {
+    console.error("[rewards] awardActivityShards failed:", error instanceof Error ? error.message : error);
+    return { awarded: 0, balance: 0 };
+  }
+}
+
 export async function performDailyCheckin(userId: string) {
   await ensureSocialProfile(userId);
   const { rows } = await socialQuery<{
