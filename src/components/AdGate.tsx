@@ -25,7 +25,7 @@ import { AD_FREE_STORAGE_KEY } from "@/lib/adFreeWindow";
 
 const STORAGE_KEY = AD_FREE_STORAGE_KEY;
 
-const SKIP_PREFIXES = ["/dashboard", "/premium", "/topup", "/auth", "/api", "/info/domain-baru"];
+const SKIP_PREFIXES = ["/dashboard", "/premium", "/auth", "/api", "/info/domain-baru"];
 
 function readUntil(): number {
   try {

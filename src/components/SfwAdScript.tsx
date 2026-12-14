@@ -34,7 +34,7 @@ function adFreeUntil(): number {
 export default function SfwAdScript() {
   const pathname = usePathname();
   const { isPremium, loading } = usePremiumStatus();
-  const skip = ["/premium", "/topup", "/dashboard", "/auth"].some((p) =>
+  const skip = ["/premium", "/dashboard", "/auth"].some((p) =>
     (pathname || "").startsWith(p),
   );
 

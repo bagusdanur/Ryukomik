@@ -42,13 +42,12 @@ export default function AntiAdblock() {
 
   useEffect(() => {
     // Jangan lakukan pengecekan jika masih loading atau jika user premium
-    // Atau jika user berada di halaman premium / topup
+    // Atau jika user berada di halaman premium
     if (
-      loading || 
-      isPremium || 
-      pathname?.startsWith("/premium") || 
-      pathname?.startsWith("/premium-pay") || 
-      pathname?.startsWith("/topup")
+      loading ||
+      isPremium ||
+      pathname?.startsWith("/premium") ||
+      pathname?.startsWith("/premium-pay")
     ) {
       return;
     }

@@ -106,8 +106,7 @@ export default function BottomNav() {
     path.startsWith("/novel/chapter") ||
     path.startsWith("/dashboard") ||
     path.startsWith("/game") ||
-    path.startsWith("/apk") ||
-    path.startsWith("/topup")
+    path.startsWith("/apk")
   ) {
     return null;
   }

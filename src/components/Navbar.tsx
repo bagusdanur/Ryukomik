@@ -273,8 +273,7 @@ useEffect(() => {
     pathname.startsWith("/hentai") ||
     pathname.startsWith("/donghua") ||
     pathname.startsWith("/tonton") ||
-    pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/topup")
+    pathname.startsWith("/dashboard")
   )
     return null;
 
