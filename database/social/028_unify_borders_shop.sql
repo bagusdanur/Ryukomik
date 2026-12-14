@@ -42,7 +42,7 @@ insert into user_cosmetics (user_id, kind, item_slug, equipped)
 select sp.user_id, 'border', 'border:' || sp.avatar_border, false
   from social_profiles sp
  where sp.avatar_border in ('gold', 'violet', 'cyan', 'ember', 'event', 'sakura', 'api', 'es', 'galaksi', 'emas')
-on conflict (user_id, item_slug) do nothing;
+on conflict (user_id, kind, item_slug) do nothing;
 
 -- Sinkronkan status equipped=true bagi user yang sedang memakai border lama tersebut
 -- dan belum memiliki border lain yang berstatus equipped=true.
