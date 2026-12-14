@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FiCheck, FiChevronDown, FiChevronUp, FiGift, FiImage, FiLock } from "react-icons/fi";
-import { FaCrown } from "react-icons/fa";
+import { FiCheck, FiChevronDown, FiChevronUp, FiGift, FiImage, FiLock, FiSlash, FiUnlock, FiZap } from "react-icons/fi";
+import { FaCrown, FaFire, FaGem } from "react-icons/fa";
 import { getSession } from "@/lib/auth/getSession";
 import UserAvatar from "@/components/UserAvatar";
 import ShardIcon from "@/components/rewards/ShardIcon";
@@ -439,66 +439,117 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
 
             {/* Info Level & XP + Bonus Streak Berikutnya */}
             <div className="grid grid-cols-1 gap-2.5 border-t border-[var(--line-soft)] pt-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
-                <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                  <span className="font-bold text-[var(--foreground)]">
-                    Lv {summary.profile.level} ·{" "}
-                    {resolveProfileTitle(summary.profile.profile_title)?.label || levelRankTitle(summary.profile.level)}
+              <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5">
+                <div className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[var(--foreground)]">
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md bg-[var(--accent)] px-1.5 text-[10px] font-black text-white tabular-nums">
+                      {summary.profile.level}
+                    </span>
+                    <span className="truncate">
+                      {resolveProfileTitle(summary.profile.profile_title)?.label || levelRankTitle(summary.profile.level)}
+                    </span>
                   </span>
-                  <span className="tabular-nums text-[var(--muted-soft)]">
+                  <span className="shrink-0 font-bold tabular-nums text-[var(--accent-2)]">
                     {summary.profile.xpInLevel}/{summary.profile.xpNextLevel} XP
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
                   <div
                     className="h-full rounded-full bg-[var(--accent)]"
                     style={{ width: `${Math.max(2, summary.profile.xpInLevel)}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[var(--muted-soft)] tabular-nums">
-                  Total {summary.profile.xp.toLocaleString("id-ID")} XP · butuh{" "}
-                  {summary.profile.xpNextLevel - summary.profile.xpInLevel} XP ke Lv {summary.profile.level + 1}
+                <p className="mt-2 text-[11px] text-[var(--muted-soft)] tabular-nums">
+                  Total <strong className="font-semibold text-[var(--foreground)]">{summary.profile.xp.toLocaleString("id-ID")} XP</strong> · butuh{" "}
+                  <strong className="font-semibold text-[var(--accent-2)]">{summary.profile.xpNextLevel - summary.profile.xpInLevel} XP</strong> ke Lv {summary.profile.level + 1}
                 </p>
               </div>
 
-              <div className="flex flex-col justify-between rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
-                <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--foreground)]">
-                  <FiGift size={13} className="shrink-0 text-amber-400" />
-                  <span>Bonus Streak Berikutnya</span>
+              <div className="flex flex-col justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--foreground)]">
+                    <FaFire size={13} className="shrink-0 text-orange-400" />
+                    <span>Bonus Streak</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-bold text-amber-400 tabular-nums">
+                    <FiGift size={11} /> Hari ke-{summary.wallet.next_milestone.day} → +{summary.wallet.next_milestone.bonus}
+                  </span>
                 </div>
-                <p className="mt-1 text-[11.5px] text-[var(--muted)]">
-                  Hari ke-{summary.wallet.next_milestone.day} berturut-turut →{" "}
-                  <strong className="text-amber-400">+{summary.wallet.next_milestone.bonus} Shards</strong>
-                </p>
-                <p className="mt-1 text-[10.5px] text-[var(--muted-soft)]">
-                  Milestone: hari ke-7 (+50), ke-14 (+75), ke-30 (+150) · VIP ×2.
-                </p>
+                <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                  {[
+                    { day: 7, bonus: summary.profile.is_vip ? 100 : 50, color: "text-emerald-400", border: "border-emerald-500/30 bg-emerald-500/10" },
+                    { day: 14, bonus: summary.profile.is_vip ? 150 : 75, color: "text-cyan-400", border: "border-cyan-500/30 bg-cyan-500/10" },
+                    { day: 30, bonus: summary.profile.is_vip ? 300 : 150, color: "text-amber-400", border: "border-amber-500/35 bg-amber-500/10" },
+                  ].map((m) => {
+                    const reached = summary.wallet.streak_days >= m.day;
+                    const isNext = summary.wallet.next_milestone.day === m.day;
+                    return (
+                      <div
+                        key={m.day}
+                        className={`rounded-lg border px-2 py-1.5 text-center ${
+                          isNext || reached ? m.border : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                        }`}
+                      >
+                        <p className="text-[10px] font-bold uppercase text-[var(--muted-soft)]">Hari {m.day}</p>
+                        <p className={`mt-0.5 inline-flex items-center justify-center gap-0.5 text-[11.5px] font-black tabular-nums ${m.color}`}>
+                          +{m.bonus} <ShardIcon size={10} />
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            {/* Info Keuntungan VIP / Premium */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3 sm:flex-row sm:items-center">
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--foreground)]">
-                  <FaCrown size={12} className="shrink-0 text-amber-400" />
-                  <span>Keuntungan VIP / Premium</span>
+            {/* Info Keuntungan VIP / Premium — ikon berwarna & scannable */}
+            <div className="rounded-xl border border-amber-500/25 bg-[var(--surface-0)] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-black uppercase text-black">
+                    <FaCrown size={10} /> VIP
+                  </span>
+                  <span className="text-[12.5px] font-bold text-[var(--foreground)]">Keuntungan VIP / Premium</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-[var(--muted)]">
-                  XP ×1.5 saat absen · Shards ×2 absen &amp; misi · Bebas iklan · Badge VIP · Frame eksklusif VIP · Akses awal chapter project
-                </p>
+                {summary.profile.is_vip ? (
+                  <span className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
+                    VIP Aktif ✓
+                  </span>
+                ) : (
+                  <Link
+                    href="/premium"
+                    className="inline-flex min-h-[30px] items-center rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 text-[11px] font-bold text-amber-300 transition-colors hover:bg-amber-500/20"
+                  >
+                    Lihat VIP →
+                  </Link>
+                )}
               </div>
-              {summary.profile.is_vip ? (
-                <span className="shrink-0 self-start rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-400 sm:self-center">
-                  VIP Aktif
+
+              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2 text-[11.5px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <FiZap size={12} className="shrink-0 text-amber-400" />
+                  <span>XP <strong className="text-amber-400">×1.5</strong></span>
                 </span>
-              ) : (
-                <Link
-                  href="/premium"
-                  className="inline-flex min-h-[34px] shrink-0 items-center self-start rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)] sm:self-center"
-                >
-                  Lihat VIP →
-                </Link>
-              )}
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <ShardIcon size={12} className="text-cyan-400" />
+                  <span>Shards <strong className="text-cyan-400">×2</strong></span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <FiSlash size={12} className="shrink-0 text-rose-400" />
+                  <span>Bebas iklan</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <FaCrown size={11} className="shrink-0 text-yellow-400" />
+                  <span>Badge VIP</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <FaGem size={11} className="shrink-0 text-violet-400" />
+                  <span>Frame eksklusif VIP</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                  <FiUnlock size={12} className="shrink-0 text-emerald-400" />
+                  <span>Akses awal chapter</span>
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-2.5 text-[11px] text-[var(--muted-soft)]">
