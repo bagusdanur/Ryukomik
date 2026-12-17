@@ -120,9 +120,9 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="pointer-events-none fixed inset-x-0 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-3"
+      className="fixed bottom-0 left-0 z-50 w-full border-t border-[var(--line-soft)] bg-[color:color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-md"
     >
-      <div className="pointer-events-auto grid w-full max-w-[400px] grid-cols-5 items-center rounded-xl border border-[var(--line-strong)] bg-[color:color-mix(in_srgb,var(--surface-1)_94%,transparent)] px-1.5 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md">
+      <div className="pb-safe mx-auto grid max-w-screen-sm grid-cols-5">
         {menu.map((item) => {
           const Icon = item.icon;
           const active = item.href === "/" ? path === "/" : path.startsWith(item.href);
@@ -133,7 +133,7 @@ export default function BottomNav() {
               key={item.href}
               href={item.href}
               rel="nofollow"
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold tracking-tight transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold tracking-tight transition-colors ${
                 active
                   ? "text-white"
                   : "text-white/45 hover:text-white/80"
@@ -144,24 +144,24 @@ export default function BottomNav() {
                   : item.label
               }
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 h-[2px] w-8 bg-[var(--accent)]"
+                />
+              )}
               <span className="relative inline-flex">
                 <Icon
                   size={18}
                   className={active ? "text-[var(--accent-2)]" : undefined}
                 />
                 {showBadge && (
-                  <span className="absolute -right-2 -top-1 min-w-[14px] rounded-full bg-rose-500 px-1 text-center text-[8.5px] font-black leading-[14px] text-white shadow-[0_0_0_1.5px_var(--surface-1)]">
+                  <span className="absolute -right-2 -top-1 min-w-[14px] rounded-full bg-rose-500 px-1 text-center text-[8.5px] font-black leading-[14px] text-white shadow-[0_0_0_1.5px_var(--background)]">
                     {unread > 9 ? "9+" : unread}
                   </span>
                 )}
               </span>
               <span className="truncate leading-none">{item.label}</span>
-              <span
-                aria-hidden="true"
-                className={`mt-0.5 h-[2px] w-4 rounded-full transition-opacity ${
-                  active ? "bg-[var(--accent)] opacity-100" : "opacity-0"
-                }`}
-              />
             </Link>
           );
         })}
