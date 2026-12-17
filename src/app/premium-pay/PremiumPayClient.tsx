@@ -83,9 +83,16 @@ const features = [
     premium: "6 Jam",
   },
   {
+    icon: <HiOutlineSparkles size={16} />,
+    title: "Shards ×2 & XP ×1.5",
+    desc: "Dapatkan Shards dua kali lipat dan XP lebih cepat untuk Toko Kosmetik",
+    basic: "1×",
+    premium: "Shards ×2",
+  },
+  {
     icon: <FiMessageSquare size={15} />,
     title: "Komentar Eksklusif",
-    desc: "Card komentar VIP pakai background GIF khusus",
+    desc: "Card komentar VIP pakai background GIF khusus & banner VIP di Inventaris",
     basic: null,
     premium: "VIP Style",
   },

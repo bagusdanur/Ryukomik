@@ -77,6 +77,15 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
   const [ownProfile, setOwnProfile] = useState(false);
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [modalAction, setModalAction] = useState<"mute" | "block" | "report" | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [modalBusy, setModalBusy] = useState(false);
+
+  const showToast = (text: string, isError = false) => {
+    setToast({ text, isError });
+    window.setTimeout(() => setToast((cur) => (cur?.text === text ? null : cur)), 3200);
+  };
 
   useEffect(() => {
     let active = true;
@@ -119,34 +128,36 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
           : value,
       );
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Gagal memproses follow.");
+      showToast(error instanceof Error ? error.message : "Gagal memproses follow.", true);
     } finally {
       setLoading(false);
     }
   }
 
-  async function relationship(kind: "mute" | "block") {
-    if (!profile) return;
-    const action = kind === "block" ? "memblokir" : "membisukan";
-    if (!confirm(`Yakin ingin ${action} @${profile.username}?`)) return;
+  async function submitModalAction() {
+    if (!profile || !modalAction || modalBusy) return;
+    setModalBusy(true);
     try {
-      await socialFetch("/api/social/relationship", {
-        method: "POST",
-        body: JSON.stringify({ targetUserId: profile.id, kind }),
-      });
-      setMenuOpen(false);
-      if (kind === "block") window.location.href = "/feed";
-      else alert(`Aktivitas @${profile.username} sudah dibisukan.`);
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Aksi gagal.");
-    }
-  }
+      if (modalAction === "mute" || modalAction === "block") {
+        await socialFetch("/api/social/relationship", {
+          method: "POST",
+          body: JSON.stringify({ targetUserId: profile.id, kind: modalAction }),
+        });
+        setModalAction(null);
+        setMenuOpen(false);
+        if (modalAction === "block") {
+          window.location.href = "/komunitas";
+          return;
+        }
+        showToast(`Aktivitas @${profile.username} sudah dibisukan.`);
+        return;
+      }
 
-  async function reportProfile() {
-    if (!profile) return;
-    const reason = prompt("Jelaskan alasan laporan profile ini:");
-    if (!reason) return;
-    try {
+      const reason = reportReason.trim();
+      if (!reason) {
+        showToast("Tuliskan alasan laporan terlebih dahulu.", true);
+        return;
+      }
       await socialFetch("/api/social/reports", {
         method: "POST",
         body: JSON.stringify({
@@ -155,10 +166,14 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
           reason,
         }),
       });
+      setReportReason("");
+      setModalAction(null);
       setMenuOpen(false);
-      alert("Laporan berhasil dikirim.");
+      showToast("Laporan profil berhasil dikirim.");
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Laporan gagal dikirim.");
+      showToast(error instanceof Error ? error.message : "Aksi gagal diproses.", true);
+    } finally {
+      setModalBusy(false);
     }
   }
 
@@ -298,16 +313,25 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
                     </>
                   ) : (
                     <>
-                      <button onClick={() => relationship("mute")} className={menuItem}>
+                      <button
+                        type="button"
+                        onClick={() => { setMenuOpen(false); setModalAction("mute"); }}
+                        className={menuItem}
+                      >
                         <FiSlash /> Bisukan aktivitas
                       </button>
                       <button
-                        onClick={() => relationship("block")}
-                        className={`${menuItem} text-red-300 hover:text-red-200`}
+                        type="button"
+                        onClick={() => { setMenuOpen(false); setModalAction("block"); }}
+                        className={`${menuItem} text-rose-400 hover:text-rose-300`}
                       >
                         <FiUserX /> Blokir pengguna
                       </button>
-                      <button onClick={reportProfile} className={menuItem}>
+                      <button
+                        type="button"
+                        onClick={() => { setMenuOpen(false); setReportReason(""); setModalAction("report"); }}
+                        className={menuItem}
+                      >
                         <FiFlag /> Laporkan profil
                       </button>
                     </>
@@ -343,18 +367,22 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Link
-            href="/komunitas?tab=shards"
-            className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-amber-400 transition hover:border-amber-400/40"
-          >
-            Shards &amp; Toko
-          </Link>
-          <Link
-            href="/border"
-            className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-white/60 transition hover:text-white"
-          >
-            Inventaris
-          </Link>
+          {ownProfile && (
+            <>
+              <Link
+                href="/komunitas?tab=shards"
+                className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-400 transition hover:border-amber-400/50"
+              >
+                Shards &amp; Toko
+              </Link>
+              <Link
+                href="/border"
+                className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+              >
+                Inventaris
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -363,9 +391,10 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
                 navigator.share({ title: profile.username, url }).catch(() => undefined);
               } else {
                 navigator.clipboard?.writeText(url);
+                showToast("Tautan profil disalin.");
               }
             }}
-            className="rounded-lg border border-white/10 bg-white/[.03] px-2.5 py-1 text-[10px] font-bold text-white/60 transition hover:text-white"
+            className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
           >
             Bagikan profil
           </button>
@@ -375,11 +404,11 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
           <div className="mt-3 max-w-xs">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-cyan-300"
+                className="h-full rounded-full bg-[var(--accent-2)]"
                 style={{ width: `${Math.min(100, Math.max(0, profile.xp % 100))}%` }}
               />
             </div>
-            <p className="mt-1 text-[10px] font-semibold text-white/35">
+            <p className="mt-1 text-[10px] font-semibold text-[var(--muted-soft)]">
               {profile.xp.toLocaleString("id-ID")} XP · {profile.xp % 100}/100 menuju Level {(profile.level || 1) + 1}
             </p>
           </div>
@@ -431,6 +460,87 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
           </button>
         ))}
       </nav>
+      {modalAction && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 p-3 backdrop-blur-[2px] sm:items-center"
+          onClick={() => { if (!modalBusy) setModalAction(null); }}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-[15px] font-bold text-[var(--foreground)]">
+              {modalAction === "block"
+                ? `Blokir @${profile.username}?`
+                : modalAction === "mute"
+                  ? `Bisukan @${profile.username}?`
+                  : `Laporkan @${profile.username}`}
+            </h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted)]">
+              {modalAction === "block"
+                ? "Kamu tidak akan melihat postingan maupun komentar pengguna ini lagi."
+                : modalAction === "mute"
+                  ? "Aktivitas pengguna ini tidak akan muncul di lini masamu."
+                  : "Jelaskan secara singkat alasan laporan agar moderator bisa menindaklanjuti."}
+            </p>
+
+            {modalAction === "report" && (
+              <textarea
+                rows={3}
+                maxLength={300}
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                placeholder="Contoh: Spam, pelecehan, atau konten melanggar aturan…"
+                className="mt-3 w-full resize-none rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3 text-[12.5px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            )}
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={modalBusy}
+                onClick={() => setModalAction(null)}
+                className="min-h-[38px] rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] text-[12px] font-bold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)] disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={modalBusy}
+                onClick={() => void submitModalAction()}
+                className={`min-h-[38px] rounded-xl text-[12px] font-bold transition-colors disabled:opacity-50 ${
+                  modalAction === "block"
+                    ? "bg-rose-500 text-white hover:bg-rose-400"
+                    : "rk-btn-primary hover:opacity-90"
+                }`}
+              >
+                {modalBusy
+                  ? "Memproses…"
+                  : modalAction === "block"
+                    ? "Blokir"
+                    : modalAction === "mute"
+                      ? "Bisukan"
+                      : "Kirim Laporan"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className={`fixed bottom-20 left-1/2 z-[85] -translate-x-1/2 rounded-xl border px-4 py-2 text-[12px] font-bold shadow-lg sm:bottom-6 ${
+            toast.isError
+              ? "border-rose-500/40 bg-[var(--surface-2)] text-rose-400"
+              : "border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--foreground)]"
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
     </header>
   );
 }
