@@ -1,8 +1,8 @@
 import ApplyPage from "./ApplyPage";
 
 export const metadata = {
-  title: "Daftar Akun Translation (Scanlator) — Ryukomik",
-  description: "Ajukan Akun Translation untuk menjadi Scanlator di Ryukomik (BETA).",
+  title: "Daftar Akun Scanlator — Ryukomik",
+  description: "Ajukan Akun Scanlator untuk mulai mengunggah karya di Ryukomik.",
   robots: { index: false, follow: false },
 };
 

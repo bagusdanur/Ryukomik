@@ -66,7 +66,7 @@ export default function ScanlatorApplyPage() {
     <main className="min-h-screen bg-[var(--surface-0)] px-4 pb-20 pt-16 text-white">
       <div className="mx-auto w-full max-w-xl">
         <div className="pb-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-white/30">Akun Translation · Beta</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-white/30">Akun Scanlator · Beta</p>
           <h1 className="mt-1 text-[19px] font-bold leading-tight">Jadi Scanlator</h1>
           <p className="mt-1 text-[12px] leading-relaxed text-white/45">
             Unggah hasil TL, dapat atribusi nama user, pasang tautan donate sendiri. Pengajuan diperiksa admin.
@@ -173,7 +173,7 @@ function StatusPanel({ mine }: { mine: MyApplication }) {
           {approved ? <FiCheck size={16} /> : rejected ? <FiX size={16} /> : <FiClock size={16} />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold">{approved ? "Akun Translation aktif" : rejected ? "Pengajuan ditolak" : "Menunggu review"}</p>
+          <p className="text-[13px] font-bold">{approved ? "Akun Scanlator aktif" : rejected ? "Pengajuan ditolak" : "Menunggu review"}</p>
           <p className="mt-0.5 text-[11px] text-white/35">
             {mine.team_name} · @{mine.handle} · {new Date(mine.created_at).toLocaleDateString("id-ID")}
           </p>

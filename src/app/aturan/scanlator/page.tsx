@@ -21,7 +21,7 @@ const SECTIONS: Array<{ title: string; items: React.ReactNode[] }> = [
   {
     title: "Akun & identitas",
     items: [
-      <>Satu orang hanya boleh punya <b>satu Akun Translation</b> aktif. Akun ganda ditolak.</>,
+      <>Satu orang hanya boleh punya <b>satu Akun Scanlator</b> aktif. Akun ganda ditolak.</>,
       <>Nama user dan handle harus unik, tidak meniru user lain atau nama &quot;Ryukomik&quot;.</>,
       <>Akun tidak boleh dijual, disewakan, atau dipindahkan.</>,
       <>Akun baru aktif setelah <b>ACC admin</b>; sebelum itu tidak ada hak upload.</>,
@@ -100,7 +100,7 @@ export default function ScanlatorTermsPage() {
 
         <h1 className="mt-3 text-[19px] font-bold leading-tight">Syarat &amp; Ketentuan Scanlator</h1>
         <p className="mt-1 text-[12px] leading-relaxed text-white/45">
-          Berlaku untuk semua pemilik Akun Translation. Dengan mengajukan, kamu menyetujui seluruh aturan ini.
+          Berlaku untuk semua pemilik Akun Scanlator. Dengan mengajukan, kamu menyetujui seluruh aturan ini.
           <span className="text-white/25"> Diperbarui 5 November 2026.</span>
         </p>
 
@@ -123,7 +123,7 @@ export default function ScanlatorTermsPage() {
         </div>
 
         <Link href="/scanlator/daftar" className="mt-5 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[var(--accent)] text-[12px] font-bold">
-          Setuju &amp; ajukan Akun Translation
+          Setuju &amp; ajukan Akun Scanlator
         </Link>
       </div>
     </main>

@@ -18,7 +18,7 @@ export default function ScanlatorNoticeBanner({ className = "" }: { className?: 
     <section
       data-no-tap
       className={`mx-auto my-5 w-full max-w-[760px] px-3 sm:px-4 ${className}`}
-      aria-label="Pemberitahuan untuk translator dan tim scanlator"
+      aria-label="Pemberitahuan untuk tim scanlator"
     >
       <div className="rk-card rounded-3xl p-4 sm:p-5">
         <div className="flex items-start gap-3">
@@ -30,7 +30,7 @@ export default function ScanlatorNoticeBanner({ className = "" }: { className?: 
               Pemberitahuan
             </span>
             <h2 className="mt-0.5 text-[16px] font-black leading-tight text-white sm:text-[17px]">
-              Untuk Translator &amp; Tim Scanlator
+              Untuk Tim Scanlator
             </h2>
           </div>
         </div>

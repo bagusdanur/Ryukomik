@@ -779,14 +779,14 @@ export default function ScanlatorStudio() {
   if (notScanlator || !profile) {
     return shell(
       <Panel className="mt-6 p-6">
-        <p className="text-[14px] font-bold text-[var(--foreground)]">Akun Translation tidak aktif</p>
+        <p className="text-[14px] font-bold text-[var(--foreground)]">Akun Scanlator tidak aktif</p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--muted)]">
           Studio hanya untuk user yang sudah ACC admin. Kalau akun kamu baru dihapus atau dicabut,
           akses ini memang tertutup — ajukan ulang untuk membuka studio lagi.
         </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <Link href="/scanlator/daftar" className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-[10px] bg-[var(--accent)] px-4 text-[12px] font-bold text-white">
-            Ajukan Akun Translation
+            Ajukan Akun Scanlator
           </Link>
           <Link href="/scanlator/panduan" className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--foreground)]">
             Baca panduan

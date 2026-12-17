@@ -52,7 +52,7 @@ const SERIES_FIELDS = [
 const FAQ = [
   {
     q: "Berapa lama pengajuan akun diproses?",
-    a: "Maksimal 1×24 jam kerja. Status bisa kamu lihat di halaman /scanlator/daftar — akan berubah dari “Menunggu review” menjadi “Akun Translation aktif”. Kalau lebih dari itu, tanyakan di Discord dengan menyebut handle kamu.",
+    a: "Maksimal 1×24 jam kerja. Status bisa kamu lihat di halaman /scanlator/daftar — akan berubah dari “Menunggu review” menjadi “Akun Scanlator aktif”. Kalau lebih dari itu, tanyakan di Discord dengan menyebut handle kamu.",
   },
   {
     q: "Berapa lama chapter masuk review?",
@@ -174,7 +174,7 @@ export default function PanduanScanlatorPage() {
       <section id="ajukan" className="mt-8 scroll-mt-16">
         <div className="flex items-center gap-2">
           <StepBadge n={1} />
-          <h2 className="text-lg font-black">Ajukan akun Translation</h2>
+          <h2 className="text-lg font-black">Ajukan Akun Scanlator</h2>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-white/60">
           Akun scanlator tidak dibuat otomatis — kamu mengajukan, lalu admin memeriksa. Sebelum mengajukan,
@@ -184,11 +184,11 @@ export default function PanduanScanlatorPage() {
           <li className="flex gap-2"><span className="text-white/30">1.</span> Buka <code className="rounded bg-white/[.07] px-1.5 py-0.5 text-[12px]">ryukomik.com/scanlator/daftar</code></li>
           <li className="flex gap-2"><span className="text-white/30">2.</span> Isi nama tim, handle, pengalaman, dan username Discord</li>
           <li className="flex gap-2"><span className="text-white/30">3.</span> Centang Syarat &amp; Ketentuan, lalu kirim</li>
-          <li className="flex gap-2"><span className="text-white/30">4.</span> Tunggu maksimal 1×24 jam — status berubah jadi “Akun Translation aktif”</li>
+          <li className="flex gap-2"><span className="text-white/30">4.</span> Tunggu maksimal 1×24 jam — status berubah jadi “Akun Scanlator aktif”</li>
         </ol>
         <Screenshot
           src="/docs/scanlator/01-daftar-v2.png"
-          alt="Halaman pengajuan akun Translation di Ryukomik"
+          alt="Halaman pengajuan Akun Scanlator di Ryukomik"
           caption="Halaman pengajuan. Login Google dulu, lalu formulir terbuka."
         />
         <div className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/[.06] p-3 text-[12px] leading-relaxed text-amber-100/80">

@@ -180,7 +180,7 @@ async function reviewApplication(id: string | undefined, action: "approve" | "re
 
   await notifyScanlator(row.user_id, {
     type: "project_approved",
-    title: "Akun Translation disetujui 🎉",
+    title: "Akun Scanlator disetujui 🎉",
     body: `Tim “${row.team_name}” sudah aktif. Kamu bisa upload chapter dan badge SCANLATOR tampil di profil.`,
     link: "/scanlator",
   });
