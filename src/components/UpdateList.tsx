@@ -57,9 +57,9 @@ export default function UpdateList({
 
   return (
     <section className="mt-6 px-3">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
             Fresh Chapter
           </p>
           <h3 className="rk-section-title text-xl font-black">Update</h3>
@@ -70,9 +70,9 @@ export default function UpdateList({
             setPendingSource(source as never);
             router.push("/terbaru");
           }}
-          className="rk-chip rounded-full px-3 py-1.5 text-xs font-bold hover:border-cyan-200/40 hover:text-cyan-100 transition-colors duration-200"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
         >
-          View All
+          Lihat Semua <span aria-hidden>→</span>
         </button>
       </div>
 

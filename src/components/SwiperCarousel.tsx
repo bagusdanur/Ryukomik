@@ -45,7 +45,7 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
               <div className="absolute inset-0 bg-[var(--background)]/72" />
 
               <div className="absolute bottom-0 left-0 w-full p-4 pb-9 sm:p-6 md:p-9 md:pb-12">
-                <span className="rk-chip inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase">
+                <span className="inline-flex rounded-md border border-white/15 bg-black/55 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white/90">
                   Spotlight
                 </span>
 

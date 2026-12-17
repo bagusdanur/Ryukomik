@@ -51,15 +51,15 @@ export default function ScanlatorHomeSection() {
     <section className="mt-8 px-3 sm:px-6" aria-label="User Scanlator">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/60">Komunitas</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">Komunitas</p>
           <h2 className="rk-section-title mt-0.5 text-xl font-black leading-tight">User Scanlator</h2>
           <p className="mt-1 text-[11px] text-white/35">Akun yang menerbitkan hasil TL sendiri di sini.</p>
         </div>
         <Link
           href="/komunitas?tab=scanlator"
-          className="mt-1 shrink-0 rounded-full border border-white/[.09] bg-white/[.03] px-3.5 py-1.5 text-[11px] font-bold text-white/70 transition-colors hover:border-violet-200/40 hover:text-white"
+          className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
         >
-          Lihat Semua
+          Lihat Semua <span aria-hidden>→</span>
         </Link>
       </div>
 

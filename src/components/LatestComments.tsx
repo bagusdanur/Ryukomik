@@ -574,7 +574,7 @@ export default async function LatestComments({
         <div className="flex items-center gap-2">
          
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
               Community
             </p>
             <h2 className="text-xl font-black text-white tracking-tight">
@@ -586,7 +586,7 @@ export default async function LatestComments({
         <Link
           prefetch={false}
           href="/leaderboard"
-          className="group inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-2)]/25 bg-[var(--accent-2)]/10 px-3 py-1.5 text-[11px] font-bold text-[var(--accent-2)] transition hover:bg-[var(--accent-2)]/15"
+          className="group inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
         >
           <FiAward className="w-3.5 h-3.5" />
           Leaderboard
