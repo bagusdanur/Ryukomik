@@ -8,6 +8,8 @@ interface LeaderboardProfile {
   username?: string;
   avatar_url?: string;
   avatar_border?: string | null;
+  name_color?: string | null;
+  profile_title?: string | null;
   xp?: number;
   level?: number;
   role?: string;
@@ -39,7 +41,7 @@ const getLeaderboardCached = unstable_cache(
     // (irisan 1) dan tidak menambah egress Supabase.
     const { rows: localRows } = await socialQuery<LeaderboardProfile & { avatar_border: string | null }>(
       `select user_id as id, username, avatar_url, xp, level, role, is_premium,
-              total_reads, total_comments, avatar_border,
+              total_reads, total_comments, avatar_border, name_color, profile_title,
               exists(select 1 from scanlator_profiles sp where sp.user_id = social_profiles.user_id and sp.status <> 'revoked') as is_scanlator
          from social_profiles
         order by xp desc
@@ -81,7 +83,7 @@ const getLeaderboardCached = unstable_cache(
       reads: topBy("reads"),
     };
   },
-  ["leaderboard-v4"],
+  ["leaderboard-v5"],
   { revalidate: 3600, tags: ["leaderboard"] },
 );
 

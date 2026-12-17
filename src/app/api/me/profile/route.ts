@@ -23,8 +23,8 @@ const PRIVACY_FIELDS: PrivacyField[] = [
   "show_public_join_date",
 ];
 
-const PROFILE_COLUMNS = `user_id as id, username, avatar_url, level, xp, role, is_premium,
-  premium_until, created_at, total_comments, total_reads,
+const PROFILE_COLUMNS = `user_id as id, username, avatar_url, avatar_border, name_color, profile_title,
+  level, xp, role, is_premium, premium_until, created_at, total_comments, total_reads,
   show_public_reads, show_public_comments, show_public_join_date`;
 
 function httpsUrl(value: unknown): string | null {

@@ -20,6 +20,10 @@ import {
 import { CiExport, CiImport } from "react-icons/ci";
 import OnlineCounter from "@/components/OnlineCounter";
 import VipBadge from "@/components/VipBadge";
+import UserAvatar from "@/components/UserAvatar";
+import UserBadges from "@/components/UserBadges";
+import ShardIcon from "@/components/rewards/ShardIcon";
+import { resolveMurimRank, resolveNameColor } from "@/lib/cosmetics";
 import {
   formatAutoSyncStatus,
   formatDate,
@@ -34,6 +38,9 @@ import { ADULT_ENABLED } from "@/config/siteMode";
 type Profile = {
   username?: string | null;
   avatar_url?: string | null;
+  avatar_border?: string | null;
+  name_color?: string | null;
+  profile_title?: string | null;
   xp?: number;
   level?: number;
   total_reads?: number;
@@ -57,31 +64,25 @@ export function ProfileSection({
 }) {
   const displayName = profile?.username || user?.user_metadata?.name || "User";
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
+  const nameColor = resolveNameColor(profile?.name_color);
+  const rankTier = resolveMurimRank(profile?.level);
 
   return (
-    <div className="rk-card relative overflow-hidden rounded-3xl px-5 py-8 text-center">
-      <div className="absolute inset-x-10 top-0 h-px bg-white/10" />
+    <div className="rk-card relative overflow-hidden rounded-2xl px-4 py-6 text-center sm:px-5 sm:py-7">
       {isLogin ? (
-        <div className="relative mx-auto h-24 w-24">
-          <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white/5">
-          {avatarUrl ? (
-            <Image
-              src={avatarUrl}
-              className="rounded-full"
-              width={96}
-              height={96}
-              alt="Avatar"
-            />
-          ) : (
-            <span className="text-2xl font-black text-white/45">
-              {displayName.charAt(0).toUpperCase()}
-            </span>
-          )}
-          </div>
+        <div className="relative mx-auto inline-flex items-center justify-center">
+          <UserAvatar
+            src={avatarUrl}
+            name={displayName}
+            size={88}
+            shape="circle"
+            border={profile?.avatar_border}
+            ring="var(--accent-2)"
+          />
           <button
             type="button"
             onClick={onEditProfile}
-            className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[var(--surface-1)] text-cyan-200 shadow-lg shadow-black/30 transition hover:bg-white/10"
+            className="absolute -bottom-0.5 -right-0.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--line-strong)] bg-[var(--surface-1)] text-[var(--accent-2)] shadow-md transition hover:border-[var(--accent)] hover:bg-[var(--surface-2)]"
             aria-label="Edit foto profil"
             title="Edit foto profil"
           >
@@ -92,19 +93,25 @@ export function ProfileSection({
         <Image
           src="/icon.png"
           alt="App Logo"
-          width={96}
-          height={96}
+          width={88}
+          height={88}
           priority
-          className="rounded-full border border-white/10"
+          className="mx-auto rounded-full border border-[var(--line-soft)]"
         />
       )}
-      <div className="mt-4 flex items-center justify-center gap-2">
-        <h2 className="text-xl font-black">{isLogin ? displayName : "Guest"}</h2>
+
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+        <h2
+          className="max-w-[240px] truncate text-xl font-black text-[var(--foreground)]"
+          style={isLogin && nameColor ? { color: nameColor } : undefined}
+        >
+          {isLogin ? displayName : "Guest"}
+        </h2>
         {isLogin && (
           <button
             type="button"
             onClick={onEditProfile}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-white/45 transition hover:bg-white/10 hover:text-cyan-200"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-white/10 hover:text-[var(--accent-2)]"
             aria-label="Edit profil"
             title="Edit profil"
           >
@@ -112,34 +119,74 @@ export function ProfileSection({
           </button>
         )}
       </div>
-      <p className="mt-1 text-xs text-white/45">
-        {isLogin ? "Ryukomik member profile" : "Login untuk sinkronisasi data"}
-      </p>
+
+      {isLogin && profile ? (
+        <>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+            <UserBadges user={profile} />
+          </div>
+          <p className="mt-1.5 text-[11px] font-semibold text-[var(--muted-soft)]">
+            Lv.{profile.level || 1} · {rankTier.rank} ({rankTier.label})
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {profile.username && (
+              <Link
+                href={`/u/${encodeURIComponent(profile.username)}`}
+                className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition hover:border-[var(--line-strong)]"
+              >
+                Profil Publik
+              </Link>
+            )}
+            <Link
+              href="/komunitas?tab=shards"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 text-[11.5px] font-bold text-amber-400 transition hover:border-amber-400/50"
+            >
+              <ShardIcon size={11} /> Shards &amp; Toko
+            </Link>
+            <Link
+              href="/border"
+              className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+            >
+              Inventaris
+            </Link>
+          </div>
+        </>
+      ) : (
+        <p className="mt-1.5 text-xs text-[var(--muted-soft)]">
+          Login untuk sinkronisasi riwayat, bookmark &amp; Shards
+        </p>
+      )}
     </div>
   );
 }
 
 export function XpSection({ stats }: { stats: { xp: number; level: number } }) {
   const currentXP = stats.xp % XP_PER_LEVEL;
+  const rankTier = resolveMurimRank(stats.level);
 
   return (
-    <div className="mx-auto mt-6 w-full max-w-sm px-2">
-      <div className="flex justify-between items-end mb-2">
-        <span className="text-2xl font-black text-cyan-200 italic">
-          LV. {stats.level}
-        </span>
-        <span className="text-[11px] text-white/50 font-medium">
-          {currentXP} / {XP_PER_LEVEL} | Total: {stats.xp} XP
+    <div className="rk-card mx-auto mt-4 w-full rounded-xl p-3.5 sm:p-4">
+      <div className="mb-2 flex items-end justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <span className="text-lg font-black tabular-nums text-[var(--accent-2)]">
+            Lv.{stats.level}
+          </span>
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted)]">
+            {rankTier.label}
+          </span>
+        </div>
+        <span className="text-[11px] font-semibold tabular-nums text-[var(--muted-soft)]">
+          {currentXP} / {XP_PER_LEVEL} XP · Total {stats.xp.toLocaleString("id-ID")}
         </span>
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full border border-white/10 bg-white/5 p-[2px]">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
         <div
-          className="h-full rounded-full bg-[var(--accent-2)]"
+          className="h-full rounded-full bg-[var(--accent)]"
           style={{ width: `${Math.min((currentXP / XP_PER_LEVEL) * 100, 100)}%` }}
         />
       </div>
-      <p className="text-[10px] text-white/30 mt-2 text-center italic">
-        Dapatkan XP dengan cara membaca dan berkomentar!
+      <p className="mt-2 text-center text-[10.5px] text-[var(--muted-soft)]">
+        Dapatkan XP &amp; Shards dengan membaca chapter, absen harian, dan berkomentar.
       </p>
     </div>
   );
@@ -360,7 +407,7 @@ export function PrivacySection({
             <span
               className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
                 active
-                  ? "border-cyan-200/35 bg-cyan-200/25"
+                  ? "border-[var(--accent)] bg-[var(--accent)]"
                   : "border-white/10 bg-white/10"
               }`}
             >

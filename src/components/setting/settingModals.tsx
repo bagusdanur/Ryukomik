@@ -133,7 +133,7 @@ export function ProfileEditModal({
       <div className="mb-4 flex justify-center">
         <div className="flex flex-col items-center gap-3">
           <label className="group relative block h-24 w-24 cursor-pointer rounded-full">
-            <span className="block h-full w-full overflow-hidden rounded-full border border-white/15 bg-white/5 ring-4 ring-white/[0.03] transition group-hover:border-cyan-200/35">
+            <span className="block h-full w-full overflow-hidden rounded-full border border-[var(--line-soft)] bg-white/5 ring-4 ring-white/[0.03] transition group-hover:border-[var(--accent)]">
               {avatarPreview ? (
                 <img
                   src={avatarPreview}
@@ -146,7 +146,7 @@ export function ProfileEditModal({
                 </span>
               )}
             </span>
-            <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-cyan-200/30 bg-[var(--surface-1)] text-cyan-200 shadow-lg shadow-black/40 ring-4 ring-[#0f1321] transition group-hover:bg-cyan-200 group-hover:text-black">
+            <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--surface-1)] text-[var(--accent-2)] shadow-lg shadow-black/40 ring-4 ring-[var(--surface-0)] transition group-hover:bg-[var(--accent)] group-hover:text-white">
               <FaCamera className="text-sm" />
             </span>
             <input
@@ -170,7 +170,7 @@ export function ProfileEditModal({
         </div>
       </div>
 
-      <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
+      <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]">
         Username
       </label>
       <input

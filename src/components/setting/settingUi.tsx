@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <p className="mb-2 mt-8 text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
+      <p className="mb-2 mt-8 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]">
         {label}
       </p>
       <div className="rk-card-soft overflow-hidden rounded-2xl divide-y divide-white/10">

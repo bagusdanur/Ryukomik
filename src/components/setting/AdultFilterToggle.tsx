@@ -61,7 +61,7 @@ export default function AdultFilterToggle() {
 
       <span
         className={`relative ml-3 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-          hidden ? "bg-cyan-500" : "bg-white/15"
+          hidden ? "bg-[var(--accent)]" : "bg-white/15"
         }`}
       >
         <span
