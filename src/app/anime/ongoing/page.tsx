@@ -64,8 +64,8 @@ export default async function OngoingPage() {
       <div className="relative z-10 max-w-lg mx-auto">
         <div className="px-5 pt-7 relative overflow-hidden">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-cyan-200/70">
+            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
+            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
               Sedang Tayang
             </span>
           </div>
@@ -76,7 +76,7 @@ export default async function OngoingPage() {
           >
             Anime
             <br />
-            <span className="text-cyan-200">Ongoing</span>
+            <span className="text-[var(--accent-2)]">Ongoing</span>
           </h1>
           <p className="text-xs text-white/25 font-light mb-5">
             Update terbaru setiap minggu

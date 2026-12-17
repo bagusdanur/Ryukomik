@@ -252,13 +252,13 @@ export default function ChapterList({
 
       {/* ── Batch sub-bar ── */}
       {batchMode && (
-        <div className="mb-3 flex items-center justify-between rounded-2xl border border-cyan-200/20 bg-cyan-400/10 px-4 py-2.5">
+        <div className="mb-3 flex items-center justify-between rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/50">Dipilih</span>
-            <span className="text-xs font-bold text-cyan-200">
+            <span className="text-xs text-[var(--muted)]">Dipilih</span>
+            <span className="text-xs font-bold tabular-nums text-[var(--accent-2)]">
               {selected.size}
             </span>
-            <span className="text-xs text-white/30">/ {MAX}</span>
+            <span className="text-xs text-[var(--muted-soft)]">/ {MAX}</span>
           </div>
 
           {selected.size > 0 ? (
@@ -275,12 +275,12 @@ export default function ChapterList({
           )}
         </div>
       )}
-      <div className="mb-3 rounded-2xl border border-violet-300/20 bg-violet-500/10 px-4 py-3">
-        <p className="text-xs text-white/80 font-medium flex gap-1">
-          <HiOutlineBookOpen size={16} className="text-white/35" /> Semua
+      <div className="mb-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--foreground)]">
+          <HiOutlineBookOpen size={15} className="text-[var(--accent-2)]" /> Semua
           chapter gratis dibaca
         </p>
-        <p className="text-[11px] text-white/40 mt-1">
+        <p className="mt-1 text-[11px] text-[var(--muted-soft)]">
           Akun gratis mendapat 5 download chapter per hari · Batch khusus Premium
         </p>
       </div>
@@ -332,10 +332,10 @@ export default function ChapterList({
       rounded-2xl px-3.5 py-2.5
       border transition-all duration-200
       ${isSelected
-                    ? "bg-[var(--accent-2)]/10 border-[var(--accent-2)]/30"
+                    ? "bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] border-[var(--accent)]"
                     : isLastRead
-                      ? "bg-violet-500/10 border-violet-300/30"
-                      : "rk-card-soft hover:bg-white/[0.08] hover:border-cyan-200/20"
+                      ? "bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)]"
+                      : "rk-card-soft hover:bg-white/[0.06] hover:border-[var(--line-strong)]"
                   }
     `}
               >

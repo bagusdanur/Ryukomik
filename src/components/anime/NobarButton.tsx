@@ -129,18 +129,18 @@ export default function NobarButton({
     <button
       onClick={() => void start()}
       disabled={busy}
-      className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-3 text-left transition hover:border-cyan-300/30 hover:bg-cyan-400/[0.05] active:scale-[0.99] disabled:opacity-60 sm:px-4 sm:py-3.5"
+      className="group flex w-full items-center gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-3 text-left transition hover:border-[var(--accent)]/40 hover:bg-[var(--surface-2)] active:scale-[0.99] disabled:opacity-60 sm:px-4 sm:py-3.5"
     >
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.05]">
-        <FiUsers className="text-white/55" size={17} />
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)]">
+        <FiUsers className="text-[var(--accent-2)]" size={17} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-black text-white/90">Nonton bareng</span>
-        <span className="block truncate text-[10px] font-semibold text-white/40">
+        <span className="block truncate text-[10px] font-semibold text-white/45">
           {busy ? "Membuat ruang..." : "Tonton episode ini bersamaan, plus chat"}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-cyan-100 transition group-hover:bg-cyan-400/20 sm:px-3.5">
+      <span className="flex shrink-0 items-center gap-1 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/15 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-[var(--accent-2)] transition group-hover:bg-[var(--accent)] group-hover:text-white sm:px-3.5">
         {busy ? "..." : "Mulai"} <FiArrowRight size={13} />
       </span>
     </button>

@@ -529,14 +529,14 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
   if (!src) {
     return (
       <div
-        className="relative w-full bg-[#0a0a0a]"
+        className="relative w-full bg-black"
         style={{ paddingTop: "56.25%" }}
       >
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-cyan-400/10 border border-cyan-300/25 flex items-center justify-center">
-            <FaPlay className="text-cyan-200 ml-0.5 text-xs" />
+          <div className="w-12 h-12 rounded-full bg-[var(--accent)]/15 border border-[var(--accent)]/35 flex items-center justify-center">
+            <FaPlay className="text-[var(--accent-2)] ml-0.5 text-xs" />
           </div>
-          <p className="text-[9px] font-black text-white/20 tracking-[.18em] uppercase">
+          <p className="text-[9px] font-black text-white/30 tracking-[.18em] uppercase">
             Pilih server di bawah
           </p>
         </div>
@@ -549,10 +549,10 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
     // Saat masih loading, tampilkan spinner daripada iframe yang berkedip
     if (loading) {
       return (
-        <div className="relative w-full bg-[#0a0a0a]" style={{ paddingTop: "56.25%" }}>
+        <div className="relative w-full bg-black" style={{ paddingTop: "56.25%" }}>
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-            <div className="w-9 h-9 border-2 border-white/10 border-t-cyan-300 rounded-full animate-spin" />
-            <span className="text-[9px] font-black uppercase tracking-[.22em] text-cyan-200/70">
+            <div className="w-9 h-9 border-2 border-white/10 border-t-[var(--accent-2)] rounded-full animate-spin" />
+            <span className="text-[9px] font-black uppercase tracking-[.22em] text-[var(--accent-2)]/80">
               Menyiapkan stream bersih...
             </span>
           </div>
@@ -560,7 +560,7 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
       );
     }
     return (
-      <div className="relative w-full bg-[#0a0a0a]" style={{ paddingTop: "56.25%" }}>
+      <div className="relative w-full bg-black" style={{ paddingTop: "56.25%" }}>
         <iframe
           key={src}
           src={src}
@@ -637,7 +637,7 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
 
         {isBuffering && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/20">
-            <div className="w-12 h-12 border-4 border-cyan-300/20 border-t-cyan-300 rounded-full animate-spin" />
+            <div className="w-12 h-12 border-4 border-[var(--accent)]/25 border-t-[var(--accent-2)] rounded-full animate-spin" />
           </div>
         )}
 
@@ -659,7 +659,7 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
               v.play().catch(() => {});
               setNeedsUnmute(false);
             }}
-            className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-cyan-400 px-4 py-2.5 text-black shadow-2xl ring-2 ring-black/20 transition hover:bg-cyan-300 active:scale-95"
+            className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-white shadow-2xl ring-2 ring-black/20 transition hover:brightness-110 active:scale-95"
           >
             <FaVolumeMute size={15} />
             <span className="text-[11px] font-black uppercase tracking-wider">Nyalakan suara</span>
@@ -667,8 +667,8 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
         )}
 
         {/* Badge: stream bersih */}
-        <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm border border-cyan-300/25 rounded-lg px-2 py-1 pointer-events-none">
-          <span className="text-[8px] font-black uppercase tracking-wider text-cyan-200">
+        <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-black/65 border border-[var(--accent)]/35 rounded-lg px-2 py-1 pointer-events-none">
+          <span className="text-[8px] font-black uppercase tracking-wider text-[var(--accent-2)]">
             ⚡ Ryu-Lokal
           </span>
           {stream.size ? (
@@ -697,18 +697,18 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
           >
             <div className="absolute inset-x-0 h-1 rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-cyan-300"
+                className="h-full rounded-full bg-[var(--accent-2)]"
                 style={{ width: `${pct}%` }}
               />
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button onClick={togglePlay} className="text-white/90 hover:text-cyan-200 transition-colors">
+            <button onClick={togglePlay} className="text-white/90 hover:text-[var(--accent-2)] transition-colors">
               {isPlaying ? <FaPause size={14} /> : <FaPlay size={14} />}
             </button>
 
-            <button onClick={toggleMute} className="text-white/90 hover:text-cyan-200 transition-colors">
+            <button onClick={toggleMute} className="text-white/90 hover:text-[var(--accent-2)] transition-colors">
               {isMuted || volume === 0 ? <FaVolumeMute size={15} /> : <FaVolumeUp size={15} />}
             </button>
 
@@ -722,7 +722,7 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
                   {stream.provider}
                 </span>
               )}
-              <button onClick={toggleFullscreen} className="text-white/90 hover:text-cyan-200 transition-colors">
+              <button onClick={toggleFullscreen} className="text-white/90 hover:text-[var(--accent-2)] transition-colors">
                 {isFullscreen ? <FaCompress size={14} /> : <FaExpand size={14} />}
               </button>
             </div>
@@ -735,8 +735,8 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
             onClick={togglePlay}
             className="absolute inset-0 flex items-center justify-center"
           >
-            <span className="w-16 h-16 rounded-full bg-cyan-400/15 backdrop-blur-sm border border-cyan-300/40 flex items-center justify-center">
-              <FaPlay className="text-cyan-100 ml-1" size={22} />
+            <span className="w-16 h-16 rounded-full bg-[var(--accent)]/20 backdrop-blur-sm border border-[var(--accent)]/45 flex items-center justify-center">
+              <FaPlay className="text-white ml-1" size={22} />
             </span>
           </button>
         )}

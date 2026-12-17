@@ -321,7 +321,7 @@ const CommentContent = memo(({ text, replyTarget: replyTargetProp, knownNames, i
           Membalas{" "}
           <a
             href={`/u/${encodeURIComponent(replyTarget)}`}
-            className="font-black text-cyan-300 hover:text-cyan-200"
+            className="font-black text-[var(--accent-2)] hover:brightness-110"
           >
             @{replyTarget}
           </a>
@@ -527,7 +527,7 @@ const CommentItem = memo(({
                 {profileHref ? (
                   <ProfilePopover profile={profile} href={profileHref}>
                     <span
-                      className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-cyan-200 sm:max-w-[14rem]"
+                      className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
                       style={customNameColor ? { color: customNameColor } : undefined}
                     >
                     {displayName}
@@ -661,7 +661,7 @@ const CommentItem = memo(({
       {isReplying && (
         <div className="mt-3 ml-4">
           <p className="mb-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold text-white/55">
-            Membalas <span className="font-black text-cyan-300">@{displayName}</span>
+            Membalas <span className="font-black text-[var(--accent-2)]">@{displayName}</span>
           </p>
           <textarea
             value={replyContent}

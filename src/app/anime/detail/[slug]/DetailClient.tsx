@@ -99,7 +99,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         <Link
           prefetch={false}
           href="/anime/terbaru"
-          className="text-xs text-cyan-200 underline underline-offset-4"
+          className="text-xs text-[var(--accent-2)] underline underline-offset-4"
         >
           Kembali
         </Link>
@@ -117,8 +117,8 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[var(--surface-1)] px-6 text-center">
           <div className="relative h-14 w-14">
             <div className="absolute inset-0 rounded-full border-4 border-white/10" />
-            <div className="absolute inset-0 rounded-full border-4 border-cyan-300" />
-            <div className="absolute inset-3 rounded-full bg-cyan-400/20" />
+            <div className="absolute inset-0 rounded-full border-4 border-[var(--accent-2)] border-t-transparent animate-spin" />
+            <div className="absolute inset-3 rounded-full bg-[var(--accent)]/20" />
           </div>
           <div>
             <p
@@ -141,7 +141,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <Link
           prefetch={false}
             href="/anime/terbaru"
-            className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[.15em] uppercase text-white/35 transition-colors duration-200 hover:text-cyan-200"
+            className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[.15em] uppercase text-white/45 transition-colors duration-200 hover:text-[var(--accent-2)]"
           >
             <svg
               className="w-3 h-3"
@@ -164,8 +164,8 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         <div className="px-5 mb-6">
           {/* label */}
           <div className="flex items-center gap-2 mb-3">
-            <div className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-cyan-200/70">
+            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
+            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
               {data.status}
             </span>
           </div>
@@ -182,7 +182,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 />
               </div>
               {/* Score badge */}
-              <div className="absolute -bottom-2.5 -right-2.5 flex items-center gap-1 bg-cyan-600 text-white text-[10px] font-black px-2 py-1 rounded-xl border border-white/10">
+              <div className="absolute -bottom-2.5 -right-2.5 flex items-center gap-1 bg-[var(--accent)] text-white text-[10px] font-black px-2 py-1 rounded-xl border border-white/15">
                 <svg
                   className="w-2.5 h-2.5 text-yellow-300"
                   fill="currentColor"
@@ -230,7 +230,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                     <span className="text-[9px] text-white/20 uppercase tracking-widest">
                       Studio
                     </span>
-                    <span className="text-[10px] font-bold text-cyan-200">
+                    <span className="text-[10px] font-bold text-[var(--accent-2)]">
                       {data.studio}
                     </span>
                   </div>
@@ -272,8 +272,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             prefetch={false}
             href={`/anime/episode/${data.lastEpisode?.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
             onClick={() => setLoadingEpisode(data.lastEpisode?.title || "Episode terbaru")}
-            className="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white active:scale-95"
-            style={{ background: "#8b5cf6" }}
+            className="flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[var(--accent)] text-white transition hover:brightness-110 active:scale-95"
           >
             <span
               className="text-[11px] font-black uppercase tracking-wider"
@@ -303,27 +302,17 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         {/* ── SYNOPSIS ── */}
         <div className="px-5 mb-6">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-1.5 h-1.5 rounded-full bg-cyan-300" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-cyan-200/70">
+            <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" />
+            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
               Sinopsis
             </span>
           </div>
-          <div
-            className={`relative overflow-hidden ${synopsisOpen ? "" : "max-h-[72px]"}`}
-          >
-            <p className="text-xs text-white/40 font-light leading-relaxed">
-              {data.synopsis}
-            </p>
-            {!synopsisOpen && (
-              <div
-                className="absolute bottom-0 left-0 right-0 h-8"
-                style={{ background: "rgba(40,40,40,0.86)" }}
-              />
-            )}
-          </div>
+          <p className={`text-xs text-white/55 font-normal leading-relaxed ${synopsisOpen ? "" : "line-clamp-3"}`}>
+            {data.synopsis}
+          </p>
           <button
             onClick={() => setSynopsisOpen((v) => !v)}
-              className="text-[10px] font-bold text-[#67e8f9] mt-2 uppercase tracking-widest transition-colors duration-200 hover:text-[#67e8f9]"
+            className="text-[10px] font-bold text-[var(--accent-2)] mt-2 uppercase tracking-widest transition-colors duration-200 hover:brightness-110"
           >
             {synopsisOpen ? "Tutup ↑" : "Selengkapnya ↓"}
           </button>
@@ -338,17 +327,17 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               prefetch={false}
               href={`/anime/episode/${watched.episodeSlug}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
               onClick={() => setLoadingEpisode(watched.episodeLabel || "Lanjut menonton")}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-cyan-200/20 bg-cyan-500/10 px-4 py-3 transition-colors hover:border-cyan-200/40"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-4 py-3 transition-colors hover:border-[var(--accent)]/55"
             >
               <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-cyan-200/70">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--accent-2)]">
                   Kamu sudah menonton
                 </p>
                 <p className="truncate text-sm font-black text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
                   {watched.episodeLabel || "Episode terakhir"}
                 </p>
               </div>
-              <span className="shrink-0 rounded-xl bg-cyan-500 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-black">
+              <span className="shrink-0 rounded-xl bg-[var(--accent)] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
                 Lanjut
               </span>
             </Link>
@@ -387,13 +376,13 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 placeholder="Cari episode..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[var(--surface-1)] border border-white/5 focus:border-[rgba(34,211,238,0.35)] rounded-xl pl-8 pr-3 py-2 text-[11px] font-bold text-white placeholder-white/20 outline-none"
+                className="w-full bg-[var(--surface-1)] border border-[var(--line-soft)] focus:border-[var(--accent)]/60 rounded-xl pl-8 pr-3 py-2 text-[11px] font-bold text-white placeholder-white/25 outline-none"
                 style={{ fontFamily: "'Syne', sans-serif" }}
               />
             </div>
             <button
               onClick={() => setSortAsc((p) => !p)}
-              className="flex items-center gap-1.5 bg-[var(--surface-1)] border border-white/5 hover:border-[rgba(34,211,238,0.35)] rounded-xl px-3 py-2 text-[10px] font-black text-white/50 hover:text-white whitespace-nowrap transition-colors duration-200"
+              className="flex items-center gap-1.5 bg-[var(--surface-1)] border border-[var(--line-soft)] hover:border-[var(--accent)]/50 rounded-xl px-3 py-2 text-[10px] font-black text-white/60 hover:text-white whitespace-nowrap transition-colors duration-200"
               style={{ fontFamily: "'Syne', sans-serif" }}
             >
               {sortAsc ? "TERLAMA" : "TERBARU"}
@@ -425,10 +414,10 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                   key={ep.slug ?? `${ep.title}-${ep.num}`}
                   href={`/anime/episode/${ep.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
                   onClick={() => setLoadingEpisode(ep.title)}
-                  className={`group flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-1)] border transition-colors duration-200 hover:bg-[var(--accent)]/5 ${
+                  className={`group flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-1)] border transition-colors duration-200 hover:bg-[var(--accent)]/8 ${
                     historyReady && watched?.episodeSlug === ep.slug
-                      ? "border-cyan-400/40"
-                      : "border-white/5 hover:border-[rgba(34,211,238,0.35)]"
+                      ? "border-[var(--accent)]/55"
+                      : "border-[var(--line-soft)] hover:border-[var(--accent)]/40"
                   }`}
                 >
                   <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 transition-colors duration-200 group-hover:bg-[var(--accent)] shrink-0">
@@ -451,12 +440,12 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                     </p>
                   </div>
                   {historyReady && watched?.episodeSlug === ep.slug && (
-                    <span className="shrink-0 rounded-md bg-cyan-500/20 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-cyan-200">
+                    <span className="shrink-0 rounded-md bg-[var(--accent)]/20 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-[var(--accent-2)]">
                       Terakhir
                     </span>
                   )}
                   <div className="opacity-0 group-hover:opacity-100 shrink-0 transition-opacity duration-200">
-                    <div className="w-7 h-7 rounded-full bg-cyan-600 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-[var(--accent)] flex items-center justify-center">
                       <svg
                         className="w-3 h-3 text-white ml-0.5"
                         fill="currentColor"

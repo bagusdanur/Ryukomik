@@ -80,7 +80,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
       {/* AnimePlayer = "ryu-lokal": server yang didukung resolver (filedon) akan
           diputar memakai <video> sendiri sehingga iklan hilang; server lain
           otomatis fallback ke <iframe>. */}
-      <div className="w-full bg-[#0a0a0a] relative">
+      <div className="w-full bg-black relative">
         <AnimePlayer
           key={activePlayers[activePlayer]?.p.iframe || "none"}
           src={activePlayers[activePlayer]?.p.iframe}
@@ -97,7 +97,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
               {data.date?.formatted || data.date?.raw || ""}
             </span>
             <div className="w-1 h-1 rounded-full bg-white/10" />
-            <span className="text-[9px] font-black text-cyan-200 bg-cyan-400/10 border border-cyan-300/20 rounded-md px-1.5 py-0.5 uppercase tracking-wider">Sub Indo</span>
+            <span className="text-[9px] font-black text-[var(--accent-2)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-md px-1.5 py-0.5 uppercase tracking-wider">Sub Indo</span>
           </div>
         </div>
 
@@ -116,9 +116,9 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
           )}
 
           <Link prefetch={false} href={`/anime/detail/${data.allEpisode}`}
-            className="flex items-center justify-center gap-1.5 py-3 bg-cyan-400/10 hover:bg-cyan-400/15 border border-cyan-300/25 rounded-2xl active:scale-95 transition-colors duration-200">
-            <svg className="w-3.5 h-3.5 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-            <span className="text-[10px] font-black uppercase tracking-wider text-cyan-200">Semua</span>
+            className="flex items-center justify-center gap-1.5 py-3 bg-[var(--accent)]/12 hover:bg-[var(--accent)]/20 border border-[var(--accent)]/30 rounded-2xl active:scale-95 transition-colors duration-200">
+            <svg className="w-3.5 h-3.5 text-[var(--accent-2)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent-2)]">Semua</span>
           </Link>
 
           {data.next ? (
@@ -152,8 +152,8 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
 
         {/* ── SERVER ── */}
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-1.5 h-1.5 rounded-full bg-cyan-300" />
-          <span className="text-[9px] font-black text-cyan-200 uppercase tracking-[.18em]">Pilih Server</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" />
+          <span className="text-[9px] font-black text-[var(--accent-2)] uppercase tracking-[.18em]">Pilih Server</span>
         </div>
         <div className="grid grid-cols-2 gap-2 mb-5">
           {activePlayers.map((item, idx) => {
@@ -162,14 +162,14 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
               <button key={idx} onClick={() => setActivePlayer(idx)}
                 className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl border text-left active:scale-95 transition-colors duration-200 ${
                   activePlayer === idx
-                    ? "bg-cyan-400/10 border-cyan-300/50"
-                    : "bg-white/[0.04] border-white/5 hover:border-cyan-300/25 hover:bg-cyan-400/5"
+                    ? "bg-[var(--accent)]/15 border-[var(--accent)]/55"
+                    : "bg-[var(--surface-1)] border-[var(--line-soft)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent)]/5"
                 }`}>
                 <div className={`w-2 h-2 rounded-full flex-shrink-0 border ${
-                  activePlayer === idx ? "bg-cyan-300 border-cyan-300" : "bg-transparent border-white/15"
+                  activePlayer === idx ? "bg-[var(--accent-2)] border-[var(--accent-2)]" : "bg-transparent border-white/20"
                 }`} />
                 <span className={`min-w-0 flex-1 text-[11px] font-black uppercase tracking-tight truncate ${
-                  activePlayer === idx ? "text-cyan-100" : "text-white/35"
+                  activePlayer === idx ? "text-white" : "text-white/45"
                 }`}>
                   {item.label}
                 </span>
@@ -177,8 +177,8 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
                   <span
                     className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[9px] font-black tracking-wider ${
                       isClean
-                        ? "text-cyan-300 bg-cyan-400/15 border-cyan-300/30"
-                        : "text-white/45 bg-white/[0.06] border-white/10"
+                        ? "text-[var(--accent-2)] bg-[var(--accent)]/15 border-[var(--accent)]/35"
+                        : "text-white/50 bg-white/[0.06] border-white/10"
                     }`}
                     title={isClean ? "Diputar tanpa iklan (ryu-lokal)" : "Kualitas server"}
                   >
@@ -195,17 +195,17 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
           <>
             <div className="h-px bg-white/[0.04] mb-5" />
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-1.5 h-1.5 rounded-full bg-cyan-300" />
-              <span className="text-[9px] font-black text-cyan-200 uppercase tracking-[.18em]">Download</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" />
+              <span className="text-[9px] font-black text-[var(--accent-2)] uppercase tracking-[.18em]">Download</span>
             </div>
             <div className="grid grid-cols-2 gap-2 mb-5">
               {data.downloads.map((dl, idx) => (
                 <a key={idx} href={dl.url ?? "#"} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-2.5 bg-white/[0.04] hover:bg-cyan-400/5 border border-white/5 hover:border-cyan-300/25 rounded-xl active:scale-95 group transition-colors duration-200">
-                  <svg className="w-3.5 h-3.5 text-cyan-200 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  className="flex items-center gap-2 px-3 py-2.5 bg-[var(--surface-1)] hover:bg-[var(--accent)]/10 border border-[var(--line-soft)] hover:border-[var(--accent)]/35 rounded-xl active:scale-95 group transition-colors duration-200">
+                  <svg className="w-3.5 h-3.5 text-[var(--accent-2)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                   </svg>
-                  <span className="text-[11px] font-black uppercase tracking-tight text-white/35 group-hover:text-white truncate transition-colors duration-200">{dl.name ?? "Download"}</span>
+                  <span className="text-[11px] font-black uppercase tracking-tight text-white/55 group-hover:text-white truncate transition-colors duration-200">{dl.name ?? "Download"}</span>
                 </a>
               ))}
             </div>

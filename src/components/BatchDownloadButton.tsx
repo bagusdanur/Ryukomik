@@ -33,7 +33,7 @@ function formatTitleFromSlug(slug?: string, currentChapter?: string) {
 
 const STATUS: Record<ProgressStatus, { icon: IconType; color: string; text: string }> = {
   queued: { icon: FiClock, color: "text-white/30", text: "Menunggu giliran" },
-  downloading: { icon: FiLoader, color: "animate-spin text-cyan-300", text: "Menyiapkan..." },
+  downloading: { icon: FiLoader, color: "animate-spin text-[var(--accent-2)]", text: "Menyiapkan..." },
   success: { icon: FiCheckCircle, color: "text-emerald-400", text: "Siap dikemas" },
   skipped: { icon: FiAlertTriangle, color: "text-amber-400", text: "Dilewati" },
   error: { icon: FiXCircle, color: "text-rose-400", text: "Gagal diunduh" },
@@ -117,36 +117,36 @@ export default function BatchDownloadButton({ source, chapters, isPremium, user 
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen((value) => !value)} className="flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-semibold transition hover:bg-[#6d4eef] active:scale-[0.98]">
+      <button onClick={() => setOpen((value) => !value)} className="rk-btn-primary flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition hover:opacity-90 active:scale-[0.98]">
         {loading ? <FiLoader size={15} className="animate-spin" /> : <FiDownload size={15} />}
         {loading ? `${overall}%` : `Download (${chapters.length})`}
         {open ? <FiChevronUp size={13} /> : <FiChevronDown size={13} />}
       </button>
 
-      {open && <div className="absolute right-0 top-11 z-50 w-[min(340px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-white/10 bg-[#17181d]/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
-        <header className="flex items-start justify-between gap-3 border-b border-white/[0.08] px-4 py-4">
+      {open && <div className="absolute right-0 top-11 z-50 w-[min(340px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl">
+        <header className="flex items-start justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300"><FiDownload size={19} /></span>
-            <div><h3 className="text-sm font-bold text-white">Batch Download</h3><p className="mt-0.5 text-[11px] text-white/45">{chapters.length} chapter dipilih · maksimal 5</p></div>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent-2)]"><FiDownload size={17} /></span>
+            <div><h3 className="text-sm font-bold text-[var(--foreground)]">Batch Download</h3><p className="mt-0.5 text-[11px] text-[var(--muted-soft)]">{chapters.length} chapter dipilih · maksimal 5</p></div>
           </div>
-          <button onClick={() => setOpen(false)} aria-label="Tutup panel download" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/40 transition hover:bg-white/10 hover:text-white"><FiX size={17} /></button>
+          <button onClick={() => setOpen(false)} aria-label="Tutup panel download" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-white/10 hover:text-[var(--foreground)]"><FiX size={17} /></button>
         </header>
 
         <div className="p-4">
           {phase === "idle" ? <>
-            <p className="mb-3 text-xs leading-relaxed text-white/55">Pilih format. Semua chapter akan dikemas menjadi satu file agar mudah disimpan.</p>
+            <p className="mb-3 text-xs leading-relaxed text-[var(--muted)]">Pilih format. Semua chapter akan dikemas menjadi satu file agar mudah disimpan.</p>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => handleBatch("zip")} className="flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-3 py-3 text-sm font-bold text-white transition hover:brightness-110"><FiArchive size={17} /> ZIP</button>
-              <button onClick={() => handleBatch("pdf")} className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3 text-sm font-bold text-white transition hover:bg-white/10"><FiFileText size={17} /> PDF</button>
+              <button onClick={() => handleBatch("zip")} className="rk-btn-primary flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold transition hover:opacity-90"><FiArchive size={17} /> ZIP</button>
+              <button onClick={() => handleBatch("pdf")} className="flex items-center justify-center gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-3 text-sm font-bold text-[var(--foreground)] transition hover:border-[var(--line-strong)]"><FiFileText size={17} /> PDF</button>
             </div>
           </> : <>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-white/75"><PhaseIcon className={`${phase === "downloading" ? "animate-spin text-cyan-300" : phase === "done" ? "text-emerald-400" : phase === "error" ? "text-rose-400" : "text-violet-300"}`} /><span>{phaseText}</span></div>
-              <span className="rounded-lg bg-white/[0.07] px-2 py-1 text-[10px] font-bold text-white/60">{format.toUpperCase()}</span>
+              <div className="flex items-center gap-2 text-xs font-medium text-[var(--foreground)]"><PhaseIcon className={`${phase === "downloading" ? "animate-spin text-[var(--accent-2)]" : phase === "done" ? "text-[var(--accent-2)]" : phase === "error" ? "text-rose-400" : "text-[var(--accent-2)]"}`} /><span>{phaseText}</span></div>
+              <span className="rounded-lg bg-[var(--surface-0)] px-2 py-1 text-[10px] font-bold text-[var(--muted)]">{format.toUpperCase()}</span>
             </div>
             <div className="mb-4">
-              <div className="mb-1.5 flex justify-between text-[11px] text-white/45"><span>{successCount} berhasil{issueCount ? ` · ${issueCount} dilewati` : ""}</span><span className="font-semibold text-white/70">{overall}%</span></div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]"><div className={`h-full rounded-full transition-all duration-300 ${phase === "error" ? "bg-rose-500" : phase === "done" ? "bg-emerald-400" : "bg-gradient-to-r from-violet-500 to-cyan-400"}`} style={{ width: `${overall}%` }} /></div>
+              <div className="mb-1.5 flex justify-between text-[11px] text-[var(--muted)]"><span>{successCount} berhasil{issueCount ? ` · ${issueCount} dilewati` : ""}</span><span className="font-semibold tabular-nums text-[var(--foreground)]">{overall}%</span></div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]"><div className={`h-full rounded-full transition-all duration-300 ${phase === "error" ? "bg-rose-500" : "bg-[var(--accent)]"}`} style={{ width: `${overall}%` }} /></div>
             </div>
             <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1 custom-scrollbar">
               {items.map((item) => { const meta = STATUS[item.status]; const StatusIcon = meta.icon; return <div key={item.slug} className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.035] px-3 py-2.5"><StatusIcon size={16} className={`shrink-0 ${meta.color}`} /><div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-white/85">{item.label || "Chapter"}</p><p className="mt-0.5 truncate text-[10px] text-white/40">{item.detail || meta.text}</p></div></div>; })}

@@ -111,7 +111,7 @@ function StepBadge({ n }: { n: number }) {
 
 function Screenshot({ src, alt, caption, height = 420 }: { src: string; alt: string; caption: string; height?: number }) {
   return (
-    <figure className="mt-4 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0d0d12]">
+    <figure className="mt-4 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-0)]">
       <div className="relative w-full overflow-hidden" style={{ height }}>
         <Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover object-top" />
       </div>
@@ -129,8 +129,8 @@ export default function PanduanScanlatorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6">
       {/* Header */}
-      <header className="rounded-3xl border border-emerald-400/12 bg-gradient-to-br from-emerald-500/[.10] via-[#13131a] to-[#13131a] p-5 sm:p-7">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300/70">Panduan Scanlator</p>
+      <header className="rk-card rounded-2xl border-l-[3px] border-l-[var(--accent)] p-5 sm:p-7">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent-2)]">Panduan Scanlator</p>
         <h1 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">
           Dari pengajuan sampai chapter terbit
         </h1>
@@ -152,7 +152,7 @@ export default function PanduanScanlatorPage() {
       </header>
 
       {/* Daftar isi */}
-      <nav className="sticky top-2 z-10 mt-4 -mx-1 overflow-x-auto rounded-2xl border border-white/[.07] bg-[#13131a]/95 px-1.5 py-1.5 backdrop-blur">
+      <nav className="sticky top-2 z-10 mt-4 -mx-1 overflow-x-auto rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)]/95 px-1.5 py-1.5 backdrop-blur">
         <ul className="flex items-center gap-1 whitespace-nowrap">
           {STEPS.map((s, i) => (
             <li key={s.id}>
@@ -212,8 +212,8 @@ export default function PanduanScanlatorPage() {
             { icon: FiBookOpen, title: "Project", desc: "Daftar seri dan chapter. Dari sini juga edit dan pratinjau." },
             { icon: FiUser, title: "Profil", desc: "Nama tim, kontak Discord, banner, avatar, tautan donasi." },
           ].map((t) => (
-            <div key={t.title} className="rounded-2xl border border-white/[.07] bg-[#13131a] p-4">
-              <t.icon className="text-emerald-300" size={17} />
+            <div key={t.title} className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+              <t.icon className="text-[var(--accent-2)]" size={17} />
               <p className="mt-2 text-sm font-black">{t.title}</p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">{t.desc}</p>
             </div>
@@ -278,15 +278,15 @@ export default function PanduanScanlatorPage() {
           <li className="flex gap-2"><span className="text-white/30">5.</span> Kirim — masuk antrean review</li>
         </ol>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-4">
-            <FiImage className="text-emerald-300" size={16} />
+          <div className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+            <FiImage className="text-[var(--accent-2)]" size={16} />
             <p className="mt-2 text-[12px] font-bold">Format gambar</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
               JPG, PNG, atau WebP. Sistem otomatis mengubah ke WebP kualitas 95. Maksimal 30 MB per file.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-4">
-            <FiLayers className="text-emerald-300" size={16} />
+          <div className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+            <FiLayers className="text-[var(--accent-2)]" size={16} />
             <p className="mt-2 text-[12px] font-bold">Urutan halaman</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
               Nama file <code className="text-white/60">001</code>, <code className="text-white/60">002</code>, … membuat urutan otomatis benar saat dipilih.
@@ -319,7 +319,7 @@ export default function PanduanScanlatorPage() {
             { icon: FiAlertTriangle, tone: "rose", title: "Perlu revisi", desc: "Ada catatan admin di studio. Perbaiki, lalu kirim ulang." },
             { icon: FiCheckCircle, tone: "emerald", title: "Disetujui", desc: "Chapter terbit dan notifikasi otomatis dikirim ke channel Discord scanlator." },
           ].map((s) => (
-            <div key={s.title} className="flex items-start gap-3 rounded-2xl border border-white/[.07] bg-[#13131a] p-3.5">
+            <div key={s.title} className="flex items-start gap-3 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5">
               <s.icon size={16} className={s.tone === "amber" ? "mt-0.5 text-amber-300" : s.tone === "rose" ? "mt-0.5 text-rose-300" : "mt-0.5 text-emerald-300"} />
               <div>
                 <p className="text-[12.5px] font-bold">{s.title}</p>
@@ -361,7 +361,7 @@ export default function PanduanScanlatorPage() {
       {/* Aturan */}
       <section id="aturan" className="mt-9 scroll-mt-16">
         <h2 className="flex items-center gap-2 text-lg font-black">
-          <FiFileText className="text-emerald-300" size={17} /> Aturan konten
+          <FiFileText className="text-[var(--accent-2)]" size={17} /> Aturan konten
         </h2>
         <div className="mt-3 overflow-hidden rounded-2xl border border-white/[.07]">
           {RULES.map(([label, desc], i) => (
@@ -376,7 +376,7 @@ export default function PanduanScanlatorPage() {
       {/* Contoh hasil */}
       <section id="hasil" className="mt-9 scroll-mt-16">
         <h2 className="flex items-center gap-2 text-lg font-black">
-          <FiUsers className="text-emerald-300" size={17} /> Hasilnya seperti apa
+          <FiUsers className="text-[var(--accent-2)]" size={17} /> Hasilnya seperti apa
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-white/60">
           Seri yang kamu unggah tampil di halaman profil tim, lengkap dengan badge Scanlator dan tautan donasi
@@ -393,11 +393,11 @@ export default function PanduanScanlatorPage() {
       {/* FAQ */}
       <section id="faq" className="mt-10 scroll-mt-16">
         <h2 className="flex items-center gap-2 text-lg font-black">
-          <FiHelpCircle className="text-emerald-300" size={17} /> Pertanyaan yang sering muncul
+          <FiHelpCircle className="text-[var(--accent-2)]" size={17} /> Pertanyaan yang sering muncul
         </h2>
         <div className="mt-3 space-y-2">
           {FAQ.map((item) => (
-            <details key={item.q} className="group rounded-2xl border border-white/[.07] bg-[#13131a] px-4 py-3">
+            <details key={item.q} className="group rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13px] font-bold text-white/85">
                 {item.q}
                 <FiArrowRight size={13} className="shrink-0 text-white/30 transition group-open:rotate-90" />
@@ -409,8 +409,8 @@ export default function PanduanScanlatorPage() {
       </section>
 
       {/* Bantuan */}
-      <section className="mt-10 rounded-3xl border border-white/[.08] bg-[#13131a] p-5 text-center">
-        <FiSend className="mx-auto text-emerald-300" size={20} />
+      <section className="mt-10 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-5 text-center">
+        <FiSend className="mx-auto text-[var(--accent-2)]" size={20} />
         <h2 className="mt-2 text-base font-black">Masih bingung?</h2>
         <p className="mx-auto mt-1 max-w-md text-[12.5px] leading-relaxed text-white/50">
           Tanya di Discord dengan menyebut handle kamu. Sertakan tangkapan layar dan nama seri supaya

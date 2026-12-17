@@ -118,7 +118,7 @@ export default function PushNotifToggle() {
     >
       <div className="flex min-w-0 items-start gap-3">
         {subscribed ? (
-          <FaBell className="mt-0.5 shrink-0 text-cyan-200" />
+          <FaBell className="mt-0.5 shrink-0 text-[var(--accent-2)]" />
         ) : (
           <FaBellSlash className="mt-0.5 shrink-0 text-white/70" />
         )}
@@ -133,7 +133,7 @@ export default function PushNotifToggle() {
       <span
         className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
           subscribed
-            ? "border-cyan-200/35 bg-cyan-200/25"
+            ? "border-[var(--accent)]/60 bg-[var(--accent)]"
             : permission === "denied"
               ? "border-rose-500/35 bg-rose-500/25"
               : "border-white/10 bg-white/10"

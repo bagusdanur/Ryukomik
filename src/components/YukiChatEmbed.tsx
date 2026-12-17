@@ -119,27 +119,26 @@ export default function YukiChatEmbed() {
           aria-label="Chat dengan Yuki"
           className="flex h-[min(78dvh,700px)] w-[calc(100vw-16px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[var(--surface-1)] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:h-[min(78vh,720px)] sm:w-[440px]"
         >
-          <header className="relative flex shrink-0 items-center justify-between overflow-hidden border-b border-white/[0.08] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_18%,var(--surface-1)),color-mix(in_srgb,var(--accent-2)_7%,var(--surface-1)))] px-4 py-3">
+          <header className="relative flex shrink-0 items-center justify-between overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-white shadow-lg shadow-violet-950/30">
-                <FiMessageCircle size={20} />
-                <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[var(--surface-1)] bg-emerald-400" />
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white">
+                <FiMessageCircle size={18} />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate text-sm font-black text-white">Yuki</h2>
-                  <span className="rounded-full border border-cyan-300/15 bg-cyan-300/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--accent-2)]">AI</span>
+                  <h2 className="truncate text-sm font-bold text-[var(--foreground)]">Yuki</h2>
+                  <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--muted)]">AI</span>
                 </div>
-                <p className="mt-0.5 truncate text-[10px] text-white/45">Asisten komik Ryukomik</p>
+                <p className="mt-0.5 truncate text-[10.5px] text-[var(--muted-soft)]">Asisten komik Ryukomik</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Tutup chat Yuki"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.05] text-white/55 transition hover:bg-white/10 hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
             >
-              <FiX size={18} />
+              <FiX size={17} />
             </button>
           </header>
 
@@ -164,13 +163,12 @@ export default function YukiChatEmbed() {
           onClick={openChat}
           aria-label="Buka chat Yuki"
           aria-expanded="false"
-          className="group flex h-12 items-center gap-2 rounded-full border border-violet-300/25 bg-[color-mix(in_srgb,var(--surface-1)_92%,transparent)] p-1.5 pr-3 text-white shadow-[0_14px_38px_rgba(0,0,0,0.42)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-cyan-200/35 hover:bg-[var(--surface-2)] active:translate-y-0"
+          className="group flex h-11 items-center gap-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] pl-1.5 pr-3 text-[var(--foreground)] shadow-lg transition hover:border-[var(--accent)] hover:bg-[var(--surface-2)] active:scale-[0.98]"
         >
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] text-white shadow-lg shadow-violet-950/30">
-            <FiMessageCircle size={18} />
-            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface-1)] bg-emerald-400" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
+            <FiMessageCircle size={16} />
           </span>
-          <span className="text-xs font-black tracking-wide">Yuki</span>
+          <span className="text-xs font-bold tracking-wide">Yuki</span>
         </button>
       )}
     </aside>

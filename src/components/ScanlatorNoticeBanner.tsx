@@ -52,15 +52,15 @@ export default function ScanlatorNoticeBanner({ className = "" }: { className?: 
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
           <Link
             href="/scanlator/daftar"
-            className="rk-btn-primary flex h-14 items-center justify-center gap-2 rounded-2xl px-4 text-[14px] font-black shadow-[0_8px_24px_-10px_var(--accent)] sm:h-12 sm:flex-1"
+            className="rk-btn-primary flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-bold transition hover:opacity-90 sm:flex-1"
           >
-            Upload Karya <FiArrowRight size={17} />
+            Upload Karya <FiArrowRight size={16} />
           </Link>
           <a
             href={DISCORD_HELP}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[13px] font-bold text-white/80 transition hover:border-white/20 hover:bg-white/5 hover:text-white active:scale-[0.98] sm:h-12 sm:flex-1"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[13px] font-bold text-white/80 transition hover:border-[var(--line-strong)] hover:text-white active:scale-[0.98] sm:flex-1"
           >
             <FaDiscord size={17} className="text-[#8b96f5]" /> Lapor via Discord
           </a>

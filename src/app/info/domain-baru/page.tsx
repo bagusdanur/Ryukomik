@@ -38,12 +38,12 @@ export default function DomainBaruPage() {
     <main className="rk-page rk-app-surface text-white">
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-24 sm:px-6">
         <div className="rk-card rounded-3xl border border-white/[.07] p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-200/70">
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]">
             <FiGlobe size={14} /> Pengumuman
           </div>
 
           <h1 className="mt-3 text-2xl font-black leading-tight sm:text-3xl">
-            Ryukomik pindah ke <span className="text-cyan-300">ryukomik.com</span>
+            Ryukomik pindah ke <span className="text-[var(--accent-2)]">ryukomik.com</span>
           </h1>
 
           <p className="mt-4 text-sm leading-relaxed text-white/70">
@@ -71,7 +71,7 @@ export default function DomainBaruPage() {
           <div className="mt-4 flex flex-col gap-3">
             {STEPS.map(({ icon: Icon, title, body }) => (
               <div key={title} className="flex items-start gap-3 rounded-2xl border border-white/[.07] bg-white/[.03] p-4">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/15 text-[var(--accent-2)]">
                   <Icon size={16} />
                 </span>
                 <div>
@@ -85,13 +85,13 @@ export default function DomainBaruPage() {
           <div className="mt-7 flex flex-wrap gap-2">
             <Link
               href="/"
-              className="flex items-center gap-2 rounded-full bg-[var(--accent-2)] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110"
+              className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-black text-white transition hover:brightness-110"
             >
               Mulai baca <FiArrowRight size={15} />
             </Link>
             <Link
               href="/terbaru"
-              className="flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-white/80 transition hover:bg-white/5"
+              className="flex items-center gap-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-2)] px-5 py-2.5 text-sm font-bold text-white/85 transition hover:text-white"
             >
               Chapter terbaru
             </Link>
@@ -101,10 +101,10 @@ export default function DomainBaruPage() {
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/40">Tetap terhubung</p>
             <div className="mt-3 flex flex-col gap-2 text-sm text-white/70">
               <a className="flex items-center gap-2 hover:text-white" href="https://discord.gg/Sf8pPRq4aj" rel="noopener noreferrer" target="_blank">
-                <FiCheckCircle size={14} className="text-cyan-300" /> Discord komunitas
+                <FiCheckCircle size={14} className="text-[var(--accent-2)]" /> Discord komunitas
               </a>
               <a className="flex items-center gap-2 hover:text-white" href="https://chat.whatsapp.com/IQQAvuOrAwl71DTHK1xJLm?s=cl&p=a&iam=2" rel="noopener noreferrer" target="_blank">
-                <FiCheckCircle size={14} className="text-cyan-300" /> Grup WhatsApp
+                <FiCheckCircle size={14} className="text-[var(--accent-2)]" /> Grup WhatsApp
               </a>
             </div>
           </div>

@@ -39,7 +39,7 @@ export default function LoginModal({ close }: LoginModalProps) {
       <div
         className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 
         rk-card text-white w-[92%] max-w-[380px]
-        rounded-3xl z-50 bg-[#12141f]/95 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/80"
+        rounded-2xl z-50 bg-[var(--surface-1)] border border-[var(--line-strong)] shadow-2xl shadow-black/80"
       >
         {/* HEADER */}
         <div className="px-5 pt-5 pb-3 border-b border-white/10">
@@ -52,13 +52,13 @@ export default function LoginModal({ close }: LoginModalProps) {
         </div>
 
         {/* TABS */}
-        <div className="mx-4 mt-4 flex rounded-2xl bg-white/5 p-1">
+        <div className="mx-4 mt-4 flex rounded-xl bg-[var(--surface-0)] p-1 border border-[var(--line-soft)]">
           <button
             onClick={() => setTab("social")}
-            className={`flex-1 py-2 text-sm rounded-lg transition
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition
               ${
                 tab === "social"
-                  ? "bg-violet-500/20 text-cyan-100"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-white/60 hover:text-white"
               }`}
           >
@@ -66,10 +66,10 @@ export default function LoginModal({ close }: LoginModalProps) {
           </button>
           <button
             onClick={() => setTab("password")}
-            className={`flex-1 py-2 text-sm rounded-lg transition
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition
               ${
                 tab === "password"
-                  ? "bg-violet-500/20 text-cyan-100"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-white/60 hover:text-white"
               }`}
           >

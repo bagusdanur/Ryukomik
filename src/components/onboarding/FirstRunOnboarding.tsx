@@ -311,7 +311,7 @@ function OnboardingInner() {
             className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${((slide + 1) / SLIDES.length) * 100}%`,
-              background: "linear-gradient(90deg, var(--accent), var(--accent-2))",
+              background: "var(--accent)",
             }}
           />
         </div>

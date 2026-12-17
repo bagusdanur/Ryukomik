@@ -59,8 +59,8 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
         {/* ── HERO ── */}
         <div className="px-5 pt-7 relative overflow-hidden">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-cyan-200/70">
+            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
+            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
               Jadwal Tayang
             </span>
           </div>
@@ -69,9 +69,9 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
             style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Jadwal<br />
-            <span className="text-cyan-200">Anime</span>
+            <span className="text-[var(--accent-2)]">Anime</span>
           </h1>
-          <p className="text-xs text-white/25 font-light mb-5">Waktu tayang WIB · Sub indo</p>
+          <p className="text-xs text-white/35 font-light mb-5">Waktu tayang WIB · Sub indo</p>
         </div>
 
         {/* ── TAB HARI ── */}
@@ -86,15 +86,15 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
               <button
                 key={hari}
                 onClick={() => setActiveHari(hari)}
-                className={`flex-shrink-0 flex flex-col items-center px-3 py-2 rounded-2xl active:scale-95 relative ${
+                className={`flex-shrink-0 flex flex-col items-center px-3 py-2 rounded-xl active:scale-95 relative ${
                   isActive
-                    ? "bg-cyan-500"
+                    ? "bg-[var(--accent)]"
                     : "rk-card-soft"
                 }`}
               >
                 {/* dot hari ini */}
                 {isToday && !isActive && (
-                  <div className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-cyan-300" />
+                  <div className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-[var(--accent-2)]" />
                 )}
                 <span
                   className={`text-[11px] font-black tracking-wide ${isActive ? "text-white" : "text-white/40"}`}
@@ -152,7 +152,7 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
                 <Link
                   href={`/anime/detail/${anime.slug}`}
                   key={i}
-                  className="group flex items-center gap-3 rounded-2xl border border-transparent px-2 py-3 transition-colors duration-200 hover:border-cyan-200/15 hover:bg-white/[0.04]"
+                  className="group flex items-center gap-3 rounded-2xl border border-transparent px-2 py-3 transition-colors duration-200 hover:border-[var(--accent)]/30 hover:bg-[var(--surface-1)]"
                 >
                   {/* thumbnail */}
                   <div className="w-12 h-16 rounded-xl overflow-hidden flex-shrink-0 border border-white/5 relative">
@@ -188,7 +188,7 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
                         EP {anime.episodes}
                       </span>
                       {/* type badge */}
-                      <span className="rounded bg-cyan-400/10 px-1.5 py-0.5 text-[8px] font-bold text-cyan-200">
+                      <span className="rounded bg-[var(--accent)]/15 px-1.5 py-0.5 text-[8px] font-bold text-[var(--accent-2)]">
                         {anime.type}
                       </span>
                     </div>
@@ -201,7 +201,7 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
                         {anime.releaseTime}
                       </span>
                     ) : (
-                      <span className="text-[11px] font-black text-cyan-200">
+                      <span className="text-[11px] font-black text-[var(--accent-2)]">
                         {anime.releaseTime?.replace(" WIB", "")}
                       </span>
                     )}

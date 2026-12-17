@@ -119,9 +119,9 @@ export default async function TerbaruPage() {
         {/* HERO */}
         <div className="px-5 pt-7 relative overflow-hidden">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
 
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-cyan-200/70">
+            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
               Update Terbaru
             </span>
           </div>
@@ -132,12 +132,12 @@ export default async function TerbaruPage() {
           >
             Episode
             <br />
-            <span className="text-cyan-200">
+            <span className="text-[var(--accent-2)]">
               Terbaru
             </span>
           </h2>
 
-          <p className="text-xs text-white/25 font-light mb-5">
+          <p className="text-xs text-white/35 font-light mb-5">
             Sub indo · update
           </p>
         </div>
@@ -182,7 +182,7 @@ export default async function TerbaruPage() {
 
                 {anime.latestEpisode !== null && (
                   <div className="absolute top-1.5 left-1.5">
-                    <div className="flex items-center gap-1 rounded-md bg-violet-500 px-1.5 py-0.5">
+                    <div className="flex items-center gap-1 rounded-md bg-[var(--accent)] px-1.5 py-0.5">
                       <span className="text-[8px] font-black text-white tracking-wide leading-none">
                         EP {anime.latestEpisode}
                       </span>
@@ -190,12 +190,12 @@ export default async function TerbaruPage() {
                   </div>
                 )}
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-2 pb-2 pt-8">
                   <div className="flex items-center gap-1 mb-1">
                     <div
                       className="w-1 h-1 rounded-full"
                       style={{
-                        background: "#4ade80",
+                        background: "var(--accent-2)",
                       }}
                     />
 

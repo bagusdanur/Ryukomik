@@ -43,7 +43,7 @@ export default function LinkifiedText({
           href={match[2]}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="break-all font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+          className="break-all font-semibold text-[var(--accent-2)] underline underline-offset-2 hover:brightness-110"
         >
           {match[1]?.slice(1, match[1].lastIndexOf("]")) || match[2]}
         </a>,
@@ -58,7 +58,7 @@ export default function LinkifiedText({
           href={url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="break-all font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+          className="break-all font-semibold text-[var(--accent-2)] underline underline-offset-2 hover:brightness-110"
         >
           {url}
         </a>,

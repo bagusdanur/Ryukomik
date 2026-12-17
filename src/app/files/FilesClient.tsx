@@ -84,7 +84,7 @@ export default function FilesClient() {
         <div className="mb-4 space-y-3 sm:mb-5">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">Social &amp; Library</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]/80">Social &amp; Library</p>
               <h1 className="truncate text-2xl font-black sm:text-3xl">Komunitas</h1>
               <p className="mt-0.5 hidden text-xs text-white/40 sm:block sm:text-sm">
                 Timeline, notifikasi, Shards, dan semua bacaan tersimpan.
@@ -156,7 +156,7 @@ export default function FilesClient() {
               onClick={() => changeTab(t.id as FilesTab)}
               className={`flex min-h-12 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition sm:min-w-0 sm:flex-row sm:gap-2 sm:px-3 ${
                 tab === t.id
-                  ? "bg-violet-500/15 text-cyan-100"
+                  ? "bg-[var(--accent)]/15 text-[var(--accent-2)] border border-[var(--accent)]/30"
                   : "text-white/50 hover:bg-white/[0.06] hover:text-white/80"
               }`}
             >
@@ -174,7 +174,7 @@ export default function FilesClient() {
             placeholder="Cari bacaan tersimpan..."
             className="rk-input w-full rounded-2xl px-4 py-3 pr-10"
           />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-cyan-200/65">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--accent-2)]/70">
             <FiSearch />
           </span>
         </div>}

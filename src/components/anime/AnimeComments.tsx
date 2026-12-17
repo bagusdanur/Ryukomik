@@ -61,6 +61,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
   const [replies, setReplies] = useState<Record<string, Comment[]>>({});
   const [openReplies, setOpenReplies] = useState<Record<string, boolean>>({});
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Deep-link dari notifikasi: /anime/episode/<slug>?reply=<id> menyorot balasan.
@@ -240,7 +241,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
   }, [highlight, comments.length, slug]);
 
   async function remove(comment: Comment, isReply = false) {
-    if (!confirm("Hapus komentar ini?")) return;
+    setConfirmDeleteId(null);
     try {
       await socialFetch("/api/social/posts", { method: "DELETE", body: JSON.stringify({ id: comment.id }) });
       if (isReply) {
@@ -269,7 +270,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
       <article
         id={`comment-${comment.id}`}
         className={`flex gap-3 py-3.5 ${
-          highlight === comment.id ? "-mx-2 rounded-xl bg-cyan-300/[0.07] px-2 ring-1 ring-cyan-300/25" : ""
+          highlight === comment.id ? "-mx-2 rounded-xl bg-[var(--accent)]/10 px-2 ring-1 ring-[var(--accent)]/35" : ""
         }`}
       >
         <Link href={href} className="shrink-0">
@@ -277,7 +278,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <Link href={href} className="max-w-[10rem] truncate text-sm font-black hover:text-cyan-200 sm:max-w-[14rem]">
+            <Link href={href} className="max-w-[10rem] truncate text-sm font-black hover:text-[var(--accent-2)] sm:max-w-[14rem]">
               {author.username || "User"}
             </Link>
             <UserBadges user={author} />
@@ -306,7 +307,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
             {!isReply && (
               <button
                 onClick={() => startReply(comment)}
-                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-white/5 hover:text-cyan-200"
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-white/5 hover:text-[var(--accent-2)]"
                 aria-label="Balas komentar"
               >
                 <FiMessageCircle size={13} />
@@ -316,20 +317,37 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
             {!isReply && comment.replies_count > 0 && (
               <button
                 onClick={() => void loadReplies(comment.id)}
-                className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-cyan-200/80 transition hover:bg-white/5"
+                className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-[var(--accent-2)] transition hover:bg-white/5"
               >
                 <FiChevronDown size={13} className={openReplies[comment.id] ? "rotate-180" : ""} />
                 {openReplies[comment.id] ? "Sembunyikan" : `${comment.replies_count} balasan`}
               </button>
             )}
             {comment.viewer_owns && (
-              <button
-                onClick={() => void remove(comment, isReply)}
-                className="ml-auto shrink-0 rounded-full p-1.5 text-white/25 transition hover:bg-white/5 hover:text-red-300"
-                aria-label="Hapus komentar"
-              >
-                <FiTrash2 size={13} />
-              </button>
+              confirmDeleteId === comment.id ? (
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  <button
+                    onClick={() => void remove(comment, isReply)}
+                    className="rounded-lg bg-red-500/85 px-2 py-1 text-[10px] font-bold text-white"
+                  >
+                    Hapus
+                  </button>
+                  <button
+                    onClick={() => setConfirmDeleteId(null)}
+                    className="rounded-lg border border-[var(--line-soft)] px-2 py-1 text-[10px] font-bold text-white/65"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmDeleteId(comment.id)}
+                  className="ml-auto shrink-0 rounded-full p-1.5 text-white/25 transition hover:bg-white/5 hover:text-red-300"
+                  aria-label="Hapus komentar"
+                >
+                  <FiTrash2 size={13} />
+                </button>
+              )
             )}
           </div>
           {!isReply && openReplies[comment.id] && (
@@ -348,31 +366,31 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
   }
 
   return (
-    <section className="relative z-[1] mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0e19]/95 backdrop-blur-sm">
-      <header className="flex items-center gap-2 border-b border-white/10 px-4 py-3.5">
-        <FiMessageCircle className="text-cyan-200" size={15} />
+    <section className="relative z-[1] mt-6 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+      <header className="flex items-center gap-2 border-b border-[var(--line-soft)] px-4 py-3.5">
+        <FiMessageCircle className="text-[var(--accent-2)]" size={15} />
         <h2 className="text-sm font-black">Komentar{title ? ` · ${title}` : ""}</h2>
         <span className="ml-auto text-[11px] font-bold text-white/35">{comments.length}</span>
       </header>
 
       {signedIn === false ? (
         <p className="px-4 py-6 text-center text-xs text-white/45">
-          <Link href="/login" className="font-black text-cyan-200 hover:underline">
+          <Link href="/login" className="font-black text-[var(--accent-2)] hover:underline">
             Masuk
           </Link>{" "}
           dulu untuk ikut berkomentar.
         </p>
       ) : (
-        <form onSubmit={submit} className="border-b border-white/10 px-4 py-3.5">
+        <form onSubmit={submit} className="border-b border-[var(--line-soft)] px-4 py-3.5">
           {replyTo && (
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs text-cyan-100/85">
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-2 text-xs text-white/90">
               <span className="min-w-0 truncate">
-                Membalas <strong>@{replyTo.name}</strong>
+                Membalas <strong className="text-[var(--accent-2)]">@{replyTo.name}</strong>
               </span>
               <button
                 type="button"
                 onClick={() => setReplyTo(null)}
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold hover:bg-white/10"
+                className="shrink-0 rounded-lg px-2 py-0.5 text-[10px] font-bold hover:bg-white/10"
               >
                 Batal
               </button>
@@ -386,11 +404,11 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
               disabled={sending}
               rows={2}
               placeholder={replyTo ? `Balas @${replyTo.name}...` : "Tulis komentar tentang episode ini..."}
-              className="min-h-11 flex-1 resize-none rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-300/40"
+              className="min-h-11 flex-1 resize-none rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-[var(--accent)]/60"
             />
             <button
               disabled={!draft.trim() || sending}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cyan-300 text-black transition disabled:opacity-35"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--accent)] text-white transition hover:brightness-110 disabled:opacity-35"
               aria-label="Kirim komentar"
             >
               <FiSend />
