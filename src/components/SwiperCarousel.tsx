@@ -44,8 +44,8 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
   const canLoop = slides.length >= 5;
 
   return (
-    <div className="group/hero relative flex h-[272px] w-full items-center overflow-hidden bg-[var(--surface-0)] sm:h-[304px] md:h-[336px] md:rounded-2xl md:border md:border-[var(--line-soft)]">
-      {/* Dynamic Ambient Blurred Backdrop mengikuti poster aktif */}
+    <div className="group/hero relative flex h-[284px] w-full items-center overflow-hidden bg-[var(--background)] sm:h-[316px] md:h-[352px]">
+      {/* Dynamic Ambient Blurred Backdrop menyatu halus ke var(--background) di semua sisi */}
       {activeItem?.image && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -53,21 +53,21 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
             src={activeItem.image}
             alt=""
             referrerPolicy="no-referrer"
-            className="h-full w-full scale-115 object-cover opacity-65 blur-[26px] transition-opacity duration-500"
+            className="h-full w-full scale-125 object-cover opacity-55 blur-[32px] transition-opacity duration-500"
           />
-          <div className="absolute inset-0 bg-black/45" />
+          <div className="absolute inset-0 bg-black/35" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(0,0,0,0.58) 0%, transparent 26%, transparent 74%, rgba(0,0,0,0.82) 100%)",
+                "linear-gradient(to bottom, var(--background) 0%, transparent 24%, transparent 60%, color-mix(in srgb, var(--background) 80%, transparent) 84%, var(--background) 100%)",
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to right, var(--background) 0%, transparent 18%, transparent 82%, var(--background) 100%)",
+                "linear-gradient(to right, var(--background) 0%, color-mix(in srgb, var(--background) 65%, transparent) 10%, transparent 24%, transparent 76%, color-mix(in srgb, var(--background) 65%, transparent) 90%, var(--background) 100%)",
             }}
           />
         </div>

@@ -39,7 +39,7 @@ export default async function Home() {
       <LoginNotice />
       <div className="rk-shell min-h-screen pb-24 text-white md:px-6">
         <h1 className="sr-only">Ryukomik - Baca Manga, Manhwa, dan Manhua Bahasa Indonesia Terbaru</h1>
-        <Suspense fallback={<div className="mt-14 h-[272px] w-full bg-[var(--surface-1)] sm:h-[304px] md:mt-20 md:h-[336px] md:rounded-2xl" />}>
+        <Suspense fallback={<div className="mt-14 h-[284px] w-full bg-[var(--background)] sm:h-[316px] md:mt-20 md:h-[352px]" />}>
           <Banner data={banner} />
         </Suspense>
         <ContinueReading />

@@ -15,7 +15,7 @@ type BannerItem = {
 const SwiperCarousel = dynamic(() => import("./SwiperCarousel"), {
   ssr: false,
   loading: () => (
-    <div className="h-[272px] w-full animate-pulse bg-[var(--surface-1)] sm:h-[304px] md:h-[336px] md:rounded-2xl md:border md:border-[var(--line-soft)]" />
+    <div className="h-[284px] w-full animate-pulse bg-[var(--background)] sm:h-[316px] md:h-[352px]" />
   ),
 });
 
