@@ -134,8 +134,9 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
                     src={item.image}
                     alt={item.title || "Spotlight"}
                     referrerPolicy="no-referrer"
-                    priority={idx < 3}
-                    loading={idx < 5 ? "eager" : "lazy"}
+                    priority={idx === 0}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
+                    loading={idx < 3 ? "eager" : "lazy"}
                     unoptimized
                     fill
                     sizes="(max-width: 640px) 168px, (max-width: 768px) 185px, 210px"

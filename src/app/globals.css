@@ -147,6 +147,11 @@ img {
     min-width: 0;
   }
 
+  .rk-cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+
   .rk-cover-frame {
     position: relative;
     overflow: hidden;

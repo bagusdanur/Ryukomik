@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
+import { cache } from "react";
 import DetailClient from "./DetailClient";
 import type { Metadata } from "next";
 import type { Dict } from "@/types/common";
@@ -59,7 +60,8 @@ const normalizeDetail = (json: Dict): ComicDetail | null => {
   } as ComicDetail;
 };
 
-const getDetail = async (source: string, slug: string): Promise<ComicDetail | null> => {
+// React.cache() memastikan generateMetadata + DetailPage berbagi 1 fetch per request.
+const getDetail = cache(async (source: string, slug: string): Promise<ComicDetail | null> => {
   if (source === "project") {
     try {
       const json = await projectApiFetch<{ data?: Dict }>(`/projects/${encodeURIComponent(slug)}`, {
@@ -79,9 +81,24 @@ const getDetail = async (source: string, slug: string): Promise<ComicDetail | nu
         try {
           const { socialQuery } = await import("@/lib/social/db");
           const { rows } = await socialQuery<{
-            support_dana: string | null; support_trakteer: string | null; support_tako: string | null; support_url_lain: string | null;
-            avatar_url: string | null; user_id: string;
-          }>("select support_dana, support_trakteer, support_tako, support_url_lain, avatar_url, user_id::text as user_id from scanlator_profiles where handle = $1 limit 1", [scanHandle]);
+            support_dana: string | null;
+            support_trakteer: string | null;
+            support_tako: string | null;
+            support_url_lain: string | null;
+            avatar_url: string | null;
+            user_id: string;
+            owner_username: string | null;
+            owner_avatar: string | null;
+          }>(
+            `select sp.support_dana, sp.support_trakteer, sp.support_tako, sp.support_url_lain,
+                    sp.avatar_url, sp.user_id::text as user_id,
+                    p.username as owner_username, p.avatar_url as owner_avatar
+               from scanlator_profiles sp
+               left join social_profiles p on p.user_id = sp.user_id
+              where sp.handle = $1
+              limit 1`,
+            [scanHandle],
+          );
           const row = rows[0];
           if (row) {
             scanlatorDonate = [
@@ -90,23 +107,10 @@ const getDetail = async (source: string, slug: string): Promise<ComicDetail | nu
               { label: "Tako", url: row.support_tako || "" },
               { label: "Donate lain", url: row.support_url_lain || "" },
             ].filter((d) => d.url);
-            // Nama user yang mengunggah (untuk atribusi & tautan profil publik).
-            const prof = await socialQuery<{ username: string }>(
-              "select username from social_profiles where user_id = $1 limit 1",
-              [row.user_id],
-            );
-            if (prof.rows[0]?.username) {
-              scanlatorUser = { username: prof.rows[0].username, user_id: row.user_id };
+            if (row.owner_username) {
+              scanlatorUser = { username: row.owner_username, user_id: row.user_id };
             }
-            if (row.avatar_url) {
-              scanlatorAvatar = row.avatar_url;
-            } else {
-              const ownerAvatar = await socialQuery<{ avatar_url: string | null }>(
-                "select avatar_url from social_profiles where user_id = $1 limit 1",
-                [row.user_id],
-              );
-              scanlatorAvatar = ownerAvatar.rows[0]?.avatar_url || null;
-            }
+            scanlatorAvatar = row.avatar_url || row.owner_avatar || null;
           }
         } catch {
           scanlatorDonate = null;
@@ -170,7 +174,14 @@ const getDetail = async (source: string, slug: string): Promise<ComicDetail | nu
   }
 
   return null;
-};
+});
+
+function trimSnippet(raw?: string, max = 160): string {
+  if (!raw) return "";
+  const clean = raw.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max - 1).trimEnd()}…`;
+}
 
 export async function generateMetadata({ params }: DetailPageProps): Promise<Metadata> {
   const { slug, source } = await params;
@@ -187,8 +198,12 @@ export async function generateMetadata({ params }: DetailPageProps): Promise<Met
   const type = data?.type ?? "Komik";
   const status = data?.status ?? "";
   const genres = data?.genres?.join(", ") ?? "";
+  const chapterCount = data?.chapters?.length ?? 0;
+  const synopsisSnippet = trimSnippet(data?.synopsis, 125);
   const details = [type, status, genres ? `genre ${genres}` : ""].filter(Boolean).join(", ");
-  const description = `Baca ${title} bahasa Indonesia. Temukan sinopsis, daftar chapter terbaru${details ? `, dan informasi ${details}` : ""} di Ryukomik.`;
+  const description = synopsisSnippet
+    ? `Baca ${title} sub Indo (${chapterCount ? `${chapterCount} chapter` : type}). ${synopsisSnippet}`
+    : `Baca ${title} bahasa Indonesia. Temukan sinopsis, daftar chapter terbaru${details ? `, dan informasi ${details}` : ""} di Ryukomik.`;
   const url = buildComicUrl(canonicalSource, cleanSlug);
   // og:image wajib selalu ada — tanpa gambar, share ke Telegram/WA/Discord
   // jadi card polos. Kalau thumbnail kosong (API sumber gagal), pakai icon site.
@@ -236,19 +251,24 @@ export default async function DetailPage({ params }: DetailPageProps) {
   if (!ADULT_ENABLED && data.is_adult === true) notFound();
   const canonicalUrl = buildComicUrl(canonicalSource, cleanSlug);
 
-  const jsonLd = {
+  const cleanAuthor = data?.author?.trim();
+  const ldDescription =
+    trimSnippet(data?.synopsis, 220) ||
+    `Baca ${data.title} bahasa Indonesia gratis di Ryukomik.`;
+  const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "ComicSeries",
-    "name": data?.title || cleanSlug.replace(/-/g, " "),
-    "image": data?.thumbnail || "",
-    "description": data ? `Baca ${data.title} bahasa Indonesia gratis.` : "",
-    "author": {
-      "@type": "Person",
-      "name": data?.author || "Unknown"
-    },
-    "genre": data?.genres || [],
-    "url": canonicalUrl
+    name: data?.title || cleanSlug.replace(/-/g, " "),
+    image: data?.thumbnail || undefined,
+    description: ldDescription,
+    inLanguage: "id-ID",
+    genre: data?.genres?.length ? data.genres : undefined,
+    numberOfEpisodes: data?.chapters?.length || undefined,
+    url: canonicalUrl,
   };
+  if (cleanAuthor && cleanAuthor.toLowerCase() !== "unknown" && cleanAuthor !== "-") {
+    jsonLd.author = { "@type": "Person", name: cleanAuthor };
+  }
 
   return (
     <>

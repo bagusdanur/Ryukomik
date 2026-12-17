@@ -13,7 +13,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FiHeart, FiMessageCircle, FiSend, FiTrash2, FiChevronDown } from "react-icons/fi";
-import { supabase } from "@/lib/supabaseClient";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { relativeTime } from "@/lib/social/relativeTime";
 import UserBadges from "@/components/UserBadges";

@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabaseClient";
-import { clearLocalSessionCache, getSession } from "@/lib/auth/getSession";
+import { getSession } from "@/lib/auth/getSession";
 import { pullAndMergeHistory } from "@/utils/historySync";
 import { pullAndMergeBookmarks } from "@/utils/bookmarkSync";
 import { setCurrentUserId } from "@/utils/currentUserId";
+
+const AUTH_LOCAL = process.env.NEXT_PUBLIC_AUTH_LOCAL === "1";
 
 type Listener = (user: User | null) => void;
 
@@ -45,21 +46,23 @@ export function initSupabaseUser() {
 
       if (!initialized) {
         initialized = true;
-        supabase.auth.onAuthStateChange((_event, session) => {
-          if (session?.user) {
-            emit(session.user);
-            // Login di tengah sesi (modal): tarik + merge riwayat juga di sini,
-            // tidak perlu reload. Guard set mencegah tarik berulang.
-            if (!pulledHistoryFor.has(session.user.id)) {
-              pulledHistoryFor.add(session.user.id);
-              void pullAndMergeHistory();
-            }
-            if (!pulledBookmarksFor.has(session.user.id)) {
-              pulledBookmarksFor.add(session.user.id);
-              void pullAndMergeBookmarks(session.user.id);
-            }
-          } else void getSession().then(({ data: next }) => emit((next?.session?.user as User | undefined) || null));
-        });
+        if (!AUTH_LOCAL) {
+          void import("@/lib/supabaseClient").then(({ supabase }) => {
+            supabase.auth.onAuthStateChange((_event, session) => {
+              if (session?.user) {
+                emit(session.user);
+                if (!pulledHistoryFor.has(session.user.id)) {
+                  pulledHistoryFor.add(session.user.id);
+                  void pullAndMergeHistory();
+                }
+                if (!pulledBookmarksFor.has(session.user.id)) {
+                  pulledBookmarksFor.add(session.user.id);
+                  void pullAndMergeBookmarks(session.user.id);
+                }
+              } else void getSession().then(({ data: next }) => emit((next?.session?.user as User | undefined) || null));
+            });
+          }).catch(() => undefined);
+        }
       }
 
       return user;

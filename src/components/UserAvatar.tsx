@@ -78,6 +78,8 @@ export default function UserAvatar({
           src={frame.src}
           alt=""
           aria-hidden
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
           draggable={false}
           className="pointer-events-none absolute left-1/2 top-1/2 z-20 max-w-none select-none object-contain"
           style={{

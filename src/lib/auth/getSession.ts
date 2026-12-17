@@ -1,6 +1,6 @@
 "use client";
 
-import { supabase } from "@/lib/supabaseClient";
+const AUTH_LOCAL = process.env.NEXT_PUBLIC_AUTH_LOCAL === "1";
 
 /**
  * Jembatan sesi: Supabase (user lama) → auth lokal (user baru).
@@ -65,13 +65,19 @@ async function readLocalSession(): Promise<SessionLike | null> {
 }
 
 export async function getSession(): Promise<SessionResult> {
-  const supabaseSession = await supabase.auth
-    .getSession()
-    .then(({ data }) => data.session ?? null)
-    .catch(() => null);
-
-  if (supabaseSession?.access_token) {
-    return { data: { session: supabaseSession as unknown as SessionLike } };
+  if (!AUTH_LOCAL) {
+    try {
+      const { supabase } = await import("@/lib/supabaseClient");
+      const supabaseSession = await supabase.auth
+        .getSession()
+        .then(({ data }) => data.session ?? null)
+        .catch(() => null);
+      if (supabaseSession?.access_token) {
+        return { data: { session: supabaseSession as unknown as SessionLike } };
+      }
+    } catch {
+      // fallback ke sesi lokal
+    }
   }
 
   return { data: { session: await readLocalSession() } };

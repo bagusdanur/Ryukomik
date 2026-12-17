@@ -23,8 +23,10 @@ import ShardsHomeBanner from "@/components/rewards/ShardsHomeBanner";
 // revalidasi singkat tidak membuat homepage kosong saat sumber sedang lambat.
 export const revalidate = 60;
 
+const HOME_STRIP_LIMIT = 14;
+
 export default async function Home() {
-  const [list, projectUpdates, popular, banner, titleRushStatus] = await Promise.all([
+  const [rawList, rawProjectUpdates, rawPopular, rawBanner, titleRushStatus] = await Promise.all([
     getTerbaru(),
     getProjectUpdates(),
     getHomeKomiku(),
@@ -32,6 +34,53 @@ export default async function Home() {
     getTitleRushEventStatus(),
   ]);
 
+  // Pangkas field tak terpakai & batasi item per strip untuk meringankan HTML/RSC payload mobile.
+  const banner = (rawBanner || []).slice(0, 10).map((b) => ({
+    slug: b.slug,
+    title: b.title,
+    image: b.image,
+    type: b.type,
+    chapter: b.chapter,
+  }));
+
+  const list = (rawList || []).slice(0, HOME_STRIP_LIMIT).map((item) => ({
+    link: item.link,
+    slug: item.slug,
+    source: item.source,
+    image: item.image,
+    title: item.title,
+    type: item.type,
+    up: item.up,
+    chapter_terbaru: item.chapter_terbaru,
+    waktu: item.waktu,
+  }));
+
+  const projectUpdates = (rawProjectUpdates || []).slice(0, HOME_STRIP_LIMIT).map((item) => ({
+    slug: item.slug,
+    title: item.title,
+    image: item.image,
+    type_genre: item.type_genre,
+    is_adult: item.is_adult,
+    chapter_terbaru: item.chapter_terbaru,
+    info: item.info,
+    status: item.status,
+  }));
+
+  const trimPopular = <T extends { link: string; image?: string; title?: string; type?: string; genre?: string; chapter_terbaru?: string }>(items?: T[]) =>
+    (items || []).slice(0, HOME_STRIP_LIMIT).map((item) => ({
+      link: item.link,
+      image: item.image,
+      title: item.title,
+      type: item.type,
+      genre: item.genre,
+      chapter_terbaru: item.chapter_terbaru,
+    }));
+
+  const popular = {
+    manga: trimPopular(rawPopular?.manga),
+    manhwa: trimPopular(rawPopular?.manhwa),
+    manhua: trimPopular(rawPopular?.manhua),
+  };
 
   return (
     <main className="rk-page rk-app-surface text-white">
@@ -49,10 +98,18 @@ export default async function Home() {
         <RecruitBanner />
         {titleRushStatus.enabled && <TitleRushNotice className="pb-3" />}
         <UpdateList list={list} source="kiryuu" />
-        <ProjectUpdateList list={projectUpdates} />
-        <ScanlatorHomeSection />
-        <PopularSection data={popular} />
-        <LatestComments />
+        <div className="rk-cv-auto">
+          <ProjectUpdateList list={projectUpdates} />
+        </div>
+        <div className="rk-cv-auto">
+          <ScanlatorHomeSection />
+        </div>
+        <div className="rk-cv-auto">
+          <PopularSection data={popular} />
+        </div>
+        <div className="rk-cv-auto">
+          <LatestComments />
+        </div>
       </div>
     </main>
   );

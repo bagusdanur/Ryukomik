@@ -3,7 +3,7 @@ import {
   SHARD_SIZE,
   loadChapterEntries,
   mainRoutes,
-  seriesFromChapters,
+  seriesWithLastmodFromChapters,
   sitemapResponse,
   urlsetXml,
 } from "@/lib/sitemapData";
@@ -24,8 +24,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (id === "main.xml") {
     const routes = await mainRoutes();
     const series = SERIES_SOURCES.flatMap((source) =>
-      seriesFromChapters(entries, source).map((slug) => ({
+      seriesWithLastmodFromChapters(entries, source).map(({ slug, lastmod }) => ({
         url: buildComicUrl(source, slug),
+        lastmod,
         changefreq: "weekly",
         priority: 0.7,
       })),

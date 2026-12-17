@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import BanNoticeCard, { type BanInfo } from "@/components/ban/BanNoticeCard";
 import { getSession } from "@/lib/auth/getSession";

@@ -132,7 +132,7 @@ export default function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              rel="nofollow"
+              rel={item.href === "/komunitas" || item.href === "/setting" ? "nofollow" : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold tracking-tight transition-colors ${
                 active
                   ? "text-white"

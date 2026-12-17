@@ -21,7 +21,6 @@ import {
 import { RiEmojiStickerLine } from "react-icons/ri";
 import { socialFetch } from "@/lib/social/client";
 import SensitiveMedia from "@/components/social/SensitiveMedia";
-import { supabase } from "@/lib/supabaseClient";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import { parseComicPost } from "@/lib/social/comicLink";
 import { relativeTime } from "@/lib/social/relativeTime";

@@ -19,7 +19,6 @@ import Button from "@/components/Button";
 import { stickers } from "@/data/stickers";
 import { RiEmojiStickerLine } from "react-icons/ri";
 import { loadCachedProfile } from "@/utils/profileCache";
-import { supabase } from "@/lib/supabaseClient";
 import { getSession } from "@/lib/auth/getSession";
 
 // ============================================

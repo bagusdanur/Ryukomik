@@ -32,10 +32,12 @@ export async function logoutEverywhere(): Promise<void> {
   } catch {
     // storage bisa diblokir
   }
-  try {
-    const { supabase } = await import("@/lib/supabaseClient");
-    await supabase.auth.signOut().catch(() => undefined);
-  } catch {
-    // supabase client bisa gagal dimuat — logout lokal tetap jalan
+  if (process.env.NEXT_PUBLIC_AUTH_LOCAL !== "1") {
+    try {
+      const { supabase } = await import("@/lib/supabaseClient");
+      await supabase.auth.signOut().catch(() => undefined);
+    } catch {
+      // supabase client bisa gagal dimuat — logout lokal tetap jalan
+    }
   }
 }

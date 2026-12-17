@@ -13,7 +13,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiRadio, FiUsers, FiArrowRight } from "react-icons/fi";
-import { supabase } from "@/lib/supabaseClient";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { getSession } from "@/lib/auth/getSession";
 

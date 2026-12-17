@@ -1,6 +1,5 @@
 "use client";
 
-import { supabase } from "@/lib/supabaseClient";
 import { getSession } from "@/lib/auth/getSession";
 
 export async function socialFetch<T>(input: string, init: RequestInit = {}): Promise<T> {

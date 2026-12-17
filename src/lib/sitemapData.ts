@@ -45,18 +45,30 @@ export async function loadChapterEntries(): Promise<ChapterEntry[]> {
  * Bentuk kedua WAJIB dipotong, kalau tidak setiap chapter jadi "seri" palsu
  * (pernah menghasilkan 29 ribu URL /komik pada satu sitemap).
  */
-export function seriesFromChapters(entries: ChapterEntry[], source: string): string[] {
+export function seriesWithLastmodFromChapters(
+  entries: ChapterEntry[],
+  source: string,
+): Array<{ slug: string; lastmod?: string }> {
   const prefix = `/chapter/${source}/`;
-  const seen = new Set<string>();
+  const bySlug = new Map<string, string | undefined>();
   for (const entry of entries) {
     const path = entry.url.replace("https://ryukomik.com", "");
     if (!path.startsWith(prefix)) continue;
     const rest = path.slice(prefix.length);
     const first = rest.split("/")[0] || "";
     const series = first.replace(/-chapter-.*$/i, "");
-    if (series) seen.add(series);
+    if (!series) continue;
+    const prev = bySlug.get(series);
+    const next = entry.lastmod || undefined;
+    if (!bySlug.has(series) || (next && (!prev || next > prev))) {
+      bySlug.set(series, next);
+    }
   }
-  return [...seen];
+  return Array.from(bySlug.entries()).map(([slug, lastmod]) => ({ slug, lastmod }));
+}
+
+export function seriesFromChapters(entries: ChapterEntry[], source: string): string[] {
+  return seriesWithLastmodFromChapters(entries, source).map((item) => item.slug);
 }
 
 export function xmlEscape(value: string): string {
@@ -96,10 +108,15 @@ export async function mainRoutes(): Promise<{ url: string; lastmod?: string | nu
     { url: buildCanonicalUrl("/"), changefreq: "daily", priority: 1 },
     { url: buildCanonicalUrl("/list-komik"), changefreq: "daily", priority: 0.9 },
     { url: buildCanonicalUrl("/terbaru"), changefreq: "hourly", priority: 0.9 },
+    { url: buildCanonicalUrl("/genre"), changefreq: "weekly", priority: 0.8 },
+    { url: buildCanonicalUrl("/anime/terbaru"), changefreq: "hourly", priority: 0.8 },
+    { url: buildCanonicalUrl("/anime/jadwal"), changefreq: "daily", priority: 0.7 },
+    { url: buildCanonicalUrl("/anime/ongoing"), changefreq: "daily", priority: 0.7 },
     { url: buildCanonicalUrl("/marathon"), changefreq: "daily", priority: 0.7 },
+    { url: buildCanonicalUrl("/komentar"), changefreq: "hourly", priority: 0.6 },
     { url: buildCanonicalUrl("/leaderboard"), changefreq: "daily", priority: 0.6 },
-    { url: buildCanonicalUrl("/border"), changefreq: "weekly", priority: 0.5 },
     { url: buildCanonicalUrl("/scanlator/direktori"), changefreq: "weekly", priority: 0.6 },
+    { url: buildCanonicalUrl("/scanlator/panduan"), changefreq: "monthly", priority: 0.5 },
     { url: buildCanonicalUrl("/info/domain-baru"), changefreq: "weekly", priority: 0.5 },
     { url: buildCanonicalUrl("/dmca"), changefreq: "monthly", priority: 0.3 },
   ];

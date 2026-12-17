@@ -5,28 +5,18 @@ import { ADULT_ENABLED } from "@/config/siteMode";
 
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import Footer from "@/components/Footer";
-import AutoBackup from "@/components/AutoBackup";
-import InstallPWA from "@/components/InstallPWA";
 import ThemeColorProvider from "@/components/ThemeColorProvider";
+import GlobalDeferredWidgets from "@/components/GlobalDeferredWidgets";
 
-import MaintenanceBanner from "@/components/MaintenanceBanner";
 import MonetagScript from "@/components/MonetagScript";
 import AdGate from "@/components/AdGate";
 import SfwAdScript from "@/components/SfwAdScript";
 import HistatsCounter from "@/components/HistatsCounter";
 import Navbar from "@/components/Navbar";
-import BanGate from "@/components/BanGate";
-import BanLoginNotice from "@/components/ban/BanLoginNotice";
-import Script from "next/script";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import SWRegister from "./sw-register";
 import AdBanner from "@/components/AdBanner";
 import AntiAdblock from "@/components/AntiAdblock";
-import NotificationPrompt from "@/components/NotificationPrompt";
-import YukiChatEmbed from "@/components/YukiChatEmbed";
-import AdultConsentProvider from "@/components/adult/AdultConsentProvider";
-import ShardsToastHost from "@/components/rewards/ShardsToastHost";
 
 export const viewport: Viewport = {
   themeColor: "#090a12",
@@ -93,54 +83,58 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "Ryukomik",
-              "url": "https://ryukomik.com",
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": {
-                  "@type": "EntryPoint",
-                  "urlTemplate": "https://ryukomik.com/search?q={search_term_string}"
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "name": "Ryukomik",
+                  "url": "https://ryukomik.com",
+                  "inLanguage": "id-ID",
+                  "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": {
+                      "@type": "EntryPoint",
+                      "urlTemplate": "https://ryukomik.com/search?q={search_term_string}"
+                    },
+                    "query-input": "required name=search_term_string"
+                  }
                 },
-                "query-input": "required name=search_term_string"
-              }
+                {
+                  "@type": "Organization",
+                  "name": "Ryukomik",
+                  "url": "https://ryukomik.com",
+                  "logo": "https://ryukomik.com/icon-v3-192.png"
+                }
+              ]
             })
           }}
         />
         <meta name="google-site-verification" content="NBp-tkkvrqSZ_6L1OLAWZUV3UotpuMo-RfQsPQlp7Gs" />
         <meta name="google-site-verification" content="vm0FjHf-UaQUWEp-T0FcASH6ClSeD9nqVSfSUgmVP-4" />
-        
-        {/* Preconnect to external CDNs for performance */}
-        <link rel="preconnect" href="https://cdn.komiku.co.id" />
-        <link rel="dns-prefetch" href="https://cdn.komiku.co.id" />
+
+        {/* Preconnect ke host cover utama (LCP & thumbnail beranda) */}
+        <link rel="preconnect" href="https://storage.ryukomik.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://storage.ryukomik.com" />
+        <link rel="dns-prefetch" href="https://thumbnail.komiku.to" />
+        <link rel="dns-prefetch" href="https://v8.kiryuu.to" />
         <MonetagScript />
       </head>
       <body className="antialiased">
         {/* Fase B/C: provider auth lokal; tidak melakukan apa pun sampai
             NEXT_PUBLIC_AUTH_LOCAL=1 (login Supabase tetap jalur aktif). */}
         <AuthProvider>
-        
-        <SWRegister />
-        <ThemeColorProvider />
-        <AutoBackup />
-        <Navbar />
-        {children}
-        <AdultConsentProvider />
+          <SWRegister />
+          <ThemeColorProvider />
+          <Navbar />
+          {children}
+          <GlobalDeferredWidgets />
         </AuthProvider>
-        <InstallPWA />
-        <NotificationPrompt />
-        <YukiChatEmbed />
-        
+
         <AdGate />
         {process.env.NEXT_PUBLIC_SITE_MODE === "sfw" && <SfwAdScript />}
         <AntiAdblock />
         <AdBanner />
         <Footer />
         <HistatsCounter />
-        <BanGate />
-        <BanLoginNotice />
-        <ShardsToastHost />
-        <Analytics />
 
       </body>
     </html>

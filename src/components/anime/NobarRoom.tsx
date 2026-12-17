@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import { Send, Copy, Check, X, Users, MessageCircle, Radio, Share2 } from "lucide-react";
 import AnimePlayer, { type AnimePlayerSyncState } from "@/components/anime/AnimePlayer";
-import { supabase } from "@/lib/supabaseClient";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { relativeTime } from "@/lib/social/relativeTime";
 import { NOBAR_EMOJIS, MAX_SYNC_STALE_S } from "@/lib/social/nobarShared";
