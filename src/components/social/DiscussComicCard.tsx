@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiCheck, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
+import { FiArrowRight, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { socialFetch } from "@/lib/social/client";
 import AdultCoverGuard from "@/components/adult/AdultCoverGuard";
@@ -52,20 +52,21 @@ export default function DiscussComicCard({ title, source, slug, thumbnail, isAdu
   return (
     <>
       <section className="rk-shell mt-5 px-3 sm:mt-6 sm:px-4">
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-300/15 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_13%,var(--surface-1)),color-mix(in_srgb,var(--accent-2)_7%,var(--surface-0)))] p-4 shadow-[0_16px_55px_rgba(0,0,0,.18)] sm:rounded-3xl sm:p-5">
-          <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-cyan-300/10 blur-3xl" />
-          <div className="relative flex items-center gap-4">
+        <div className="rk-card rounded-xl border-l-[3px] border-l-[var(--accent)] p-3.5 sm:p-4">
+          <div className="flex items-center gap-3.5">
             {thumbnail && (
-              <div className="hidden h-24 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black/20 sm:block">
+              <div className="hidden h-20 w-14 shrink-0 overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] sm:block">
                 <AdultCoverGuard adult={isAdult} revealKey={`discuss-${source}-${slug}`}>
                   <img src={thumbnail} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                 </AdultCoverGuard>
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-200/65">RyuSpace</p>
-              <h2 className="mt-1 text-base font-black text-white sm:text-lg">Bahas komik ini di komunitas</h2>
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/45 sm:text-sm">
+              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--accent-2)]">Komunitas</p>
+              <h2 className="mt-0.5 text-[14.5px] font-bold text-[var(--foreground)] sm:text-[15.5px]">
+                Bahas komik ini di komunitas
+              </h2>
+              <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-[var(--muted)]">
                 Bagikan teori, ulasan, atau rekomendasimu tentang {title} ke pembaca lain.
               </p>
             </div>
@@ -73,41 +74,70 @@ export default function DiscussComicCard({ title, source, slug, thumbnail, isAdu
               type="button"
               disabled={userLoading}
               onClick={() => setOpen(true)}
-              className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-xs font-black text-black transition hover:scale-[1.02] disabled:opacity-50 sm:h-11 sm:px-5"
+              className="rk-btn-primary inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-4 text-[12px] font-bold transition hover:opacity-90 disabled:opacity-50"
             >
-              <FiMessageCircle /> Bahas <FiArrowRight className="hidden sm:block" />
+              <FiMessageCircle size={14} /> Bahas <FiArrowRight size={13} className="hidden sm:block" />
             </button>
           </div>
         </div>
       </section>
 
       {open && (
-        <div className="fixed inset-0 z-[90] grid place-items-end bg-black/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4">
+        <div className="fixed inset-0 z-[90] grid place-items-end bg-black/75 p-0 backdrop-blur-[2px] sm:place-items-center sm:p-4">
           <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="absolute inset-0" />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-3xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-cyan-200/60">Posting ke RyuSpace</p>
-                <h2 className="mt-0.5 font-black">Bahas {title}</h2>
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl sm:rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-wider text-[var(--accent-2)]">Posting ke Komunitas</p>
+                <h2 className="mt-0.5 truncate text-[14px] font-bold text-[var(--foreground)]">Bahas {title}</h2>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-white/60 hover:text-white"><FiX /></button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[var(--line-soft)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+              >
+                <FiX size={15} />
+              </button>
             </div>
 
             {createdId ? (
-              <div className="p-6 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-400/15 text-xl text-emerald-300"><FiCheck /></div>
-                <h3 className="mt-3 text-lg font-black">Diskusi berhasil diterbitkan</h3>
-                <p className="mt-1 text-sm text-white/45">Postinganmu sekarang tampil di timeline komunitas.</p>
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  <button onClick={() => setOpen(false)} className="rounded-xl border border-white/10 py-3 text-xs font-bold text-white/65">Tetap di sini</button>
-                  <Link href={`/post/${createdId}`} className="rounded-xl bg-white py-3 text-xs font-black text-black">Lihat postingan</Link>
+              <div className="p-5 text-center">
+                <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent-2)]">
+                  <FiMessageCircle size={18} />
+                </div>
+                <h3 className="mt-3 text-[15px] font-bold text-[var(--foreground)]">Diskusi berhasil diterbitkan</h3>
+                <p className="mt-1 text-[12.5px] text-[var(--muted)]">Postinganmu sekarang tampil di timeline komunitas.</p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="min-h-[38px] rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] text-[12px] font-bold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+                  >
+                    Tetap di sini
+                  </button>
+                  <Link
+                    href={`/post/${createdId}`}
+                    className="rk-btn-primary inline-flex min-h-[38px] items-center justify-center rounded-xl text-[12px] font-bold hover:opacity-90"
+                  >
+                    Lihat postingan
+                  </Link>
                 </div>
               </div>
             ) : user ? (
               <form onSubmit={publish} className="p-4">
-                <div className="flex gap-3 rounded-2xl border border-white/10 bg-black/15 p-3">
-                  {thumbnail && <img src={thumbnail} alt="" className={`h-20 w-14 shrink-0 rounded-lg object-cover ${isAdult ? "blur-md brightness-[.5]" : ""}`} referrerPolicy="no-referrer" />}
-                  <div className="min-w-0"><p className="line-clamp-2 text-sm font-black">{title}</p><p className="mt-1 text-[10px] uppercase tracking-wider text-cyan-200/50">{source}</p></div>
+                <div className="flex gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
+                  {thumbnail && (
+                    <img
+                      src={thumbnail}
+                      alt=""
+                      className={`h-20 w-14 shrink-0 rounded-lg object-cover ${isAdult ? "blur-md brightness-[.5]" : ""}`}
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 text-[13px] font-bold text-[var(--foreground)]">{title}</p>
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-2)]">{source}</p>
+                  </div>
                 </div>
                 <textarea
                   value={opinion}
@@ -115,23 +145,43 @@ export default function DiscussComicCard({ title, source, slug, thumbnail, isAdu
                   disabled={sending}
                   rows={5}
                   autoFocus
-                  placeholder="Tulis pendapat, teori, atau alasan kamu merekomendasikan komik ini..."
-                  className="rk-input mt-3 w-full resize-none rounded-2xl p-4 text-sm"
+                  placeholder="Tulis pendapat, teori, atau alasan kamu merekomendasikan komik ini…"
+                  className="rk-input mt-3 w-full resize-none rounded-xl p-3.5 text-[13px]"
                 />
-                <div className="mt-1 flex justify-between text-[10px] text-white/30"><span>Judul dan tautan komik ditambahkan otomatis</span><span>{opinion.length}/360</span></div>
+                <div className="mt-1 flex justify-between text-[10.5px] text-[var(--muted-soft)]">
+                  <span>Judul dan tautan komik ditambahkan otomatis</span>
+                  <span className="tabular-nums">{opinion.length}/360</span>
+                </div>
                 {isAdult && (
-                  <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-[11px] leading-relaxed text-rose-200">
+                  <p className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-[11px] leading-relaxed text-rose-300">
                     Komik ini bertanda <b>18+</b> — gambar diskusi otomatis diblur untuk pembaca yang mengaktifkan filter 18+.
                   </p>
                 )}
-                {error && <p className="mt-3 rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-200">{error}</p>}
-                <button disabled={sending} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-black text-black disabled:opacity-50"><FiSend className={sending ? "animate-pulse" : ""} />{sending ? "Menerbitkan..." : "Terbitkan diskusi"}</button>
+                {error && (
+                  <p className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-[12px] text-rose-300">
+                    {error}
+                  </p>
+                )}
+                <button
+                  disabled={sending}
+                  className="rk-btn-primary mt-4 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl text-[13px] font-bold transition hover:opacity-90 disabled:opacity-50"
+                >
+                  <FiSend size={13} />
+                  {sending ? "Menerbitkan…" : "Terbitkan diskusi"}
+                </button>
               </form>
             ) : (
-              <div className="p-6 text-center">
-                <h3 className="font-black">Masuk untuk ikut berdiskusi</h3>
-                <p className="mt-2 text-sm text-white/45">Gunakan akun Ryukomik kamu untuk membuat postingan komunitas.</p>
-                <Link href="/setting" className="mt-5 block rounded-xl bg-white py-3 text-sm font-black text-black">Masuk ke akun</Link>
+              <div className="p-5 text-center">
+                <h3 className="text-[15px] font-bold text-[var(--foreground)]">Masuk untuk ikut berdiskusi</h3>
+                <p className="mt-1.5 text-[12.5px] text-[var(--muted)]">
+                  Gunakan akun Ryukomik kamu untuk membuat postingan komunitas.
+                </p>
+                <Link
+                  href="/setting"
+                  className="rk-btn-primary mt-4 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl text-[13px] font-bold hover:opacity-90"
+                >
+                  Masuk ke akun
+                </Link>
               </div>
             )}
           </div>

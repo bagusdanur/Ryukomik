@@ -440,8 +440,8 @@ export default function HentaiPlayer({ src }: { src?: string }) {
 
             {/* Buffering Indicator */}
             {isBuffering && (
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/20 backdrop-blur-[2px] transition-all">
-                <div className="w-14 h-14 border-4 border-[#ff5078]/20 border-t-[#ff5078] rounded-full animate-spin shadow-[0_0_15px_rgba(255,80,120,0.5)]" />
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/25 transition-all">
+                <div className="w-12 h-12 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin" />
               </div>
             )}
 
@@ -537,13 +537,13 @@ export default function HentaiPlayer({ src }: { src?: string }) {
                   <div className="w-full h-1.5 sm:h-2 bg-white/10 rounded-full overflow-hidden relative shadow-inner">
                     {/* Buffered Bar (Optional: could be added if needed, for now just played bar) */}
                     <div 
-                      className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#ff5078]/80 to-[#ff5078] rounded-full shadow-[0_0_10px_rgba(255,80,120,0.8)]"
+                      className="absolute top-0 left-0 h-full bg-[#ff5078] rounded-full"
                       style={{ width: `${progressPercentage}%` }}
                     />
                   </div>
                   {/* Thumb Indicator */}
                   <div 
-                    className={`absolute h-3.5 w-3.5 sm:h-4 sm:w-4 bg-white border-2 border-[#ff5078] rounded-full shadow-[0_0_10px_rgba(255,80,120,0.8)] transition-transform duration-100 ${isDraggingSeek ? 'scale-125' : 'scale-0 group-hover/progress:scale-100'}`}
+                    className={`absolute h-3.5 w-3.5 sm:h-4 sm:w-4 bg-white border-2 border-[#ff5078] rounded-full transition-transform duration-100 ${isDraggingSeek ? 'scale-125' : 'scale-0 group-hover/progress:scale-100'}`}
                     style={{ left: `calc(${progressPercentage}% - 6px)` }}
                   />
                 </div>

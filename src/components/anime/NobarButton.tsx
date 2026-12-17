@@ -101,15 +101,15 @@ export default function NobarButton({
     return (
       <button
         onClick={() => router.push(`/anime/nobar/${room.id}`)}
-        className="group flex w-full items-center gap-3 rounded-2xl border border-rose-400/25 bg-gradient-to-r from-rose-500/[0.16] to-rose-500/[0.03] px-3.5 py-3 text-left transition active:scale-[0.99] sm:px-4 sm:py-3.5"
+        className="group flex w-full items-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/[0.10] px-3.5 py-3 text-left transition hover:bg-rose-500/[0.14] active:scale-[0.99] sm:px-4 sm:py-3.5"
       >
         <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-rose-400/30 bg-rose-500/15">
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-rose-400" />
           <FiRadio className="text-rose-200" size={17} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
             <span className="text-[9px] font-black uppercase tracking-[.18em] text-rose-200">Live nobar</span>
           </span>
           <span className="mt-0.5 block truncate text-[13px] font-black text-white">

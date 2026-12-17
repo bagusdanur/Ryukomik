@@ -309,10 +309,10 @@ function Composer({
       onSubmit={submit}
       className={
         compact
-          ? "relative z-[1] border-t border-white/[0.08] bg-[#0a0e19]/95 p-3 backdrop-blur-sm"
+          ? "relative z-[1] border-t border-[var(--line-soft)] bg-[var(--surface-1)] p-3"
           : hideHeading
             ? "p-0"
-            : "rounded-2xl border border-white/[0.1] bg-[linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018))] p-3 shadow-[inset_0_1px_rgba(255,255,255,.025)] sm:p-5"
+            : "rk-card rounded-2xl p-3 sm:p-5"
       }
     >
       {!compact && !hideHeading && (
@@ -324,7 +324,7 @@ function Composer({
         </div>
       )}
       {parentId && replyToName && (
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs text-cyan-100/85">
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-xs text-[var(--accent-2)]">
           <span className="min-w-0 truncate">Membalas <strong>@{replyToName}</strong></span>
         </div>
       )}
@@ -338,7 +338,7 @@ function Composer({
             ? replyToName ? `Balas @${replyToName}...` : "Tulis balasan..."
             : "Apa yang ingin kamu bagikan hari ini?"
         }
-        className={`${compact ? "min-h-28" : "min-h-44 sm:min-h-48"} w-full resize-y rounded-2xl border border-white/[0.12] bg-[#090b14] px-4 py-4 text-[15px] leading-relaxed text-white shadow-inner outline-none transition placeholder:text-white/35 focus:border-cyan-300/45 focus:bg-[#0b0e18]`}
+        className={`${compact ? "min-h-28" : "min-h-44 sm:min-h-48"} rk-input w-full resize-y rounded-2xl px-4 py-4 text-[15px] leading-relaxed`}
       />
       {image && (
       <div className="relative mx-auto mt-3 max-w-64 overflow-hidden rounded-2xl border border-white/10 bg-black/15">
@@ -568,7 +568,7 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
           </div>
           {post.reply_to_name && (
             <p className="mt-1 text-xs text-white/45">
-              Membalas <Link href={`/u/${encodeURIComponent(post.reply_to_name)}`} className="font-bold text-cyan-200/90 hover:underline">@{post.reply_to_name}</Link>
+              Membalas <Link href={`/u/${encodeURIComponent(post.reply_to_name)}`} className="font-bold text-[var(--accent-2)] hover:underline">@{post.reply_to_name}</Link>
             </p>
           )}
           {comic ? (
@@ -607,9 +607,9 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
               <FiMessageCircle size={17} />
               {post.replies_count || "Balas"}
             </button>
-            <Link href={`/post/${post.id}`} aria-label="Buka posting" className="hover:text-cyan-300"><FiExternalLink size={16}/></Link>
-            <button onClick={copyLink} aria-label="Salin tautan" className="hover:text-cyan-300"><FiCopy size={16}/></button>
-            <button onClick={toggleBookmark} aria-label="Simpan posting" className={bookmarked ? "text-cyan-300" : "hover:text-cyan-300"}><FiBookmark size={17} fill={bookmarked ? "currentColor" : "none"}/></button>
+            <Link href={`/post/${post.id}`} aria-label="Buka posting" className="hover:text-[var(--accent-2)]"><FiExternalLink size={16}/></Link>
+            <button onClick={copyLink} aria-label="Salin tautan" className="hover:text-[var(--accent-2)]"><FiCopy size={16}/></button>
+            <button onClick={toggleBookmark} aria-label="Simpan posting" className={bookmarked ? "text-[var(--accent-2)]" : "hover:text-[var(--accent-2)]"}><FiBookmark size={17} fill={bookmarked ? "currentColor" : "none"}/></button>
             <button
               onClick={toggleLike}
               className={`flex items-center gap-2 text-xs ${liked ? "text-pink-400" : "hover:text-pink-400"}`}
@@ -808,7 +808,7 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
         onClick={() => setComposerOpen(true)}
         aria-label="Buat postingan"
         title="Buat postingan"
-        className="fixed bottom-[5.25rem] right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-cyan-300/20 bg-[#111827] text-cyan-300 shadow-[0_10px_28px_rgba(0,0,0,.45)] transition hover:bg-[#172033] active:scale-95 sm:hidden"
+        className="rk-btn-primary fixed bottom-[5.25rem] right-4 z-40 grid h-11 w-11 place-items-center rounded-full shadow-[0_8px_22px_rgba(0,0,0,.45)] transition hover:opacity-90 active:scale-95 sm:hidden"
       >
         <FiEdit3 className="text-base" />
       </button>

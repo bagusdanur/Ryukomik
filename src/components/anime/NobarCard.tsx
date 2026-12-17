@@ -107,10 +107,7 @@ export default function NobarCard({
       {/* Header */}
       <div className="mb-2.5 flex items-center justify-between px-5">
         <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
-          </span>
+          <span className="inline-flex h-2 w-2 rounded-full bg-rose-500" />
           <span className="text-[10px] font-black uppercase tracking-[.18em] text-rose-200">Sedang nobar</span>
           <span className="rounded-full bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-white/45">
             {rooms.length}
