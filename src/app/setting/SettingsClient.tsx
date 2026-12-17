@@ -25,6 +25,7 @@ import {
   AccountSection,
   AppearanceSection,
   ContentFilterSection,
+  CosmeticsShortcutSection,
   BackupCloudSection,
   LogoutButton,
   MyStatsSection,
@@ -434,6 +435,7 @@ export default function SettingsClient() {
         />
 
         {isLogin && <XpSection stats={stats} />}
+        {isLogin && <CosmeticsShortcutSection />}
         {isLogin && <MyStatsSection stats={stats} />}
 
         <AccountSection

@@ -6,6 +6,7 @@ import {
   FaChartBar,
   FaCrown,
   FaInfoCircle,
+  FaLayerGroup,
   FaPalette,
   FaQuestionCircle,
   FaShieldAlt,
@@ -122,34 +123,12 @@ export function ProfileSection({
 
       {isLogin && profile ? (
         <>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
             <UserBadges user={profile} />
           </div>
           <p className="mt-1.5 text-[11px] font-semibold text-[var(--muted-soft)]">
             Lv.{profile.level || 1} · {rankTier.rank} ({rankTier.label})
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            {profile.username && (
-              <Link
-                href={`/u/${encodeURIComponent(profile.username)}`}
-                className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition hover:border-[var(--line-strong)]"
-              >
-                Profil Publik
-              </Link>
-            )}
-            <Link
-              href="/komunitas?tab=shards"
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 text-[11.5px] font-bold text-amber-400 transition hover:border-amber-400/50"
-            >
-              <ShardIcon size={11} /> Shards &amp; Toko
-            </Link>
-            <Link
-              href="/border"
-              className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[11.5px] font-bold text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
-            >
-              Inventaris
-            </Link>
-          </div>
         </>
       ) : (
         <p className="mt-1.5 text-xs text-[var(--muted-soft)]">
@@ -157,6 +136,66 @@ export function ProfileSection({
         </p>
       )}
     </div>
+  );
+}
+
+export function CosmeticsShortcutSection() {
+  return (
+    <Section label="Komunitas & Kosmetik">
+      <Link
+        href="/komunitas?tab=shards"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
+            <ShardIcon size={14} />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-sm font-semibold text-[var(--foreground)]">Shards &amp; Toko Kosmetik</span>
+            <span className="block truncate text-[11px] text-[var(--muted-soft)]">
+              Absen harian, misi, &amp; tukar kosmetik atau VIP Trial
+            </span>
+          </div>
+        </div>
+        <span className="shrink-0 text-xs font-bold text-amber-400">Buka</span>
+      </Link>
+
+      <Link
+        href="/border"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--accent-2)]">
+            <FaLayerGroup className="text-xs" />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-sm font-semibold text-[var(--foreground)]">Inventaris Kosmetik</span>
+            <span className="block truncate text-[11px] text-[var(--muted-soft)]">
+              Pasang frame avatar, warna nama, gelembung &amp; banner
+            </span>
+          </div>
+        </div>
+        <span className="shrink-0 text-xs font-bold text-[var(--muted)]">Atur</span>
+      </Link>
+
+      <Link
+        href="/social-settings"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)]">
+            <FaPen className="text-xs" />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-sm font-semibold text-[var(--foreground)]">Atur Profil Komunitas</span>
+            <span className="block truncate text-[11px] text-[var(--muted-soft)]">
+              Ubah bio &amp; pratinjau tampilan profil publik
+            </span>
+          </div>
+        </div>
+        <span className="shrink-0 text-xs font-bold text-[var(--muted)]">Edit</span>
+      </Link>
+    </Section>
   );
 }
 
