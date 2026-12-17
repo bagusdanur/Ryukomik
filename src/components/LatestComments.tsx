@@ -308,7 +308,7 @@ function CommentAvatar({
     <UserAvatar
       src={avatarUrl}
       name={authorName}
-      size={36}
+      size={40}
       shape="circle"
       border={avatarBorder}
       ring={type === "normal" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.2)"}
@@ -321,7 +321,26 @@ function RoleBadge({ user }: { user: import("@/components/UserBadges").BadgeUser
   return <UserBadges user={user} />;
 }
 
-/** Card komentar (baris rapat dalam satu feed) */
+/** Level + XP bar */
+function LevelBadge({ level = 1, xp = 0 }: { level?: number; xp?: number }) {
+  return (
+    <div className="flex flex-shrink-0 flex-col items-end gap-1">
+      <span className="text-[10px] font-bold leading-none text-[var(--accent-2)]">
+        Lv.{level}
+      </span>
+      {typeof xp === "number" && (
+        <div className="h-[3px] w-9 overflow-hidden rounded-full bg-white/[0.08]">
+          <div
+            className="h-full rounded-full bg-[var(--accent)]"
+            style={{ width: `${xp % 100}%` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Card komentar (lengkap, tajam rounded-lg) */
 function CommentCard({
   comment,
   titleRushRank,
@@ -344,10 +363,10 @@ function CommentCard({
   return (
     <CosmeticCardSurface
       as="article"
-      variant="row"
+      variant="card"
       visualType={type}
       commentBubble={profile.comment_bubble}
-      className="group font-sans hover:bg-white/[0.02]"
+      className="group font-sans hover:border-[var(--line-strong)]"
     >
       <div className="relative z-[1] flex gap-3 px-3.5 py-3">
         {profileLink ? (
@@ -369,40 +388,50 @@ function CommentCard({
         )}
 
         <div className="min-w-0 flex-1">
-          {/* Baris identitas ringkas */}
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            {profileLink ? (
-              <ProfilePopover profile={profile} href={profileLink}>
+          {/* Baris nama + badge + Level/XP */}
+          <div className="mb-0.5 flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+              {profileLink ? (
+                <ProfilePopover profile={profile} href={profileLink}>
+                  <span
+                    className="max-w-[9rem] truncate text-[13px] font-black leading-none text-white/95 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
+                    style={customNameColor ? { color: customNameColor } : undefined}
+                  >
+                    {authorName}
+                  </span>
+                </ProfilePopover>
+              ) : (
                 <span
-                  className="max-w-[9rem] truncate text-[13px] font-bold leading-snug text-white/95 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
+                  className="max-w-[9rem] truncate text-[13px] font-black leading-none text-white/95 sm:max-w-[14rem]"
                   style={customNameColor ? { color: customNameColor } : undefined}
                 >
                   {authorName}
                 </span>
-              </ProfilePopover>
-            ) : (
-              <span
-                className="max-w-[9rem] truncate text-[13px] font-bold leading-snug text-white/95 sm:max-w-[14rem]"
-                style={customNameColor ? { color: customNameColor } : undefined}
-              >
-                {authorName}
-              </span>
-            )}
-            <RoleBadge
-              user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
-            />
-            <span className="text-[11px] font-medium text-white/35">
-              · Lv.{profile.level || 1} · {formatTime(comment.created_at)}
-            </span>
+              )}
+              <RoleBadge
+                user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
+              />
+            </div>
+            <LevelBadge level={profile.level} xp={profile.xp} />
           </div>
 
+          {/* Waktu */}
+          <span
+            className={`mb-2 flex items-center gap-1 text-[11px] ${
+              type !== "normal" ? "text-white/40" : "text-white/40"
+            }`}
+          >
+            <FiClock className="h-3 w-3 shrink-0" />
+            {formatTime(comment.created_at)}
+          </span>
+
           {/* Konten */}
-          <Link prefetch={false} href={getLink(comment.slug)} className="mt-1 block">
+          <Link prefetch={false} href={getLink(comment.slug)} className="block">
             {comment.is_spoiler ? (
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-1">
-                <FiAlertTriangle className="h-3 w-3 shrink-0 text-orange-400" />
-                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-orange-400">
-                  Spoiler
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/25 bg-orange-500/10 px-2.5 py-1.5">
+                <FiAlertTriangle className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-400">
+                  Spoiler Alert
                 </span>
               </div>
             ) : (
@@ -413,14 +442,14 @@ function CommentCard({
                   </p>
                 )}
                 {images.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {images.map((url, i) => (
                       <img
                         key={i}
                         src={url}
                         alt="stiker"
                         loading="lazy"
-                        className="h-11 w-11 rounded-md border border-white/10 object-cover"
+                        className="h-12 w-12 rounded-md border border-white/10 object-cover"
                       />
                     ))}
                   </div>
@@ -432,16 +461,26 @@ function CommentCard({
             )}
           </Link>
 
-          {/* Konteks komik rata kiri bersih */}
-          <Link
-            prefetch={false}
-            href={getLink(comment.slug)}
-            className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] font-medium text-white/40 transition-colors hover:text-[var(--accent-2)]"
-          >
-            <FiBookOpen className="h-3 w-3 shrink-0 text-[var(--accent-2)]/70" />
-            <span className="truncate capitalize">{formatTitle(comment.slug)}</span>
-            {chLabel && <span className="shrink-0 text-white/55">· {chLabel}</span>}
-          </Link>
+          {/* Footer konteks komik + chapter */}
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+            <Link
+              prefetch={false}
+              href={getLink(comment.slug)}
+              className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-[var(--accent-2)]/85 transition-colors hover:text-[var(--accent-2)]"
+            >
+              <FiBookOpen className="h-3 w-3 shrink-0" />
+              <span className="truncate capitalize">{formatTitle(comment.slug)}</span>
+            </Link>
+            {chLabel && (
+              <Link
+                prefetch={false}
+                href={getLink(comment.slug)}
+                className="shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-white/65 hover:text-white"
+              >
+                {chLabel}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </CosmeticCardSurface>
@@ -451,14 +490,15 @@ function CommentCard({
 /** Skeleton */
 function CommentsSkeleton() {
   return (
-    <div className="divide-y divide-[var(--line-soft)] overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)]">
+    <div className="flex flex-col gap-2">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="px-3.5 py-3">
+        <div key={i} className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-3">
           <div className="flex gap-3">
-            <div className="h-9 w-9 shrink-0 rounded-full bg-white/5" />
+            <div className="h-10 w-10 shrink-0 rounded-full bg-white/5" />
             <div className="flex-1 space-y-2 pt-0.5">
               <div className="h-3 w-1/3 rounded bg-white/5" />
               <div className="h-2.5 w-3/4 rounded bg-white/5" />
+              <div className="h-2.5 w-1/2 rounded bg-white/5" />
             </div>
           </div>
         </div>
@@ -557,7 +597,7 @@ export default async function LatestComments({
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)]">
+          <div className="flex flex-col gap-2">
             {comments.map((comment) => (
               <CommentCard
                 key={comment.id}

@@ -150,9 +150,13 @@ const validateImageUrl = (url: string) => {
 // ============================================
 
 const RulesBox = memo(() => (
-  <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-2.5 text-xs text-white/60">
-    <span className="shrink-0 font-bold text-rose-400">Aturan:</span>
-    <span>Dilarang toxic, rasis, spoiler tanpa tag, atau politik. Pelanggar bisa terkena ban permanen.</span>
+  <div className="mt-3 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5">
+    <h3 className="flex items-center gap-2 text-sm font-black text-[var(--accent-2)]">
+      <span>⚠️</span> Rules Komentar
+    </h3>
+    <p className="mt-1.5 border-l-2 border-rose-400 pl-2.5 text-xs text-white/60">
+      Dilarang toxic, rasis, spoiler tanpa tag, atau politik. Pelanggar bisa terkena BAN permanen.
+    </p>
   </div>
 ));
 RulesBox.displayName = "RulesBox";
@@ -519,32 +523,46 @@ const CommentItem = memo(({
           )}
 
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-              {profileHref ? (
-                <ProfilePopover profile={profile} href={profileHref}>
+            <div className="mb-0.5 flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                {profileHref ? (
+                  <ProfilePopover profile={profile} href={profileHref}>
+                    <span
+                      className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
+                      style={customNameColor ? { color: customNameColor } : undefined}
+                    >
+                      {displayName}
+                    </span>
+                  </ProfilePopover>
+                ) : (
                   <span
-                    className="max-w-[9rem] truncate text-[13px] font-bold text-white transition-colors duration-200 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
+                    className="max-w-[9rem] truncate text-[13px] font-black text-white sm:max-w-[14rem]"
                     style={customNameColor ? { color: customNameColor } : undefined}
                   >
                     {displayName}
                   </span>
-                </ProfilePopover>
-              ) : (
-                <span
-                  className="max-w-[9rem] truncate text-[13px] font-bold text-white sm:max-w-[14rem]"
-                  style={customNameColor ? { color: customNameColor } : undefined}
-                >
-                  {displayName}
+                )}
+                <CommentBadge
+                  user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
+                />
+              </div>
+              <div className="flex flex-shrink-0 flex-col items-end gap-1">
+                <span className="text-[10px] font-bold leading-none text-[var(--accent-2)]">
+                  Lv.{profile.level}
                 </span>
-              )}
-              <CommentBadge
-                user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
-              />
-              <span className="text-[11px] font-medium text-white/35">
-                · Lv.{profile.level} · {formatTime(data.created_at)}
-                {data.edited_at ? " (diedit)" : ""}
-              </span>
+                <div className="h-[3px] w-9 overflow-hidden rounded-full bg-white/[0.08]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: `${xpPercentage}%` }}
+                  />
+                </div>
+              </div>
             </div>
+
+            <span className="block text-[10.5px] font-medium text-white/40">
+              {formatTime(data.created_at)}
+              {data.edited_at ? " · diedit" : ""}
+            </span>
 
             <div className="mt-1.5 text-[13.5px] leading-relaxed text-white/85">
               {editing ? (
@@ -729,20 +747,24 @@ const PremiumPromoComment = memo(() => {
       className="mb-5 border-[var(--accent)]/35 p-3.5"
     >
       <div className="relative z-[1] flex gap-3">
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-col items-center">
           <CommentAvatar avatar_url="/icon.png" author_name="Ryukomik" type="premium" />
+          <span className="mt-1 text-[9px] font-black text-[var(--accent-2)]">OFFICIAL</span>
+          <div className="mt-1 h-[3px] w-10 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full w-full bg-[var(--accent)]" />
+          </div>
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="truncate text-[13px] font-bold text-white">Ryukomik</span>
+            <span className="truncate text-[13px] font-black text-white">Ryukomik</span>
             <CommentBadge user={{ role: null, is_premium: true }} />
             <span className="rounded border border-[var(--accent-2)]/30 bg-[var(--accent-2)]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--accent-2)]">
               Disematkan
             </span>
           </div>
 
-          <p className="mt-1 text-[13px] leading-relaxed text-white/75">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-white/80">
             Mau baca lebih nyaman tanpa iklan? Aktifkan Ryukomik Premium dan bantu kami terus update setiap hari.
           </p>
 
