@@ -150,13 +150,9 @@ const validateImageUrl = (url: string) => {
 // ============================================
 
 const RulesBox = memo(() => (
-  <div className="rk-card-soft mt-3 rounded-2xl p-4">
-    <h3 className="flex items-center gap-2 text-lg font-black text-[var(--accent-2)]">
-      <span>⚠️</span> Rules Komentar
-    </h3>
-    <p className="mt-2 border-l-2 border-rose-400 pl-2 text-xs italic text-white/55">
-      Dilarang toxic, rasis, spoiler berlebih, atau politik. Pelanggar kena BAN permanen.
-    </p>
+  <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-2.5 text-xs text-white/60">
+    <span className="shrink-0 font-bold text-rose-400">Aturan:</span>
+    <span>Dilarang toxic, rasis, spoiler tanpa tag, atau politik. Pelanggar bisa terkena ban permanen.</span>
   </div>
 ));
 RulesBox.displayName = "RulesBox";
@@ -166,15 +162,15 @@ const UserInfo = memo(({ user, profile }: UserInfoProps) => {
   const avatarUrl = profile?.avatar_url || user.user_metadata.avatar_url;
 
   return (
-  <div className="flex items-center gap-3 mb-4">
+  <div className="mb-3 flex items-center gap-2.5">
     <UserAvatar
       src={avatarUrl}
       name={displayName}
-      size={36}
+      size={32}
       border={profile?.avatar_border}
-      ring="rgba(34,211,238,0.2)"
+      ring="rgba(255,255,255,0.12)"
     />
-    <span className="min-w-0 max-w-[10rem] truncate text-sm font-bold text-gray-200">
+    <span className="min-w-0 max-w-[12rem] truncate text-xs font-bold text-white/85">
       {displayName}
     </span>
   </div>
@@ -197,8 +193,8 @@ const StickerPicker = memo(({ onSelect, onClose }: StickerPickerProps) => {
   }, [imageUrl, onSelect, onClose]);
 
   return (
-    <div className="rk-card absolute bottom-12 left-0 z-50 w-[min(16rem,calc(100vw-4rem))] rounded-2xl p-3">
-      <div className="mb-2 flex rounded-xl bg-black/25 p-1">
+    <div className="rk-card absolute bottom-12 left-0 z-50 w-[min(16rem,calc(100vw-4rem))] rounded-lg p-2.5 shadow-xl">
+      <div className="mb-2 flex rounded-md bg-black/25 p-1">
         {["sticker", "link"].map((tab) => (
           <button
             key={tab}
@@ -302,7 +298,7 @@ const CommentContent = memo(({ text, replyTarget: replyTargetProp, knownNames, i
     return (
       <div
         onClick={onOpenSpoiler}
-        className="bg-black/60 border border-orange-500/20 rounded-xl p-3 cursor-pointer hover:bg-black/80 text-center group transition-colors duration-200"
+        className="cursor-pointer rounded-md border border-orange-500/25 bg-black/50 p-2.5 text-center transition-colors duration-200 hover:bg-black/75 group"
       >
         <span className="text-orange-500 text-[10px] font-black uppercase tracking-widest block">
           ⚠️ Konten Spoiler
@@ -480,9 +476,11 @@ const CommentItem = memo(({
     }
   };
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const deleteComment = async () => {
     if (deleting) return;
-    if (!confirm("Hapus komentar ini?")) return;
+    setConfirmDelete(false);
     setDeleting(true);
     try {
       const res = await fetch("/api/comments", {
@@ -503,14 +501,13 @@ const CommentItem = memo(({
   const customNameColor = resolveNameColor(profile?.name_color);
 
   return (
-    <div className={isReply ? "ml-10 md:ml-14 border-l-2 border-white/5 pl-4" : ""}>
+    <div className={isReply ? "ml-7 border-l border-[var(--line-soft)] pl-3 md:ml-11 md:pl-3.5" : ""}>
       <CosmeticCardSurface
         as="div"
         variant="card"
         visualType={type}
         commentBubble={profile?.comment_bubble}
-        showDefaultAccentBar
-        className="p-4"
+        className="p-3.5"
       >
         <div className="relative z-[1] flex gap-3">
           {profileHref ? (
@@ -522,49 +519,40 @@ const CommentItem = memo(({
           )}
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 mb-0.5">
-              <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
-                {profileHref ? (
-                  <ProfilePopover profile={profile} href={profileHref}>
-                    <span
-                      className="max-w-[9rem] truncate text-[13px] font-black text-white transition-colors duration-200 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
-                      style={customNameColor ? { color: customNameColor } : undefined}
-                    >
-                    {displayName}
-                    </span>
-                  </ProfilePopover>
-                ) : (
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              {profileHref ? (
+                <ProfilePopover profile={profile} href={profileHref}>
                   <span
-                    className="max-w-[9rem] truncate text-[13px] font-black text-white sm:max-w-[14rem]"
+                    className="max-w-[9rem] truncate text-[13px] font-bold text-white transition-colors duration-200 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
                     style={customNameColor ? { color: customNameColor } : undefined}
                   >
                     {displayName}
                   </span>
-                )}
-                <CommentBadge
-                  user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
-                />
-              </div>
-              <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                <span className="text-[10px] font-bold text-[var(--accent-2)] leading-none">Lvl {profile.level}</span>
-                <div className="w-8 h-[3px] rounded-full bg-white/[0.07] overflow-hidden">
-                  <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${xpPercentage}%` }} />
-                </div>
-              </div>
+                </ProfilePopover>
+              ) : (
+                <span
+                  className="max-w-[9rem] truncate text-[13px] font-bold text-white sm:max-w-[14rem]"
+                  style={customNameColor ? { color: customNameColor } : undefined}
+                >
+                  {displayName}
+                </span>
+              )}
+              <CommentBadge
+                user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
+              />
+              <span className="text-[11px] font-medium text-white/35">
+                · Lv.{profile.level} · {formatTime(data.created_at)}
+                {data.edited_at ? " (diedit)" : ""}
+              </span>
             </div>
 
-            <span className="text-[9px] text-gray-500 italic font-medium">
-              {formatTime(data.created_at)}
-              {data.edited_at ? " · diedit" : ""}
-            </span>
-
-            <div className="py-1 text-[14px] leading-relaxed font-medium text-gray-200">
+            <div className="mt-1.5 text-[13.5px] leading-relaxed text-white/85">
               {editing ? (
                 <div>
                   <textarea
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
-                    className="rk-input w-full rounded-2xl p-3 text-xs"
+                    className="rk-input w-full rounded-lg p-2.5 text-xs"
                     rows={3}
                   />
                   <div className="mt-2 flex justify-end gap-2">
@@ -573,21 +561,21 @@ const CommentItem = memo(({
                         setEditing(false);
                         setEditText(data.content || "");
                       }}
-                      className="text-[10px] font-bold uppercase text-gray-500 hover:text-gray-300"
+                      className="rounded-md px-2.5 py-1 text-[11px] font-semibold text-white/50 hover:text-white"
                     >
                       Batal
                     </button>
                     <Button
                       onClick={saveEdit}
                       disabled={savingEdit}
-                      className="rounded-xl px-4 py-1.5 text-[10px] font-black uppercase"
+                      className="rounded-md px-3.5 py-1 text-[11px] font-bold"
                     >
                       {savingEdit ? "Menyimpan..." : "Simpan"}
                     </Button>
                   </div>
                 </div>
               ) : isDeleted ? (
-                <p className="italic text-gray-500">Komentar telah dihapus.</p>
+                <p className="italic text-white/40">Komentar telah dihapus.</p>
               ) : (
                 <>
                   <CommentContent
@@ -611,7 +599,7 @@ const CommentItem = memo(({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="max-h-60 rounded-xl border border-white/10 object-contain"
+                        className="max-h-60 rounded-lg border border-white/10 object-contain"
                       />
                     </a>
                   )}
@@ -619,39 +607,57 @@ const CommentItem = memo(({
               )}
             </div>
 
-            <div className="mt-3 flex items-center gap-4">
+            <div className="mt-2 flex flex-wrap items-center gap-3.5">
               {/* Balasan juga bisa dibalas: server menempelkannya ke komentar
                   utama + mention @nama, jadi thread tetap 2 tingkat. */}
               <button
                 onClick={handleReplyToggle}
-                className="text-[10px] font-black text-[var(--accent-2)] hover:text-white uppercase tracking-tighter transition-colors duration-200"
+                className="text-[11px] font-bold text-white/45 transition-colors duration-150 hover:text-[var(--accent-2)]"
               >
                 Balas
               </button>
               {hasReplies && (
                 <button
                   onClick={() => setShowReplies(!showReplies)}
-                  className="text-[10px] font-black text-gray-500 hover:text-white uppercase tracking-tighter transition-colors duration-200"
+                  className="text-[11px] font-bold text-[var(--accent-2)] transition-colors duration-150 hover:brightness-110"
                 >
-                  {showReplies ? "Tutup" : `${data.replies?.length ?? 0} Balasan`}
+                  {showReplies ? "Sembunyikan balasan" : `${data.replies?.length ?? 0} balasan`}
                 </button>
               )}
               {canEdit && !editing && (
                 <button
                   onClick={() => setEditing(true)}
-                  className="text-[10px] font-black uppercase tracking-tighter text-gray-500 transition-colors duration-200 hover:text-white"
+                  className="text-[11px] font-semibold text-white/40 transition-colors duration-150 hover:text-white"
                 >
                   Edit
                 </button>
               )}
               {canDelete && (
-                <button
-                  onClick={deleteComment}
-                  disabled={deleting}
-                  className="text-[10px] font-black uppercase tracking-tighter text-rose-400/80 transition-colors duration-200 hover:text-rose-300 disabled:opacity-50"
-                >
-                  {deleting ? "..." : "Hapus"}
-                </button>
+                confirmDelete ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <button
+                      onClick={deleteComment}
+                      disabled={deleting}
+                      className="rounded bg-rose-500/85 px-2 py-0.5 text-[10.5px] font-bold text-white disabled:opacity-50"
+                    >
+                      {deleting ? "..." : "Ya, hapus"}
+                    </button>
+                    <button
+                      onClick={() => setConfirmDelete(false)}
+                      className="text-[10.5px] font-semibold text-white/50 hover:text-white"
+                    >
+                      Batal
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => setConfirmDelete(true)}
+                    disabled={deleting}
+                    className="text-[11px] font-semibold text-rose-400/75 transition-colors duration-150 hover:text-rose-300 disabled:opacity-50"
+                  >
+                    Hapus
+                  </button>
+                )
               )}
             </div>
           </div>
@@ -659,26 +665,27 @@ const CommentItem = memo(({
       </CosmeticCardSurface>
 
       {isReplying && (
-        <div className="mt-3 ml-4">
-          <p className="mb-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold text-white/55">
-            Membalas <span className="font-black text-[var(--accent-2)]">@{displayName}</span>
+        <div className="mt-2 ml-4">
+          <p className="mb-1.5 text-[11px] font-medium text-white/50">
+            Membalas <span className="font-bold text-[var(--accent-2)]">@{displayName}</span>
           </p>
           <textarea
             value={replyContent}
             onChange={(e) => setReplyContent(e.target.value)}
             placeholder={`Balas @${displayName}...`}
-            className="rk-input w-full rounded-2xl p-3 text-xs"
+            rows={2}
+            className="rk-input w-full rounded-lg p-2.5 text-xs"
           />
-          <div className="flex justify-end mt-2 gap-2">
+          <div className="mt-1.5 flex justify-end gap-2">
             <button
               onClick={() => setReplying(null)}
-              className="text-[10px] font-bold text-gray-500 hover:text-gray-300 uppercase px-3 transition-colors duration-200"
+              className="rounded-md px-2.5 py-1 text-[11px] font-semibold text-white/50 hover:text-white transition-colors duration-200"
             >
               Batal
             </button>
             <Button
               onClick={handleSubmitReply}
-              className="rounded-xl px-4 py-1.5 text-[10px] font-black uppercase"
+              className="rounded-md px-3.5 py-1 text-[11px] font-bold"
             >
               Kirim
             </Button>
@@ -719,38 +726,31 @@ const PremiumPromoComment = memo(() => {
       as="div"
       variant="card"
       visualType="premium"
-      showDefaultAccentBar
-      className="border-[var(--accent)]/35 p-4"
+      className="mb-5 border-[var(--accent)]/35 p-3.5"
     >
       <div className="relative z-[1] flex gap-3">
-        <div className="shrink-0 flex flex-col items-center">
+        <div className="shrink-0">
           <CommentAvatar avatar_url="/icon.png" author_name="Ryukomik" type="premium" />
-          <span className="mt-1 text-[9px] font-black text-[var(--accent-2)]">OFFICIAL</span>
-          <div className="mt-1 h-1 w-11 overflow-hidden rounded-full border border-white/5 bg-white/10">
-            <div className="h-full w-full bg-[var(--accent)]" />
-          </div>
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-[13px] font-black text-white">Ryukomik</span>
-              <CommentBadge user={{ role: null, is_premium: true }} />
-              <span className="rounded-full border border-[var(--accent-2)]/25 bg-[var(--accent-2)]/10 px-2 py-0.5 text-[8px] font-black uppercase tracking-widest text-[var(--accent-2)]">
-                Disematkan
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="truncate text-[13px] font-bold text-white">Ryukomik</span>
+            <CommentBadge user={{ role: null, is_premium: true }} />
+            <span className="rounded border border-[var(--accent-2)]/30 bg-[var(--accent-2)]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--accent-2)]">
+              Disematkan
+            </span>
           </div>
 
-          <p className="py-1 text-[14px] font-medium leading-relaxed text-gray-300">
+          <p className="mt-1 text-[13px] leading-relaxed text-white/75">
             Mau baca lebih nyaman tanpa iklan? Aktifkan Ryukomik Premium dan bantu kami terus update setiap hari.
           </p>
 
           <a
             href="https://ryukomik.com/premium-pay"
-            className="rk-btn-primary mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-wide"
+            className="rk-btn-primary mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold"
           >
-            <span>✦</span> Lihat Premium
+            Lihat Premium →
           </a>
         </div>
       </div>
@@ -979,13 +979,13 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
       <RulesBox />
 
       {/* INPUT BOX */}
-      <div className="rk-card my-6 rounded-2xl p-5">
+      <div className="my-4 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 sm:p-4">
         {!isLoggedIn && (
           <input
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             placeholder="Nama (opsional)"
-            className="rk-input mb-3 w-full rounded-2xl p-3 text-sm"
+            className="rk-input mb-2.5 w-full rounded-lg p-2.5 text-sm"
           />
         )}
 
@@ -995,19 +995,19 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
           ref={textareaRef}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          rows={4}
+          rows={3}
           placeholder="Tulis pendapatmu tentang chapter ini..."
-          className="rk-input w-full resize-none rounded-2xl p-4 text-sm"
+          className="rk-input w-full resize-none rounded-lg p-3 text-sm"
         />
 
         {(imageUrl || imageError) && (
-          <div className="mt-3 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-2">
+          <div className="mt-2.5 flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-2">
             {imageUrl ? (
               <div className="relative">
                 <img
                   src={imageUrl}
                   alt="Pratinjau lampiran"
-                  className="max-h-32 rounded-lg object-contain"
+                  className="max-h-32 rounded-md object-contain"
                 />
                 <button
                   type="button"
@@ -1024,14 +1024,14 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
           </div>
         )}
 
-        <div className="flex justify-between mt-4 items-center">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <div className="relative flex items-center gap-1">
             <Button
               type="button"
               onClick={toggleSticker}
-              className="rounded-xl px-2 py-2 text-lg"
+              className="rounded-lg px-2 py-1.5 text-lg"
             >
-              <RiEmojiStickerLine className="text-xl" />
+              <RiEmojiStickerLine className="text-lg" />
             </Button>
             <Button
               type="button"
@@ -1040,10 +1040,10 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
                 imageInputRef.current?.click();
               }}
               disabled={imageUploading}
-              className="rounded-xl px-2 py-2 text-lg"
+              className="rounded-lg px-2 py-1.5 text-lg"
               title="Lampirkan gambar"
             >
-              <RiImageAddLine className={imageUploading ? "animate-pulse text-xl" : "text-xl"} />
+              <RiImageAddLine className={imageUploading ? "animate-pulse text-lg" : "text-lg"} />
             </Button>
             <input
               ref={imageInputRef}
@@ -1098,13 +1098,13 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
             <button
               onClick={() => { if (!isLoggedIn) return setShowLogin(true); handleSubmit(null); }}
               disabled={sending || !canSubmit}
-              className={`px-6 py-2 rounded-xl text-xs font-black uppercase ${
+              className={`rounded-lg px-5 py-2 text-xs font-bold ${
                 sending || !canSubmit
-                  ? "bg-gray-700 text-gray-500 cursor-not-allowed"
+                  ? "cursor-not-allowed bg-white/10 text-white/35"
                   : "rk-btn-primary text-white"
               }`}
             >
-              {sending ? "Loading..." : "Kirim"}
+              {sending ? "Mengirim..." : "Kirim"}
             </button>
           </div>
         </div>
@@ -1113,17 +1113,17 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
       <PremiumPromoComment />
 
       {/* FILTER & COUNT */}
-      <div className="flex items-center justify-between mb-6">
-        <h4 className="text-lg font-black">{comments.length} Komentar</h4>
-        <div className="rk-card-soft flex gap-1 rounded-2xl p-1">
+      <div className="mb-4 flex items-center justify-between">
+        <h4 className="text-base font-black">{comments.length} Komentar</h4>
+        <div className="flex gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] p-0.5">
           {SORT_OPTIONS.map(({ key, label }) => (
             <button
               key={key}
               onClick={() => setSort(key)}
-              className={`px-4 py-1.5 rounded-md text-[10px] font-black uppercase transition-colors duration-200 ${
+              className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors duration-150 ${
                 sort === key
-                  ? "bg-[var(--accent)]/20 text-[var(--accent-2)]"
-                  : "text-gray-500 hover:text-gray-300"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-white/50 hover:text-white/85"
               }`}
             >
               {label}
@@ -1133,7 +1133,7 @@ export default function CommentsSupabase({ type = "komik", slug, chapter }: Comm
       </div>
 
       {/* LIST COMMENTS */}
-      <div className="space-y-4 mb-20">
+      <div className="mb-20 space-y-2.5">
         {loading && (
           <div className="text-center py-10 text-gray-500 text-sm">
             Menyelam ke database...

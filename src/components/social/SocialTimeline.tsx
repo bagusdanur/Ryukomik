@@ -98,9 +98,9 @@ function MediaPicker({
   }
 
   return (
-    <div ref={panelRef} className="fixed bottom-24 left-1/2 z-[60] w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[var(--surface-2)] p-3 shadow-2xl sm:absolute sm:bottom-12 sm:left-0 sm:translate-x-0">
+    <div ref={panelRef} className="fixed bottom-24 left-1/2 z-[60] w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[var(--surface-2)] p-3 shadow-xl sm:absolute sm:bottom-12 sm:left-0 sm:translate-x-0">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="grid flex-1 grid-cols-2 rounded-xl bg-black/25 p-1">
+        <div className="grid flex-1 grid-cols-2 rounded-md bg-black/25 p-1">
           {(["sticker", "link"] as const).map((item) => (
             <button
               key={item}
@@ -142,7 +142,7 @@ function MediaPicker({
                 onSelect(url);
                 onClose();
               }}
-              className="group aspect-square overflow-hidden rounded-xl border border-white/[0.08] bg-black/20 transition hover:border-cyan-300/40"
+              className="group aspect-square overflow-hidden rounded-md border border-white/[0.08] bg-black/20 transition hover:border-[var(--accent)]/60"
             >
               <img
                 src={url}
@@ -312,19 +312,11 @@ function Composer({
           ? "relative z-[1] border-t border-[var(--line-soft)] bg-[var(--surface-1)] p-3"
           : hideHeading
             ? "p-0"
-            : "rk-card rounded-2xl p-3 sm:p-5"
+            : "border-b border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5 sm:p-4"
       }
     >
-      {!compact && !hideHeading && (
-        <div className="mb-4">
-          <p className="text-base font-black">Buat postingan</p>
-          <p className="mt-0.5 text-xs text-white/40">
-            Bagikan kabar atau rekomendasi komik ke komunitas.
-          </p>
-        </div>
-      )}
       {parentId && replyToName && (
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-xs text-[var(--accent-2)]">
+        <div className="mb-2.5 flex items-center gap-2 rounded-md border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-1.5 text-xs text-[var(--accent-2)]">
           <span className="min-w-0 truncate">Membalas <strong>@{replyToName}</strong></span>
         </div>
       )}
@@ -332,16 +324,16 @@ function Composer({
         disabled={sending}
         value={content}
         onChange={(event) => setContent(event.target.value.slice(0, 500))}
-        rows={compact ? 3 : 6}
+        rows={compact ? 2 : 3}
         placeholder={
           parentId
             ? replyToName ? `Balas @${replyToName}...` : "Tulis balasan..."
-            : "Apa yang ingin kamu bagikan hari ini?"
+            : "Tulis sesuatu atau bagikan rekomendasi komik..."
         }
-        className={`${compact ? "min-h-28" : "min-h-44 sm:min-h-48"} rk-input w-full resize-y rounded-2xl px-4 py-4 text-[15px] leading-relaxed`}
+        className={`${compact ? "min-h-20" : "min-h-24"} rk-input w-full resize-y rounded-lg px-3.5 py-2.5 text-sm leading-relaxed`}
       />
       {image && (
-      <div className="relative mx-auto mt-3 max-w-64 overflow-hidden rounded-2xl border border-white/10 bg-black/15">
+      <div className="relative mx-auto mt-2.5 max-w-64 overflow-hidden rounded-lg border border-white/10 bg-black/15">
           <img
             src={image}
             alt="Preview"
@@ -354,20 +346,20 @@ function Composer({
               setImage("");
               setSensitive(false);
             }}
-            className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs"
+            className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-bold"
           >
             Hapus
           </button>
         </div>
       )}
       {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowMediaPicker((value) => !value)}
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold text-[var(--accent-2)] transition hover:bg-white/5 ${showMediaPicker ? "bg-white/5" : ""}`}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-bold text-white/60 transition hover:bg-white/[0.06] hover:text-white ${showMediaPicker ? "bg-white/[0.06] text-[var(--accent-2)]" : ""}`}
             >
               <RiEmojiStickerLine className="text-base" />
               <span>Sticker</span>
@@ -383,7 +375,7 @@ function Composer({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold text-[var(--accent-2)] transition hover:bg-white/5 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-bold text-white/60 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
           >
             {uploading ? <FiRefreshCw className="animate-spin text-base" /> : <FiImage className="text-base" />}
             <span>{uploading ? "Mengunggah..." : "Gambar"}</span>
@@ -405,8 +397,8 @@ function Composer({
             disabled={!image}
             title={image ? "Gambar akan diblur untuk pengguna yang mengaktifkan filter 18+" : "Lampirkan gambar dulu"}
             aria-pressed={sensitive && Boolean(image)}
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-bold transition disabled:cursor-not-allowed disabled:opacity-35 ${
-              sensitive && image ? "bg-rose-500/15 text-rose-300" : "text-[var(--accent-2)] hover:bg-white/5"
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition disabled:cursor-not-allowed disabled:opacity-35 ${
+              sensitive && image ? "bg-rose-500/15 text-rose-300" : "text-white/60 hover:bg-white/[0.06] hover:text-white"
             }`}
           >
             <FiAlertTriangle className="text-base" />
@@ -419,22 +411,22 @@ function Composer({
             <select
               value={visibility}
               onChange={(event) => setVisibility(event.target.value)}
-              className="rounded-full border border-white/10 bg-[var(--surface-1)] px-2.5 py-2 text-[10px] font-bold text-white/60"
+              className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-1.5 text-[11px] font-semibold text-white/65"
             >
               <option value="public">Publik</option>
               <option value="followers">Pengikut</option>
             </select>
           )}
-          <span className="ml-auto text-[10px] text-white/30 sm:ml-0">
+          <span className="ml-auto text-[10px] text-white/30 sm:ml-1">
             {content.length}/500
           </span>
         </div>
         <button
           disabled={(!content.trim() && !image) || sending}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-2)] px-4 py-2.5 text-xs font-black text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 sm:w-auto"
         >
-          {sending ? <FiRefreshCw className="animate-spin" /> : <FiSend />}
-          {sending ? "Sedang mengirim..." : parentId ? "Balas" : "Posting"}
+          {sending ? <FiRefreshCw className="animate-spin" /> : <FiSend size={12} />}
+          {sending ? "Mengirim..." : parentId ? "Balas" : "Posting"}
         </button>
       </div>
     </form>
@@ -586,12 +578,12 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
                   postId={post.id}
                   sensitive={post.is_sensitive === true}
                   owned={post.viewer_owns === true}
-                  className={post.content === "[sticker]" ? "mx-auto mt-3 max-h-24 max-w-24 rounded-xl" : "mt-3 w-full rounded-2xl"}
+                  className={post.content === "[sticker]" ? "mx-auto mt-2.5 max-h-24 max-w-24 rounded-lg" : "mt-2.5 w-full rounded-lg"}
                 >
                   <img
                     src={post.image_url}
                     alt="Sticker atau gambar posting"
-                    className={`border border-white/10 object-contain ${post.content === "[sticker]" ? "max-h-24 w-24 rounded-xl" : "max-h-80 w-full rounded-2xl"}`}
+                    className={`border border-[var(--line-soft)] object-contain ${post.content === "[sticker]" ? "max-h-24 w-24 rounded-lg" : "max-h-80 w-full rounded-lg"}`}
                     loading="lazy"
                     referrerPolicy="no-referrer"
                   />
@@ -726,13 +718,13 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
   }, [refreshLatest, user]);
   if (userLoading)
     return (
-      <div className="rk-card-soft animate-pulse rounded-2xl py-16 text-center text-sm text-white/35">
+      <div className="animate-pulse rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] py-16 text-center text-sm text-white/35">
         Menyiapkan komunitas...
       </div>
     );
   if (!user)
     return (
-      <div className="rk-card-soft rounded-2xl p-8 text-center text-white/50">
+      <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] p-8 text-center text-white/50">
         <p className="font-black text-white/80">Masuk untuk bergabung</p>
         <p className="mt-2 text-sm">
           Login diperlukan untuk melihat dan membuat postingan komunitas.
@@ -741,22 +733,22 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
     );
 
   return (
-    <section className="flex min-h-[calc(100dvh-17rem)] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[var(--surface-0)] shadow-[0_20px_70px_rgba(0,0,0,.22)] sm:min-h-[620px]">
-      <div className="grid shrink-0 grid-cols-2 border-b border-white/[0.08] bg-white/[0.02]">
+    <section className="flex min-h-[calc(100dvh-17rem)] w-full flex-col overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] sm:min-h-[620px]">
+      <div className="grid shrink-0 grid-cols-2 border-b border-[var(--line-soft)] bg-[var(--surface-1)]">
         {(["community", "following"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setScope(tab)}
-            className={`relative h-14 text-sm font-black transition hover:bg-white/[0.035] ${scope === tab ? "text-white" : "text-white/40"}`}
+            className={`relative h-11 text-xs font-bold transition hover:bg-white/[0.03] sm:text-sm ${scope === tab ? "text-white" : "text-white/45"}`}
           >
             {tab === "following" ? "Mengikuti" : "Untuk Kamu"}
             {scope === tab && (
-              <span className="absolute inset-x-1/3 bottom-0 h-1 rounded-full bg-[var(--accent-2)]" />
+              <span className="absolute inset-x-1/4 bottom-0 h-[2px] bg-[var(--accent)]" />
             )}
           </button>
         ))}
       </div>
-      <div className="hidden shrink-0 p-5 sm:block">
+      <div className="hidden shrink-0 sm:block">
         <Composer optimisticAuthor={viewer} onCreated={handleCreated} />
       </div>
       {error && (
@@ -808,7 +800,7 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
         onClick={() => setComposerOpen(true)}
         aria-label="Buat postingan"
         title="Buat postingan"
-        className="rk-btn-primary fixed bottom-[5.25rem] right-4 z-40 grid h-11 w-11 place-items-center rounded-full shadow-[0_8px_22px_rgba(0,0,0,.45)] transition hover:opacity-90 active:scale-95 sm:hidden"
+        className="rk-btn-primary fixed bottom-[5.25rem] right-4 z-40 grid h-11 w-11 place-items-center rounded-xl transition hover:opacity-90 active:scale-95 sm:hidden"
       >
         <FiEdit3 className="text-base" />
       </button>
@@ -820,7 +812,7 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
             onClick={() => setComposerOpen(false)}
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           />
-          <div className="relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl border-t border-white/15 bg-[var(--surface-1)] px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl">
+          <div className="relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl border-t border-[var(--line-strong)] bg-[var(--surface-1)] px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
             <div className="mb-3 flex items-center justify-between px-1">
               <div>

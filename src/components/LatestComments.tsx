@@ -308,7 +308,7 @@ function CommentAvatar({
     <UserAvatar
       src={avatarUrl}
       name={authorName}
-      size={40}
+      size={36}
       shape="circle"
       border={avatarBorder}
       ring={type === "normal" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.2)"}
@@ -321,28 +321,7 @@ function RoleBadge({ user }: { user: import("@/components/UserBadges").BadgeUser
   return <UserBadges user={user} />;
 }
 
-/** Level + XP bar */
-function LevelBadge({ level = 1, xp = 0 }: { level?: number; xp?: number }) {
-  return (
-    <div className="flex flex-col items-end gap-1 flex-shrink-0">
-      <span className="text-[10px] font-bold text-[var(--accent-2)] leading-none">
-        Lvl {level}
-      </span>
-      {/* Bar XP hanya dirender kalau nilainya diketahui; data XP tinggal di
-          Supabase dan sengaja tidak dibaca demi egress. */}
-      {typeof xp === "number" && (
-        <div className="w-8 h-[3px] rounded-full bg-white/[0.07] overflow-hidden">
-          <div
-            className="h-full rounded-full bg-[var(--accent)]"
-            style={{ width: `${xp % 100}%` }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Card komentar */
+/** Card komentar (baris rapat dalam satu feed) */
 function CommentCard({
   comment,
   titleRushRank,
@@ -360,18 +339,17 @@ function CommentCard({
 
   const type: CommentType = resolveVisualType(profile);
   const customNameColor = resolveNameColor(profile.name_color);
+  const chLabel = getChapter(comment.slug);
 
   return (
     <CosmeticCardSurface
       as="article"
-      variant="card"
+      variant="row"
       visualType={type}
       commentBubble={profile.comment_bubble}
-      showDefaultAccentBar
-      className="group font-sans hover:border-[var(--accent-2)]/20"
+      className="group font-sans hover:bg-white/[0.02]"
     >
-
-      <div className="relative z-[1] flex gap-3 px-4 py-3.5">
+      <div className="relative z-[1] flex gap-3 px-3.5 py-3">
         {profileLink ? (
           <ProfilePopover profile={profile} href={profileLink}>
             <CommentAvatar
@@ -390,105 +368,80 @@ function CommentCard({
           />
         )}
 
-        <div className="flex-1 min-w-0">
-          {/* Baris nama */}
-          <div className="flex items-start justify-between gap-2 mb-0.5">
-            <div className="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
-              {profileLink ? (
-                <ProfilePopover profile={profile} href={profileLink}>
-                  <span
-                    className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 hover:text-cyan-200 sm:max-w-[14rem]"
-                    style={customNameColor ? { color: customNameColor } : undefined}
-                  >
-                    {authorName}
-                  </span>
-                </ProfilePopover>
-              ) : (
+        <div className="min-w-0 flex-1">
+          {/* Baris identitas ringkas */}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            {profileLink ? (
+              <ProfilePopover profile={profile} href={profileLink}>
                 <span
-                  className="max-w-[9rem] truncate text-[13px] font-black leading-none text-gray-100 sm:max-w-[14rem]"
+                  className="max-w-[9rem] truncate text-[13px] font-bold leading-snug text-white/95 hover:text-[var(--accent-2)] sm:max-w-[14rem]"
                   style={customNameColor ? { color: customNameColor } : undefined}
                 >
                   {authorName}
                 </span>
-              )}
-              <RoleBadge
-                user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
-              />
-            </div>
-            <LevelBadge level={profile.level} xp={profile.xp} />
+              </ProfilePopover>
+            ) : (
+              <span
+                className="max-w-[9rem] truncate text-[13px] font-bold leading-snug text-white/95 sm:max-w-[14rem]"
+                style={customNameColor ? { color: customNameColor } : undefined}
+              >
+                {authorName}
+              </span>
+            )}
+            <RoleBadge
+              user={{ ...profile, title_rush_rank: titleRushRank, xp_rank: xpRank }}
+            />
+            <span className="text-[11px] font-medium text-white/35">
+              · Lv.{profile.level || 1} · {formatTime(comment.created_at)}
+            </span>
           </div>
-
-          {/* Waktu */}
-          <span
-            className={`text-[11px] flex items-center gap-1 mb-2 ${
-              type !== "normal" ? "text-white/35" : "text-gray-500"
-            }`}
-          >
-            <FiClock className="w-3 h-3 flex-shrink-0" />
-            {formatTime(comment.created_at)}
-          </span>
 
           {/* Konten */}
-          <Link prefetch={false} href={getLink(comment.slug)} className="block">
-          {comment.is_spoiler ? (
-            <div className="inline-flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/20 rounded-lg px-2.5 py-1.5">
-              <FiAlertTriangle className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
-              <span className="text-orange-400 text-[11px] font-semibold uppercase tracking-wider">
-                Spoiler Alert
-              </span>
-            </div>
-          ) : (
-            <>
-              {texts && (
-                <p
-                  className={`break-words text-[12.5px] leading-relaxed line-clamp-2 ${
-                    type !== "normal" ? "text-white/60" : "text-gray-400"
-                  }`}
-                >
-                  {texts}
-                </p>
-              )}
-              {images.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {images.map((url, i) => (
-                    <img
-                      key={i}
-                      src={url}
-                      alt="stiker"
-                      loading="lazy"
-                      className="w-12 h-12 object-cover rounded-lg border border-white/10"
-                    />
-                  ))}
-                </div>
-              )}
-              {!texts && images.length === 0 && (
-                <p className="text-[12px] text-gray-600 italic">—</p>
-              )}
-            </>
-          )}
+          <Link prefetch={false} href={getLink(comment.slug)} className="mt-1 block">
+            {comment.is_spoiler ? (
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-orange-500/25 bg-orange-500/10 px-2 py-1">
+                <FiAlertTriangle className="h-3 w-3 shrink-0 text-orange-400" />
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-orange-400">
+                  Spoiler
+                </span>
+              </div>
+            ) : (
+              <>
+                {texts && (
+                  <p className="line-clamp-2 break-words text-[13px] leading-relaxed text-white/75">
+                    {texts}
+                  </p>
+                )}
+                {images.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {images.map((url, i) => (
+                      <img
+                        key={i}
+                        src={url}
+                        alt="stiker"
+                        loading="lazy"
+                        className="h-11 w-11 rounded-md border border-white/10 object-cover"
+                      />
+                    ))}
+                  </div>
+                )}
+                {!texts && images.length === 0 && (
+                  <p className="text-[12px] italic text-white/30">—</p>
+                )}
+              </>
+            )}
           </Link>
 
-          {/* Footer judul manga */}
-          <div className="mt-2.5 flex items-center gap-2">
-            <div
-              className={`h-px flex-1 ${
-                type !== "normal" ? "bg-white/[0.07]" : "bg-white/[0.06]"
-              }`}
-            />
-            <Link
-              prefetch={false}
-              href={getLink(comment.slug)}
-              className="flex min-w-0 max-w-[45vw] items-center gap-1 truncate text-[11px] font-medium text-[var(--accent)]/80 opacity-75 hover:opacity-100 sm:max-w-[180px]"
-            >
-              <FiBookOpen className="w-3 h-3 flex-shrink-0" />
-              {formatTitle(comment.slug)} {getChapter(comment.slug)}
-            </Link>
-            <div
-              className={`h-px flex-1 ${
-                type !== "normal" ? "bg-white/[0.07]" : "bg-white/[0.06]"
-              }`}
-            />
-          </div>
+          {/* Konteks komik rata kiri bersih */}
+          <Link
+            prefetch={false}
+            href={getLink(comment.slug)}
+            className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-[11px] font-medium text-white/40 transition-colors hover:text-[var(--accent-2)]"
+          >
+            <FiBookOpen className="h-3 w-3 shrink-0 text-[var(--accent-2)]/70" />
+            <span className="truncate capitalize">{formatTitle(comment.slug)}</span>
+            {chLabel && <span className="shrink-0 text-white/55">· {chLabel}</span>}
+          </Link>
         </div>
       </div>
     </CosmeticCardSurface>
@@ -498,18 +451,14 @@ function CommentCard({
 /** Skeleton */
 function CommentsSkeleton() {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="divide-y divide-[var(--line-soft)] overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)]">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div
-          key={i}
-          className="rk-card-soft h-[96px] rounded-2xl px-4 py-3.5"
-        >
+        <div key={i} className="px-3.5 py-3">
           <div className="flex gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/5 flex-shrink-0" />
+            <div className="h-9 w-9 shrink-0 rounded-full bg-white/5" />
             <div className="flex-1 space-y-2 pt-0.5">
-              <div className="h-3 bg-white/5 rounded w-1/3" />
-              <div className="h-2.5 bg-white/5 rounded w-2/3" />
-              <div className="h-2.5 bg-white/5 rounded w-1/2" />
+              <div className="h-3 w-1/3 rounded bg-white/5" />
+              <div className="h-2.5 w-3/4 rounded bg-white/5" />
             </div>
           </div>
         </div>
@@ -608,7 +557,7 @@ export default async function LatestComments({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)]">
             {comments.map((comment) => (
               <CommentCard
                 key={comment.id}

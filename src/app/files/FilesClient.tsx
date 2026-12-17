@@ -139,8 +139,8 @@ export default function FilesClient() {
             </Link>
           </div>
         </div>
-        {/* TAB HEADER */}
-        <div className="rk-card-soft mb-5 flex gap-1 overflow-x-auto rounded-2xl p-1.5 text-[10px] font-semibold no-scrollbar sm:grid sm:grid-cols-6 sm:text-xs">
+        {/* TAB HEADER — clean underline bar tanpa kotak bulat bersarang */}
+        <div className="mb-5 flex items-center gap-1 overflow-x-auto border-b border-[var(--line-soft)] no-scrollbar">
           {[
             { id: "timeline", label: "Timeline", icon: FiBookOpen },
             { id: "shards", label: "Shards", icon: FiGift },
@@ -150,31 +150,36 @@ export default function FilesClient() {
             { id: "collections", label: "Koleksi", icon: FiFolder },
           ].map((t) => {
             const Icon = t.icon;
+            const active = tab === t.id;
             return (
-            <button
-              key={t.id}
-              onClick={() => changeTab(t.id as FilesTab)}
-              className={`flex min-h-12 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 transition sm:min-w-0 sm:flex-row sm:gap-2 sm:px-3 ${
-                tab === t.id
-                  ? "bg-[var(--accent)]/15 text-[var(--accent-2)] border border-[var(--accent)]/30"
-                  : "text-white/50 hover:bg-white/[0.06] hover:text-white/80"
-              }`}
-            >
-              <Icon className="shrink-0 text-sm" />
-              <span className="max-w-full truncate">{t.label}</span>
-            </button>
-          )})}
+              <button
+                key={t.id}
+                onClick={() => changeTab(t.id as FilesTab)}
+                className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 ${
+                  active
+                    ? "text-white"
+                    : "text-white/45 hover:text-white/80"
+                }`}
+              >
+                <Icon className={`shrink-0 text-[13px] ${active ? "text-[var(--accent-2)]" : ""}`} />
+                <span>{t.label}</span>
+                {active && (
+                  <span className="absolute inset-x-1.5 bottom-0 h-[2px] bg-[var(--accent)]" />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* SEARCH */}
-        {(tab === "favorite" || tab === "history" || tab === "collections") && <div className="relative mb-5">
+        {(tab === "favorite" || tab === "history" || tab === "collections") && <div className="relative mb-4">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari bacaan tersimpan..."
-            className="rk-input w-full rounded-2xl px-4 py-3 pr-10"
+            className="rk-input w-full rounded-lg px-3.5 py-2.5 pr-10 text-sm"
           />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--accent-2)]/70">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40">
             <FiSearch />
           </span>
         </div>}

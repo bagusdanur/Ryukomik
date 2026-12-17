@@ -25,10 +25,12 @@ const OVERLAY_BY_TYPE: Record<string, string> = {
 export default function ExclusiveCommentWallpaper({
   type,
   overlayColor,
+  roundedClass = "rounded-lg",
 }: {
   type: ExclusiveCommentType;
   /** Opsional: warna overlay kustom saat di-blend bersama Gelembung Komentar agar GIF tetap terlihat. */
   overlayColor?: string;
+  roundedClass?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -63,7 +65,7 @@ export default function ExclusiveCommentWallpaper({
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-2xl"
+      className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${roundedClass}`}
     >
       {visible && (
         <img

@@ -13,24 +13,21 @@ export type { CosmeticVisualType };
  * - Komentar terbaru di beranda & `/komentar` (`LatestComments`)
  * - Timeline Komunitas (`SocialTimeline`)
  * - Postingan profil publik (`PublicProfilePosts`)
- *
- * Setiap penambahan atau perubahan kosmetik card (gelembung, motif, blend GIF VIP/Admin)
- * cukup diubah di sini + `src/lib/cosmetics.ts` dan otomatis berlaku di seluruh situs.
  */
 export default function CosmeticCardSurface({
   as = "article",
   variant = "card",
   visualType,
   commentBubble,
-  showDefaultAccentBar = false,
   className = "",
   children,
 }: {
   as?: "article" | "div";
-  /** "card" = rounded-2xl border penuh (komentar); "row" = list border-b (timeline/profil). */
+  /** "card" = rounded-lg border tipis (komentar); "row" = list border-b (timeline/feed). */
   variant?: "card" | "row";
   visualType: CosmeticVisualType;
   commentBubble?: string | null;
+  /** Dipertahankan opsional untuk kompatibilitas, tidak lagi merender garis kiri default pada komentar normal. */
   showDefaultAccentBar?: boolean;
   className?: string;
   children: ReactNode;
@@ -40,38 +37,37 @@ export default function CosmeticCardSurface({
 
   const baseClass =
     variant === "card"
-      ? `rk-card-soft relative overflow-visible rounded-2xl border ${
-          visualType !== "normal" ? "border-white/15" : ""
+      ? `relative overflow-visible rounded-lg border bg-[var(--surface-1)] transition-colors ${
+          visualType !== "normal" ? "border-white/15" : "border-[var(--line-soft)]"
         }`
-      : "relative overflow-hidden border-b border-white/[0.08] bg-[var(--surface-0)] transition last:border-b-0";
+      : "relative overflow-hidden border-b border-[var(--line-soft)] bg-transparent transition-colors last:border-b-0";
 
   const style = bubble
     ? variant === "card"
       ? {
           backgroundColor: bubble.bg,
           borderColor: bubble.border,
-          borderLeftWidth: 3,
+          borderLeftWidth: 2,
           borderLeftColor: bubble.accentLeft,
         }
       : {
           backgroundColor: bubble.bg,
-          borderLeftWidth: 3,
+          borderLeftWidth: 2,
           borderLeftColor: bubble.accentLeft,
           borderBottomColor: bubble.border,
         }
     : undefined;
 
+  const roundedClass = variant === "card" ? "rounded-lg" : "";
+
   return (
     <Tag className={`${baseClass} ${className}`} style={style}>
-      <ExclusiveCommentWallpaper type={visualType} overlayColor={bubble?.gifOverlay} />
-      <CommentBubbleDecor bubble={bubble} roundedClass={variant === "card" ? "rounded-2xl" : ""} />
-      {showDefaultAccentBar && !bubble && (
-        <div
-          className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full ${
-            visualType === "normal" ? "bg-white/[0.12]" : "bg-white/25"
-          }`}
-        />
-      )}
+      <ExclusiveCommentWallpaper
+        type={visualType}
+        overlayColor={bubble?.gifOverlay}
+        roundedClass={roundedClass}
+      />
+      <CommentBubbleDecor bubble={bubble} roundedClass={roundedClass} />
       {children}
     </Tag>
   );
