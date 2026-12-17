@@ -319,6 +319,87 @@ img {
   background: var(--accent) !important;
 }
 
+/* Hero Coverflow Multi-Poster Slider */
+.rk-hero-swiper {
+  overflow: visible !important;
+}
+
+.rk-hero-swiper .swiper-wrapper {
+  align-items: center;
+}
+
+.rk-hero-swiper .swiper-slide {
+  width: 134px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .rk-hero-swiper .swiper-slide {
+    width: 148px;
+  }
+}
+
+@media (min-width: 768px) {
+  .rk-hero-swiper .swiper-slide {
+    width: 162px;
+  }
+}
+
+.rk-hero-swiper .rk-hero-card {
+  transform: scale(0.94);
+  opacity: 0.52;
+  border-radius: 10px;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, box-shadow 320ms ease;
+}
+
+.rk-hero-swiper .swiper-slide-prev .rk-hero-card {
+  transform: translateX(-10px) scale(0.96);
+  opacity: 0.74;
+}
+
+.rk-hero-swiper .swiper-slide-next .rk-hero-card {
+  transform: translateX(10px) scale(0.96);
+  opacity: 0.74;
+}
+
+.rk-hero-swiper .swiper-slide-prev .rk-hero-card:hover,
+.rk-hero-swiper .swiper-slide-next .rk-hero-card:hover {
+  opacity: 0.92;
+}
+
+.rk-hero-swiper .swiper-slide-active {
+  z-index: 20;
+}
+
+.rk-hero-swiper .swiper-slide-active .rk-hero-card {
+  transform: scale(1.2);
+  opacity: 1;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+
+.rk-hero-swiper .rk-hero-title {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.rk-hero-swiper .swiper-slide-active .rk-hero-title {
+  opacity: 1;
+}
+
+.rk-hero-swiper .rk-hero-ch-badge {
+  background: rgba(0, 0, 0, 0.68);
+  color: rgba(255, 255, 255, 0.9);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.rk-hero-swiper .swiper-slide-active .rk-hero-ch-badge {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

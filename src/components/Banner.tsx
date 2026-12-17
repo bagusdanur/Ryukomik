@@ -6,13 +6,16 @@ type BannerItem = {
   image: string;
   title?: string;
   genre?: string;
+  type?: string;
+  status?: string;
+  chapter?: string;
   slug: string;
 };
 
 const SwiperCarousel = dynamic(() => import("./SwiperCarousel"), {
   ssr: false,
   loading: () => (
-    <div className="h-[300px] sm:h-[380px] md:h-[460px] rounded-2xl border border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-2)_82%,var(--surface-1))] animate-pulse" />
+    <div className="h-[272px] w-full animate-pulse bg-[var(--surface-1)] sm:h-[304px] md:h-[336px] md:rounded-2xl md:border md:border-[var(--line-soft)]" />
   ),
 });
 
@@ -26,7 +29,7 @@ export default function Banner({ data }: { data?: BannerItem[] }) {
   }
 
   return (
-    <section className="w-full px-3 pt-16 md:px-0 md:pt-20">
+    <section className="w-full px-0 pt-14 md:pt-20">
       <SwiperCarousel data={data} />
     </section>
   );

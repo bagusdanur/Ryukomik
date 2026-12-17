@@ -1,74 +1,195 @@
 "use client";
 
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination } from "swiper/modules";
 import Image from "next/image";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay } from "swiper/modules";
+import type { Swiper as SwiperInstance } from "swiper";
 
 import "swiper/css";
-import "swiper/css/pagination";
 
-type BannerItem = {
+export type BannerItem = {
   image: string;
   title?: string;
   genre?: string;
+  type?: string;
+  status?: string;
+  chapter?: string;
   slug: string;
 };
 
+function shortChapter(chapter?: string) {
+  if (!chapter) return "";
+  return chapter.replace(/^Chapter\s+/i, "Ch. ").trim();
+}
+
 export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
+  const swiperRef = useRef<SwiperInstance | null>(null);
+  const [activeRealIndex, setActiveRealIndex] = useState(0);
+
+  // Pastikan jumlah slide cukup untuk loop mulus dengan 5–7 poster terlihat di desktop.
+  const slides = useMemo(() => {
+    if (!data.length) return [];
+    if (data.length === 1) return data;
+    const expanded = [...data];
+    while (expanded.length < 10) {
+      expanded.push(...data);
+    }
+    return expanded;
+  }, [data]);
+
+  const activeItem = data[activeRealIndex % Math.max(data.length, 1)] || data[0];
+  const canLoop = slides.length >= 5;
+
   return (
-    <Swiper
-      modules={[Autoplay, Pagination]}
-      autoplay={{ delay: 4500, disableOnInteraction: false }}
-      pagination={{ clickable: true }}
-      loop
-      className="h-[300px] overflow-hidden rounded-2xl border border-white/[0.08] sm:h-[380px] md:h-[460px]"
-    >
-      {data.map((item, index) => {
-        const img = item.image;
+    <div className="group/hero relative flex h-[272px] w-full items-center overflow-hidden bg-[var(--surface-0)] sm:h-[304px] md:h-[336px] md:rounded-2xl md:border md:border-[var(--line-soft)]">
+      {/* Dynamic Ambient Blurred Backdrop mengikuti poster aktif */}
+      {activeItem?.image && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={activeItem.image}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-115 object-cover opacity-65 blur-[26px] transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-black/45" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(0,0,0,0.58) 0%, transparent 26%, transparent 74%, rgba(0,0,0,0.82) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to right, var(--background) 0%, transparent 18%, transparent 82%, var(--background) 100%)",
+            }}
+          />
+        </div>
+      )}
 
-        return (
-          <SwiperSlide key={`${item.slug}-${index}`}>
-            <div className="relative h-full w-full bg-[var(--surface-0)]">
-              <Image
-                src={img}
-                alt={item.title || "Spotlight"}
-                referrerPolicy="no-referrer"
-                priority={index === 0}
-                loading={index === 0 ? "eager" : "lazy"}
-                unoptimized
-                sizes="(max-width: 768px) 100vw, 1180px"
-                className="absolute inset-0 h-full w-full"
-                fill
-                style={{ objectFit: "cover" }}
-              />
-              <div className="absolute inset-0 bg-[var(--background)]/72" />
+      {/* Multi-Poster Coverflow Track */}
+      <div className="relative z-10 w-full">
+        <Swiper
+          className="rk-hero-swiper w-full"
+          modules={[Autoplay]}
+          slidesPerView="auto"
+          centeredSlides
+          spaceBetween={12}
+          loop={canLoop}
+          speed={420}
+          grabCursor
+          watchSlidesProgress
+          autoplay={
+            canLoop
+              ? {
+                  delay: 4800,
+                  disableOnInteraction: false,
+                  pauseOnMouseEnter: true,
+                }
+              : false
+          }
+          onSwiper={(swiper) => {
+            swiperRef.current = swiper;
+            setActiveRealIndex(swiper.realIndex % Math.max(data.length, 1));
+          }}
+          onRealIndexChange={(swiper) => {
+            setActiveRealIndex(swiper.realIndex % Math.max(data.length, 1));
+          }}
+        >
+          {slides.map((item, idx) => {
+            const ch = shortChapter(item.chapter);
+            const rawType = item.type?.trim();
 
-              <div className="absolute bottom-0 left-0 w-full p-4 pb-9 sm:p-6 md:p-9 md:pb-12">
-                <span className="inline-flex rounded-md border border-white/15 bg-black/55 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white/90">
-                  Spotlight
-                </span>
-
-                <h2 className="mt-3 max-w-2xl text-2xl font-black leading-tight text-white line-clamp-2 md:text-4xl">
-                  {item.title}
-                </h2>
-
-                <p className="mt-3 max-w-xl text-sm leading-6 text-white/70 line-clamp-2">
-                  {item.genre}
-                </p>
-
+            return (
+              <SwiperSlide key={`${item.slug}-${idx}`}>
                 <Link
                   prefetch={false}
                   href={`/komik/project/${item.slug}`}
-                  className="rk-btn-primary mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
+                  onClick={(e) => {
+                    const slideEl = e.currentTarget.closest(".swiper-slide");
+                    if (!slideEl || slideEl.classList.contains("swiper-slide-active")) {
+                      return;
+                    }
+                    e.preventDefault();
+                    const sw = swiperRef.current;
+                    if (!sw) return;
+                    if (slideEl.classList.contains("swiper-slide-prev")) {
+                      sw.slidePrev();
+                    } else if (slideEl.classList.contains("swiper-slide-next")) {
+                      sw.slideNext();
+                    } else {
+                      sw.slideToLoop(idx);
+                    }
+                  }}
+                  aria-label={item.title || "Baca komik spotlight"}
+                  className="rk-hero-card relative block aspect-[2/3] w-full overflow-hidden bg-[var(--surface-1)] ring-1 ring-white/12 select-none"
                 >
-                  Baca Sekarang
+                  <Image
+                    src={item.image}
+                    alt={item.title || "Spotlight"}
+                    referrerPolicy="no-referrer"
+                    priority={idx < 3}
+                    loading={idx < 5 ? "eager" : "lazy"}
+                    unoptimized
+                    fill
+                    sizes="(max-width: 640px) 168px, (max-width: 768px) 185px, 210px"
+                    className="object-cover"
+                  />
+
+                  {/* Top-left: Tipe ringkas */}
+                  {rawType && (
+                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/68 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white/90">
+                      {rawType}
+                    </span>
+                  )}
+
+                  {/* Top-right: Chapter terbaru */}
+                  {ch && (
+                    <span className="rk-hero-ch-badge pointer-events-none absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-tight">
+                      {ch}
+                    </span>
+                  )}
+
+                  {/* Bottom: Judul 1 baris hanya tampil di poster tengah aktif */}
+                  <div className="rk-hero-title pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/92 via-black/55 to-transparent px-2.5 pb-2.5 pt-9">
+                    <p className="truncate text-center text-[12px] font-bold leading-tight text-white sm:text-[12.5px]">
+                      {item.title}
+                    </p>
+                  </div>
                 </Link>
-              </div>
-            </div>
-          </SwiperSlide>
-        );
-      })}
-    </Swiper>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
+      </div>
+
+      {/* Navigasi kiri/kanan halus khusus desktop saat hover */}
+      {canLoop && (
+        <>
+          <button
+            type="button"
+            aria-label="Slide sebelumnya"
+            onClick={() => swiperRef.current?.slidePrev()}
+            className="absolute left-3 top-1/2 z-30 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white/85 opacity-0 transition hover:bg-black/85 hover:text-white group-hover/hero:opacity-100 md:flex"
+          >
+            <FiChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            aria-label="Slide berikutnya"
+            onClick={() => swiperRef.current?.slideNext()}
+            className="absolute right-3 top-1/2 z-30 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white/85 opacity-0 transition hover:bg-black/85 hover:text-white group-hover/hero:opacity-100 md:flex"
+          >
+            <FiChevronRight size={18} />
+          </button>
+        </>
+      )}
+    </div>
   );
 }
