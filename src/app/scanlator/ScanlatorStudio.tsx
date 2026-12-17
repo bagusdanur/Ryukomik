@@ -100,7 +100,14 @@ export default function ScanlatorStudio() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [quota, setQuota] = useState<{ usedLabel: string; limitLabel: string; percent: number; fileCount: number } | null>(null);
-  const [stats, setStats] = useState<{ totalViews: number; totalChapters: number; projects: Array<{ slug: string; title: string; views: number }> } | null>(null);
+  const [stats, setStats] = useState<{
+    totalViews: number;
+    totalChapters: number;
+    projects: Array<{ slug: string; title: string; views: number }>;
+    tipsTotalShards?: number;
+    tipsCount?: number;
+    recentTips?: Array<{ id: string; amount: number; message: string | null; created_at: string; sender_username: string | null }>;
+  } | null>(null);
 
   // Profil
   const [teamName, setTeamName] = useState("");
@@ -226,7 +233,18 @@ export default function ScanlatorStudio() {
         if (loadedWorks.length === 0) setGuideOpen(true);
       }
       const sRes = await fetch("/api/scanlator/stats", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
-      if (sRes?.ok) setStats((await sRes.json()) as { totalViews: number; totalChapters: number; projects: Array<{ slug: string; title: string; views: number }> });
+      if (sRes?.ok) {
+        setStats(
+          (await sRes.json()) as {
+            totalViews: number;
+            totalChapters: number;
+            projects: Array<{ slug: string; title: string; views: number }>;
+            tipsTotalShards?: number;
+            tipsCount?: number;
+            recentTips?: Array<{ id: string; amount: number; message: string | null; created_at: string; sender_username: string | null }>;
+          },
+        );
+      }
       const qRes = await fetch("/api/scanlator/quota", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" }).catch(() => null);
       if (qRes?.ok) {
         const qj = (await qRes.json()) as { usedLabel: string; limitLabel: string; percent: number; fileCount: number };
@@ -1086,6 +1104,53 @@ export default function ScanlatorStudio() {
                     <p className="mt-1 text-[17px] font-bold tabular-nums text-amber-400">{pendingWorks}</p>
                   </div>
                 </div>
+              </Panel>
+
+              {/* Dukungan Shards Diterima */}
+              <Panel className="overflow-hidden">
+                <PanelHead
+                  title="Dukungan Shards"
+                  desc="Tip Shards dari pembaca masuk langsung ke dompet Shards akun kamu."
+                  right={
+                    <Link
+                      href="/komunitas?tab=shards"
+                      className="shrink-0 text-[11.5px] font-bold text-[var(--accent-2)] hover:underline"
+                    >
+                      Buka Dompet →
+                    </Link>
+                  }
+                />
+                <div className="grid grid-cols-2 border-t border-[var(--line-soft)]">
+                  <div className="border-r border-[var(--line-soft)] p-3.5">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Total Shards diterima</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-amber-400">
+                      {(stats?.tipsTotalShards ?? 0).toLocaleString("id-ID")} Shards
+                    </p>
+                  </div>
+                  <div className="p-3.5">
+                    <p className="text-[11px] font-medium text-[var(--muted-soft)]">Jumlah dukungan</p>
+                    <p className="mt-1 text-[17px] font-bold tabular-nums text-[var(--foreground)]">
+                      {(stats?.tipsCount ?? 0).toLocaleString("id-ID")}×
+                    </p>
+                  </div>
+                </div>
+                {stats?.recentTips && stats.recentTips.length > 0 && (
+                  <ul className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
+                    {stats.recentTips.slice(0, 5).map((tip) => (
+                      <li key={tip.id} className="flex items-start justify-between gap-3 px-3.5 py-2.5 text-[12px]">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-[var(--foreground)]">
+                            {tip.sender_username || "Pembaca"}
+                          </p>
+                          {tip.message && (
+                            <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--muted)]">{tip.message}</p>
+                          )}
+                        </div>
+                        <span className="shrink-0 font-bold tabular-nums text-amber-400">+{tip.amount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Panel>
 
               {/* Popular Projects */}

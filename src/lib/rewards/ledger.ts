@@ -2,8 +2,20 @@ import "server-only";
 
 import { socialQuery, socialTransaction } from "@/lib/social/db";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
+import { bumpProfileSignal } from "@/lib/social/profileSignals";
+import { createSocialNotification } from "@/lib/social/notifications";
+import { invalidatePremiumAccess } from "@/lib/chapterAccess";
 import { QUEST_DEFS, getQuestDef, periodKeyForQuest, wibDateString, wibWeekInfo, type QuestDef } from "./quests";
 import type { CosmeticKind, CosmeticRarity } from "@/lib/cosmetics";
+
+export const VIP_TRIAL_CONFIG = {
+  costShards: 2000,
+  days: 3,
+  minLevel: 5,
+  cooldownDays: 30,
+} as const;
+
+export const SCANLATOR_TIP_AMOUNTS = [10, 25, 50] as const;
 
 export type ShopItemRow = {
   slug: string;
@@ -176,6 +188,124 @@ export async function buyShopItem(userId: string, itemSlug: string) {
     [userId, itemSlug],
   );
   return rows[0] ?? { balance: 0, ok: false, message: "Gagal membeli item.", kind: null };
+}
+
+export async function redeemVipTrial(userId: string) {
+  await ensureSocialProfile(userId);
+  const { rows } = await socialQuery<{
+    ok: boolean;
+    message: string;
+    balance: number;
+    premium_until: string | null;
+    next_available_at: string | null;
+  }>("select * from reward_redeem_vip_trial($1)", [userId]);
+
+  const row = rows[0] ?? {
+    ok: false,
+    message: "Gagal menukar VIP Trial.",
+    balance: 0,
+    premium_until: null,
+    next_available_at: null,
+  };
+
+  if (row.ok) {
+    invalidatePremiumAccess(userId);
+    await bumpProfileSignal(userId).catch(() => {});
+    await createSocialNotification({
+      userId,
+      actorName: `VIP Trial ${VIP_TRIAL_CONFIG.days} Hari (Shards)`,
+      type: "premium_reward",
+      slug: "/komunitas?tab=shards",
+      targetId: "vip-trial",
+    }).catch(() => {});
+  }
+
+  return row;
+}
+
+export async function tipScanlator(input: {
+  senderUserId: string;
+  handle: string;
+  amount: number;
+  message?: string | null;
+}) {
+  await ensureSocialProfile(input.senderUserId);
+  const cleanHandle = input.handle.trim().toLowerCase();
+  const cleanMessage = input.message ? input.message.trim().slice(0, 120) : null;
+
+  const { rows } = await socialQuery<{
+    ok: boolean;
+    message: string;
+    sender_balance: number;
+    tip_id: string | null;
+    recipient_user_id: string | null;
+    team_name: string | null;
+  }>("select ok, message, sender_balance, tip_id::text as tip_id, recipient_user_id, team_name from reward_tip_scanlator($1, $2, $3, $4)", [
+    input.senderUserId,
+    cleanHandle,
+    Math.trunc(input.amount),
+    cleanMessage,
+  ]);
+
+  const row = rows[0] ?? {
+    ok: false,
+    message: "Gagal mengirim dukungan Shards.",
+    sender_balance: 0,
+    tip_id: null,
+    recipient_user_id: null,
+    team_name: null,
+  };
+
+  if (row.ok && row.recipient_user_id) {
+    const senderRes = await socialQuery<{ username: string | null }>(
+      "select username from social_profiles where user_id = $1 limit 1",
+      [input.senderUserId],
+    ).catch(() => ({ rows: [] as Array<{ username: string | null }> }));
+    const senderName = senderRes.rows[0]?.username || "Pembaca";
+    await createSocialNotification({
+      userId: row.recipient_user_id,
+      actorId: input.senderUserId,
+      actorName: `${senderName} mengirim +${Math.trunc(input.amount)} Shards`,
+      type: "social_like",
+      slug: `/scanlator/${cleanHandle}`,
+      targetId: row.tip_id,
+    }).catch(() => {});
+  }
+
+  return row;
+}
+
+export async function getScanlatorTipStats(userId: string) {
+  const [aggRes, recentRes] = await Promise.all([
+    socialQuery<{ total_shards: number; tips_count: number }>(
+      `select coalesce(sum(amount), 0)::int as total_shards, count(*)::int as tips_count
+         from scanlator_tips
+        where recipient_user_id = $1`,
+      [userId],
+    ).catch(() => ({ rows: [{ total_shards: 0, tips_count: 0 }] })),
+    socialQuery<{
+      id: string;
+      amount: number;
+      message: string | null;
+      created_at: string;
+      sender_username: string | null;
+    }>(
+      `select t.id::text as id, t.amount, t.message, t.created_at::text as created_at,
+              p.username as sender_username
+         from scanlator_tips t
+         left join social_profiles p on p.user_id = t.sender_user_id
+        where t.recipient_user_id = $1
+        order by t.created_at desc
+        limit 8`,
+      [userId],
+    ).catch(() => ({ rows: [] })),
+  ]);
+
+  return {
+    tipsTotalShards: Number(aggRes.rows[0]?.total_shards || 0),
+    tipsCount: Number(aggRes.rows[0]?.tips_count || 0),
+    recentTips: recentRes.rows,
+  };
 }
 
 export async function adminAdjustShards(userId: string, delta: number, adminId: string, note = "") {
@@ -379,7 +509,7 @@ export async function getRewardsSummary(userId: string) {
   const { today, prof, wallet, earnedToday, isVip, metrics } = await computeMetrics(userId);
   const { weekKey } = wibWeekInfo();
 
-  const [claimsRes, ownedRes, ledgerRes] = await Promise.all([
+  const [claimsRes, ownedRes, ledgerRes, lastRedeemRes] = await Promise.all([
     socialQuery<{ quest_slug: string; period_key: string }>(
       `select quest_slug, period_key
          from reward_quest_claims
@@ -395,6 +525,14 @@ export async function getRewardsSummary(userId: string) {
         limit 20`,
       [userId],
     ),
+    socialQuery<{ created_at: string }>(
+      `select created_at::text as created_at
+         from reward_redemptions
+        where user_id = $1 and kind = 'vip_trial_3d'
+        order by created_at desc
+        limit 1`,
+      [userId],
+    ).catch(() => ({ rows: [] as Array<{ created_at: string }> })),
   ]);
 
   const claimedSet = new Set(claimsRes.rows.map((r) => `${r.quest_slug}@${r.period_key}`));
@@ -424,6 +562,18 @@ export async function getRewardsSummary(userId: string) {
   const xp = Number(prof?.xp || 0);
   const level = Number(prof?.level || Math.floor(xp / 100) + 1);
   const xpInLevel = xp % 100;
+  const isAdmin = prof?.role === "admin";
+
+  const lastRedeemedAt = lastRedeemRes.rows[0]?.created_at ?? null;
+  const nextAvailableMs = lastRedeemedAt
+    ? Date.parse(lastRedeemedAt) + VIP_TRIAL_CONFIG.cooldownDays * 86400_000
+    : 0;
+  const inCooldown = !isAdmin && nextAvailableMs > Date.now();
+  const vipRemainingMs = prof?.premium_until ? Date.parse(prof.premium_until) - Date.now() : Infinity;
+  const blockedByVip = !isAdmin && isVip && vipRemainingMs > 24 * 3600_000;
+  const blockedByLevel = !isAdmin && level < VIP_TRIAL_CONFIG.minLevel;
+  const canRedeemVipTrial =
+    !inCooldown && !blockedByVip && !blockedByLevel && wallet.balance >= VIP_TRIAL_CONFIG.costShards;
 
   return {
     today,
@@ -441,7 +591,19 @@ export async function getRewardsSummary(userId: string) {
       xpInLevel,
       xpNextLevel: 100,
       is_vip: isVip,
-      is_admin: prof?.role === "admin",
+      is_admin: isAdmin,
+    },
+    vipTrial: {
+      costShards: VIP_TRIAL_CONFIG.costShards,
+      days: VIP_TRIAL_CONFIG.days,
+      minLevel: VIP_TRIAL_CONFIG.minLevel,
+      cooldownDays: VIP_TRIAL_CONFIG.cooldownDays,
+      lastRedeemedAt,
+      nextAvailableAt: nextAvailableMs > 0 ? new Date(nextAvailableMs).toISOString() : null,
+      inCooldown,
+      blockedByVip,
+      blockedByLevel,
+      canRedeem: canRedeemVipTrial,
     },
     wallet: {
       balance: wallet.balance,

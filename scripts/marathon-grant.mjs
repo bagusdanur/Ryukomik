@@ -30,7 +30,21 @@ if (!connectionString) {
 
 const pool = new pg.Pool({ connectionString, application_name: "marathon-grant" });
 
-const summary = { granted: 0, skipped: 0, failed: 0, days: 0 };
+const summary = { granted: 0, skipped: 0, failed: 0, days: 0, shards: 0 };
+
+function marathonShardsFor(periodType, rank) {
+  const r = Number(rank);
+  if (periodType === "monthly") {
+    if (r === 1) return 600;
+    if (r === 2) return 400;
+    if (r === 3) return 250;
+    return 0;
+  }
+  if (r === 1) return 250;
+  if (r === 2) return 150;
+  if (r === 3) return 100;
+  return 0;
+}
 
 /**
  * Ambil satu pemenang pending dan berikan hadiahnya.
@@ -80,6 +94,39 @@ async function grantOne() {
       }
     }
 
+    // Bonus Shards otomatis & idempoten untuk Juara 1-3 Marathon (Mingguan & Bulanan)
+    const shardsBonus = marathonShardsFor(winner.period_type, winner.rank);
+    let shardsAwarded = 0;
+    if (shardsBonus > 0) {
+      await client.query(
+        "insert into reward_wallets (user_id) values ($1) on conflict do nothing",
+        [winner.user_id],
+      );
+      const ledgerRes = await client.query(
+        `insert into reward_ledger (user_id, delta, reason, ref_type, ref_id, idempotency_key)
+         values ($1, $2, 'marathon_reward', 'marathon', $3, $4)
+         on conflict (idempotency_key) do nothing
+         returning id`,
+        [
+          winner.user_id,
+          shardsBonus,
+          `${winner.period_type}:${winner.period_key}:#${winner.rank}`,
+          `marathon_shards:${winner.id}`,
+        ],
+      );
+      if (ledgerRes.rowCount) {
+        await client.query(
+          `update reward_wallets
+              set balance = reward_wallets.balance + $2,
+                  lifetime_earned = reward_wallets.lifetime_earned + $2,
+                  updated_at = now()
+            where user_id = $1`,
+          [winner.user_id, shardsBonus],
+        );
+        shardsAwarded = shardsBonus;
+      }
+    }
+
     await client.query(
       `update marathon_winners
           set status = 'granted', granted_at = now(), granted_by = null
@@ -106,9 +153,11 @@ async function grantOne() {
 
     summary.granted += 1;
     summary.days += days;
+    summary.shards += shardsAwarded;
     console.log(
       `[marathon-grant]${DRY_RUN ? " (dry-run)" : ""} ${winner.period_type} ${winner.period_key} ` +
         `#${winner.rank} ${winner.username || winner.user_id} +${days}d` +
+        (shardsAwarded > 0 ? ` +${shardsAwarded} shards` : "") +
         (premiumUntil ? ` s.d. ${premiumUntil.toISOString?.() ?? premiumUntil}` : " (tanpa premium)"),
     );
     return true;

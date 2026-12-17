@@ -4,6 +4,7 @@ import { authErrorResponse } from "@/lib/social/authResponse";
 import { requireUserId } from "@/lib/social/auth";
 import { socialQuery } from "@/lib/social/db";
 import { projectApiFetch } from "@/lib/projectApiServer";
+import { getScanlatorTipStats } from "@/lib/rewards/ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,9 +48,19 @@ export async function GET(request: Request) {
 
     projects.sort((a, b) => b.views - a.views);
     const totalChapters = projects.reduce((sum, p) => sum + p.chapters, 0);
+    const tips = await getScanlatorTipStats(userId);
 
     return NextResponse.json(
-      { success: true, totalViews, totalChapters, projectCount: projects.length, projects: projects.slice(0, 10) },
+      {
+        success: true,
+        totalViews,
+        totalChapters,
+        projectCount: projects.length,
+        projects: projects.slice(0, 10),
+        tipsTotalShards: tips.tipsTotalShards,
+        tipsCount: tips.tipsCount,
+        recentTips: tips.recentTips,
+      },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {

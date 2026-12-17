@@ -72,7 +72,9 @@ export async function GET(request: Request) {
       const { rows } = await socialQuery(
         `select s.handle, s.team_name, s.bio, s.avatar_url, s.support_dana, s.support_trakteer, s.support_tako,
                 s.support_url_lain, s.status, s.verified, s.created_at,
-                p.username as owner_username, p.avatar_url as owner_avatar_url
+                p.username as owner_username, p.avatar_url as owner_avatar_url,
+                coalesce((select sum(t.amount)::int from scanlator_tips t where t.scanlator_handle = lower(s.handle)), 0) as tips_total_shards,
+                coalesce((select count(*)::int from scanlator_tips t where t.scanlator_handle = lower(s.handle)), 0) as tips_count
            from scanlator_profiles s
            left join social_profiles p on p.user_id = s.user_id
           where s.handle = $1 and s.status <> 'revoked' limit 1`,

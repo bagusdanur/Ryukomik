@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiCalendar, FiCheckCircle, FiExternalLink, FiHeart, FiUser } from "react-icons/fi";
 import UserBadges from "@/components/UserBadges";
 import AdultCoverGuard from "@/components/adult/AdultCoverGuard";
+import ShardIcon from "@/components/rewards/ShardIcon";
 import { getSession } from "@/lib/auth/getSession";
 
 type Profile = {
   handle: string; team_name: string; bio: string | null;
   avatar_url?: string | null; owner_username?: string | null; owner_avatar_url?: string | null; verified?: boolean;
   support_dana: string | null; support_trakteer: string | null; support_tako: string | null; support_url_lain: string | null;
+  tips_total_shards?: number; tips_count?: number;
   status: string; created_at: string;
 };
 
@@ -45,6 +47,11 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [followHint, setFollowHint] = useState("");
+  const [tipOpen, setTipOpen] = useState(false);
+  const [tipAmount, setTipAmount] = useState<10 | 25 | 50>(25);
+  const [tipMessage, setTipMessage] = useState("");
+  const [tipBusy, setTipBusy] = useState(false);
+  const [tipNotice, setTipNotice] = useState<{ text: string; isError?: boolean } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -149,6 +156,53 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
     }
   };
 
+  const sendTip = async () => {
+    if (tipBusy || !profile) return;
+    setTipBusy(true);
+    setTipNotice(null);
+    try {
+      const { data } = await getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        setTipNotice({ text: "Masuk dulu untuk mengirim dukungan Shards.", isError: true });
+        return;
+      }
+      const res = await fetch("/api/rewards/tip-scanlator", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          handle: profile.handle,
+          amount: tipAmount,
+          message: tipMessage.trim() || undefined,
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setTipNotice({ text: json?.message || json?.error || "Gagal mengirim Shards.", isError: true });
+        return;
+      }
+      setTipMessage("");
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              tips_total_shards: Number(prev.tips_total_shards || 0) + tipAmount,
+              tips_count: Number(prev.tips_count || 0) + 1,
+            }
+          : prev,
+      );
+      setTipNotice({ text: json.message || `Berhasil mengirim ${tipAmount} Shards!` });
+    } catch {
+      setTipNotice({ text: "Gagal mengirim dukungan Shards.", isError: true });
+    } finally {
+      setTipBusy(false);
+    }
+  };
+
   const donate = [
     { label: "DANA / GoPay", url: profile.support_dana },
     { label: "Trakteer", url: profile.support_trakteer },
@@ -222,6 +276,17 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
               <span>Update <strong className="font-bold text-white/70">{timeAgo(lastUpdate)}</strong></span>
             </>
           )}
+          {Number(profile.tips_total_shards || 0) > 0 && (
+            <>
+              <span className="h-2.5 w-px bg-white/10" />
+              <span className="inline-flex items-center gap-1">
+                <ShardIcon size={10} />
+                <strong className="font-bold tabular-nums text-amber-400">
+                  {Number(profile.tips_total_shards).toLocaleString("id-ID")}
+                </strong>
+              </span>
+            </>
+          )}
         </div>
       </header>
 
@@ -238,6 +303,20 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
         >
           {followBusy ? "Menyimpan…" : following ? "Diikuti" : "Ikuti grup"}
         </button>
+        {!isOwner && (
+          <button
+            type="button"
+            onClick={() => { setTipOpen((v) => !v); setTipNotice(null); }}
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border px-3.5 text-[12px] font-bold transition-colors ${
+              tipOpen
+                ? "border-amber-500/45 bg-amber-500/15 text-amber-300"
+                : "border-white/[.1] bg-white/[.03] text-white/80 hover:border-amber-500/35 hover:text-amber-300"
+            }`}
+          >
+            <ShardIcon size={12} />
+            Dukung Shards
+          </button>
+        )}
         {isOwner && (
           <Link
             href="/scanlator"
@@ -248,6 +327,60 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
         )}
       </div>
       {followHint && <p className="mt-1.5 px-1 text-[10.5px] text-white/40">{followHint}</p>}
+
+      {tipOpen && !isOwner && (
+        <section className="mt-3 rounded-xl border border-white/[.08] bg-white/[.025] p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white">
+              <ShardIcon size={13} /> Kirim dukungan Shards ke {profile.team_name}
+            </p>
+            <span className="text-[10px] text-white/40">100% masuk ke tim</span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {([10, 25, 50] as const).map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => setTipAmount(amt)}
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg border text-[12.5px] font-bold tabular-nums transition-colors ${
+                  tipAmount === amt
+                    ? "border-amber-500/55 bg-amber-500/18 text-amber-300"
+                    : "border-white/[.09] bg-white/[.02] text-white/70 hover:border-white/[.18]"
+                }`}
+              >
+                {amt} <ShardIcon size={11} />
+              </button>
+            ))}
+          </div>
+
+          <input
+            type="text"
+            value={tipMessage}
+            onChange={(e) => setTipMessage(e.target.value.slice(0, 120))}
+            placeholder="Pesan dukungan singkat (opsional, maks 120 karakter)…"
+            className="w-full rounded-lg border border-white/[.09] bg-[var(--surface-0)] px-3 py-2 text-[12px] text-white placeholder:text-white/30 focus:border-amber-500/45 focus:outline-none"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10.5px] text-white/40">Min. Level 3 · Maks 50/hari per tim (100/hari total)</p>
+            <button
+              type="button"
+              disabled={tipBusy}
+              onClick={() => void sendTip()}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-amber-500 px-4 text-[12px] font-bold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-50"
+            >
+              {tipBusy ? "Mengirim…" : `Kirim ${tipAmount} Shards`}
+            </button>
+          </div>
+
+          {tipNotice && (
+            <p className={`text-[11.5px] font-semibold ${tipNotice.isError ? "text-rose-400" : "text-amber-300"}`}>
+              {tipNotice.text}
+            </p>
+          )}
+        </section>
+      )}
 
       {profile.bio && (
         <p className="px-1 pb-1 pt-3 text-[12px] leading-relaxed text-white/60">{profile.bio}</p>

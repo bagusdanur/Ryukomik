@@ -72,6 +72,18 @@ type SummaryData = {
     is_vip: boolean;
     is_admin: boolean;
   };
+  vipTrial?: {
+    costShards: number;
+    days: number;
+    minLevel: number;
+    cooldownDays: number;
+    lastRedeemedAt: string | null;
+    nextAvailableAt: string | null;
+    inCooldown: boolean;
+    blockedByVip: boolean;
+    blockedByLevel: boolean;
+    canRedeem: boolean;
+  };
   wallet: {
     balance: number;
     earned_today: number;
@@ -152,6 +164,14 @@ function reasonLabel(reason: string) {
       return "Postingan baru";
     case "purchase":
       return "Beli item";
+    case "vip_trial":
+      return "Tukar VIP Trial";
+    case "marathon_reward":
+      return "Hadiah Marathon";
+    case "tip_sent":
+      return "Dukungan Scanlator";
+    case "tip_received":
+      return "Dukungan Pembaca";
     case "admin_adjust":
       return "Penyesuaian admin";
     default:
@@ -391,6 +411,53 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
           : prev,
       );
       showToast(`${item.label} berhasil dibeli.`);
+      await loadAll(true);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleRedeemVipTrial = async () => {
+    const cost = summary?.vipTrial?.costShards ?? 2000;
+    const days = summary?.vipTrial?.days ?? 3;
+    if (
+      !window.confirm(
+        `Tukar ${cost.toLocaleString("id-ID")} Shards untuk VIP Trial ${days} hari? (Cooldown 30 hari setelah penukaran)`,
+      )
+    ) {
+      return;
+    }
+    setBusyKey("redeem:vip-trial");
+    try {
+      const token = await getToken();
+      if (!token) {
+        setNeedLogin(true);
+        return;
+      }
+      const res = await fetch("/api/rewards/redeem/vip-trial", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        balance?: number;
+        message?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        showToast(json?.message || json?.error || "Gagal menukar VIP Trial.", true);
+        return;
+      }
+      setShop((prev) =>
+        prev
+          ? {
+              ...prev,
+              balance: typeof json.balance === "number" ? json.balance : Math.max(0, prev.balance - cost),
+              isVip: true,
+            }
+          : prev,
+      );
+      showToast(json.message || `VIP Trial ${days} hari aktif!`);
       await loadAll(true);
     } finally {
       setBusyKey(null);
@@ -1138,6 +1205,63 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
               </button>
             ))}
           </div>
+
+          {filter === "all" && (
+            <div className="rk-card rounded-xl p-3.5 sm:p-4">
+              {(() => {
+                const vt = summary?.vipTrial;
+                const cost = vt?.costShards ?? 2000;
+                const days = vt?.days ?? 3;
+                const minLevel = vt?.minLevel ?? 5;
+                const cooldownDays = vt?.cooldownDays ?? 30;
+                const balance = shop?.balance ?? summary?.wallet.balance ?? 0;
+                const isRedeeming = busyKey === "redeem:vip-trial";
+                const canRedeem = !needLogin && Boolean(vt?.canRedeem);
+                const nextDateText = vt?.nextAvailableAt
+                  ? new Date(vt.nextAvailableAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" })
+                  : null;
+
+                let btnLabel = `Tukar ${cost.toLocaleString("id-ID")}`;
+                if (isRedeeming) btnLabel = "Memproses…";
+                else if (needLogin) btnLabel = "Masuk dulu";
+                else if (vt?.blockedByVip) btnLabel = "VIP Aktif";
+                else if (vt?.inCooldown) btnLabel = nextDateText ? `Cooldown s.d. ${nextDateText}` : "Cooldown";
+                else if (vt?.blockedByLevel) btnLabel = `Min. Lv.${minLevel}`;
+                else if (balance < cost) btnLabel = "Shards Kurang";
+
+                return (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center rounded-md border border-amber-500/35 bg-amber-500/12 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-amber-400">
+                          VIP {days} Hari
+                        </span>
+                        <h3 className="text-[13.5px] font-bold text-[var(--foreground)]">
+                          Tukar Shards ke VIP Trial
+                        </h3>
+                      </div>
+                      <p className="text-[11.5px] leading-relaxed text-[var(--muted)]">
+                        Bebas iklan &amp; Shards ×2 selama {days} hari. Syarat: minimal Lv.{minLevel}, cooldown {cooldownDays} hari, khusus Non-VIP (atau sisa VIP &lt; 24 jam).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canRedeem || isRedeeming}
+                      onClick={() => void handleRedeemVipTrial()}
+                      className={`inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-[12px] font-bold tabular-nums transition-colors ${
+                        canRedeem
+                          ? "border-amber-500/50 bg-amber-500 text-zinc-950 hover:bg-amber-400"
+                          : "cursor-not-allowed border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted-soft)]"
+                      }`}
+                    >
+                      {btnLabel}
+                      {canRedeem && !isRedeeming && <ShardIcon size={12} />}
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
 
           {filter === "border" && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5 text-[11.5px] text-[var(--muted)]">
