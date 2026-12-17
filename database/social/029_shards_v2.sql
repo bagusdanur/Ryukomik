@@ -305,7 +305,7 @@ begin
      set balance = reward_wallets.balance + p_amount,
          lifetime_earned = reward_wallets.lifetime_earned + p_amount,
          updated_at = now()
-   where user_id = p_recipient;
+   where user_id = v_recipient;
 
   insert into reward_ledger (user_id, delta, reason, ref_type, ref_id, idempotency_key)
   values (p_sender, -p_amount, 'tip_sent', 'scanlator', v_handle, 'tip_sent:' || v_tip_id::text)
