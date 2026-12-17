@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiBell, FiCheck, FiExternalLink, FiLoader, FiX } from "react-icons/fi";
+import { FiBell, FiCheck, FiExternalLink, FiLoader, FiX } from "react-icons/fi";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { useSharedNotifications } from "@/hooks/useSharedNotifications";
-import { getNotificationLink } from "@/utils/notificationLink";
-import { describeNotification, isInfoNotification } from "@/utils/notificationPresentation";
+import { isInfoNotification } from "@/utils/notificationPresentation";
 import type { NotificationItem } from "@/types/content";
 import AnnouncementReaderModal from "@/components/notifications/AnnouncementReaderModal";
+import NotificationItemCard from "@/components/notifications/NotificationItemCard";
 
 export default function CommunityNotifications() {
   const { user } = useSupabaseUser();
@@ -117,70 +117,23 @@ export default function CommunityNotifications() {
                 </div>
               )}
               {!loading &&
-                activeItems.map((item) => {
-                  const desc = describeNotification(item);
-                  if (desc.isAnnouncement) {
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          if (!item.is_read) void markRead([item.id]);
-                          setOpen(false);
-                          setReadingAnnouncement(item);
-                        }}
-                        className={`block w-full px-4 py-3 text-left transition-colors hover:bg-white/[0.04] ${
-                          item.is_read ? "opacity-70" : "bg-[color:color-mix(in_srgb,var(--accent)_8%,transparent)]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span className="rounded border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] px-1 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-[var(--accent-2)]">
-                            {desc.badge}
-                          </span>
-                          {!item.is_read && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />}
-                          <time className="ml-auto text-[10px] text-[var(--muted-soft)]">
-                            {new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
-                          </time>
-                        </div>
-                        <p className="mt-1 text-[12.5px] font-bold text-[var(--foreground)]">{desc.title}</p>
-                        <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[var(--muted)]">{desc.body}</p>
-                        <span className="mt-1.5 inline-flex items-center gap-1 text-[10.5px] font-bold text-[var(--accent-2)]">
-                          Baca selengkapnya <FiArrowRight size={10} />
-                        </span>
-                      </button>
-                    );
-                  }
-
-                  return (
-                    <Link
-                      key={item.id}
-                      href={getNotificationLink(item)}
-                      onClick={() => {
-                        if (!item.is_read) void markRead([item.id]);
-                        setOpen(false);
-                      }}
-                      className={`block px-4 py-3 transition-colors hover:bg-white/[0.04] ${
-                        item.is_read ? "opacity-70" : "bg-[color:color-mix(in_srgb,var(--accent)_6%,transparent)]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`text-[9px] font-black uppercase tracking-wider ${
-                            desc.tone === "amber" ? "text-amber-400" : "text-[var(--muted-soft)]"
-                          }`}
-                        >
-                          {desc.badge}
-                        </span>
-                        {!item.is_read && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />}
-                        <time className="ml-auto text-[10px] text-[var(--muted-soft)]">
-                          {new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
-                        </time>
-                      </div>
-                      <p className="mt-0.5 text-[12.5px] font-bold text-[var(--foreground)]">{desc.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[var(--muted)]">{desc.body}</p>
-                    </Link>
-                  );
-                })}
+                activeItems.map((item) => (
+                  <NotificationItemCard
+                    key={item.id}
+                    item={item}
+                    timeText={new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                    variant="dropdown"
+                    onReadAnnouncement={(entry) => {
+                      if (!entry.is_read) void markRead([entry.id]);
+                      setOpen(false);
+                      setReadingAnnouncement(entry);
+                    }}
+                    onNavigate={(entry) => {
+                      if (!entry.is_read) void markRead([entry.id]);
+                      setOpen(false);
+                    }}
+                  />
+                ))}
               {!loading && !activeItems.length && (
                 <p className="px-4 py-10 text-center text-[12.5px] text-[var(--muted-soft)]">
                   {tab === "info" ? "Belum ada pengumuman resmi." : "Belum ada notifikasi."}
@@ -199,10 +152,7 @@ export default function CommunityNotifications() {
         </>
       )}
 
-      <AnnouncementReaderModal
-        item={readingAnnouncement}
-        onClose={() => setReadingAnnouncement(null)}
-      />
+      <AnnouncementReaderModal item={readingAnnouncement} onClose={() => setReadingAnnouncement(null)} />
     </div>
   );
 }

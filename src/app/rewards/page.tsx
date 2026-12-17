@@ -1,23 +1,27 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import RewardsClient from "./RewardsClient";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Hadiah & Toko Shards — Ryukomik",
-  description: "Check-in harian, selesaikan quest, kumpulkan Shards, dan tukarkan dengan kosmetik profil di Ryukomik.",
-  robots: { index: false, follow: false },
-};
+type SearchParams = Record<string, string | string[] | undefined>;
 
-export default function RewardsPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-[var(--surface-0)] px-4 pb-24 pt-20 text-[var(--foreground)]">
-          <p className="py-20 text-center text-[13px] text-[var(--muted-soft)]">Memuat halaman hadiah…</p>
-        </main>
-      }
-    >
-      <RewardsClient />
-    </Suspense>
-  );
+/**
+ * Halaman /rewards disatukan ke /komunitas?tab=shards agar tidak ada 2 URL ganda.
+ * Query ?tab=shop / ?view=toko dan ?cat=... tetap diteruskan.
+ */
+export default async function RewardsRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const sp = await searchParams;
+  const params = new URLSearchParams();
+  params.set("tab", "shards");
+
+  const rawTab = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab;
+  const rawView = Array.isArray(sp.view) ? sp.view[0] : sp.view;
+  if (rawView === "toko" || rawTab === "shop" || rawTab === "toko") {
+    params.set("view", "toko");
+  }
+  const rawCat = Array.isArray(sp.cat) ? sp.cat[0] : sp.cat;
+  if (rawCat) params.set("cat", rawCat);
+
+  permanentRedirect(`/komunitas?${params.toString()}`);
 }

@@ -2,25 +2,15 @@
 
 import Link from "next/link";
 import { FaBell } from "react-icons/fa";
-import { RiVipCrownLine } from "react-icons/ri";
-import {
-  FiArrowRight,
-  FiAward,
-  FiBell,
-  FiCheck,
-  FiExternalLink,
-  FiMessageCircle,
-  FiUserPlus,
-} from "react-icons/fi";
+import { FiCheck, FiExternalLink } from "react-icons/fi";
 import { formatDistanceToNow } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { useMemo, useState, startTransition, type Dispatch, type SetStateAction } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { NotificationItem } from "@/types/content";
-import { getNotificationLink } from "@/utils/notificationLink";
-import { describeNotification, isInfoNotification } from "@/utils/notificationPresentation";
-import ShardIcon from "@/components/rewards/ShardIcon";
+import { isInfoNotification } from "@/utils/notificationPresentation";
 import AnnouncementReaderModal from "@/components/notifications/AnnouncementReaderModal";
+import NotificationItemCard from "@/components/notifications/NotificationItemCard";
 
 interface NotificationDropdownProps {
   user: User | null;
@@ -34,17 +24,6 @@ interface NotificationDropdownProps {
 
 interface FormattedNotificationItem extends NotificationItem {
   formattedTime: string;
-}
-
-function renderNotifIcon(type?: string | null) {
-  if (type === "announcement") return <FiBell size={14} className="text-[var(--accent-2)]" />;
-  if (type === "shards_tip") return <ShardIcon size={13} className="text-amber-400" />;
-  if (type === "vip_trial" || type === "premium_activated" || type === "premium_reward") {
-    return <RiVipCrownLine size={15} className="text-amber-400" />;
-  }
-  if (type === "marathon_win") return <FiAward size={14} className="text-amber-400" />;
-  if (type === "new_follower") return <FiUserPlus size={14} className="text-sky-400" />;
-  return <FiMessageCircle size={13} className="text-white/55" />;
 }
 
 export default function NotificationDropdown({
@@ -70,10 +49,7 @@ export default function NotificationDropdown({
       } catch {
         formattedTime = "";
       }
-      return {
-        ...notification,
-        formattedTime,
-      };
+      return { ...notification, formattedTime };
     });
   }, [notifications]);
 
@@ -92,14 +68,6 @@ export default function NotificationDropdown({
 
   if (!user) return null;
 
-  const handleOpenAnnouncement = (notification: NotificationItem) => {
-    if (!notification.is_read) {
-      void markAsRead("info", [notification.id]);
-    }
-    setShowNotif(false);
-    setReadingAnnouncement(notification);
-  };
-
   return (
     <div className="relative shrink-0">
       <button
@@ -108,22 +76,16 @@ export default function NotificationDropdown({
           const next = !showNotif;
           startTransition(() => {
             setShowNotif(next);
-            // Jika hanya ada Info belum dibaca, langsung arahkan ke tab Info biar tidak terlewat.
             if (next && regularUnreadCount === 0 && infoUnreadCount > 0) {
               setActiveTab("info");
             }
           });
-          if (next) {
-            void refreshNotifications?.();
-          }
+          if (next) void refreshNotifications?.();
         }}
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 transition hover:bg-white/10"
         aria-label="Buka notifikasi"
       >
-        <FaBell
-          className={unreadCount > 0 ? "text-[var(--accent-2)]" : "text-white/70"}
-          size={18}
-        />
+        <FaBell className={unreadCount > 0 ? "text-[var(--accent-2)]" : "text-white/70"} size={18} />
         {unreadCount > 0 && (
           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[var(--surface-0)] bg-[var(--accent-3)] px-1 text-[9px] font-black tabular-nums text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
@@ -186,105 +148,23 @@ export default function NotificationDropdown({
                 {activeTab === "info" ? "Belum ada pengumuman resmi." : "Belum ada notifikasi."}
               </div>
             ) : (
-              activeNotifications.map((notification) => {
-                const desc = describeNotification(notification);
-                const unreadBg = !notification.is_read
-                  ? desc.tone === "amber"
-                    ? "bg-amber-500/[0.06]"
-                    : "bg-[color:color-mix(in_srgb,var(--accent)_8%,transparent)]"
-                  : "";
-
-                if (desc.isAnnouncement) {
-                  return (
-                    <button
-                      key={notification.id}
-                      type="button"
-                      onClick={() => handleOpenAnnouncement(notification)}
-                      className={`block w-full p-3 text-left transition-colors hover:bg-white/[0.04] ${unreadBg} ${
-                        notification.is_read ? "opacity-70" : ""
-                      }`}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_12%,transparent)]">
-                          <FiBell size={14} className="text-[var(--accent-2)]" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="rounded border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] px-1 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-[var(--accent-2)]">
-                              {desc.badge}
-                            </span>
-                            {!notification.is_read && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
-                            )}
-                            <span className="ml-auto text-[9.5px] text-[var(--muted-soft)]">
-                              {notification.formattedTime}
-                            </span>
-                          </div>
-                          <p className="mt-1 line-clamp-1 text-[12px] font-bold text-[var(--foreground)]">
-                            {desc.title}
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[var(--muted)]">
-                            {desc.body}
-                          </p>
-                          <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent-2)]">
-                            Baca selengkapnya <FiArrowRight size={10} />
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                }
-
-                return (
-                  <Link
-                    prefetch={false}
-                    key={notification.id}
-                    href={getNotificationLink(notification)}
-                    onClick={() => {
-                      if (!notification.is_read) {
-                        void markAsRead("notif", [notification.id]);
-                      }
-                      setShowNotif(false);
-                    }}
-                    className={`flex items-start gap-2.5 p-3 transition-colors hover:bg-white/[0.04] ${unreadBg} ${
-                      notification.is_read ? "opacity-70" : ""
-                    }`}
-                  >
-                    <div
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                        desc.tone === "amber"
-                          ? "border-amber-500/30 bg-amber-500/10"
-                          : "border-[var(--line-soft)] bg-[var(--surface-0)]"
-                      }`}
-                    >
-                      {renderNotifIcon(notification.type)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`text-[8.5px] font-black uppercase tracking-wider ${
-                            desc.tone === "amber" ? "text-amber-400" : "text-[var(--muted-soft)]"
-                          }`}
-                        >
-                          {desc.badge}
-                        </span>
-                        {!notification.is_read && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
-                        )}
-                        <span className="ml-auto text-[9.5px] text-[var(--muted-soft)]">
-                          {notification.formattedTime}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[12px] font-bold leading-snug text-[var(--foreground)]">
-                        {desc.title}
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[var(--muted)]">
-                        {desc.body}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })
+              activeNotifications.map((notification) => (
+                <NotificationItemCard
+                  key={notification.id}
+                  item={notification}
+                  timeText={notification.formattedTime}
+                  variant="dropdown"
+                  onReadAnnouncement={(item) => {
+                    if (!item.is_read) void markAsRead("info", [item.id]);
+                    setShowNotif(false);
+                    setReadingAnnouncement(item);
+                  }}
+                  onNavigate={(item) => {
+                    if (!item.is_read) void markAsRead("notif", [item.id]);
+                    setShowNotif(false);
+                  }}
+                />
+              ))
             )}
           </div>
 
@@ -299,10 +179,7 @@ export default function NotificationDropdown({
         </div>
       )}
 
-      <AnnouncementReaderModal
-        item={readingAnnouncement}
-        onClose={() => setReadingAnnouncement(null)}
-      />
+      <AnnouncementReaderModal item={readingAnnouncement} onClose={() => setReadingAnnouncement(null)} />
     </div>
   );
 }

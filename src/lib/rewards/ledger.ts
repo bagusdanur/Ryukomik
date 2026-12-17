@@ -398,7 +398,7 @@ async function computeMetrics(userId: string) {
   const today = wibDateString();
   const { weekStart } = wibWeekInfo();
 
-  const [profileRes, walletRes, dailyRes, weeklyRes, commentsCountRes] = await Promise.all([
+  const [coreRes, weeklyRes, commentsCountRes] = await Promise.all([
     socialQuery<{
       username: string;
       avatar_url: string | null;
@@ -414,34 +414,32 @@ async function computeMetrics(userId: string) {
       is_premium: boolean;
       premium_until: string | null;
       role: string | null;
-    }>(
-      `select username, avatar_url, avatar_border, banner_url, banner_preset,
-              name_color, comment_bubble, profile_title,
-              coalesce(level, 1) as level, coalesce(xp, 0) as xp,
-              coalesce(total_reads, 0) as total_reads,
-              coalesce(is_premium, false) as is_premium, premium_until, role
-         from social_profiles
-        where user_id = $1`,
-      [userId],
-    ),
-    socialQuery<{
       balance: number;
       lifetime_earned: number;
       lifetime_spent: number;
       streak_days: number;
       best_streak_days: number;
       last_checkin_day: string | null;
+      earned_today: number;
+      daily_counters: Record<string, number> | null;
     }>(
-      `select balance, lifetime_earned, lifetime_spent, streak_days, best_streak_days,
-              last_checkin_day::text as last_checkin_day
-         from reward_wallets
-        where user_id = $1`,
-      [userId],
-    ),
-    socialQuery<{ earned_total: number; counters: Record<string, number> }>(
-      `select earned_total, counters
-         from reward_daily
-        where user_id = $1 and day = $2::date`,
+      `select sp.username, sp.avatar_url, sp.avatar_border, sp.banner_url, sp.banner_preset,
+              sp.name_color, sp.comment_bubble, sp.profile_title,
+              coalesce(sp.level, 1) as level, coalesce(sp.xp, 0) as xp,
+              coalesce(sp.total_reads, 0) as total_reads,
+              coalesce(sp.is_premium, false) as is_premium, sp.premium_until, sp.role,
+              coalesce(w.balance, 0) as balance,
+              coalesce(w.lifetime_earned, 0) as lifetime_earned,
+              coalesce(w.lifetime_spent, 0) as lifetime_spent,
+              coalesce(w.streak_days, 0) as streak_days,
+              coalesce(w.best_streak_days, 0) as best_streak_days,
+              w.last_checkin_day::text as last_checkin_day,
+              coalesce(d.earned_total, 0) as earned_today,
+              d.counters as daily_counters
+         from social_profiles sp
+         left join reward_wallets w on w.user_id = sp.user_id
+         left join reward_daily d on d.user_id = sp.user_id and d.day = $2::date
+        where sp.user_id = $1`,
       [userId, today],
     ),
     socialQuery<{ reads_weekly: number; checkins_weekly: number }>(
@@ -458,16 +456,16 @@ async function computeMetrics(userId: string) {
     ),
   ]);
 
-  const prof = profileRes.rows[0];
-  const wallet = walletRes.rows[0] ?? {
-    balance: 0,
-    lifetime_earned: 0,
-    lifetime_spent: 0,
-    streak_days: 0,
-    best_streak_days: 0,
-    last_checkin_day: null,
+  const prof = coreRes.rows[0];
+  const wallet = {
+    balance: Number(prof?.balance ?? 0),
+    lifetime_earned: Number(prof?.lifetime_earned ?? 0),
+    lifetime_spent: Number(prof?.lifetime_spent ?? 0),
+    streak_days: Number(prof?.streak_days ?? 0),
+    best_streak_days: Number(prof?.best_streak_days ?? 0),
+    last_checkin_day: prof?.last_checkin_day ?? null,
   };
-  const dailyCounters = dailyRes.rows[0]?.counters || {};
+  const dailyCounters = prof?.daily_counters || {};
   const weekly = weeklyRes.rows[0] ?? { reads_weekly: 0, checkins_weekly: 0 };
 
   const isVip = Boolean(
@@ -499,9 +497,53 @@ async function computeMetrics(userId: string) {
       active_streak: activeStreak,
       checked_in_today: wallet.last_checkin_day === today,
     },
-    earnedToday: Number(dailyRes.rows[0]?.earned_total || 0),
+    earnedToday: Number(prof?.earned_today || 0),
     isVip,
     metrics,
+  };
+}
+
+/** Ringkasan ringan khusus beranda (ShardsHomeBanner) — melewati query inventaris, ledger, & redemptions. */
+export async function getRewardsLiteSummary(userId: string) {
+  await ensureSocialProfile(userId);
+  const { today, wallet, isVip, metrics } = await computeMetrics(userId);
+  const { weekKey } = wibWeekInfo();
+
+  const claimsRes = await socialQuery<{ quest_slug: string; period_key: string }>(
+    `select quest_slug, period_key
+       from reward_quest_claims
+      where user_id = $1 and period_key in ($2, $3, 'once')`,
+    [userId, today, weekKey],
+  );
+  const claimedSet = new Set(claimsRes.rows.map((r) => `${r.quest_slug}@${r.period_key}`));
+
+  let claimableCount = 0;
+  for (const q of QUEST_DEFS) {
+    const periodKey = periodKeyForQuest(q.period);
+    if (!claimedSet.has(`${q.slug}@${periodKey}`) && (metrics[q.metric] ?? 0) >= q.target) {
+      claimableCount += 1;
+    }
+  }
+
+  const nextMilestone =
+    wallet.active_streak < 7
+      ? { day: 7, bonus: isVip ? 100 : 50 }
+      : wallet.active_streak < 14
+        ? { day: 14, bonus: isVip ? 150 : 75 }
+        : { day: Math.ceil((wallet.active_streak + 1) / 30) * 30, bonus: isVip ? 300 : 150 };
+
+  return {
+    today,
+    profile: { is_vip: isVip },
+    wallet: {
+      balance: wallet.balance,
+      streak_days: wallet.active_streak,
+      checked_in_today: wallet.checked_in_today,
+      checkin_reward_shards: isVip ? 10 : 5,
+      checkin_reward_xp: isVip ? 15 : 10,
+      next_milestone: nextMilestone,
+    },
+    claimableCount,
   };
 }
 

@@ -8,9 +8,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import LoginModal from "@/components/LoginModal";
 import { useRouter } from "next/navigation";
 import AgeModal from "@/components/AgeModal";
-import {
-  TITLE_RUSH_EVENT_TYPE,
-} from "@/utils/titleRushNotification";
+import { isInfoNotification } from "@/utils/notificationPresentation";
 import { fetchCachedNotifications, markNotificationsRead } from "@/utils/notificationFetch";
 import { useHistoryStore } from "@/store/historyStore";
 import { isAdultHidden } from "@/utils/adultFilter";
@@ -247,42 +245,26 @@ export default function TerbaruPage({
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [fetchNotifications]);
 
-  const markAsRead = useCallback(async (tab: "notif" | "info" = "notif") => {
-    if (unreadCount === 0 || !user?.id) return;
+  const markAsRead = useCallback(async (tab: "notif" | "info" = "notif", specificIds?: string[]) => {
+    if (!user?.id) return;
 
     try {
-      if (tab === "info") {
-        const announcementIds = notifications
-          .filter((notification) => !notification.is_read && notification.type === "announcement")
-          .map((notification) => notification.id);
-        if (announcementIds.length) await markNotificationsRead(user.id, announcementIds);
-        setNotifications((prev) => {
-          const next = prev.map((notification) =>
-            notification.type === TITLE_RUSH_EVENT_TYPE || notification.type === "announcement"
-              ? { ...notification, is_read: true }
-              : notification,
-          );
-          setUnreadCount(next.filter((notification) => !notification.is_read).length);
-          return next;
-        });
-        return;
-      }
+      const targetIds = specificIds?.length
+        ? specificIds
+        : notifications
+            .filter((notification) => {
+              if (notification.is_read) return false;
+              return tab === "info"
+                ? isInfoNotification(notification)
+                : !isInfoNotification(notification);
+            })
+            .map((notification) => notification.id);
 
-      const unreadRegularIds = notifications
-        .filter(
-          (notification) =>
-            !notification.is_read &&
-            notification.type !== TITLE_RUSH_EVENT_TYPE &&
-            notification.type !== "announcement" &&
-            !String(notification.id).startsWith("title-rush-event-"),
-        )
-        .map((notification) => notification.id);
+      if (!targetIds.length) return;
 
-      if (!unreadRegularIds.length) return;
-
-      await markNotificationsRead(user.id, unreadRegularIds);
+      await markNotificationsRead(user.id, targetIds);
       setNotifications((prev) => {
-        const readIds = new Set(unreadRegularIds);
+        const readIds = new Set(targetIds);
         const next = prev.map((notification) =>
           readIds.has(notification.id) ? { ...notification, is_read: true } : notification,
         );
@@ -292,7 +274,7 @@ export default function TerbaruPage({
     } catch (error) {
       console.error("Failed to mark notifications as read:", error);
     }
-  }, [notifications, unreadCount, user]);
+  }, [notifications, user]);
 
   const [targetSource, setTargetSource] = useState<SourceId | null>(null);
   const [showFilter, setShowFilter] = useState(false);

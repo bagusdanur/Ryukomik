@@ -40,7 +40,7 @@ export default function ShardsHomeBanner() {
       const { data: sessionData } = await getSession();
       const token = sessionData.session?.access_token;
       if (!token) return;
-      const res = await fetch("/api/rewards/summary", {
+      const res = await fetch("/api/rewards/summary?lite=1", {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -55,12 +55,15 @@ export default function ShardsHomeBanner() {
           checkin_reward_xp?: number;
           next_milestone?: { day: number; bonus: number };
         };
+        claimableCount?: number;
         quests?: Array<{ claimable?: boolean }>;
         achievements?: Array<{ claimable?: boolean }>;
       };
       const claimable =
-        (json.quests?.filter((q) => q.claimable).length ?? 0) +
-        (json.achievements?.filter((a) => a.claimable).length ?? 0);
+        typeof json.claimableCount === "number"
+          ? json.claimableCount
+          : (json.quests?.filter((q) => q.claimable).length ?? 0) +
+            (json.achievements?.filter((a) => a.claimable).length ?? 0);
 
       setData({
         balance: Number(json.wallet?.balance ?? 0),

@@ -28,22 +28,36 @@ export async function GET(request: Request) {
     let totalViews = 0;
     const projects: Array<{ slug: string; title: string; cover_url: string | null; views: number; chapters: number }> = [];
 
-    for (const raw of mine) {
-      const m = raw as Record<string, unknown>;
-      const slug = String(m.slug || "");
-      const views = Number(m.view_count || 0);
-      totalViews += views;
-      // jumlah chapter dari endpoint detail (sudah tersedia, tanpa query tambahan berat)
-      const detail = await projectApiFetch<{ data?: { chapters?: unknown[] } }>(
-        `/projects/${encodeURIComponent(slug)}`,
-      ).catch(() => null);
-      projects.push({
-        slug,
-        title: String(m.title || ""),
-        cover_url: (m.cover_url as string | null) || null,
-        views,
-        chapters: Array.isArray(detail?.data?.chapters) ? (detail!.data!.chapters as unknown[]).length : 0,
-      });
+    // Paralel terbatasi (batch 6) — menghindari N+1 serial yang lambat saat project banyak
+    const BATCH_SIZE = 6;
+    for (let i = 0; i < mine.length; i += BATCH_SIZE) {
+      const slice = mine.slice(i, i + BATCH_SIZE);
+      const resolved = await Promise.all(
+        slice.map(async (raw) => {
+          const m = raw as Record<string, unknown>;
+          const slug = String(m.slug || "");
+          const views = Number(m.view_count || 0);
+          const inlineCount = Number(m.chapter_count ?? m.chapters_count);
+          let chapters = Number.isFinite(inlineCount) && inlineCount >= 0 ? inlineCount : -1;
+          if (chapters < 0 && slug) {
+            const detail = await projectApiFetch<{ data?: { chapters?: unknown[] } }>(
+              `/projects/${encodeURIComponent(slug)}`,
+            ).catch(() => null);
+            chapters = Array.isArray(detail?.data?.chapters) ? (detail!.data!.chapters as unknown[]).length : 0;
+          }
+          return {
+            slug,
+            title: String(m.title || ""),
+            cover_url: (m.cover_url as string | null) || null,
+            views,
+            chapters: Math.max(0, chapters),
+          };
+        }),
+      );
+      for (const item of resolved) {
+        totalViews += item.views;
+        projects.push(item);
+      }
     }
 
     projects.sort((a, b) => b.views - a.views);
