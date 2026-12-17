@@ -139,8 +139,8 @@ export default function FilesClient() {
             </Link>
           </div>
         </div>
-        {/* TAB HEADER — clean underline bar tanpa kotak bulat bersarang */}
-        <div className="mb-5 flex items-center gap-1 overflow-x-auto border-b border-[var(--line-soft)] no-scrollbar">
+        {/* TAB HEADER — 6 kolom sejajar, semua terlihat langsung di mobile tanpa scroll samping */}
+        <div className="mb-5 grid grid-cols-6 border-b border-[var(--line-soft)]">
           {[
             { id: "timeline", label: "Timeline", icon: FiBookOpen },
             { id: "shards", label: "Shards", icon: FiGift },
@@ -155,14 +155,14 @@ export default function FilesClient() {
               <button
                 key={t.id}
                 onClick={() => changeTab(t.id as FilesTab)}
-                className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-xs font-bold transition-colors sm:px-4 ${
+                className={`relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-bold transition-colors sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-xs ${
                   active
                     ? "text-white"
                     : "text-white/45 hover:text-white/80"
                 }`}
               >
-                <Icon className={`shrink-0 text-[13px] ${active ? "text-[var(--accent-2)]" : ""}`} />
-                <span>{t.label}</span>
+                <Icon className={`shrink-0 text-[15px] sm:text-[14px] ${active ? "text-[var(--accent-2)]" : ""}`} />
+                <span className="max-w-full truncate leading-none">{t.label}</span>
                 {active && (
                   <span className="absolute inset-x-1.5 bottom-0 h-[2px] bg-[var(--accent)]" />
                 )}
