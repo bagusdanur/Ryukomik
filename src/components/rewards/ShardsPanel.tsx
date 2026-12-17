@@ -193,6 +193,20 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
   const [openAch, setOpenAch] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    | { kind: "buy"; item: ShopItem }
+    | { kind: "vip_trial"; cost: number; days: number; cooldownDays: number }
+    | null
+  >(null);
+
+  useEffect(() => {
+    if (!confirmAction) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busyKey) setConfirmAction(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmAction, busyKey]);
   const [openHistory, setOpenHistory] = useState(false);
 
   // Pulihkan posisi view (misi/toko) dan kategori toko dari query string saat refresh
@@ -375,12 +389,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
     }
   };
 
-  const handleBuy = async (item: ShopItem) => {
-    if (!window.confirm(`Beli "${item.label}" seharga ${item.price.toLocaleString("id-ID")} Shards?`)) return;
+  const executeBuy = async (item: ShopItem) => {
     setBusyKey(`buy:${item.slug}`);
     try {
       const token = await getToken();
       if (!token) {
+        setConfirmAction(null);
         setNeedLogin(true);
         return;
       }
@@ -410,6 +424,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
             }
           : prev,
       );
+      setConfirmAction(null);
       showToast(`${item.label} berhasil dibeli.`);
       await loadAll(true);
     } finally {
@@ -417,20 +432,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
     }
   };
 
-  const handleRedeemVipTrial = async () => {
-    const cost = summary?.vipTrial?.costShards ?? 2000;
-    const days = summary?.vipTrial?.days ?? 3;
-    if (
-      !window.confirm(
-        `Tukar ${cost.toLocaleString("id-ID")} Shards untuk VIP Trial ${days} hari? (Cooldown 30 hari setelah penukaran)`,
-      )
-    ) {
-      return;
-    }
+  const executeRedeemVipTrial = async (cost: number, days: number) => {
     setBusyKey("redeem:vip-trial");
     try {
       const token = await getToken();
       if (!token) {
+        setConfirmAction(null);
         setNeedLogin(true);
         return;
       }
@@ -457,11 +464,25 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
             }
           : prev,
       );
+      setConfirmAction(null);
       showToast(json.message || `VIP Trial ${days} hari aktif!`);
       await loadAll(true);
     } finally {
       setBusyKey(null);
     }
+  };
+
+  const handleBuy = (item: ShopItem) => {
+    setConfirmAction({ kind: "buy", item });
+  };
+
+  const handleRedeemVipTrial = () => {
+    setConfirmAction({
+      kind: "vip_trial",
+      cost: summary?.vipTrial?.costShards ?? 2000,
+      days: summary?.vipTrial?.days ?? 3,
+      cooldownDays: summary?.vipTrial?.cooldownDays ?? 30,
+    });
   };
 
   const handleEquip = async (item: ShopItem, equip: boolean) => {
@@ -1368,6 +1389,102 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
           )}
         </div>
       )}
+
+      {/* Modal konfirmasi custom flat (pengganti window.confirm) */}
+      {confirmAction && (() => {
+        const currentBal = shop?.balance ?? summary?.wallet.balance ?? 0;
+        const price = confirmAction.kind === "buy" ? confirmAction.item.price : confirmAction.cost;
+        const remaining = Math.max(0, currentBal - price);
+        const isBusy =
+          confirmAction.kind === "buy"
+            ? busyKey === `buy:${confirmAction.item.slug}`
+            : busyKey === "redeem:vip-trial";
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-3 backdrop-blur-[2px] sm:items-center"
+            onClick={() => { if (!isBusy) setConfirmAction(null); }}
+          >
+            <div
+              className="w-full max-w-sm rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+                  {confirmAction.kind === "buy" ? "Konfirmasi Pembelian" : "Konfirmasi VIP Trial"}
+                </p>
+                <h3 className="text-[15px] font-bold text-[var(--foreground)]">
+                  {confirmAction.kind === "buy"
+                    ? confirmAction.item.label
+                    : `VIP Trial ${confirmAction.days} Hari`}
+                </h3>
+                <p className="text-[12px] leading-relaxed text-[var(--muted)]">
+                  {confirmAction.kind === "buy"
+                    ? confirmAction.item.description || `${KIND_LABELS[confirmAction.item.kind] || confirmAction.item.kind} permanen di Inventaris.`
+                    : `Akses bebas iklan & bonus Shards ×2 selama ${confirmAction.days} hari. Penukaran berikutnya tersedia setelah cooldown ${confirmAction.cooldownDays} hari.`}
+                </p>
+              </div>
+
+              {confirmAction.kind === "buy" && (
+                <div className="mt-3">{renderPreview(confirmAction.item)}</div>
+              )}
+
+              <div className="mt-3.5 space-y-1.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3 text-[12px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--muted)]">Saldo saat ini</span>
+                  <span className="inline-flex items-center gap-1 font-bold tabular-nums text-[var(--foreground)]">
+                    {currentBal.toLocaleString("id-ID")} <ShardIcon size={11} />
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--muted)]">Biaya</span>
+                  <span className="inline-flex items-center gap-1 font-bold tabular-nums text-amber-400">
+                    -{price.toLocaleString("id-ID")} <ShardIcon size={11} />
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-[var(--line-soft)] pt-1.5">
+                  <span className="font-semibold text-[var(--foreground)]">Sisa saldo</span>
+                  <span className="inline-flex items-center gap-1 font-black tabular-nums text-[var(--foreground)]">
+                    {remaining.toLocaleString("id-ID")} <ShardIcon size={11} />
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setConfirmAction(null)}
+                  className="min-h-[40px] rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] text-[12.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)] disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => {
+                    if (confirmAction.kind === "buy") void executeBuy(confirmAction.item);
+                    else void executeRedeemVipTrial(confirmAction.cost, confirmAction.days);
+                  }}
+                  className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl text-[12.5px] font-bold transition-colors disabled:opacity-50 ${
+                    confirmAction.kind === "vip_trial"
+                      ? "bg-amber-500 text-zinc-950 hover:bg-amber-400"
+                      : "rk-btn-primary hover:opacity-90"
+                  }`}
+                >
+                  {isBusy
+                    ? "Memproses…"
+                    : confirmAction.kind === "buy"
+                      ? "Beli Sekarang"
+                      : "Aktifkan VIP"}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Floating toast netral — zero layout shift & zero scroll jump */}
       {toast && (

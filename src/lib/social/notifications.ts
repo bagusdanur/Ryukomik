@@ -13,7 +13,9 @@ export type SocialNotificationType =
   | "reply"
   | "premium_activated"
   | "premium_reward"
-  | "marathon_win";
+  | "marathon_win"
+  | "vip_trial"
+  | "shards_tip";
 
 type CreateSocialNotificationInput = {
   userId: string;

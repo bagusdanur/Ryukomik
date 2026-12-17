@@ -2,7 +2,6 @@
 
 import { socialFetch } from "@/lib/social/client";
 import type { NotificationItem } from "@/types/content";
-import { ensureTitleRushWeeklyNotification } from "@/utils/titleRushNotification";
 
 // Visibility changes also trigger a refresh. Slow background polling avoids
 // multiplying Auth and database egress for every open tab.
@@ -57,23 +56,21 @@ export async function fetchCachedNotifications(
 
   const request = (async () => {
     try {
-      const [eventNotif, result] = await Promise.all([
-        ensureTitleRushWeeklyNotification(userId).catch(() => null),
-        (() => {
-          const newestStored = cached?.data.find((item) => item.type !== "title_rush_event");
-          const path = newestStored?.created_at
-            ? `/api/social/notifications?after=${encodeURIComponent(newestStored.created_at)}`
-            : "/api/social/notifications";
-          return socialFetch<{
-            items: NotificationItem[];
-            nextCursor?: string | null;
-            incremental?: boolean;
-          }>(path);
-        })(),
-      ]);
+      const newestStored = cached?.data[0];
+      const path = newestStored?.created_at
+        ? `/api/social/notifications?after=${encodeURIComponent(newestStored.created_at)}`
+        : "/api/social/notifications";
+      const result = await socialFetch<{
+        items: NotificationItem[];
+        nextCursor?: string | null;
+        incremental?: boolean;
+      }>(path);
+      const incoming = (result.items || []).filter(
+        (item) => item.type !== "title_rush_event" && item.type !== "title_rush_weekly",
+      );
       const candidates = result.incremental && cached
-        ? [...(eventNotif ? [eventNotif] : []), ...result.items, ...cached.data]
-        : [...(eventNotif ? [eventNotif] : []), ...result.items];
+        ? [...incoming, ...cached.data]
+        : incoming;
       const notifications = [...new Map(candidates.map((item) => [item.id, item])).values()]
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         .slice(0, 40);

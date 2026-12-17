@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/lib/adminApi";
 import { socialQuery } from "@/lib/social/db";
+import { sendAnnouncementWebPush } from "@/lib/announcementPush";
 
 type Audience = "all" | "free" | "premium";
 
@@ -53,12 +54,23 @@ export async function POST(request: Request) {
     if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
       return NextResponse.json({ error: "Waktu kedaluwarsa harus setelah waktu sekarang." }, { status: 400 });
     }
-    const result = await socialQuery(
+    const result = await socialQuery<{ id: string; title: string; message: string; link: string | null; audience: Audience }>(
       `insert into social_announcements(title,message,link,audience,expires_at,created_by)
        values($1,$2,$3,$4,$5,$6) returning *`,
       [title, message, link, audience, expiresAt, admin.userId],
     );
-    return NextResponse.json({ success: true, item: result.rows[0] }, { status: 201 });
+    const created = result.rows[0];
+    let push: { total: number; sent: number; gone: number; failed: number; skipped?: boolean } | null = null;
+    if (body.sendPush === true && created) {
+      push = await sendAnnouncementWebPush({
+        id: created.id,
+        title: created.title,
+        message: created.message,
+        link: created.link,
+        audience: created.audience,
+      }).catch(() => ({ total: 0, sent: 0, gone: 0, failed: 0, skipped: true }));
+    }
+    return NextResponse.json({ success: true, item: created, push }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error && error.message === "LINK_INVALID"
       ? "Link harus berupa path internal, misalnya /premium."

@@ -213,8 +213,8 @@ export async function redeemVipTrial(userId: string) {
     await bumpProfileSignal(userId).catch(() => {});
     await createSocialNotification({
       userId,
-      actorName: `VIP Trial ${VIP_TRIAL_CONFIG.days} Hari (Shards)`,
-      type: "premium_reward",
+      actorName: `VIP Trial ${VIP_TRIAL_CONFIG.days} Hari`,
+      type: "vip_trial",
       slug: "/komunitas?tab=shards",
       targetId: "vip-trial",
     }).catch(() => {});
@@ -265,9 +265,10 @@ export async function tipScanlator(input: {
     await createSocialNotification({
       userId: row.recipient_user_id,
       actorId: input.senderUserId,
-      actorName: `${senderName} mengirim +${Math.trunc(input.amount)} Shards`,
-      type: "social_like",
-      slug: `/scanlator/${cleanHandle}`,
+      actorName: senderName,
+      type: "shards_tip",
+      slug: "/scanlator",
+      chapter: String(Math.trunc(input.amount)),
       targetId: row.tip_id,
     }).catch(() => {});
   }
@@ -568,10 +569,10 @@ export async function getRewardsSummary(userId: string) {
   const nextAvailableMs = lastRedeemedAt
     ? Date.parse(lastRedeemedAt) + VIP_TRIAL_CONFIG.cooldownDays * 86400_000
     : 0;
-  const inCooldown = !isAdmin && nextAvailableMs > Date.now();
+  const inCooldown = nextAvailableMs > Date.now();
   const vipRemainingMs = prof?.premium_until ? Date.parse(prof.premium_until) - Date.now() : Infinity;
-  const blockedByVip = !isAdmin && isVip && vipRemainingMs > 24 * 3600_000;
-  const blockedByLevel = !isAdmin && level < VIP_TRIAL_CONFIG.minLevel;
+  const blockedByVip = isVip && vipRemainingMs > 24 * 3600_000;
+  const blockedByLevel = level < VIP_TRIAL_CONFIG.minLevel;
   const canRedeemVipTrial =
     !inCooldown && !blockedByVip && !blockedByLevel && wallet.balance >= VIP_TRIAL_CONFIG.costShards;
 

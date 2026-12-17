@@ -18,12 +18,23 @@ type LinkNotification = Pick<NotificationItem, "type" | "slug" | "target_id" | "
 export function getNotificationLink(notification: LinkNotification) {
   if (notification.type === "title_rush_weekly") return "/game";
   if (notification.type === "marathon_win") return "/marathon";
+  if (notification.type === "vip_trial") return "/komunitas?tab=shards";
+  if (notification.type === "shards_tip") return "/scanlator";
   if (notification.type === "announcement") {
     return notification.slug?.startsWith("/") && !notification.slug.startsWith("//")
       ? notification.slug
-      : "/notifications";
+      : "/notifications?tab=info";
   }
-  if (notification.type === "premium_activated" || notification.type === "premium_reward") return "/premium-pay";
+  if (notification.type === "premium_reward") {
+    if (notification.target_id === "vip-trial" || notification.actor_name?.toLowerCase().includes("vip trial")) {
+      return "/komunitas?tab=shards";
+    }
+    if (notification.actor_name?.toLowerCase().includes("marathon") || notification.slug === "/marathon") {
+      return "/marathon";
+    }
+    return "/premium-pay";
+  }
+  if (notification.type === "premium_activated") return "/premium-pay";
   if (notification.type === "scanlator_approved") return "/scanlator";
   if (notification.type === "scanlator_rejected") return "/scanlator/daftar";
   if (notification.type === "scanlator_update") {
