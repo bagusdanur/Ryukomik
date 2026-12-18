@@ -181,7 +181,7 @@ function PodiumCard({ row, index }: { row: LeaderboardRow; index: number }) {
         <span className="text-[15px] font-black leading-none text-white">
           {row.chapters.toLocaleString("id-ID")}
         </span>
-        <span className="text-[9px] font-bold text-white/35">ch</span>
+        <span className="text-[9px] font-bold text-white/55">ch</span>
       </div>
 
       <span className="text-[9px] font-bold text-white/40">Lv.{row.level || 1}</span>
@@ -261,7 +261,7 @@ function RankRow({
         <p className="text-[13px] font-black leading-none text-white">
           {row.chapters.toLocaleString("id-ID")}
         </p>
-        <p className="mt-0.5 text-[8px] font-bold uppercase tracking-widest text-white/25">ch</p>
+        <p className="mt-0.5 text-[8px] font-bold uppercase tracking-widest text-white/55">ch</p>
       </div>
     </div>
   );
@@ -272,11 +272,11 @@ function BoardSkeleton() {
     <div className="space-y-2">
       <div className="flex gap-2">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-40 flex-1 animate-pulse rounded-2xl bg-white/[0.04]" />
+          <div key={i} className="h-40 flex-1 animate-pulse rounded-xl bg-white/[0.04]" />
         ))}
       </div>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-14 animate-pulse rounded-2xl bg-white/[0.03]" />
+        <div key={i} className="h-14 animate-pulse rounded-xl bg-white/[0.03]" />
       ))}
     </div>
   );
@@ -371,7 +371,7 @@ export default function MarathonClient() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <section className="rk-card rounded-2xl p-4 text-center sm:p-5">
+      <section className="rk-card rounded-xl p-4 text-center sm:p-5">
         <p className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-[.14em] text-amber-400">
           <RiFlashlightFill size={10} /> Marathon Reading
         </p>
@@ -482,7 +482,7 @@ export default function MarathonClient() {
       {loading ? (
         <BoardSkeleton />
       ) : error ? (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-center">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
           <p className="text-[12px] font-semibold text-red-300">{error}</p>
           <button
             type="button"
@@ -493,10 +493,10 @@ export default function MarathonClient() {
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-12 text-center">
+        <div className="rounded-xl border border-dashed border-white/10 py-12 text-center">
           <RiTrophyFill size={26} className="mx-auto mb-2 text-white/15" />
           <p className="text-[12px] font-bold text-white/70">Belum ada peserta</p>
-          <p className="mx-auto mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/35">
+          <p className="mx-auto mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/55">
             Jadilah yang pertama — baca chapter apa saja untuk masuk papan peringkat.
           </p>
           <Link
@@ -518,7 +518,7 @@ export default function MarathonClient() {
             <>
               <div className="flex items-center gap-3">
                 <div className="h-px flex-1 bg-white/[0.08]" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/25">
+                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/55">
                   Peringkat lainnya
                 </span>
                 <div className="h-px flex-1 bg-white/[0.08]" />
@@ -538,7 +538,7 @@ export default function MarathonClient() {
         </>
       )}
 
-      <p className="pb-2 text-center text-[9px] leading-relaxed text-white/25">
+      <p className="pb-2 text-center text-[9px] leading-relaxed text-white/55">
         Chapter yang sama tidak dihitung dua kali dalam satu periode. Pemenang ditetapkan otomatis
         saat periode selesai dan hadiah diberikan admin maksimal 1×24 jam.
       </p>

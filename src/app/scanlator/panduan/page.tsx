@@ -111,11 +111,11 @@ function StepBadge({ n }: { n: number }) {
 
 function Screenshot({ src, alt, caption, height = 420 }: { src: string; alt: string; caption: string; height?: number }) {
   return (
-    <figure className="mt-4 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-0)]">
+    <figure className="mt-4 overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)]">
       <div className="relative w-full overflow-hidden" style={{ height }}>
         <Image src={src} alt={alt} fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover object-top" />
       </div>
-      <figcaption className="flex items-center justify-between gap-3 border-t border-white/[.06] px-3 py-2 text-[11px] text-white/40">
+      <figcaption className="flex items-center justify-between gap-3 border-t border-white/[.06] px-3 py-2 text-[11px] text-white/60">
         <span>{caption}</span>
         <a href={src} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-[var(--accent-2)] hover:underline">
           Buka penuh <FiExternalLink size={10} />
@@ -129,41 +129,41 @@ export default function PanduanScanlatorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6">
       {/* Header */}
-      <header className="rk-card rounded-2xl border-l-[3px] border-l-[var(--accent)] p-5 sm:p-7">
+      <header className="rk-card rounded-xl border-l-[3px] border-l-[var(--accent)] p-5 sm:p-6">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent-2)]">Panduan Scanlator</p>
         <h1 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">
           Dari pengajuan sampai chapter terbit
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/65">
           Semua langkah mengunggah seri dan chapter di Ryukomik, ditulis urut. Ikuti dari atas ke bawah,
           sekali jalan langsung paham.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/scanlator/daftar" className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black text-white transition hover:brightness-110">
+          <Link href="/scanlator/daftar" className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-black text-white transition hover:brightness-110">
             Ajukan akun <FiArrowRight size={13} />
           </Link>
-          <Link href="/scanlator" className="rounded-xl border border-white/12 px-4 py-2.5 text-xs font-bold text-white/70 transition hover:bg-white/[.05]">
+          <Link href="/scanlator" className="rounded-lg border border-white/12 px-4 py-2 text-xs font-bold text-white/75 transition hover:bg-white/[.05]">
             Buka studio
           </Link>
-          <a href="https://discord.gg/Sf8pPRq4aj" target="_blank" rel="noreferrer" className="rounded-xl border border-white/12 px-4 py-2.5 text-xs font-bold text-white/70 transition hover:bg-white/[.05]">
+          <a href="https://discord.gg/Sf8pPRq4aj" target="_blank" rel="noreferrer" className="rounded-lg border border-white/12 px-4 py-2 text-xs font-bold text-white/75 transition hover:bg-white/[.05]">
             Tanya di Discord
           </a>
         </div>
       </header>
 
       {/* Daftar isi */}
-      <nav className="sticky top-2 z-10 mt-4 -mx-1 overflow-x-auto rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)]/95 px-1.5 py-1.5 backdrop-blur">
+      <nav className="sticky top-2 z-10 mt-4 -mx-1 overflow-x-auto rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]/95 px-1.5 py-1.5 backdrop-blur">
         <ul className="flex items-center gap-1 whitespace-nowrap">
           {STEPS.map((s, i) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white/55 transition hover:bg-white/[.06] hover:text-white">
-                <span className="text-[10px] text-white/30">{i + 1}</span>
+              <a href={`#${s.id}`} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-white/65 transition hover:bg-white/[.06] hover:text-white">
+                <span className="text-[10px] text-white/50">{i + 1}</span>
                 {s.title}
               </a>
             </li>
           ))}
           <li>
-            <a href="#faq" className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white/55 transition hover:bg-white/[.06] hover:text-white">
+            <a href="#faq" className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-white/65 transition hover:bg-white/[.06] hover:text-white">
               <FiHelpCircle size={11} /> FAQ
             </a>
           </li>
@@ -176,15 +176,15 @@ export default function PanduanScanlatorPage() {
           <StepBadge n={1} />
           <h2 className="text-lg font-black">Ajukan Akun Scanlator</h2>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-white/60">
+        <p className="mt-2 text-sm leading-relaxed text-white/65">
           Akun scanlator tidak dibuat otomatis — kamu mengajukan, lalu admin memeriksa. Sebelum mengajukan,
-          <strong className="text-white/80"> login dulu dengan Google</strong>, karena formulirnya butuh akun.
+          <strong className="text-white/90"> login dulu dengan Google</strong>, karena formulirnya butuh akun.
         </p>
-        <ol className="mt-3 space-y-2 text-sm text-white/65">
-          <li className="flex gap-2"><span className="text-white/30">1.</span> Buka <code className="rounded bg-white/[.07] px-1.5 py-0.5 text-[12px]">ryukomik.com/scanlator/daftar</code></li>
-          <li className="flex gap-2"><span className="text-white/30">2.</span> Isi nama tim, handle, pengalaman, dan username Discord</li>
-          <li className="flex gap-2"><span className="text-white/30">3.</span> Centang Syarat &amp; Ketentuan, lalu kirim</li>
-          <li className="flex gap-2"><span className="text-white/30">4.</span> Tunggu maksimal 1×24 jam — status berubah jadi “Akun Scanlator aktif”</li>
+        <ol className="mt-3 space-y-2 text-sm text-white/75">
+          <li className="flex gap-2"><span className="text-white/50">1.</span> Buka <code className="rounded bg-white/[.07] px-1.5 py-0.5 text-[12px]">ryukomik.com/scanlator/daftar</code></li>
+          <li className="flex gap-2"><span className="text-white/50">2.</span> Isi nama tim, handle, pengalaman, dan username Discord</li>
+          <li className="flex gap-2"><span className="text-white/50">3.</span> Centang Syarat &amp; Ketentuan, lalu kirim</li>
+          <li className="flex gap-2"><span className="text-white/50">4.</span> Tunggu maksimal 1×24 jam — status berubah jadi “Akun Scanlator aktif”</li>
         </ol>
         <Screenshot
           src="/docs/scanlator/01-daftar-v2.png"
@@ -212,15 +212,15 @@ export default function PanduanScanlatorPage() {
             { icon: FiBookOpen, title: "Project", desc: "Daftar seri dan chapter. Dari sini juga edit dan pratinjau." },
             { icon: FiUser, title: "Profil", desc: "Nama tim, kontak Discord, banner, avatar, tautan donasi." },
           ].map((t) => (
-            <div key={t.title} className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+            <div key={t.title} className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
               <t.icon className="text-[var(--accent-2)]" size={17} />
               <p className="mt-2 text-sm font-black">{t.title}</p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">{t.desc}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/60">{t.desc}</p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-white/60">
-          Tombol <strong className="text-white/80">Upload seri</strong> dan <strong className="text-white/80">Upload chapter</strong> ada
+        <p className="mt-3 text-sm leading-relaxed text-white/65">
+          Tombol <strong className="text-white/90">Upload seri</strong> dan <strong className="text-white/90">Upload chapter</strong> ada
           di tab Project. Keduanya membuka formulir di halaman yang sama.
         </p>
       </section>
@@ -231,12 +231,12 @@ export default function PanduanScanlatorPage() {
           <StepBadge n={3} />
           <h2 className="text-lg font-black">Buat seri baru</h2>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-white/60">
+        <p className="mt-2 text-sm leading-relaxed text-white/65">
           Seri dibuat sekali, chapter bisa ditambah kapan saja. Isi formulir <em>Upload seri</em> dengan lengkap:
         </p>
-        <div className="mt-3 overflow-hidden rounded-2xl border border-white/[.07]">
+        <div className="mt-3 overflow-hidden rounded-xl border border-white/[.08]">
           <table className="w-full text-left text-[12px]">
-            <thead className="bg-white/[.04] text-[10px] uppercase tracking-wide text-white/40">
+            <thead className="bg-white/[.04] text-[10px] uppercase tracking-wide text-white/60">
               <tr>
                 <th className="px-3 py-2 font-bold">Kolom</th>
                 <th className="px-3 py-2 font-bold">Wajib</th>
@@ -246,20 +246,20 @@ export default function PanduanScanlatorPage() {
             <tbody className="divide-y divide-white/[.05]">
               {SERIES_FIELDS.map(([label, req, desc]) => (
                 <tr key={label} className="align-top">
-                  <td className="px-3 py-2.5 font-bold text-white/80">{label}</td>
-                  <td className="px-3 py-2.5 text-white/45">{req}</td>
-                  <td className="px-3 py-2.5 text-white/55">{desc}</td>
+                  <td className="px-3 py-2.5 font-bold text-white/85">{label}</td>
+                  <td className="px-3 py-2.5 text-white/60">{req}</td>
+                  <td className="px-3 py-2.5 text-white/65">{desc}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-3 rounded-xl border border-sky-300/15 bg-sky-400/[.06] p-3 text-[12px] leading-relaxed text-sky-100/80">
+        <div className="mt-3 rounded-lg border border-sky-300/20 bg-sky-400/[.06] p-3 text-[12px] leading-relaxed text-sky-100/85">
           <strong>Tips cover:</strong> pakai rasio 3:4 (contoh 600×800 px), jangan taruh teks penting di bagian bawah —
           kartu cover dipotong mengikuti layar.
         </div>
-        <p className="mt-3 text-sm text-white/55">
-          Setelah dikirim, seri berstatus <strong className="text-white/80">menunggu review</strong>. Kamu masih bisa
+        <p className="mt-3 text-sm text-white/65">
+          Setelah dikirim, seri berstatus <strong className="text-white/90">menunggu review</strong>. Kamu masih bisa
           memperbaiki metadata sambil menunggu.
         </p>
       </section>
@@ -270,26 +270,26 @@ export default function PanduanScanlatorPage() {
           <StepBadge n={4} />
           <h2 className="text-lg font-black">Upload chapter</h2>
         </div>
-        <ol className="mt-3 space-y-2 text-sm text-white/65">
-          <li className="flex gap-2"><span className="text-white/30">1.</span> Tab <strong className="text-white/80">Project</strong> → pilih seri → <strong className="text-white/80">Upload chapter</strong></li>
-          <li className="flex gap-2"><span className="text-white/30">2.</span> Isi nomor chapter (boleh desimal, misal <code className="rounded bg-white/[.07] px-1.5 py-0.5 text-[12px]">12.5</code>)</li>
-          <li className="flex gap-2"><span className="text-white/30">3.</span> Pilih semua gambar halaman sekaligus</li>
-          <li className="flex gap-2"><span className="text-white/30">4.</span> Urutkan dengan drag, atau pakai tombol panah</li>
-          <li className="flex gap-2"><span className="text-white/30">5.</span> Kirim — masuk antrean review</li>
+        <ol className="mt-3 space-y-2 text-sm text-white/75">
+          <li className="flex gap-2"><span className="text-white/50">1.</span> Tab <strong className="text-white/90">Project</strong> → pilih seri → <strong className="text-white/90">Upload chapter</strong></li>
+          <li className="flex gap-2"><span className="text-white/50">2.</span> Isi nomor chapter (boleh desimal, misal <code className="rounded bg-white/[.07] px-1.5 py-0.5 text-[12px]">12.5</code>)</li>
+          <li className="flex gap-2"><span className="text-white/50">3.</span> Pilih semua gambar halaman sekaligus</li>
+          <li className="flex gap-2"><span className="text-white/50">4.</span> Urutkan dengan drag, atau pakai tombol panah</li>
+          <li className="flex gap-2"><span className="text-white/50">5.</span> Kirim — masuk antrean review</li>
         </ol>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+          <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
             <FiImage className="text-[var(--accent-2)]" size={16} />
             <p className="mt-2 text-[12px] font-bold">Format gambar</p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
               JPG, PNG, atau WebP. Sistem otomatis mengubah ke WebP kualitas 95. Maksimal 30 MB per file.
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+          <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
             <FiLayers className="text-[var(--accent-2)]" size={16} />
             <p className="mt-2 text-[12px] font-bold">Urutan halaman</p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
-              Nama file <code className="text-white/60">001</code>, <code className="text-white/60">002</code>, … membuat urutan otomatis benar saat dipilih.
+            <p className="mt-1 text-xs leading-relaxed text-white/60">
+              Nama file <code className="text-white/75">001</code>, <code className="text-white/75">002</code>, … membuat urutan otomatis benar saat dipilih.
             </p>
           </div>
         </div>
@@ -319,11 +319,11 @@ export default function PanduanScanlatorPage() {
             { icon: FiAlertTriangle, tone: "rose", title: "Perlu revisi", desc: "Ada catatan admin di studio. Perbaiki, lalu kirim ulang." },
             { icon: FiCheckCircle, tone: "emerald", title: "Disetujui", desc: "Chapter terbit dan notifikasi otomatis dikirim ke channel Discord scanlator." },
           ].map((s) => (
-            <div key={s.title} className="flex items-start gap-3 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5">
+            <div key={s.title} className="flex items-start gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5">
               <s.icon size={16} className={s.tone === "amber" ? "mt-0.5 text-amber-300" : s.tone === "rose" ? "mt-0.5 text-rose-300" : "mt-0.5 text-emerald-300"} />
               <div>
                 <p className="text-[12.5px] font-bold">{s.title}</p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-white/45">{s.desc}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-white/60">{s.desc}</p>
               </div>
             </div>
           ))}
@@ -363,11 +363,11 @@ export default function PanduanScanlatorPage() {
         <h2 className="flex items-center gap-2 text-lg font-black">
           <FiFileText className="text-[var(--accent-2)]" size={17} /> Aturan konten
         </h2>
-        <div className="mt-3 overflow-hidden rounded-2xl border border-white/[.07]">
+        <div className="mt-3 overflow-hidden rounded-xl border border-white/[.08]">
           {RULES.map(([label, desc], i) => (
             <div key={label} className={`flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4 ${i % 2 ? "bg-white/[.02]" : ""}`}>
-              <p className="w-40 shrink-0 text-[12.5px] font-bold text-white/80">{label}</p>
-              <p className="text-[12px] leading-relaxed text-white/50">{desc}</p>
+              <p className="w-40 shrink-0 text-[12.5px] font-bold text-white/85">{label}</p>
+              <p className="text-xs leading-relaxed text-white/65">{desc}</p>
             </div>
           ))}
         </div>
@@ -397,30 +397,30 @@ export default function PanduanScanlatorPage() {
         </h2>
         <div className="mt-3 space-y-2">
           {FAQ.map((item) => (
-            <details key={item.q} className="group rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13px] font-bold text-white/85">
+            <details key={item.q} className="group rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13px] font-bold text-white/90">
                 {item.q}
-                <FiArrowRight size={13} className="shrink-0 text-white/30 transition group-open:rotate-90" />
+                <FiArrowRight size={13} className="shrink-0 text-white/55 transition group-open:rotate-90" />
               </summary>
-              <p className="mt-2 text-[12px] leading-relaxed text-white/50">{item.a}</p>
+              <p className="mt-2 text-xs leading-relaxed text-white/65">{item.a}</p>
             </details>
           ))}
         </div>
       </section>
 
       {/* Bantuan */}
-      <section className="mt-10 rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-5 text-center">
+      <section className="mt-10 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-5 text-center">
         <FiSend className="mx-auto text-[var(--accent-2)]" size={20} />
         <h2 className="mt-2 text-base font-black">Masih bingung?</h2>
-        <p className="mx-auto mt-1 max-w-md text-[12.5px] leading-relaxed text-white/50">
+        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-white/65">
           Tanya di Discord dengan menyebut handle kamu. Sertakan tangkapan layar dan nama seri supaya
           admin bisa langsung memeriksa.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <a href="https://discord.gg/Sf8pPRq4aj" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-black text-white transition hover:brightness-110">
+          <a href="https://discord.gg/Sf8pPRq4aj" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-black text-white transition hover:brightness-110">
             <FiDisc size={13} /> Discord Scanlator
           </a>
-          <Link href="/scanlator" className="rounded-xl border border-white/12 px-4 py-2.5 text-xs font-bold text-white/70 transition hover:bg-white/[.05]">
+          <Link href="/scanlator" className="rounded-lg border border-white/12 px-4 py-2 text-xs font-bold text-white/75 transition hover:bg-white/[.05]">
             Kembali ke studio
           </Link>
         </div>

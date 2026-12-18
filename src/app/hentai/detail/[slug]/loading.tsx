@@ -2,7 +2,6 @@ export default function Loading() {
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
         <div className="px-5 pt-7 mb-5">

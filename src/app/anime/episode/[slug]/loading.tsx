@@ -2,7 +2,6 @@ export default function Loading() {
   return (
     <div
       className="min-h-screen bg-[var(--surface-1)] text-white"
-      style={{ fontFamily: "'Syne', sans-serif" }}
     >
       <div className="w-full bg-[#0a0a0a]">
         <div className="relative w-full" style={{ paddingTop: "56.25%" }}>

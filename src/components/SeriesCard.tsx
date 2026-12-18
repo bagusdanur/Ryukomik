@@ -88,8 +88,17 @@ export default function SeriesCard({
           />
         </AdultCoverGuard>
         {badge && (
-          <span className="rk-cover-badge absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold">
-            {badge}
+          <span className="rk-cover-badge absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-wide">
+            {(badge === "KR" || badge === "CN" || badge === "JP") && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/flags/${badge.toLowerCase()}.svg`}
+                alt=""
+                aria-hidden="true"
+                className="h-2.5 w-3.5 shrink-0 rounded-[1px] object-cover"
+              />
+            )}
+            <span>{badge}</span>
           </span>
         )}
         {corner}

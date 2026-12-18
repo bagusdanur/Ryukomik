@@ -189,10 +189,10 @@ export default function BookmarkButton({
         <button
           type="button"
           onClick={toggleBookmark}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition active:scale-95 ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition active:scale-95 ${
             saved
               ? "border-[var(--accent-2)]/35 bg-[var(--accent-2)]/15 text-[var(--accent-2)] hover:bg-[var(--accent-2)]/20"
-              : "border-white/10 bg-white/[0.06] text-white/80 hover:border-[var(--accent-2)]/25 hover:bg-white/10 hover:text-[var(--accent-2)]"
+              : "border-white/12 bg-white/[0.06] text-white/85 hover:border-[var(--accent-2)]/30 hover:bg-white/10 hover:text-[var(--accent-2)]"
           }`}
           aria-pressed={saved}
         >
@@ -200,15 +200,15 @@ export default function BookmarkButton({
           {saved ? "Tersimpan" : "Bookmark"}
         </button>
 
-        {/* Tombol bel pulsing/statis jika komik sudah tersimpan (Bug 3) */}
+        {/* Tombol bel notifikasi jika komik sudah tersimpan */}
         {saved && (
           <button
             type="button"
             onClick={() => setShowPromo(true)}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition active:scale-95 ${
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition active:scale-95 ${
               isPushActive
-                ? "border-white/10 bg-white/[0.04] text-white/40 hover:text-white"
-                : "border-[var(--accent-2)]/30 bg-[var(--accent-2)]/10 text-[var(--accent-2)] hover:bg-[var(--accent-2)]/20 animate-pulse"
+                ? "border-white/10 bg-white/[0.04] text-white/50 hover:text-white"
+                : "border-[var(--accent-2)]/35 bg-[var(--accent-2)]/12 text-[var(--accent-2)] hover:bg-[var(--accent-2)]/20"
             }`}
             title={isPushActive ? "Notifikasi Aktif" : "Aktifkan Notifikasi Rilis"}
             disabled={isPushActive}
@@ -223,39 +223,40 @@ export default function BookmarkButton({
         <>
           {/* Backdrop untuk promo modal agar fokus */}
           <div 
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity duration-300 animate-in fade-in"
+            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in"
             onClick={dismissPromo}
           />
-          <div className="fixed left-1/2 top-1/2 z-50 w-[92%] max-w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-[var(--accent-2)]/20 bg-[var(--surface-1)] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="fixed left-1/2 top-1/2 z-50 w-[92%] max-w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-5 shadow-2xl animate-in zoom-in-95 duration-150">
             <button
               onClick={dismissPromo}
-              className="absolute right-4 top-4 text-white/40 hover:text-white transition-colors"
+              aria-label="Tutup"
+              className="absolute right-3.5 top-3.5 rounded-lg p-1.5 text-white/55 hover:bg-white/10 hover:text-white transition-colors"
             >
               <FaTimes />
             </button>
             
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-2)]/10 text-[var(--accent-2)] shadow-inner mb-4">
-                <FaBell className="text-2xl animate-bounce" />
+              <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--accent-2)]/25 bg-[var(--accent-2)]/10 text-[var(--accent-2)]">
+                <FaBell className="text-xl" />
               </div>
-              <h4 className="text-lg font-black text-white">Nyala Notifikasi?</h4>
-              <p className="mt-2 text-sm text-white/60 leading-relaxed">
+              <h4 className="text-base font-black text-white">Aktifkan Notifikasi Rilis?</h4>
+              <p className="mt-1.5 text-xs text-white/65 leading-relaxed">
                 {user 
                   ? "Dapatkan notifikasi instan langsung di perangkat kamu setiap kali chapter terbaru komik ini dirilis!"
                   : "Login untuk mengaktifkan notifikasi instan di perangkat kamu setiap kali chapter terbaru rilis!"}
               </p>
               
-              <div className="mt-6 flex w-full flex-col gap-2">
+              <div className="mt-5 flex w-full flex-col gap-2">
                 <button
                   onClick={handleSubscribe}
                   disabled={isSubscribing}
-                  className="w-full rounded-xl bg-[var(--accent-2)] py-3 text-sm font-bold text-black transition active:scale-95 disabled:opacity-50 hover:brightness-110"
+                  className="w-full rounded-lg bg-[var(--accent-2)] py-2.5 text-sm font-bold text-black transition active:scale-95 disabled:opacity-50 hover:brightness-110"
                 >
                   {isSubscribing ? "Menghubungkan..." : user ? "Ya, Aktifkan!" : "Login & Aktifkan"}
                 </button>
                 <button
                   onClick={dismissPromo}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 active:scale-95"
+                  className="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-white/80 transition hover:bg-white/10 active:scale-95"
                 >
                   Nanti Saja
                 </button>
@@ -272,27 +273,27 @@ export default function BookmarkButton({
             className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs animate-in fade-in"
             onClick={() => setNotification(null)}
           />
-          <div className="fixed left-1/2 top-1/2 z-50 w-[92%] max-w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/10 bg-[var(--surface-1)] p-6 shadow-2xl text-center animate-in zoom-in-95 duration-200">
-            <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${
+          <div className="fixed left-1/2 top-1/2 z-50 w-[92%] max-w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-5 shadow-2xl text-center animate-in zoom-in-95 duration-150">
+            <div className={`mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl ${
               notification.type === "success" 
                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" 
                 : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
             }`}>
               {notification.type === "success" ? (
-                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               ) : (
-                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               )}
             </div>
-            <h3 className="text-lg font-black text-white">{notification.title}</h3>
-            <p className="mt-2 text-sm text-white/60 leading-relaxed">{notification.message}</p>
+            <h3 className="text-base font-black text-white">{notification.title}</h3>
+            <p className="mt-1.5 text-xs text-white/65 leading-relaxed">{notification.message}</p>
             <button
               onClick={() => setNotification(null)}
-              className="mt-6 w-full rounded-xl bg-white/10 py-3 text-sm font-bold text-white transition hover:bg-white/15 active:scale-95"
+              className="mt-5 w-full rounded-lg bg-white/10 py-2.5 text-sm font-bold text-white transition hover:bg-white/15 active:scale-95"
             >
               Mengerti
             </button>

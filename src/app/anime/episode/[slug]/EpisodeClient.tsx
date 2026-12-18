@@ -66,7 +66,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
   if (!data) return <div>Error</div>;
 
   return (
-    <div className="rk-page text-white pb-28" style={{ fontFamily: "'Syne', sans-serif" }}>
+    <div className="rk-page text-white pb-28">
       <WatchHistoryTracker
         type="anime"
         seriesSlug={seriesSlug}
@@ -90,14 +90,14 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
       <div className="max-w-2xl mx-auto px-4">
 
         {/* ── TITLE ── */}
-        <div className="mt-5 mb-5">
-          <h1 className="text-[13px] font-black text-white uppercase tracking-tight leading-snug">{cleanTitle}</h1>
+        <div className="mt-5 mb-4">
+          <h1 className="text-[14px] font-black text-white uppercase tracking-tight leading-snug">{cleanTitle}</h1>
           <div className="flex items-center gap-2 mt-1.5">
-            <span className="text-[10px] font-bold text-white/25">
+            <span className="text-[11px] font-semibold text-white/55">
               {data.date?.formatted || data.date?.raw || ""}
             </span>
-            <div className="w-1 h-1 rounded-full bg-white/10" />
-            <span className="text-[9px] font-black text-[var(--accent-2)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-md px-1.5 py-0.5 uppercase tracking-wider">Sub Indo</span>
+            <div className="w-1 h-1 rounded-full bg-white/20" />
+            <span className="text-[9.5px] font-black text-[var(--accent-2)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-md px-1.5 py-0.5 uppercase tracking-wider">Sub Indo</span>
           </div>
         </div>
 
@@ -105,31 +105,31 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
         <div className="grid grid-cols-3 gap-2 mb-5">
           {data.prev ? (
             <Link prefetch={false} href={`/anime/episode/${data.prev}`}
-              className="rk-btn-ghost flex items-center justify-center gap-1.5 rounded-2xl py-3 active:scale-95">
-              <svg className="w-3.5 h-3.5 text-white/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/40">Prev</span>
+              className="rk-btn-ghost flex items-center justify-center gap-1.5 rounded-lg py-2.5 active:scale-95">
+              <svg className="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/75">Prev</span>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Prev</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Prev</span>
             </div>
           )}
 
           <Link prefetch={false} href={`/anime/detail/${data.allEpisode}`}
-            className="flex items-center justify-center gap-1.5 py-3 bg-[var(--accent)]/12 hover:bg-[var(--accent)]/20 border border-[var(--accent)]/30 rounded-2xl active:scale-95 transition-colors duration-200">
+            className="flex items-center justify-center gap-1.5 py-2.5 bg-[var(--accent)]/12 hover:bg-[var(--accent)]/20 border border-[var(--accent)]/30 rounded-lg active:scale-95 transition-colors duration-200">
             <svg className="w-3.5 h-3.5 text-[var(--accent-2)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent-2)]">Semua</span>
+            <span className="text-[11px] font-black uppercase tracking-wider text-[var(--accent-2)]">Semua</span>
           </Link>
 
           {data.next ? (
             <Link  prefetch={false} href={`/anime/episode/${data.next}`}
-              className="rk-btn-primary flex items-center justify-center gap-1.5 py-3 rounded-2xl active:scale-95">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white">Next</span>
+              className="rk-btn-primary flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white">Next</span>
               <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Next</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Next</span>
             </div>
           )}
         </div>
@@ -169,7 +169,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
                   activePlayer === idx ? "bg-[var(--accent-2)] border-[var(--accent-2)]" : "bg-transparent border-white/20"
                 }`} />
                 <span className={`min-w-0 flex-1 text-[11px] font-black uppercase tracking-tight truncate ${
-                  activePlayer === idx ? "text-white" : "text-white/45"
+                  activePlayer === idx ? "text-white" : "text-white/65"
                 }`}>
                   {item.label}
                 </span>
@@ -214,13 +214,13 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
 
         {/* ── THUMBNAIL ── */}
         <div className="h-px bg-white/[0.04] mb-5" />
-        <div className="relative rounded-2xl overflow-hidden border border-white/[0.05]" style={{ aspectRatio: "16/9" }}>
+        <div className="relative rounded-xl overflow-hidden border border-white/[0.08]" style={{ aspectRatio: "16/9" }}>
           {data.thumbnail && (
             <img referrerPolicy="no-referrer" src={data.thumbnail} alt={cleanTitle}
               className="absolute inset-0 w-full h-full object-cover opacity-25" />
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-4 text-center">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-white/25">Thumbnail</span>
+            <span className="text-[9.5px] font-black uppercase tracking-[.18em] text-white/55">Thumbnail</span>
             <span className="text-[12px] font-black uppercase tracking-tight text-white leading-snug">{cleanTitle}</span>
           </div>
         </div>

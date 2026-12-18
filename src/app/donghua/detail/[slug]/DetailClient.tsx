@@ -117,7 +117,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
 
@@ -163,7 +162,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex gap-4">
             {/* Poster */}
             <div className="relative shrink-0 group">
-              <div className="w-[110px] aspect-[2/3] rounded-2xl overflow-hidden border border-white/5">
+              <div className="w-[110px] aspect-[2/3] rounded-[10px] overflow-hidden border border-white/10">
                 <img
                   src={data.thumbnail}
                   alt={cleanTitle}
@@ -172,7 +171,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               </div>
               {/* Rating badge */}
               <div
-                className="absolute -bottom-2.5 -right-2.5 flex items-center gap-1 text-[10px] font-black px-2 py-1 rounded-xl border border-white/10"
+                className="absolute -bottom-2 -right-2 flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md border border-white/10"
                 style={{
                   background: "#ff9f1c",
                   color: "#1a0900",
@@ -189,7 +188,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             <div className="flex-1 pt-1">
               <h1
                 className="text-[20px] font-black leading-tight tracking-tight mb-2"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 {cleanTitle}
               </h1>
@@ -198,22 +196,22 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
                 {type && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">Type</span>
-                    <span className="text-[10px] font-bold text-white/70">{type}</span>
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">Type</span>
+                    <span className="text-[10.5px] font-bold text-white/80">{type}</span>
                   </div>
                 )}
                 {(foundEpisodes || totalEpisodes) && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">Ep</span>
-                    <span className="text-[10px] font-bold text-white/70">
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">Ep</span>
+                    <span className="text-[10.5px] font-bold text-white/80">
                       {foundEpisodes ?? "?"}/{totalEpisodes ?? "?"}
                     </span>
                   </div>
                 )}
                 {studio && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">Studio</span>
-                    <span className="text-[10px] font-bold" style={{ color: "#ffbf5e" }}>
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">Studio</span>
+                    <span className="text-[10.5px] font-bold" style={{ color: "#ffbf5e" }}>
                       {studio}
                     </span>
                   </div>
@@ -225,11 +223,11 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 {data.genres?.map((genre, idx) => (
                   <span
                     key={genre.slug ?? `${genre.name}-${idx}`}
-                    className="text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
+                    className="text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider"
                     style={{
-                      border: "1px solid rgba(255,159,28,0.15)",
-                      background: "rgba(255,159,28,0.06)",
-                      color: "rgba(255,255,255,0.4)",
+                      border: "1px solid rgba(255,159,28,0.22)",
+                      background: "rgba(255,159,28,0.08)",
+                      color: "rgba(255,255,255,0.7)",
                     }}
                   >
                     {genre.name}
@@ -245,12 +243,11 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <Link
             prefetch={false}
             href={`/donghua/episode/${firstEpisodeSlug}?s=${encodeURIComponent(slug)}`}
-            className="rk-btn-ghost group flex items-center justify-center gap-2 rounded-2xl py-3.5 active:scale-95"
+            className="rk-btn-ghost group flex items-center justify-center gap-2 rounded-lg py-3 active:scale-95"
           >
-            <div className="w-2 h-2 bg-white/20 rounded-full transition-colors duration-200 group-hover:bg-white/50" />
+            <div className="w-2 h-2 bg-white/35 rounded-full transition-colors duration-200 group-hover:bg-white/70" />
             <span
               className="text-[11px] font-black uppercase tracking-wider"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Episode 1
             </span>
@@ -258,7 +255,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <Link
             prefetch={false}
             href={`/donghua/episode/${latestEpisodeSlug}?s=${encodeURIComponent(slug)}`}
-            className="flex items-center justify-center gap-2 py-3.5 rounded-2xl active:scale-95"
+            className="flex items-center justify-center gap-2 py-3 rounded-lg active:scale-95"
             style={{
               background: "#ff9f1c",
               color: "#1a0900",
@@ -266,7 +263,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           >
             <span
               className="text-[11px] font-black uppercase tracking-wider"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Terbaru
             </span>
@@ -293,19 +289,9 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               Sinopsis
             </span>
           </div>
-          <div
-            className={`relative overflow-hidden ${synopsisOpen ? "" : "max-h-[72px]"}`}
-          >
-            <p className="text-xs text-white/40 font-light leading-relaxed">
-              {data.synopsis}
-            </p>
-            {!synopsisOpen && (
-              <div
-                className="absolute bottom-0 left-0 right-0 h-8"
-                style={{ background: "rgba(40,40,40,0.86)" }}
-              />
-            )}
-          </div>
+          <p className={`text-xs text-white/65 leading-relaxed ${synopsisOpen ? "" : "line-clamp-3"}`}>
+            {data.synopsis}
+          </p>
           <button
             onClick={() => setSynopsisOpen((v) => !v)}
             className="text-[10px] font-bold mt-2 uppercase tracking-widest transition-opacity duration-200 hover:opacity-70"
@@ -337,20 +323,20 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               .map(({ label, value }) => (
                 <div
                   key={label}
-                  className="rk-card-soft rounded-xl px-3 py-2"
+                  className="rk-card-soft rounded-lg px-3 py-2"
                 >
-                  <p className="text-[9px] text-white/20 uppercase tracking-widest mb-0.5">
+                  <p className="text-[9.5px] text-white/50 uppercase tracking-widest mb-0.5">
                     {label}
                   </p>
-                  <p className="text-[11px] font-bold text-white/70">{value}</p>
+                  <p className="text-xs font-bold text-white/85">{value}</p>
                 </div>
               ))}
             {data.alternativeTitle && (
-              <div className="rk-card-soft col-span-2 rounded-xl px-3 py-2">
-                <p className="text-[9px] text-white/20 uppercase tracking-widest mb-0.5">
+              <div className="rk-card-soft col-span-2 rounded-lg px-3 py-2">
+                <p className="text-[9.5px] text-white/50 uppercase tracking-widest mb-0.5">
                   Judul Alternatif
                 </p>
-                <p className="text-[11px] font-bold text-white/70">{data.alternativeTitle}</p>
+                <p className="text-xs font-bold text-white/85">{data.alternativeTitle}</p>
               </div>
             )}
           </div>
@@ -364,17 +350,17 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             <Link
               prefetch={false}
               href={`/donghua/episode/${watched.episodeSlug}?s=${encodeURIComponent(slug)}`}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#ff9f1c]/25 bg-[#ff9f1c]/10 px-4 py-3 transition-colors hover:border-[#ff9f1c]/45"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#ff9f1c]/25 bg-[#ff9f1c]/10 px-4 py-3 transition-colors hover:border-[#ff9f1c]/45"
             >
               <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#ff9f1c]/80">
+                <p className="text-[9.5px] font-bold uppercase tracking-widest text-[#ff9f1c]/90">
                   Kamu sudah menonton
                 </p>
-                <p className="truncate text-sm font-black text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
+                <p className="truncate text-sm font-black text-white">
                   {watched.episodeLabel || "Episode terakhir"}
                 </p>
               </div>
-              <span className="shrink-0 rounded-xl bg-[#ff9f1c] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-[#1a0900]">
+              <span className="shrink-0 rounded-lg bg-[#ff9f1c] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-[#1a0900]">
                 Lanjut
               </span>
             </Link>
@@ -386,11 +372,10 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex items-center justify-between mb-3">
             <span
               className="text-sm font-black tracking-widest"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               LIST EPISODE
             </span>
-            <span className="text-xs text-white/25">
+            <span className="text-xs font-semibold text-white/55">
               {data.episodeList?.length ?? 0} eps
             </span>
           </div>
@@ -399,7 +384,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
               <svg
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50 pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -413,17 +398,15 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 placeholder="Cari episode..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="rk-input w-full rounded-xl pl-8 pr-3 py-2 text-[11px] font-bold placeholder-white/20"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="rk-input w-full rounded-lg pl-8 pr-3 py-2 text-xs font-semibold placeholder-white/45"
                 onFocus={(e) => (e.target.style.borderColor = "rgba(255,159,28,0.4)")}
-                onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.05)")}
+                onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.08)")}
               />
             </div>
             <Button
               variant="ghost"
               onClick={() => setSortAsc((p) => !p)}
-              className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-black whitespace-nowrap"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[10.5px] font-black whitespace-nowrap"
             >
               {sortAsc ? "TERLAMA" : "TERBARU"}
               <svg
@@ -440,13 +423,12 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
 
           {/* Scroll Box */}
           <div
-            className="flex flex-col gap-2 overflow-y-auto max-h-80 pr-1"
+            className="flex flex-col gap-1.5 overflow-y-auto max-h-80 pr-1"
             style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,159,28,0.3) transparent" }}
           >
             {filteredEpisodes.length === 0 ? (
               <p
-                className="text-center py-6 text-[11px] font-black text-white/20 tracking-widest uppercase"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="text-center py-6 text-xs font-bold text-white/55 tracking-wider uppercase"
               >
                 Tidak ditemukan
               </p>
@@ -456,13 +438,12 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                   prefetch={false}
                   key={ep.slug ?? `${ep.num}-${ep.displayNum}`}
                   href={`/donghua/episode/${ep.slug ?? ""}?s=${encodeURIComponent(slug)}`}
-                  className="rk-card-soft group flex items-center gap-3 rounded-2xl p-3"
+                  className="rk-card-soft group flex items-center gap-3 rounded-lg p-2.5"
                 >
                   {/* Number box */}
-                  <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 transition-colors duration-200 group-hover:bg-[#ff9f1c] shrink-0">
+                  <div className="w-9 h-9 flex items-center justify-center rounded-md bg-white/[0.06] transition-colors duration-150 group-hover:bg-[#ff9f1c] shrink-0">
                     <span
-                      className="text-[11px] font-black text-white/60 transition-colors duration-200 group-hover:text-[#1a0900]"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
+                      className="text-xs font-black text-white/75 transition-colors duration-150 group-hover:text-[#1a0900]"
                     >
                       {ep.displayNum}
                     </span>
@@ -471,13 +452,12 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <p
-                      className="text-[11px] font-black text-white/80 group-hover:text-white truncate uppercase tracking-tight transition-colors duration-200"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
+                      className="text-xs font-bold text-white/90 group-hover:text-white truncate uppercase tracking-tight transition-colors duration-150"
                     >
                       Episode {ep.num}
                       {ep.sub && (
                         <span
-                          className="ml-1.5 text-[8px] font-bold px-1.5 py-0.5 rounded-md"
+                          className="ml-1.5 text-[8.5px] font-bold px-1.5 py-0.5 rounded"
                           style={{
                             background: "rgba(255,159,28,0.15)",
                             color: "#ff9f1c",
@@ -487,7 +467,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                         </span>
                       )}
                     </p>
-                    <p className="text-[9px] text-white/25 font-medium mt-0.5">{ep.date}</p>
+                    <p className="text-[10.5px] text-white/55 font-medium mt-0.5">{ep.date}</p>
                   </div>
 
                   {historyReady && watched?.episodeSlug === ep.slug && (

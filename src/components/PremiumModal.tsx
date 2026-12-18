@@ -119,7 +119,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
       <div
-        className="rk-card w-full max-w-md rounded-3xl p-5"
+        className="rk-card w-full max-w-md rounded-xl border border-[var(--line-strong)] p-5 shadow-2xl"
       >
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -127,7 +127,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
             <FaCrown className="text-cyan-200" />
             Premium Ryukomik
           </h2>
-          <button onClick={onClose} className="text-white/60 text-lg">
+          <button onClick={onClose} aria-label="Tutup" className="rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white transition">
             <FaTimes />
           </button>
         </div>
@@ -145,7 +145,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
               value={redeemCode}
               onChange={(e) => setRedeemCode(e.target.value.toUpperCase())}
               placeholder="Masukkan kode premium"
-              className="rk-input mt-4 w-full rounded-2xl px-3 py-3 text-sm"
+              className="rk-input mt-4 w-full rounded-lg px-3 py-2.5 text-sm"
             />
 
             {/* ERROR */}
@@ -162,7 +162,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
             <Button
               onClick={redeemPremium}
               disabled={loading}
-              className="mt-5 w-full rounded-2xl py-3 font-bold disabled:opacity-60"
+              className="mt-4 w-full rounded-lg py-2.5 font-bold disabled:opacity-60"
             >
               {loading ? "Memproses..." : "Redeem Premium"}
             </Button>
@@ -173,19 +173,19 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
                 onClose();
                 router.push("/premium-pay");
               }}
-              className="mt-3 w-full rounded-2xl py-3 font-bold"
+              className="mt-2.5 w-full rounded-lg py-2.5 font-bold"
             >
               Lihat Fitur Premium
             </Button>
 
-            <p className="mt-3 text-xs text-white/40 text-center">
+            <p className="mt-3 text-xs text-white/55 text-center">
               Premium aktif sesuai durasi kode
             </p>
           </>
         ) : (
           <div
             onClick={() => router.push("/premium-pay")}
-            className="rk-card-soft mt-6 cursor-pointer rounded-2xl p-5"
+            className="rk-card-soft mt-5 cursor-pointer rounded-xl p-5"
           >
             {/* ICON */}
             <div className="flex items-center justify-center mb-3">
@@ -193,7 +193,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
             </div>
 
             {/* STATUS */}
-            <p className="text-sm text-gray-400 text-center">
+            <p className="text-sm text-white/65 text-center">
               {isExpired ? "Premium kamu sudah habis" : "Premium aktif sampai"}
             </p>
 
@@ -209,7 +209,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
 
             {/* CTA */}
             <div className="mt-4 text-center">
-              <span className="rk-btn-primary inline-block rounded-xl px-4 py-2 text-sm font-bold">
+              <span className="rk-btn-primary inline-block rounded-lg px-4 py-2 text-sm font-bold">
                 {isExpired ? "Perpanjang Premium" : "Lihat Benefit"}
               </span>
             </div>

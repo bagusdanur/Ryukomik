@@ -59,7 +59,6 @@ export default async function OngoingPage() {
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
         <div className="px-5 pt-7 relative overflow-hidden">
@@ -72,7 +71,6 @@ export default async function OngoingPage() {
 
           <h1
             className="text-[32px] font-black leading-none tracking-tight mb-1"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Anime
             <br />
@@ -86,7 +84,6 @@ export default async function OngoingPage() {
         <div className="flex items-center justify-between px-5 mb-3">
           <span
             className="text-sm font-black tracking-widest"
-            style={{ fontFamily: "'Syne',sans-serif" }}
           >
             SEMUA SERIES
           </span>

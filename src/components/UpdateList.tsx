@@ -56,7 +56,7 @@ export default function UpdateList({
   const items = list.length ? list : retryItems;
 
   return (
-    <section className="mt-6 px-3">
+    <section className="mt-6 px-3 sm:px-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
@@ -77,7 +77,7 @@ export default function UpdateList({
       </div>
 
       {items.length === 0 ? (
-        <div className="rk-state rounded-2xl px-4 py-8 text-center text-sm">
+        <div className="rk-state rounded-xl px-4 py-8 text-center text-sm">
           Belum ada update.
         </div>
       ) : (
@@ -98,7 +98,7 @@ export default function UpdateList({
                   meta={item.waktu}
                   corner={
                     item.up ? (
-                      <span className="rk-cover-badge absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-[var(--accent-2)]">
+                      <span className="rk-cover-badge absolute right-1.5 top-1.5 rounded-[4px] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[var(--accent-2)]">
                         {item.up}
                       </span>
                     ) : null

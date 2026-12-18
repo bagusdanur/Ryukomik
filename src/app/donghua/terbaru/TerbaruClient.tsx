@@ -32,7 +32,7 @@ async function getData(page: number): Promise<DonghuaUpdateResponse> {
 
 function LoadingSkeleton() {
   return (
-    <div className="rk-page text-white pb-28" style={{ fontFamily: "'Outfit', sans-serif" }}>
+    <div className="rk-page text-white pb-28">
       <div className="relative z-10 max-w-lg mx-auto px-5 pt-7">
         <div className="grid grid-cols-3 gap-2 mt-20">
           {Array.from({ length: 20 }).map((_, i) => (
@@ -77,7 +77,6 @@ function DonghuaTerbaruContent() {
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
 
@@ -95,7 +94,6 @@ function DonghuaTerbaruContent() {
 
           <h1
             className="text-[32px] font-black leading-none tracking-tight mb-1"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Donghua<br />
             <span style={{ color: "#ff9f1c" }}>Terbaru</span>
@@ -107,7 +105,6 @@ function DonghuaTerbaruContent() {
         <div className="flex items-center justify-between px-5 mb-3">
           <span
             className="text-sm font-black tracking-widest"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             SEMUA UPDATE
           </span>

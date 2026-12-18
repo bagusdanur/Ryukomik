@@ -281,7 +281,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
               {author.username || "User"}
             </Link>
             <UserBadges user={author} />
-            <span className="text-[10px] text-white/30">· {relativeTime(comment.created_at)}</span>
+            <span className="text-[10px] text-white/55">· {relativeTime(comment.created_at)}</span>
           </div>
           <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/80">{comment.content}</p>
           {comment.image_url && (
@@ -341,7 +341,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
               ) : (
                 <button
                   onClick={() => setConfirmDeleteId(comment.id)}
-                  className="ml-auto shrink-0 rounded-full p-1.5 text-white/25 transition hover:bg-white/5 hover:text-red-300"
+                  className="ml-auto shrink-0 rounded-full p-1.5 text-white/55 transition hover:bg-white/5 hover:text-red-300"
                   aria-label="Hapus komentar"
                 >
                   <FiTrash2 size={13} />
@@ -355,7 +355,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
                 <CommentRow key={reply.id} comment={reply} isReply />
               ))}
               {!replies[comment.id]?.length && (
-                <p className="py-2 text-xs text-white/30">Belum ada balasan.</p>
+                <p className="py-2 text-xs text-white/55">Belum ada balasan.</p>
               )}
             </div>
           )}
@@ -365,11 +365,11 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
   }
 
   return (
-    <section className="relative z-[1] mt-6 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+    <section className="relative z-[1] mt-6 overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
       <header className="flex items-center gap-2 border-b border-[var(--line-soft)] px-4 py-3.5">
         <FiMessageCircle className="text-[var(--accent-2)]" size={15} />
         <h2 className="text-sm font-black">Komentar{title ? ` · ${title}` : ""}</h2>
-        <span className="ml-auto text-[11px] font-bold text-white/35">{comments.length}</span>
+        <span className="ml-auto text-[11px] font-bold text-white/55">{comments.length}</span>
       </header>
 
       {signedIn === false ? (
@@ -403,7 +403,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
               disabled={sending}
               rows={2}
               placeholder={replyTo ? `Balas @${replyTo.name}...` : "Tulis komentar tentang episode ini..."}
-              className="min-h-11 flex-1 resize-none rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-[var(--accent)]/60"
+              className="min-h-11 flex-1 resize-none rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/45 focus:border-[var(--accent)]/60"
             />
             <button
               disabled={!draft.trim() || sending}
@@ -418,9 +418,9 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
       )}
 
       <div className="divide-y divide-white/[0.06] px-4">
-        {loading && <p className="py-8 text-center text-xs text-white/35">Memuat komentar...</p>}
+        {loading && <p className="py-8 text-center text-xs text-white/55">Memuat komentar...</p>}
         {!loading && !comments.length && (
-          <p className="py-8 text-center text-xs text-white/35">Belum ada komentar. Jadi yang pertama!</p>
+          <p className="py-8 text-center text-xs text-white/55">Belum ada komentar. Jadi yang pertama!</p>
         )}
         {comments.map((comment) => (
           <CommentRow key={comment.id} comment={comment} />

@@ -32,7 +32,6 @@ export default function HentaiHeader() {
             >
               <span
                 className="text-[13px] font-black text-white"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 H
               </span>
@@ -40,7 +39,6 @@ export default function HentaiHeader() {
             <div className="leading-none">
               <span
                 className="text-[16px] font-black tracking-tight block"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 Hentai<span className="text-[#ff5078]">.</span>
               </span>
@@ -120,7 +118,6 @@ export default function HentaiHeader() {
         <div className="flex items-center justify-between px-5 h-14 border-b border-white/5 flex-shrink-0">
           <span
             className="text-[11px] font-black tracking-[.2em] uppercase text-white/30"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Menu
           </span>
@@ -155,7 +152,6 @@ export default function HentaiHeader() {
                 />
                 <span
                   className={`text-[13px] font-bold ${isActive ? "text-[#ffb3c6]" : "text-white/50"}`}
-                  style={{ fontFamily: "'Syne', sans-serif" }}
                 >
                   {item.label}
                 </span>
@@ -180,7 +176,6 @@ export default function HentaiHeader() {
             <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#ff9f1c" }} />
             <span
               className="text-[13px] font-bold text-white/30 hover:text-[#ffbf5e] transition-colors duration-200"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Donghua →
             </span>
@@ -195,7 +190,6 @@ export default function HentaiHeader() {
             <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
             <span
               className="text-[13px] font-bold text-white/30"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               ← Anime
             </span>

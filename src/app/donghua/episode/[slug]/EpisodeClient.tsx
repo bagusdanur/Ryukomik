@@ -66,7 +66,7 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
   const prevLinkStyle = { "--hover-border": "rgba(255,159,28,0.25)" } as CSSProperties;
 
   return (
-    <div className="rk-page text-white pb-28" style={{ fontFamily: "'Syne', sans-serif" }}>
+    <div className="rk-page text-white pb-28">
       {episodeSlug && (
         <WatchHistoryTracker
           type="donghua"
@@ -151,21 +151,21 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
       <div className="max-w-2xl mx-auto px-4">
 
         {/* ── TITLE ── */}
-        <div className="mt-5 mb-5">
-          <h1 className="text-[13px] font-black text-white uppercase tracking-tight leading-snug">{cleanTitle}</h1>
+        <div className="mt-5 mb-4">
+          <h1 className="text-[14px] font-black text-white uppercase tracking-tight leading-snug">{cleanTitle}</h1>
           <div className="flex items-center gap-2 mt-1.5">
-            <span className="text-[10px] font-bold text-white/25">{data.releasedOn}</span>
-            <div className="w-1 h-1 rounded-full bg-white/10" />
+            <span className="text-[11px] font-semibold text-white/55">{data.releasedOn}</span>
+            <div className="w-1 h-1 rounded-full bg-white/20" />
             <span
-              className="text-[9px] font-black rounded-md px-1.5 py-0.5 uppercase tracking-wider"
+              className="text-[9.5px] font-black rounded-md px-1.5 py-0.5 uppercase tracking-wider"
               style={{ color: "#ff9f1c", background: "rgba(255,159,28,0.1)", border: "1px solid rgba(255,159,28,0.2)" }}
             >
               {data.subDub || "Sub Indo"}
             </span>
             {data.type && (
               <>
-                <div className="w-1 h-1 rounded-full bg-white/10" />
-                <span className="text-[9px] font-bold text-white/20 uppercase tracking-wider">{data.type}</span>
+                <div className="w-1 h-1 rounded-full bg-white/20" />
+                <span className="text-[10px] font-bold text-white/55 uppercase tracking-wider">{data.type}</span>
               </>
             )}
           </div>
@@ -175,48 +175,48 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
         <div className="grid grid-cols-3 gap-2 mb-5">
           {nav.prev ? (
             <Link prefetch={false} href={`/donghua/episode/${nav.prev}`}
-              className="rk-btn-ghost flex items-center justify-center gap-1.5 py-3 rounded-2xl active:scale-95"
+              className="rk-btn-ghost flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95"
               style={prevLinkStyle}
             >
-              <svg className="w-3.5 h-3.5 text-white/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <svg className="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/40">Prev</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/75">Prev</span>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Prev</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Prev</span>
             </div>
           )}
 
           {nav.allEpisode ? (
             <Link prefetch={false} href={`/donghua/detail/${nav.allEpisode}`}
-              className="flex items-center justify-center gap-1.5 py-3 rounded-2xl border active:scale-95"
+              className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg border active:scale-95"
               style={{ background: "rgba(255,159,28,0.08)", borderColor: "rgba(255,159,28,0.25)" }}
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} style={{ color: "#ff9f1c" }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-              <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: "#ff9f1c" }}>Semua</span>
+              <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "#ff9f1c" }}>Semua</span>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Semua</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Semua</span>
             </div>
           )}
 
           {nav.next ? (
             <Link prefetch={false} href={`/donghua/episode/${nav.next}`}
-              className="rk-btn-primary flex items-center justify-center gap-1.5 py-3 rounded-2xl active:scale-95"
+              className="rk-btn-primary flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95"
             >
-              <span className="text-[10px] font-black uppercase tracking-wider text-black">Next</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-black">Next</span>
               <svg className="w-3.5 h-3.5 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Next</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Next</span>
             </div>
           )}
         </div>
@@ -249,7 +249,7 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
               />
               <span
                 className="text-[11px] font-black uppercase tracking-tight truncate"
-                style={{ color: activePlayer === idx ? "#ff9f1c" : "rgba(255,255,255,0.35)" }}
+                style={{ color: activePlayer === idx ? "#ff9f1c" : "rgba(255,255,255,0.65)" }}
               >
                 {player.label}
               </span>
@@ -269,19 +269,19 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
               {data.downloads.map((dl, idx) => (
                 <div key={idx}>
                   {/* quality label */}
-                  <span className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5 block">
+                  <span className="text-[10px] font-black text-white/55 uppercase tracking-widest mb-1.5 block">
                     {dl.quality}
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {(dl.links ?? []).map((link, j) => (
                       <a key={j} href={link.url ?? "#"} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-white/5 active:scale-95 group"
+                        className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-white/8 active:scale-95 group"
                         style={{ background: "var(--surface-1)" }}
                       >
                         <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} style={{ color: "#ff9f1c" }}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                        <span className="text-[11px] font-black uppercase tracking-tight text-white/35 transition-colors duration-200 group-hover:text-white truncate">
+                        <span className="text-[11px] font-black uppercase tracking-tight text-white/65 transition-colors duration-200 group-hover:text-white truncate">
                           {link.label ?? "Download"}
                         </span>
                       </a>
@@ -295,13 +295,13 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
 
         {/* ── THUMBNAIL ── */}
         <div className="h-px bg-white/[0.04] mb-5" />
-        <div className="relative rounded-2xl overflow-hidden border border-white/[0.05]" style={{ aspectRatio: "16/9" }}>
+        <div className="relative rounded-xl overflow-hidden border border-white/[0.08]" style={{ aspectRatio: "16/9" }}>
           {data.thumbnail && (
             <img referrerPolicy="no-referrer" src={data.thumbnail} alt={cleanTitle}
               className="absolute inset-0 w-full h-full object-cover opacity-25" />
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-4 text-center">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-white/25">Thumbnail</span>
+            <span className="text-[9.5px] font-black uppercase tracking-[.18em] text-white/55">Thumbnail</span>
             <span className="text-[12px] font-black uppercase tracking-tight text-white leading-snug">{cleanTitle}</span>
           </div>
         </div>

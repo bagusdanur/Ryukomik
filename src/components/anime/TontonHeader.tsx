@@ -31,12 +31,12 @@ export default function TontonHeader() {
       <div className="mx-auto flex h-14 w-full max-w-lg items-center justify-between px-4">
         <Link href="/tonton" className="flex items-center gap-2 active:opacity-70">
           <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl" style={{ background: "#8b5cf6" }}>
-            <span className="text-[13px] font-black text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
+            <span className="text-[13px] font-black text-white">
               T
             </span>
           </div>
           <div className="leading-none">
-            <span className="block text-[16px] font-black tracking-tight" style={{ fontFamily: "'Syne', sans-serif" }}>
+            <span className="block text-[16px] font-black tracking-tight">
               Tonton<span className="text-cyan-200">.</span>
             </span>
             <span className="text-[9px] uppercase tracking-widest text-white/30">{!ADULT_ENABLED || hideAdult ? "Anime · Donghua" : "Anime · Donghua · 18+"}</span>

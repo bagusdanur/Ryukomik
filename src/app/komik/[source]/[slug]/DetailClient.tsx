@@ -11,8 +11,8 @@ import CommentsSupabase from "@/components/CommentsSupabase";
 import BookmarkButton from "@/components/BookmarkButton";
 import ShareButton from "@/components/ShareButton";
 import Button from "@/components/Button";
-import { FaArrowLeft, FaHeart, FaCommentDots } from "react-icons/fa";
-import { FiChevronRight, FiHeart } from "react-icons/fi";
+import { FaArrowLeft, FaCommentDots } from "react-icons/fa";
+import { FiBookOpen, FiChevronRight, FiHeart } from "react-icons/fi";
 import ChapterList from "@/components/ChapterList";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { isActivePremiumProfile, loadCachedProfile } from "@/utils/profileCache";
@@ -61,6 +61,12 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
   // ✅ Tidak perlu loading state untuk data utama — sudah dari server
 
   const [expand, setExpand] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const historyStore = useHistoryStore((state) => state.history);
   const [isPremium, setIsPremium] = useState(false);
@@ -165,6 +171,38 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
   }, [slug, extractChapter, source, data?.chapters, data?.mangaId, historyStore]);
 
   const chapters = data?.chapters ?? [];
+  const firstChapter = useMemo(() => {
+    if (!chapters.length) return null;
+    const numberOf = (chapter: { title?: string; slug?: string }): number | null => {
+      const fromTitle = String(chapter.title ?? "").match(/(\d+(?:\.\d+)?)(?!.*\d)/);
+      if (fromTitle) return Number(fromTitle[1]);
+      const fromSlug = String(chapter.slug ?? "").match(/(\d+(?:\.\d+)?)(?!.*\d)/);
+      return fromSlug ? Number(fromSlug[1]) : null;
+    };
+    const sorted = [...chapters].sort((a, b) => {
+      const na = numberOf(a);
+      const nb = numberOf(b);
+      if (na === null && nb === null) return 0;
+      if (na === null) return 1;
+      if (nb === null) return -1;
+      return na - nb;
+    });
+    return sorted[0] ?? null;
+  }, [chapters]);
+
+  const primaryReadHref =
+    mounted && lastRead?.lastChapterSlug
+      ? `/chapter/${lastRead.source || source}/${lastRead.lastChapterSlug}`
+      : firstChapter?.slug
+        ? `/chapter/${source}/${firstChapter.slug}`
+        : null;
+  const primaryReadLabel =
+    mounted && lastRead?.lastChapterSlug
+      ? `Lanjut ${lastRead.displayChapter || "Baca"}`
+      : firstChapter
+        ? `Baca ${extractChapter(firstChapter.title, firstChapter.slug)}`
+        : "Mulai Baca";
+
   const proxiedThumbnail = getProxiedThumbnailUrl(data?.thumbnail, source);
   const normalizedStatus = data?.status?.toLowerCase();
   const statusLabel =
@@ -174,7 +212,7 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
   if (!data)
     return (
       <div className="rk-page flex items-center justify-center px-4 text-white">
-        <p className="rk-state rounded-2xl px-4 py-8 text-center text-sm">
+        <p className="rk-state rounded-xl px-4 py-8 text-center text-sm">
           Gagal memuat detail.{" "}
           <button onClick={() => router.refresh()} className="font-bold text-[var(--accent-2)]">
             Coba lagi
@@ -183,12 +221,9 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
       </div>
     );
 
-
- 
-
   return (
     <div className="rk-page rk-app-surface w-full pb-28 text-white">
-      <div className="relative h-[300px] overflow-hidden sm:h-[360px]">
+      <div className="relative h-[280px] overflow-hidden sm:h-[340px]">
         <img
           referrerPolicy="no-referrer"
           src={proxiedThumbnail}
@@ -197,32 +232,41 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
           fetchPriority="high"
           decoding="async"
           sizes="100vw"
-          className="w-full h-full object-cover"
+          className="h-full w-full scale-105 object-cover opacity-80 blur-[1px]"
         />
-        <div className="absolute inset-0 bg-[var(--background)]/76" />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(9, 10, 18, 0.45) 0%, rgba(9, 10, 18, 0.80) 62%, var(--background) 100%)",
+          }}
+        />
 
-        <div className="absolute top-4 left-4 right-4 flex justify-between z-20">
+        <div className="rk-shell absolute inset-x-0 top-[72px] z-20 flex justify-between px-4">
           <Button
             variant="ghost"
             onClick={() => router.back()}
-            className="rounded-full p-3 active:scale-90"
+            aria-label="Kembali"
+            className="rounded-lg p-2.5 active:scale-95"
           >
-            <FaArrowLeft />
+            <FaArrowLeft size={14} />
           </Button>
-          <div className="flex gap-3">
-            <Button variant="ghost" className="rounded-full p-3 active:scale-90">
-              <FaHeart />
-            </Button>
-            <Button variant="ghost" className="rounded-full p-3 active:scale-90">
-              <FaCommentDots />
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            onClick={() =>
+              document.getElementById("komentar-komik")?.scrollIntoView({ behavior: "smooth" })
+            }
+            aria-label="Loncat ke komentar"
+            className="rounded-lg p-2.5 active:scale-95"
+          >
+            <FaCommentDots size={15} />
+          </Button>
         </div>
       </div>
 
-      <div className="rk-shell px-4 -mt-14 relative z-10">
+      <div className="rk-shell px-4 -mt-16 relative z-10">
         <div className="flex gap-4 items-start">
-          <div className="h-40 w-28 flex-shrink-0 overflow-hidden rounded-xl border border-white/[0.1]">
+          <div className="h-40 w-28 flex-shrink-0 overflow-hidden rounded-lg border border-white/15 shadow-xl">
             <AdultCoverGuard adult={data.is_adult === true}>
               <img
                 referrerPolicy="no-referrer"
@@ -235,20 +279,20 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
               />
             </AdultCoverGuard>
           </div>
-          <div className="flex-1 flex min-w-0 flex-col pt-2">
-            <h1 className="text-xl font-black leading-tight line-clamp-2">
+          <div className="flex-1 flex min-w-0 flex-col pt-1">
+            <h1 className="text-xl font-black leading-tight line-clamp-2 sm:text-2xl">
               {data.title}
             </h1>
             <div className="flex gap-2 items-center text-xs mt-2">
-              <span className="rk-chip rounded-full px-2 py-0.5 font-bold">
+              <span className="rk-chip rounded-md px-2 py-0.5 text-[11px] font-bold">
                 {data.type || "Manhua"}
               </span>
-              <span className="text-white/60 truncate">
+              <span className="text-white/65 truncate">
                 {data.Pengarang || data.author || (source === "project" ? "Author tidak disebutkan" : "—")}
               </span>
             </div>
             <div className="flex gap-3 mt-1.5 text-xs font-medium">
-              <span className="text-white/80">{data.Konsep || "Aksi"}</span>
+              <span className="text-white/85">{data.Konsep || "Aksi"}</span>
               <span
                 className={
                   normalizedStatus === "ongoing"
@@ -261,8 +305,18 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
                 {statusLabel}
               </span>
             </div>
-            {/* TOMBOL SAVED/BOOKMARK & SHARE */}
-            <div className="mt-3 flex items-center gap-2">
+            {/* CTA BACA + BOOKMARK & SHARE */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {primaryReadHref && (
+                <Link
+                  prefetch={false}
+                  href={primaryReadHref}
+                  className="rk-btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-extrabold"
+                >
+                  <FiBookOpen size={14} />
+                  <span>{primaryReadLabel}</span>
+                </Link>
+              )}
               <BookmarkButton
                 slug={slug}
                 source={source}
@@ -337,19 +391,19 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
                   {data.scanlator_team || data.scanlator_user?.username || "Scanlator"}
                 </span>
                 {data.scanlator_user && (
-                  <span className="mt-0.5 block truncate text-[11px] leading-tight text-white/40">
+                  <span className="mt-0.5 block truncate text-[11px] leading-tight text-white/60">
                     oleh {data.scanlator_user.username}
                   </span>
                 )}
               </span>
 
-              <FiChevronRight size={16} className="shrink-0 text-white/25" />
+              <FiChevronRight size={16} className="shrink-0 text-white/45" />
             </Link>
 
             <div className="flex items-center gap-2 border-t border-white/[.06] px-3.5 py-2">
               {data.scanlator_donate && data.scanlator_donate.length > 0 ? (
                 <>
-                  <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-white/35">
+                  <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-white/55">
                     <FiHeart size={10} /> Dukung
                   </span>
                   <div className="-mx-0.5 flex flex-1 gap-1.5 overflow-x-auto px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -372,13 +426,13 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
                   </div>
                 </>
               ) : (
-                <span className="flex-1 truncate text-[10px] text-white/25">
+                <span className="flex-1 truncate text-[10px] text-white/50">
                   Belum ada link dukungan untuk user ini
                 </span>
               )}
               <Link
                 href={`/scanlator/lapor?slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(data.scanlator_handle)}`}
-                className="shrink-0 border-l border-white/[.07] pl-2 text-[10px] font-medium text-white/35 transition-colors hover:text-white/70"
+                className="shrink-0 border-l border-white/[.07] pl-2 text-[10px] font-medium text-white/55 transition-colors hover:text-white/85"
               >
                 Laporkan
               </Link>
@@ -387,13 +441,13 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
         </section>
       )}
 
-      <div className="rk-shell px-4 mt-4 flex gap-2 flex-wrap">
+      <div className="rk-shell px-4 mt-4 flex gap-1.5 flex-wrap">
         {data.genres?.map((g, i) => (
           <Link
             prefetch={false}
             key={i}
             href={`/genre/${g.toLowerCase().replace(/\s+/g, "-")}`}
-            className="rk-btn-ghost rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap"
+            className="rk-btn-ghost rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
           >
             {g}
           </Link>
@@ -411,7 +465,7 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
 
       {source === "project" && (
         <section className="rk-shell mt-6 px-3 sm:mt-8 sm:px-4">
-          <div className="rk-card-soft rounded-2xl px-3 py-4 text-center sm:rounded-3xl sm:px-5 sm:py-7">
+          <div className="rk-card-soft rounded-xl px-3 py-4 text-center sm:px-5 sm:py-6">
             <ProjectUpvoteButton slug={slug} initialCount={data.upvote_count} initialCounts={data.reaction_counts} />
           </div>
         </section>
@@ -425,7 +479,7 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
         isAdult={data.is_adult === true}
       />
 
-      <div className="rk-shell px-4 mt-10 border-t border-white/10 pt-10">
+      <div id="komentar-komik" className="rk-shell px-4 mt-10 border-t border-white/10 pt-8 scroll-mt-20">
         <CommentsSupabase type="komik" slug={`${source}-${slug}`} chapter={undefined} />
       </div>
     </div>

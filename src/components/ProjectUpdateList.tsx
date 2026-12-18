@@ -33,7 +33,7 @@ export default function ProjectUpdateList({
   }, []);
 
   return (
-    <section className="mt-6 px-3">
+    <section className="mt-6 px-3 sm:px-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
@@ -54,7 +54,7 @@ export default function ProjectUpdateList({
       </div>
 
       {visibleList.length === 0 ? (
-        <div className="rk-state rounded-2xl px-4 py-8 text-center text-sm">
+        <div className="rk-state rounded-xl px-4 py-8 text-center text-sm">
           Belum ada project update.
         </div>
       ) : (
@@ -74,7 +74,7 @@ export default function ProjectUpdateList({
                 corner={
                   <>
                   {item.status?.toLowerCase() === "cancelled" ? (
-                    <span className="absolute right-2 top-2 rounded-full border border-red-300/35 bg-red-500/85 px-2 py-0.5 text-[9px] font-black tracking-wide text-white shadow-lg">
+                    <span className="absolute right-1.5 top-1.5 rounded-[4px] border border-red-300/35 bg-red-600/90 px-1.5 py-0.5 text-[9px] font-black tracking-wide text-white">
                       CANCELLED
                     </span>
                   ) : null}

@@ -416,7 +416,7 @@ function Composer({
               <option value="followers">Pengikut</option>
             </select>
           )}
-          <span className="ml-auto text-[10px] text-white/30 sm:ml-1">
+          <span className="ml-auto text-[10px] text-white/55 sm:ml-1">
             {content.length}/500
           </span>
         </div>
@@ -545,14 +545,14 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
                 </Link>
                 <UserBadges user={author} />
               </div>
-              <span className="text-[11px] text-white/35">
+              <span className="text-[11px] text-white/55">
                 Lv.{author.level || 1} ·{" "}
                 {post.pending ? "Mengirim..." : relativeTime(post.created_at)}
               </span>
             </div>
             <button
               onClick={post.pending ? undefined : post.viewer_owns ? remove : report}
-              className="rounded-full p-2 text-white/35 hover:bg-white/5 hover:text-white"
+              className="rounded-full p-2 text-white/55 hover:bg-white/5 hover:text-white"
             >
               {post.pending ? <FiRefreshCw className="animate-spin" size={14} /> : post.viewer_owns ? <FiTrash2 size={14} /> : <FiMoreHorizontal />}
             </button>
@@ -624,7 +624,7 @@ function PostCard({ post, onChanged, threadRootId, refreshThread }: { post: Post
             <PostCard key={reply.id} post={reply} onChanged={refreshRoot} threadRootId={rootId} refreshThread={refreshRoot} />
           ))}
           {loadedReplies && !replies.length && (
-            <p className="p-4 text-center text-xs text-white/35">
+            <p className="p-4 text-center text-xs text-white/55">
               Belum ada balasan.
             </p>
           )}
@@ -717,7 +717,7 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
   }, [refreshLatest, user]);
   if (userLoading)
     return (
-      <div className="animate-pulse rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] py-16 text-center text-sm text-white/35">
+      <div className="animate-pulse rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] py-16 text-center text-sm text-white/55">
         Menyiapkan komunitas...
       </div>
     );
@@ -768,14 +768,14 @@ function SocialTimelineEnabled({ viewerProfile = null }: { viewerProfile?: Viewe
         ))}
       </div>
       {loading && !items.length && (
-        <div className="grid min-h-52 flex-1 place-content-center border-t border-white/[0.08] p-10 text-center text-sm text-white/35">
+        <div className="grid min-h-52 flex-1 place-content-center border-t border-white/[0.08] p-10 text-center text-sm text-white/55">
           <FiRefreshCw className="mx-auto mb-2 animate-spin" />
           Memuat postingan...
         </div>
       )}
       {!loading && !error && !items.length && (
         <div className="grid min-h-52 flex-1 place-content-center border-t border-white/[0.08] p-10 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-white/[0.035] text-xl text-white/35">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-white/[0.035] text-xl text-white/55">
             <FiMessageCircle />
           </div>
           <p className="text-lg font-black">Timeline masih sepi</p>

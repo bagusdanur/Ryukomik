@@ -32,7 +32,6 @@ export default function DonghuaHeader() {
             >
               <span
                 className="text-[13px] font-black text-black"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 D
               </span>
@@ -40,7 +39,6 @@ export default function DonghuaHeader() {
             <div className="leading-none">
               <span
                 className="text-[16px] font-black tracking-tight block"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 Donghua<span style={{ color: "#ff9f1c" }}>.</span>
               </span>
@@ -121,7 +119,6 @@ export default function DonghuaHeader() {
         <div className="flex items-center justify-between px-5 h-14 border-b border-white/5 flex-shrink-0">
           <span
             className="text-[11px] font-black tracking-[.2em] uppercase text-white/30"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Menu
           </span>
@@ -158,7 +155,6 @@ export default function DonghuaHeader() {
                 <span
                   className={`text-[13px] font-bold`}
                   style={{
-                    fontFamily: "'Syne', sans-serif",
                     color: isActive ? "#ffcf77" : "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -188,7 +184,6 @@ export default function DonghuaHeader() {
             <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
             <span
               className="text-[13px] font-bold text-white/30"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               ← Anime
             </span>

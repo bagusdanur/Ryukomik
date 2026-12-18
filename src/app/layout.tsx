@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { ADULT_ENABLED } from "@/config/siteMode";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
 
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import Footer from "@/components/Footer";
@@ -72,7 +80,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className={plusJakarta.variable} suppressHydrationWarning>
       <head>
         <meta name="admaven-placement" content="BpjaGrTk9"/>
         {/* Iklan khusus deployment SFW (v1.ryukomik.com). */}

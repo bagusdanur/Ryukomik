@@ -2,7 +2,6 @@ export default function Loading() {
   return (
     <div
       className="rk-page text-white pb-28"
-      style={{ fontFamily: "'Syne', sans-serif" }}
     >
       <div className="w-full bg-[#0a0a0a] relative">
         <div className="relative w-full" style={{ paddingTop: "56.25%" }}>

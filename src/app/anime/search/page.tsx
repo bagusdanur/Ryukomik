@@ -60,7 +60,6 @@ export default async function SearchPage({
   return (
     <div
       className="min-h-screen bg-[var(--surface-1)] text-white pb-24"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="max-w-lg mx-auto">
         {/* ── HERO ── */}
@@ -74,7 +73,6 @@ export default async function SearchPage({
 
           <h1
             className="text-[28px] font-black leading-none tracking-tight"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Cari
             <br />
@@ -100,7 +98,6 @@ export default async function SearchPage({
             <div className="flex items-center justify-between px-5 mb-3">
               <span
                 className="text-[11px] font-black tracking-[.15em] uppercase"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 {hasResults ? "Hasil Pencarian" : "Tidak Ditemukan"}
               </span>

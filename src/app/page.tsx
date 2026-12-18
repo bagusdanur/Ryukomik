@@ -92,21 +92,21 @@ export default async function Home() {
           <Banner data={banner} />
         </Suspense>
         <ContinueReading />
-        <DomainMoveNotice />
         <ShardsHomeBanner />
-        <RyukomikDiscordBanner />
-        <RecruitBanner />
         {titleRushStatus.enabled && <TitleRushNotice className="pb-3" />}
         <UpdateList list={list} source="kiryuu" />
         <div className="rk-cv-auto">
           <ProjectUpdateList list={projectUpdates} />
         </div>
+        <RyukomikDiscordBanner />
         <div className="rk-cv-auto">
           <ScanlatorHomeSection />
         </div>
         <div className="rk-cv-auto">
           <PopularSection data={popular} />
         </div>
+        <RecruitBanner />
+        <DomainMoveNotice />
         <div className="rk-cv-auto">
           <LatestComments />
         </div>

@@ -226,29 +226,30 @@ export default function DownloadButton({
       <button
         onClick={toggleMenu}
         disabled={loading}
+        aria-label="Download chapter"
         className="
         w-full h-full
-        rounded-2xl
+        rounded-lg
         bg-white/[0.04]
-        hover:bg-white/[0.06]
-        border border-white/[0.07]
+        hover:bg-white/[0.08]
+        border border-white/[0.08]
         hover:border-white/15
         flex items-center justify-center
-        transition-all duration-200
+        transition-all duration-150
         active:scale-95
       "
       >
         {!loading ? (
-          <FiDownload size={16} className="text-white/35" />
+          <FiDownload size={15} className="text-white/55" />
         ) : (
-          <span className="text-[10px] text-white/50">{progress}%</span>
+          <span className="text-[10px] text-white/70">{progress}%</span>
         )}
       </button>
 
       {/* dropdown */}
       {open && !loading && (
-        <div className="absolute flex flex-col bg-[#222] p-2 rounded shadow-lg top-10 right-0 z-50 min-w-[180px] gap-2">
-          <p className="px-2 pt-1 text-[10px] text-white/50">
+        <div className="absolute right-0 top-10 z-50 flex min-w-[180px] flex-col gap-1.5 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-2)] p-2 shadow-xl">
+          <p className="px-2 pt-0.5 text-[10.5px] text-white/65">
             {quotaLoading
               ? "Memuat kuota..."
               : quota?.unlimited || isPremium || isAdmin
@@ -262,7 +263,7 @@ export default function DownloadButton({
               handleDownload("pdf");
               setOpen(false);
             }}
-            className="text-sm hover:bg-white/10 px-3 py-1 rounded text-left border border-[var(--line-soft)]"
+            className="rounded-md border border-[var(--line-soft)] px-3 py-1.5 text-left text-xs font-semibold hover:bg-white/10"
           >
             DL PDF
           </button>
@@ -272,7 +273,7 @@ export default function DownloadButton({
               handleDownload("zip");
               setOpen(false);
             }}
-            className="text-sm hover:bg-white/10 px-3 py-1 rounded text-left border border-[var(--line-soft)]"
+            className="rounded-md border border-[var(--line-soft)] px-3 py-1.5 text-left text-xs font-semibold hover:bg-white/10"
           >
             DL ZIP
           </button>

@@ -136,7 +136,7 @@ export default async function TontonPage() {
   ];
 
   return (
-    <div className="pb-28 text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
+    <div className="pb-28 text-white">
       <div className="px-5 pt-4">
         <h1 className="text-xl font-black tracking-tight">Tonton</h1>
         <p className="mt-1 text-[11px] text-white/40">

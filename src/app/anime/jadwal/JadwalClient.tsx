@@ -52,7 +52,6 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
   return (
     <div
       className="rk-page text-white pb-28"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
 
@@ -66,7 +65,6 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
           </div>
           <h1
             className="text-[32px] font-black leading-none tracking-tight mb-1"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Jadwal<br />
             <span className="text-[var(--accent-2)]">Anime</span>
@@ -98,7 +96,6 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
                 )}
                 <span
                   className={`text-[11px] font-black tracking-wide ${isActive ? "text-white" : "text-white/40"}`}
-                  style={{ fontFamily: "'Syne', sans-serif" }}
                 >
                   {HARI_SHORT[hari]}
                 </span>
@@ -116,7 +113,6 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
         <div className="flex items-center justify-between px-5 mb-3">
           <span
             className="text-sm font-black tracking-widest capitalize"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             {activeHari}
           </span>

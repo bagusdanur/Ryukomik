@@ -426,7 +426,7 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
 
   if (loading) {
     return (
-      <div className="rk-card-soft rounded-2xl py-10 text-center text-sm text-white/50">
+      <div className="rk-card-soft rounded-xl py-10 text-center text-sm text-white/60">
         Memuat koleksi...
       </div>
     );
@@ -434,21 +434,21 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
 
   if (collections.length === 0) {
     return (
-      <div className="rk-card-soft rounded-2xl px-5 py-8">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[color:color-mix(in_srgb,var(--accent-2)_15%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-2)_10%,transparent)] text-[var(--accent-2)]">
-          <FiFolder size={26} />
+      <div className="rk-card-soft rounded-xl px-5 py-8">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[color:color-mix(in_srgb,var(--accent-2)_15%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-2)_10%,transparent)] text-[var(--accent-2)]">
+          <FiFolder size={24} />
         </div>
         <h2 className="text-center text-lg font-black">Buat koleksi pertama</h2>
-        <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-white/55">
+        <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-white/65">
           {cloudReady
             ? "Koleksi akan tersimpan di akun dan bisa tampil di profil publik."
-            : "Login untuk menyimpan koleksi ke cloud dan menampilkannya di profil publik."}
+            : "Login untuk menyimpan koleksi ke akun dan menampilkannya di profil publik."}
         </p>
         {hasLocalCollections && cloudReady && (
           <Button
             variant="ghost"
             onClick={migrateLocalCollections}
-            className="mx-auto mt-4 flex rounded-xl px-4 py-2 text-sm font-bold"
+            className="mx-auto mt-4 flex rounded-lg px-4 py-2 text-sm font-bold"
           >
             Import Koleksi Lokal
           </Button>
@@ -458,9 +458,9 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Nama koleksi"
-            className="rk-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm"
+            className="rk-input min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm"
           />
-          <Button className="rounded-xl px-4 py-2.5 font-bold">
+          <Button className="rounded-lg px-4 py-2.5 font-bold">
             <FiPlus />
           </Button>
         </form>
@@ -474,15 +474,15 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
         <Button
           variant="ghost"
           onClick={migrateLocalCollections}
-          className="w-full rounded-xl py-2 text-sm font-bold"
+          className="w-full rounded-lg py-2 text-sm font-bold"
         >
-          Import Koleksi Lokal ke Supabase
+          Import Koleksi Lokal ke Akun
         </Button>
       )}
 
       {!cloudReady && (
-        <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--accent-3)_15%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-3)_10%,transparent)] px-4 py-3 text-xs text-[color:color-mix(in_srgb,var(--accent-3)_80%,white)]">
-          Mode lokal aktif. Login dan jalankan SQL koleksi agar data tersimpan di Supabase.
+        <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--accent-3)_20%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-3)_10%,transparent)] px-4 py-3 text-xs text-[color:color-mix(in_srgb,var(--accent-3)_82%,white)]">
+          Mode lokal aktif. Login untuk menyinkronkan koleksi ke akun kamu.
         </div>
       )}
 
@@ -491,9 +491,9 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Koleksi baru..."
-          className="rk-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm"
+          className="rk-input min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm"
         />
-        <Button className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold">
+        <Button className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold">
           <FiPlus size={16} />
           Buat
         </Button>
@@ -504,15 +504,15 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
           <button
             key={collection.id}
             onClick={() => setActiveId(collection.id)}
-            className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+            className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
               activeId === collection.id
                 ? "border-[color:color-mix(in_srgb,var(--accent-2)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-2)_10%,transparent)] text-[var(--accent-2)]"
-                : "border-white/[0.08] bg-white/[0.04] text-white/60 hover:text-white"
+                : "border-white/[0.08] bg-white/[0.04] text-white/65 hover:text-white"
             }`}
           >
             <FiFolder size={15} />
             <span>{collection.name}</span>
-            <span className="text-xs text-white/35">
+            <span className="text-xs text-white/50">
               {collection.items?.length || 0}
             </span>
           </button>
@@ -520,18 +520,18 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
       </div>
 
       {!activeCollection ? (
-        <p className="rk-card-soft rounded-2xl py-10 text-center text-white/60">
+        <p className="rk-card-soft rounded-xl py-10 text-center text-white/60">
           Koleksi tidak ditemukan
         </p>
       ) : (
-        <div className="rk-card-soft rounded-2xl p-4">
+        <div className="rk-card-soft rounded-xl p-4">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="truncate text-lg font-black">{activeCollection.name}</h2>
-              <p className="mt-0.5 text-xs text-white/45">
+              <p className="mt-0.5 text-xs text-white/60">
                 {activeCollection.items?.length || 0} komik
               </p>
-              <p className="mt-1 text-[11px] text-white/35">
+              <p className="mt-1 text-[11px] text-white/55">
                 {activeCollection.is_public === false
                   ? "Disembunyikan dari profil publik"
                   : "Tampil di profil publik"}
@@ -541,7 +541,7 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 onClick={() => togglePublic(activeCollection)}
-                className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-xs font-black transition ${
+                className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-xs font-bold transition ${
                   activeCollection.is_public === false
                     ? "border-[color:color-mix(in_srgb,var(--accent-3)_20%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-3)_10%,transparent)] text-[color:color-mix(in_srgb,var(--accent-3)_72%,white)]"
                     : "border-[color:color-mix(in_srgb,var(--accent-2)_25%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-2)_10%,transparent)] text-[var(--accent-2)]"
@@ -554,35 +554,35 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
               >
                 {activeCollection.is_public === false ? (
                   <>
-                    <FiLock size={15} />
+                    <FiLock size={14} />
                     Privat
                   </>
                 ) : (
                   <>
-                    <FiGlobe size={15} />
+                    <FiGlobe size={14} />
                     Publik
                   </>
                 )}
               </button>
               <Button
                 onClick={() => setPickerOpen(true)}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold"
+                className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold"
               >
-                <FiPlus size={15} />
+                <FiPlus size={14} />
                 Tambah
               </Button>
               <button
                 onClick={() => deleteCollection(activeCollection.id)}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-white/55 hover:border-[color:color-mix(in_srgb,var(--accent-3)_30%,transparent)] hover:text-[var(--accent-3)]"
+                className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-white/60 hover:border-[color:color-mix(in_srgb,var(--accent-3)_30%,transparent)] hover:text-[var(--accent-3)]"
                 title="Hapus koleksi"
               >
-                <FiTrash2 size={16} />
+                <FiTrash2 size={15} />
               </button>
             </div>
           </div>
 
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-white/35">
+            <span className="text-[10px] font-black uppercase tracking-widest text-white/55">
               Urutkan
             </span>
             {([
@@ -593,10 +593,10 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
               <button
                 key={key}
                 onClick={() => setItemSort(key)}
-                className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition ${
+                className={`rounded-md border px-2.5 py-1 text-[10.5px] font-bold transition ${
                   itemSort === key
                     ? "border-[color:color-mix(in_srgb,var(--accent-2)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent-2)_12%,transparent)] text-[var(--accent-2)]"
-                    : "border-white/[0.08] bg-white/[0.04] text-white/50 hover:text-white"
+                    : "border-white/[0.08] bg-white/[0.04] text-white/60 hover:text-white"
                 }`}
               >
                 {label}
@@ -605,7 +605,7 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
           </div>
 
           {filteredItems.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/[0.12] py-10 text-center text-sm text-white/50">
+            <div className="rounded-xl border border-dashed border-white/[0.12] py-10 text-center text-sm text-white/60">
               {itemsLoading ? "Memuat isi koleksi..." : "Belum ada komik di koleksi ini"}
             </div>
           ) : (
@@ -614,13 +614,13 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
                 <div key={`${item.source}:${item.slug}`} className="group relative">
                   <button
                     onClick={() => removeItem(item)}
-                    className="absolute left-2 top-2 z-10 rounded-full bg-[color:color-mix(in_srgb,var(--accent-3)_90%,black)] p-2 text-xs text-white"
+                    className="absolute left-1.5 top-1.5 z-10 rounded-md bg-[color:color-mix(in_srgb,var(--accent-3)_90%,black)] p-1.5 text-xs text-white"
                     title="Hapus dari koleksi"
                   >
                     <FiX />
                   </button>
                   <a href={`/komik/${item.source || "komiku"}/${item.slug}`}>
-                    <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.04]">
+                    <div className="aspect-[3/4] overflow-hidden rounded-[10px] border border-white/[0.08] bg-white/[0.04]">
                       {item.image ? (
                         <img
                           referrerPolicy="no-referrer"
@@ -629,12 +629,12 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
                           alt={item.title}
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-white/25">
+                        <div className="flex h-full items-center justify-center text-white/35">
                           <FiGrid size={24} />
                         </div>
                       )}
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-white/90 group-hover:text-[var(--accent-2)]">
+                    <p className="mt-2 line-clamp-2 text-[13px] font-bold leading-snug text-white/90 group-hover:text-[var(--accent-2)]">
                       {item.title}
                     </p>
                   </a>
@@ -647,17 +647,17 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
 
       {pickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 pb-24 sm:pb-4">
-          <div className="rk-card max-h-[72vh] w-full max-w-lg overflow-hidden rounded-2xl text-white">
+          <div className="rk-card max-h-[72vh] w-full max-w-lg overflow-hidden rounded-xl border border-[var(--line-strong)] text-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] p-4">
               <div>
                 <h3 className="font-bold">Tambah dari Favorite</h3>
-                <p className="mt-0.5 text-xs text-white/45">
+                <p className="mt-0.5 text-xs text-white/60">
                   {availableBookmarks.length} komik tersedia
                 </p>
               </div>
               <button
                 onClick={() => setPickerOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-xl bg-white/[0.05] text-white/60 hover:text-white"
+                className="grid h-9 w-9 place-items-center rounded-lg bg-white/[0.06] text-white/70 hover:text-white"
               >
                 <FiX />
               </button>
@@ -665,16 +665,16 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
 
             <div className="max-h-[60vh] overflow-y-auto p-3">
               {availableBookmarks.length === 0 ? (
-                <p className="py-8 text-center text-sm text-white/50">
+                <p className="py-8 text-center text-sm text-white/60">
                   Semua favorite sudah masuk koleksi ini
                 </p>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {availableBookmarks.map((item) => (
                     <button
                       key={`${item.source}:${item.slug}`}
                       onClick={() => addBookmark(item)}
-                      className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-white/[0.06]"
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-white/[0.06]"
                     >
                       <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-white/[0.05]">
                         {item.image && (

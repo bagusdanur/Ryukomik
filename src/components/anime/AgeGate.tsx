@@ -66,7 +66,6 @@ export default function AgeGate() {
             >
               <span
                 className="text-[22px] font-black text-white leading-none"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 18+
               </span>
@@ -77,7 +76,6 @@ export default function AgeGate() {
           <div className="text-center flex flex-col gap-2">
             <h2
               className="text-[18px] font-black text-white leading-tight"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Konten Dewasa
             </h2>
@@ -94,7 +92,6 @@ export default function AgeGate() {
           {/* konfirmasi */}
           <p
             className="text-[11px] text-white/25 text-center tracking-wide"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Apakah kamu berusia 18 tahun atau lebih?
           </p>
@@ -105,7 +102,6 @@ export default function AgeGate() {
               onClick={handleConfirm}
               className="w-full h-12 rounded-xl font-black text-[13px] text-white active:scale-95"
               style={{
-                fontFamily: "'Syne', sans-serif",
                 background: "#ff5078",
               }}
             >
@@ -115,7 +111,6 @@ export default function AgeGate() {
               onClick={handleDeny}
               className="w-full h-10 rounded-xl font-bold text-[12px] text-white/30 hover:text-white/50 active:scale-95 border border-white/5 transition-colors duration-200"
               style={{
-                fontFamily: "'Syne', sans-serif",
                 background: "rgba(255,255,255,0.03)",
               }}
             >

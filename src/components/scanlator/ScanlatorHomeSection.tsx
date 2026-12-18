@@ -53,7 +53,7 @@ export default function ScanlatorHomeSection() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">Komunitas</p>
           <h2 className="rk-section-title mt-0.5 text-xl font-black leading-tight">User Scanlator</h2>
-          <p className="mt-1 text-[11px] text-white/35">Akun yang menerbitkan hasil TL sendiri di sini.</p>
+          <p className="mt-1 text-[11px] text-white/55">Akun yang menerbitkan hasil TL sendiri di sini.</p>
         </div>
         <Link
           href="/komunitas?tab=scanlator"
@@ -101,20 +101,20 @@ export default function ScanlatorHomeSection() {
 
                     <div className="min-w-0 flex-1 pt-0.5">
                       <p className="truncate text-[13px] font-bold leading-tight text-white">{g.team_name}</p>
-                      <p className="mt-0.5 truncate text-[10px] text-white/35">@{g.handle}</p>
+                      <p className="mt-0.5 truncate text-[10px] text-white/55">@{g.handle}</p>
                     </div>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 h-[28px] text-[11px] leading-snug text-white/45">
+                  <p className="mt-3 line-clamp-2 h-[28px] text-[11px] leading-snug text-white/60">
                     {g.bio?.trim() || "Belum ada bio. Lihat karya dan project mereka."}
                   </p>
 
                   <div className="mt-3 flex items-center gap-1.5 border-t border-white/[.06] pt-3">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/[.05] px-2 py-1 text-[10px] font-semibold text-white/60">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white/[.05] px-2 py-1 text-[10px] font-semibold text-white/70">
                       <FiBookOpen size={10} /> {g.projects} seri
                     </span>
                     {updated && (
-                      <span className="inline-flex items-center gap-1 text-[10px] text-white/35">
+                      <span className="inline-flex items-center gap-1 text-[10px] text-white/55">
                         <FiClock size={9} /> {updated}
                       </span>
                     )}

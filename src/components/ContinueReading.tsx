@@ -156,7 +156,7 @@ export default function ContinueReading() {
                 meta={now ? relativeTime(item.updatedAt, now) : undefined}
                 corner={
                   latestChapter !== null ? (
-                    <span className="rk-cover-badge absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-[var(--accent-2)]">
+                    <span className="rk-cover-badge absolute right-1.5 top-1.5 rounded-[4px] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[var(--accent-2)]">
                       Ch. {latestChapter}
                     </span>
                   ) : null

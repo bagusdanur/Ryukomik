@@ -34,7 +34,6 @@ export default function AnimeHeader() {
             >
               <span
                 className="text-[13px] font-black text-white"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 A
               </span>
@@ -42,7 +41,6 @@ export default function AnimeHeader() {
             <div className="leading-none">
               <span
                 className="text-[16px] font-black tracking-tight block"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 Anime<span className="text-cyan-200">.</span>
               </span>
@@ -130,7 +128,6 @@ export default function AnimeHeader() {
         <div className="flex items-center justify-between px-5 h-14 border-b border-white/5 flex-shrink-0">
           <span
             className="text-[11px] font-black tracking-[.2em] uppercase text-white/30"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Menu
           </span>
@@ -175,7 +172,6 @@ export default function AnimeHeader() {
                 />
                 <span
                   className={`text-[13px] font-bold ${isActive ? "text-[#67e8f9]" : "text-white/50"}`}
-                  style={{ fontFamily: "'Syne', sans-serif" }}
                 >
                   {item.label}
                 </span>
@@ -203,7 +199,6 @@ export default function AnimeHeader() {
             />
             <span
               className="text-[13px] font-bold text-white/30 hover:text-[#ffbf5e] transition-colors duration-200"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Donghua →
             </span>

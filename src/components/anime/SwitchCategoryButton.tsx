@@ -81,7 +81,6 @@ export default function SwitchCategoryButton() {
         <span
           className="text-[11px] font-black relative z-10"
           style={{
-            fontFamily: "'Syne', sans-serif",
             color: open ? active.color : "rgba(255,255,255,0.4)",
           }}
         >
@@ -124,7 +123,6 @@ export default function SwitchCategoryButton() {
           <div className="px-3 pt-2.5 pb-1.5 border-b border-white/5">
             <span
               className="text-[8px] font-black tracking-[.2em] uppercase text-white/25"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Pilih Kategori
             </span>
@@ -155,7 +153,6 @@ export default function SwitchCategoryButton() {
                     style={{
                       background: isActive ? `${cat.color}20` : "rgba(255,255,255,0.05)",
                       color: isActive ? cat.color : "rgba(255,255,255,0.3)",
-                      fontFamily: "'Syne', sans-serif",
                       border: isActive ? `1px solid ${cat.color}30` : "1px solid transparent",
                     }}
                   >

@@ -111,7 +111,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       {loadingEpisode && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[var(--surface-1)] px-6 text-center">
@@ -123,7 +122,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div>
             <p
               className="text-[12px] font-black uppercase tracking-[.18em] text-white"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Memuat Episode
             </p>
@@ -174,7 +172,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex gap-4">
             {/* Poster */}
             <div className="relative shrink-0 group">
-              <div className="w-[110px] aspect-[2/3] rounded-2xl overflow-hidden border border-white/[0.08]">
+              <div className="w-[110px] aspect-[2/3] rounded-[10px] overflow-hidden border border-white/[0.1]">
                 <img
                   src={data.thumbnail}
                   alt={cleanTitle}
@@ -182,7 +180,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 />
               </div>
               {/* Score badge */}
-              <div className="absolute -bottom-2.5 -right-2.5 flex items-center gap-1 bg-[var(--accent)] text-white text-[10px] font-black px-2 py-1 rounded-xl border border-white/15">
+              <div className="absolute -bottom-2 -right-2 flex items-center gap-1 bg-[var(--accent)] text-white text-[10px] font-black px-2 py-0.5 rounded-md border border-white/15">
                 <svg
                   className="w-2.5 h-2.5 text-yellow-300"
                   fill="currentColor"
@@ -198,7 +196,6 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             <div className="flex-1 pt-1">
               <h1
                 className="text-[20px] font-black leading-tight tracking-tight mb-2"
-                style={{ fontFamily: "'Syne', sans-serif" }}
               >
                 {cleanTitle}
               </h1>
@@ -207,30 +204,30 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
                 {data.type && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">
                       Type
                     </span>
-                    <span className="text-[10px] font-bold text-white/70">
+                    <span className="text-[10.5px] font-bold text-white/80">
                       {data.type}
                     </span>
                   </div>
                 )}
                 {data.totalEpisode && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">
                       Ep
                     </span>
-                    <span className="text-[10px] font-bold text-white/70">
+                    <span className="text-[10.5px] font-bold text-white/80">
                       {data.totalEpisode}
                     </span>
                   </div>
                 )}
                 {data.studio && (
                   <div className="flex items-center gap-1">
-                    <span className="text-[9px] text-white/20 uppercase tracking-widest">
+                    <span className="text-[9.5px] text-white/50 uppercase tracking-widest">
                       Studio
                     </span>
-                    <span className="text-[10px] font-bold text-[var(--accent-2)]">
+                    <span className="text-[10.5px] font-bold text-[var(--accent-2)]">
                       {data.studio}
                     </span>
                   </div>
@@ -242,7 +239,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 {data.genres?.map((genre, idx) => (
                   <span
                     key={genre.slug ?? `${genre.name}-${idx}`}
-                    className="text-[8px] font-bold px-2 py-0.5 rounded-full border border-white/8 bg-white/5 text-white/40 uppercase tracking-wider"
+                    className="text-[9px] font-bold px-2 py-0.5 rounded-md border border-white/10 bg-white/[0.05] text-white/65 uppercase tracking-wider"
                   >
                     {genre.name}
                   </span>
@@ -258,12 +255,11 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             prefetch={false}
             href={`/anime/episode/${data.firstEpisode?.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
             onClick={() => setLoadingEpisode(data.firstEpisode?.title || "Episode 1")}
-            className="rk-btn-ghost group flex items-center justify-center gap-2 rounded-2xl py-3.5 active:scale-95"
+            className="rk-btn-ghost group flex items-center justify-center gap-2 rounded-lg py-3 active:scale-95"
           >
-            <div className="w-2 h-2 bg-white/20 rounded-full transition-colors duration-200 group-hover:bg-white/50" />
+            <div className="w-2 h-2 bg-white/35 rounded-full transition-colors duration-200 group-hover:bg-white/70" />
             <span
               className="text-[11px] font-black uppercase tracking-wider"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Episode 1
             </span>
@@ -272,11 +268,10 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             prefetch={false}
             href={`/anime/episode/${data.lastEpisode?.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
             onClick={() => setLoadingEpisode(data.lastEpisode?.title || "Episode terbaru")}
-            className="flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-[var(--accent)] text-white transition hover:brightness-110 active:scale-95"
+            className="flex items-center justify-center gap-2 py-3 rounded-lg bg-[var(--accent)] text-white transition hover:brightness-110 active:scale-95"
           >
             <span
               className="text-[11px] font-black uppercase tracking-wider"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               Terbaru
             </span>
@@ -327,17 +322,17 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               prefetch={false}
               href={`/anime/episode/${watched.episodeSlug}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
               onClick={() => setLoadingEpisode(watched.episodeLabel || "Lanjut menonton")}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-4 py-3 transition-colors hover:border-[var(--accent)]/55"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-4 py-3 transition-colors hover:border-[var(--accent)]/55"
             >
               <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--accent-2)]">
+                <p className="text-[9.5px] font-bold uppercase tracking-widest text-[var(--accent-2)]">
                   Kamu sudah menonton
                 </p>
-                <p className="truncate text-sm font-black text-white" style={{ fontFamily: "'Syne', sans-serif" }}>
+                <p className="truncate text-sm font-black text-white">
                   {watched.episodeLabel || "Episode terakhir"}
                 </p>
               </div>
-              <span className="shrink-0 rounded-xl bg-[var(--accent)] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
+              <span className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-white">
                 Lanjut
               </span>
             </Link>
@@ -349,11 +344,10 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex items-center justify-between mb-3">
             <span
               className="text-sm font-black tracking-widest"
-              style={{ fontFamily: "'Syne', sans-serif" }}
             >
               LIST EPISODE
             </span>
-            <span className="text-xs text-white/25">
+            <span className="text-xs font-semibold text-white/55">
               {filteredEpisodes.length} eps
             </span>
           </div>
@@ -362,7 +356,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
               <svg
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50 pointer-events-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -376,14 +370,12 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                 placeholder="Cari episode..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-[var(--surface-1)] border border-[var(--line-soft)] focus:border-[var(--accent)]/60 rounded-xl pl-8 pr-3 py-2 text-[11px] font-bold text-white placeholder-white/25 outline-none"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="w-full bg-[var(--surface-1)] border border-[var(--line-soft)] focus:border-[var(--accent)]/60 rounded-lg pl-8 pr-3 py-2 text-xs font-semibold text-white placeholder-white/45 outline-none"
               />
             </div>
             <button
               onClick={() => setSortAsc((p) => !p)}
-              className="flex items-center gap-1.5 bg-[var(--surface-1)] border border-[var(--line-soft)] hover:border-[var(--accent)]/50 rounded-xl px-3 py-2 text-[10px] font-black text-white/60 hover:text-white whitespace-nowrap transition-colors duration-200"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="flex items-center gap-1.5 bg-[var(--surface-1)] border border-[var(--line-soft)] hover:border-[var(--accent)]/50 rounded-lg px-3 py-2 text-[10.5px] font-black text-white/70 hover:text-white whitespace-nowrap transition-colors duration-200"
             >
               {sortAsc ? "TERLAMA" : "TERBARU"}
               <svg
@@ -399,11 +391,10 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
           </div>
 
           {/* Scroll Box */}
-          <div className="flex flex-col gap-2 overflow-y-auto max-h-80 pr-1 scrollbar-thin scrollbar-thumb-[var(--accent)]/30 scrollbar-track-transparent">
+          <div className="flex flex-col gap-1.5 overflow-y-auto max-h-80 pr-1 scrollbar-thin scrollbar-thumb-[var(--accent)]/30 scrollbar-track-transparent">
             {filteredEpisodes.length === 0 ? (
               <p
-                className="text-center py-6 text-[11px] font-black text-white/20 tracking-widest uppercase"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="text-center py-6 text-xs font-bold text-white/55 tracking-wider uppercase"
               >
                 Tidak ditemukan
               </p>
@@ -414,28 +405,26 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
                   key={ep.slug ?? `${ep.title}-${ep.num}`}
                   href={`/anime/episode/${ep.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
                   onClick={() => setLoadingEpisode(ep.title)}
-                  className={`group flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-1)] border transition-colors duration-200 hover:bg-[var(--accent)]/8 ${
+                  className={`group flex items-center gap-3 p-2.5 rounded-lg bg-[var(--surface-1)] border transition-colors duration-150 hover:bg-[var(--accent)]/8 ${
                     historyReady && watched?.episodeSlug === ep.slug
                       ? "border-[var(--accent)]/55"
                       : "border-[var(--line-soft)] hover:border-[var(--accent)]/40"
                   }`}
                 >
-                  <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 transition-colors duration-200 group-hover:bg-[var(--accent)] shrink-0">
+                  <div className="w-9 h-9 flex items-center justify-center rounded-md bg-white/[0.06] transition-colors duration-150 group-hover:bg-[var(--accent)] shrink-0">
                     <span
-                      className="text-[11px] font-black text-white/60 transition-colors duration-200 group-hover:text-white"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
+                      className="text-xs font-black text-white/75 transition-colors duration-150 group-hover:text-white"
                     >
                       {ep.num}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p
-                      className="text-[11px] font-black text-white/80 group-hover:text-white truncate uppercase tracking-tight transition-colors duration-200"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
+                      className="text-xs font-bold text-white/90 group-hover:text-white truncate uppercase tracking-tight transition-colors duration-150"
                     >
                       {ep.title}
                     </p>
-                    <p className="text-[9px] text-white/25 font-medium mt-0.5">
+                    <p className="text-[10.5px] text-white/55 font-medium mt-0.5">
                       {ep.date}
                     </p>
                   </div>

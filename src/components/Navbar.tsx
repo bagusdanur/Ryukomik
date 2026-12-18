@@ -269,7 +269,26 @@ useEffect(() => {
         />
       )}
       <nav className="rk-topbar fixed top-0 left-0 w-full z-[60]">
-        <div className="max-w-screen-xl mx-auto px-3 py-2.5 flex items-center gap-3">
+        <div className="max-w-screen-xl mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 sm:gap-3">
+          {/* BRAND */}
+          <Link
+            href="/"
+            aria-label="Beranda Ryukomik"
+            className="flex shrink-0 items-center gap-2 rounded-lg transition-opacity hover:opacity-90"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icon-v3-48.png"
+              alt="Ryukomik"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg border border-white/10 object-cover"
+            />
+            <span className="hidden text-[15px] font-black tracking-tight text-white sm:inline">
+              Ryukomik
+            </span>
+          </Link>
+
           {/* SEARCH */}
           <form
 
@@ -280,7 +299,7 @@ useEffect(() => {
               const q = input?.value.trim();
               if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
             }}
-            className="rk-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-2xl px-3"
+            className="rk-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-3"
           >
             <FiSearch className="text-cyan-200/70 shrink-0" />
             <input
@@ -288,7 +307,7 @@ useEffect(() => {
               type="text"
               placeholder="Cari komik..."
 
-              className="bg-transparent outline-none text-sm text-white placeholder-white/45 flex-1 min-w-0"
+              className="bg-transparent outline-none text-sm text-white placeholder-white/50 flex-1 min-w-0"
             />
           </form>
 
@@ -296,7 +315,7 @@ useEffect(() => {
             <Button
               variant="ghost"
               onClick={() => startTransition(() => setShowSource(!showSource))}
-              className="flex h-10 items-center gap-2 rounded-full px-3 text-sm"
+              className="flex h-10 items-center gap-1.5 rounded-lg px-2.5 sm:px-3 text-sm"
             >
               <FaExchangeAlt className="text-xs" />
               <span className="capitalize">{SOURCE_MAP[source] || "1"}</span>

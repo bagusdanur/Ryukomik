@@ -397,7 +397,7 @@ export default function NobarRoom({
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" /> Nobar
             </span>
             {room && !ended && (
-              <span className="text-[9px] font-bold text-white/35">
+              <span className="text-[10px] font-bold text-white/55">
                 {members.length} di ruangan
               </span>
             )}
@@ -437,13 +437,13 @@ export default function NobarRoom({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
         {/* ── Video ── */}
         <div className="min-w-0">
-          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
+          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-black">
             {room?.playerUrl ? (
               <AnimePlayer key={room.playerUrl} src={room.playerUrl} sync={sync} />
             ) : (
               <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
                 <div className="absolute inset-0 grid place-items-center px-6 text-center">
-                  <p className="text-xs font-bold text-white/45">
+                  <p className="text-xs font-bold text-white/60">
                     {isHost ? "Pilih server di bawah untuk mulai menonton" : "Menunggu host memilih server..."}
                   </p>
                 </div>
@@ -452,19 +452,19 @@ export default function NobarRoom({
           </div>
 
           {/* Info bar */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
             <div className="min-w-0">
-              <p className="text-[9px] font-black uppercase tracking-[.15em] text-white/30">Host</p>
-              <p className="truncate text-[12px] font-bold text-white/85">{room?.hostName || "-"}</p>
+              <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Host</p>
+              <p className="truncate text-[12px] font-bold text-white/90">{room?.hostName || "-"}</p>
             </div>
             {room?.playerLabel && (
               <div className="min-w-0 border-l border-white/10 pl-4">
-                <p className="text-[9px] font-black uppercase tracking-[.15em] text-white/30">Server</p>
-                <p className="truncate text-[12px] font-bold text-white/85">{room.playerLabel}</p>
+                <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Server</p>
+                <p className="truncate text-[12px] font-bold text-white/90">{room.playerLabel}</p>
               </div>
             )}
             <div className="min-w-0 border-l border-white/10 pl-4">
-              <p className="text-[9px] font-black uppercase tracking-[.15em] text-white/30">Sinkron</p>
+              <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Sinkron</p>
               <p className={`flex items-center gap-1.5 text-[12px] font-bold ${syncCapable ? "text-[var(--accent-2)]" : "text-amber-300"}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${syncCapable ? "bg-[var(--accent-2)]" : "bg-amber-400"}`} />
                 {syncCapable ? (room?.isPlaying ? "Berjalan" : "Siap") : "Chat saja"}
@@ -472,14 +472,14 @@ export default function NobarRoom({
             </div>
             {ended && (
               <div className="min-w-0 border-l border-white/10 pl-4">
-                <p className="text-[9px] font-black uppercase tracking-[.15em] text-white/30">Status</p>
+                <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Status</p>
                 <p className="text-[12px] font-bold text-rose-300">Ruang ditutup</p>
               </div>
             )}
           </div>
 
           {!syncCapable && room?.playerUrl && !ended && (
-            <p className="mt-2 text-[11px] leading-relaxed text-white/40">
+            <p className="mt-2 text-[11px] leading-relaxed text-white/55">
               Server ini tidak bisa disinkronkan otomatis, jadi tonton sendiri-sendiri sambil ngobrol. Pilih server
               &ldquo;Ryu-lokal&rdquo; untuk nonton bareng yang benar-benar sinkron.
             </p>
@@ -564,7 +564,7 @@ export default function NobarRoom({
         </div>
 
         {/* ── Panel ── */}
-        <div className="flex min-h-[440px] min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] lg:min-h-0">
+        <div className="flex min-h-[440px] min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] lg:min-h-0">
           <div className="flex shrink-0 border-b border-[var(--line-soft)]">
             {(
               [
@@ -593,13 +593,13 @@ export default function NobarRoom({
             <>
               <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-3.5">
                 {!messages.length && (
-                  <p className="py-10 text-center text-xs text-white/35">Belum ada obrolan. Sapa yang lain!</p>
+                  <p className="py-10 text-center text-xs text-white/55">Belum ada obrolan. Sapa yang lain!</p>
                 )}
                 {messages.map((message) => (
                   <div key={message.id} className="min-w-0">
                     <div className="flex min-w-0 items-baseline gap-2">
                       <span className="max-w-[10rem] truncate text-[11px] font-black text-[var(--accent-2)]">{message.name}</span>
-                      <span className="shrink-0 text-[9px] font-medium text-white/25">{relativeTime(message.createdAt)}</span>
+                      <span className="shrink-0 text-[9.5px] font-medium text-white/50">{relativeTime(message.createdAt)}</span>
                     </div>
                     <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-white/85">
                       {message.body}
@@ -608,7 +608,7 @@ export default function NobarRoom({
                 ))}
               </div>
               {signedIn === false ? (
-                <p className="shrink-0 border-t border-[var(--line-soft)] px-3.5 py-3.5 text-center text-[11px] text-white/50">
+                <p className="shrink-0 border-t border-[var(--line-soft)] px-3.5 py-3.5 text-center text-[11px] text-white/60">
                   <Link href="/login" className="font-black text-[var(--accent-2)] hover:underline">
                     Masuk
                   </Link>{" "}
@@ -621,11 +621,11 @@ export default function NobarRoom({
                     onChange={(event) => setDraft(event.target.value.slice(0, 300))}
                     disabled={busy || ended}
                     placeholder={ended ? "Ruang sudah ditutup" : "Tulis pesan..."}
-                    className="min-w-0 flex-1 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5 text-[13px] text-white outline-none placeholder:text-white/30 focus:border-[var(--accent)]/60"
+                    className="min-w-0 flex-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2 text-[13px] text-white outline-none placeholder:text-white/45 focus:border-[var(--accent)]/60"
                   />
                   <button
                     disabled={!draft.trim() || busy || ended}
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--accent)] text-white transition hover:brightness-110 disabled:opacity-35"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[var(--accent)] text-white transition hover:brightness-110 disabled:opacity-35"
                     aria-label="Kirim"
                   >
                     <Send size={15} />
@@ -678,7 +678,7 @@ export default function NobarRoom({
             onClick={() => setShareOpen(false)}
             className="absolute inset-0"
           />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-3xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-3xl">
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-rose-300/80">
@@ -689,7 +689,7 @@ export default function NobarRoom({
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-white/60 hover:text-white"
+                className="grid h-9 w-9 place-items-center rounded-lg bg-white/5 text-white/70 hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -697,18 +697,18 @@ export default function NobarRoom({
 
             {sharedPostId ? (
               <div className="p-6 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--accent)]/15 text-[var(--accent-2)]">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent)]/15 text-[var(--accent-2)]">
                   <Check size={20} />
                 </div>
                 <h3 className="mt-3 text-lg font-black">Nobar dibagikan ke komunitas</h3>
-                <p className="mt-1 text-sm text-white/45">
+                <p className="mt-1 text-sm text-white/60">
                   Pembaca lain sekarang bisa langsung klik Gabung Nobar dari timeline.
                 </p>
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setShareOpen(false)}
-                    className="rounded-xl border border-white/10 py-3 text-xs font-bold text-white/65"
+                    className="rounded-lg border border-white/10 py-2.5 text-xs font-bold text-white/75"
                   >
                     Tetap di nobar
                   </button>
@@ -716,7 +716,7 @@ export default function NobarRoom({
                     href={`/post/${sharedPostId}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-xl bg-white py-3 text-xs font-black text-black"
+                    className="rounded-lg bg-white py-2.5 text-xs font-black text-black"
                   >
                     Lihat postingan
                   </Link>
@@ -724,7 +724,7 @@ export default function NobarRoom({
               </div>
             ) : signedIn ? (
               <form onSubmit={shareToCommunity} className="p-4">
-                <div className="flex gap-3 rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] p-3">
+                <div className="flex gap-3 rounded-xl border border-rose-400/20 bg-rose-500/[0.06] p-3">
                   {thumbUrl(room?.thumbnail) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -742,7 +742,7 @@ export default function NobarRoom({
                       Live Nobar
                     </span>
                     <p className="mt-1 line-clamp-2 text-sm font-black">{displayTitle}</p>
-                    <p className="mt-0.5 text-[10px] text-white/45">Host: {room?.hostName || "-"}</p>
+                    <p className="mt-0.5 text-[11px] text-white/60">Host: {room?.hostName || "-"}</p>
                   </div>
                 </div>
                 <textarea
@@ -752,21 +752,21 @@ export default function NobarRoom({
                   rows={4}
                   autoFocus
                   placeholder="Tulis ajakan singkat (opsional), misal: Yuk gas nobar bareng..."
-                  className="rk-input mt-3 w-full resize-none rounded-2xl p-4 text-sm"
+                  className="rk-input mt-3 w-full resize-none rounded-lg p-3.5 text-sm"
                 />
-                <div className="mt-1 flex justify-between text-[10px] text-white/30">
+                <div className="mt-1 flex justify-between text-[10.5px] text-white/55">
                   <span>Kartu & tombol Gabung Nobar ditambahkan otomatis</span>
                   <span>{shareNote.length}/320</span>
                 </div>
                 {shareError && (
-                  <p className="mt-3 rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-200">
+                  <p className="mt-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs text-red-200">
                     {shareError}
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={shareSending}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 py-3 text-sm font-black text-white transition hover:bg-rose-400 disabled:opacity-50"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-rose-500 py-3 text-sm font-black text-white transition hover:bg-rose-400 disabled:opacity-50"
                 >
                   <Send size={15} className={shareSending ? "animate-pulse" : ""} />
                   {shareSending ? "Membagikan..." : "Bagikan ke Komunitas"}
@@ -775,12 +775,12 @@ export default function NobarRoom({
             ) : (
               <div className="p-6 text-center">
                 <h3 className="font-black">Masuk untuk membagikan nobar</h3>
-                <p className="mt-2 text-sm text-white/45">
+                <p className="mt-2 text-sm text-white/60">
                   Gunakan akun Ryukomik kamu untuk membuat postingan ajakan nobar di komunitas.
                 </p>
                 <Link
                   href="/setting"
-                  className="mt-5 block rounded-xl bg-white py-3 text-sm font-black text-black"
+                  className="mt-5 block rounded-lg bg-white py-2.5 text-sm font-black text-black"
                 >
                   Masuk ke akun
                 </Link>

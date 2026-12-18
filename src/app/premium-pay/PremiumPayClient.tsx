@@ -215,7 +215,7 @@ function StepIndicator({ step, mode }: { step: number; mode: "auto" | "manual" }
                     ? "bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] text-[var(--accent-2)]"
                     : isActive
                     ? "bg-[var(--accent)] text-white"
-                    : "bg-white/[0.06] text-white/25"
+                    : "bg-white/[0.08] text-white/50"
                 }`}
               >
                 {isDone ? <FiCheck size={10} /> : idx}
@@ -223,10 +223,10 @@ function StepIndicator({ step, mode }: { step: number; mode: "auto" | "manual" }
               <span
                 className={`text-[9px] font-bold uppercase tracking-widest transition-colors duration-300 ${
                   isDone
-                    ? "text-[var(--accent-2)]/80"
+                    ? "text-[var(--accent-2)]/85"
                     : isActive
                     ? "text-[var(--foreground)]"
-                    : "text-white/20"
+                    : "text-white/45"
                 }`}
               >
                 {label}
@@ -612,24 +612,26 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
 
         {/* Heading */}
         <div className="max-w-xl mx-auto text-center mb-8 pt-4">
-          <div className="rk-chip mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-widest">
+          <div className="rk-chip mb-3 inline-flex items-center gap-2 rounded-md px-3 py-1 text-xs font-bold uppercase tracking-widest">
             <RiVipCrownLine size={13} />
             RyuPayment
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">
             Pilih Paket Kamu
           </h1>
-          <p className="text-sm text-white/40">
-            Upgrade ke Premium melalui integrasi payment gateway otomatis
+          <p className="text-sm text-white/65">
+            {autoEnabled
+              ? "Upgrade ke Premium melalui pembayaran otomatis atau verifikasi manual"
+              : "Upgrade ke Premium tanpa iklan, bonus Shards ×2, dan fitur eksklusif"}
           </p>
 
           {/* Status Premium User */}
           {!profileLoading && profile && (
             <div
-              className={`mt-4 inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border text-sm font-semibold ${
+              className={`mt-4 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg border text-sm font-semibold ${
                 isActivePremium
                   ? "bg-[var(--accent-2)]/10 border-[var(--accent-2)]/30 text-[var(--accent-2)]"
-                  : "bg-white/[0.04] border-white/10 text-white/40"
+                  : "bg-white/[0.04] border-white/10 text-white/65"
               }`}
             >
               <UserAvatar src={profile.avatar_url} name={profile.username} size={24} border={profile.avatar_border} />
@@ -654,13 +656,13 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
         {/* 2 Cards */}
         <div className="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* ── BASIC CARD ── */}
-          <div className="bg-[#12141e] border border-white/10 flex flex-col rounded-3xl p-5 shadow-xl shadow-black/40">
+          <div className="bg-[var(--surface-1)] border border-[var(--line-soft)] flex flex-col rounded-xl p-5">
             <div className="mb-5">
-              <div className="text-xs font-bold text-white/50 uppercase tracking-widest mb-1">
+              <div className="text-xs font-bold text-white/60 uppercase tracking-widest mb-1">
                 Basic
               </div>
               <div className="text-2xl font-black text-white">Gratis</div>
-              <div className="text-xs text-white/40 mt-1 font-medium">
+              <div className="text-xs text-white/55 mt-1 font-medium">
                 Tanpa biaya apapun
               </div>
             </div>
@@ -670,22 +672,22 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                 <div key={i} className="flex items-start gap-2.5">
                   <div className="mt-0.5 shrink-0">
                     {f.basic === null ? (
-                      <div className="w-4 h-4 rounded-full bg-white/[0.08] flex items-center justify-center">
-                        <FiX size={10} className="text-white/30" />
+                      <div className="w-4 h-4 rounded-md bg-white/[0.08] flex items-center justify-center">
+                        <FiX size={10} className="text-white/45" />
                       </div>
                     ) : (
-                      <div className="w-4 h-4 rounded-full bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] flex items-center justify-center">
+                      <div className="w-4 h-4 rounded-md bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] flex items-center justify-center">
                         <FiCheck size={10} className="text-[var(--accent-2)]" />
                       </div>
                     )}
                   </div>
                   <div>
                     <div
-                      className={`text-sm font-semibold leading-tight ${f.basic === null ? "text-white/40 line-through" : "text-white/90"}`}
+                      className={`text-sm font-semibold leading-tight ${f.basic === null ? "text-white/45 line-through" : "text-white/95"}`}
                     >
                       {f.title}
                     </div>
-                    <div className="text-xs text-white/40 mt-0.5 font-normal leading-normal">
+                    <div className="text-xs text-white/55 mt-0.5 font-normal leading-normal">
                       {f.basic === null ? f.desc : f.basic}
                     </div>
                   </div>
@@ -695,14 +697,14 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
 
             <button
               disabled
-              className="mt-6 w-full py-2.5 rounded-xl text-sm font-semibold bg-white/5 text-white/30 cursor-not-allowed border border-white/[0.06] min-h-[44px]"
+              className="mt-6 w-full py-2.5 rounded-lg text-sm font-semibold bg-white/5 text-white/45 cursor-not-allowed border border-white/[0.08] min-h-[44px]"
             >
               Paket Aktif
             </button>
           </div>
 
           {/* ── PREMIUM CARD ── */}
-          <div className="bg-[var(--surface-1)] border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] relative flex flex-col overflow-hidden rounded-2xl p-5">
+          <div className="bg-[var(--surface-1)] border border-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] relative flex flex-col overflow-hidden rounded-xl p-5">
             <div className="absolute left-0 right-0 top-0 h-[2px] bg-[var(--accent)]" />
 
             <div className="mb-5">
@@ -780,7 +782,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                     <div className="text-sm font-medium text-white leading-tight">
                       {f.title}
                     </div>
-                    <div className="text-xs text-white/35 mt-0.5 font-normal leading-normal">
+                    <div className="text-xs text-white/60 mt-0.5 font-normal leading-normal">
                       {f.desc}
                     </div>
                     <div className={`text-[10px] font-black uppercase tracking-widest mt-1 ${paymentMode === "auto" ? "text-[var(--accent-2)]" : "text-amber-400"}`}>
@@ -791,9 +793,9 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
               ))}
             </div>
 
-            <div className="border-t border-white/[0.06] mt-5 pt-4">
+            <div className="border-t border-white/[0.08] mt-5 pt-4">
               <div className="mb-4">
-                <div className="text-xs text-white/30 mb-3 font-semibold">
+                <div className="text-xs text-white/60 mb-3 font-semibold">
                   Pilih paket
                 </div>
                 <div className="grid gap-2">
@@ -804,7 +806,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                         key={plan.id}
                         type="button"
                         onClick={() => setSelectedPlanId(plan.id)}
-                        className={`rounded-xl border px-3 py-3 text-left transition-colors min-h-[44px] cursor-pointer ${
+                        className={`rounded-lg border px-3 py-3 text-left transition-colors min-h-[44px] cursor-pointer ${
                           active
                             ? paymentMode === "auto"
                               ? "border-[var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_12%,transparent)]"
@@ -830,7 +832,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                 </span>
                               )}
                             </div>
-                            <div className="mt-1 text-[11px] text-white/30 font-medium">
+                            <div className="mt-1 text-[11px] text-white/55 font-medium">
                               {plan.durationDays} hari - {plan.note}
                             </div>
                           </div>
@@ -839,12 +841,12 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                               {formatRupiah(plan.amount)}
                             </div>
                             {plan.subtext && (
-                              <div className="text-[10px] text-white/40 mt-0.5 font-medium">
+                              <div className="text-[10px] text-white/60 mt-0.5 font-medium">
                                 {plan.subtext}
                               </div>
                             )}
                             {paymentMode === "manual" && (
-                              <div className="text-[10px] text-white/35 mt-0.5 font-medium">
+                              <div className="text-[10px] text-white/55 mt-0.5 font-medium">
                                 via QRIS
                               </div>
                             )}
@@ -858,19 +860,19 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
 
               <div className="flex items-end justify-between mb-4">
                 <div>
-                  <div className="text-xs text-white/30 mb-1 font-semibold">
+                  <div className="text-xs text-white/60 mb-1 font-semibold">
                     Paket dipilih
                   </div>
                   <div className="text-3xl font-black text-white">
                     {formatRupiah(selectedPlan.amount)}
                   </div>
-                  <div className="text-xs text-white/30 mt-1 font-medium">
+                  <div className="text-xs text-white/55 mt-1 font-medium">
                     {selectedPlan.name} - {selectedPlan.durationDays} hari
                   </div>
                 </div>
                 <div className={`text-[10px] px-2 py-1 rounded-md font-bold uppercase tracking-wider ${
                   selectedPlan.id === "1m"
-                    ? "bg-white/[0.06] text-white/40 border border-white/[0.08]"
+                    ? "bg-white/[0.06] text-white/60 border border-white/[0.1]"
                     : paymentMode === "auto"
                     ? "bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent-2)] border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)]"
                     : "bg-amber-400/12 text-amber-300 border border-amber-500/25"
@@ -883,7 +885,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                 <button
                   type="button"
                   onClick={() => { setPaymentMode("manual"); setSelectedPlanId(manualPlans[0].id); handleActivatePremium(); }}
-                  className="w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500/10 border border-amber-500/20 text-amber-300 hover:bg-amber-500/15 flex items-center justify-center gap-2 min-h-[44px] cursor-pointer transition-colors"
+                  className="w-full py-2.5 rounded-lg text-sm font-bold bg-amber-500/10 border border-amber-500/25 text-amber-300 hover:bg-amber-500/15 flex items-center justify-center gap-2 min-h-[44px] cursor-pointer transition-colors"
                 >
                   <RiVipCrownLine size={15} />
                   Perpanjang Manual
@@ -894,7 +896,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
               ) : (
                 <button
                   onClick={handleActivatePremium}
-                  className={`flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-sm font-bold min-h-[44px] cursor-pointer transition-all ${
+                  className={`flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-bold min-h-[44px] cursor-pointer transition-all ${
                     paymentMode === "auto"
                       ? "rk-btn-primary"
                       : "bg-amber-500 text-black hover:bg-amber-400"
@@ -916,35 +918,35 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
           onClick={handleCloseRequest}
         >
           <div
-            className="rk-card relative w-full sm:max-w-md max-h-[92vh] sm:max-h-[85vh] overflow-hidden rounded-t-[2rem] sm:rounded-[2rem] flex flex-col animate-[slideUp_0.3s_ease-out] pb-safe"
+            className="rk-card relative w-full sm:max-w-md max-h-[92vh] sm:max-h-[85vh] overflow-hidden rounded-t-2xl sm:rounded-xl border border-[var(--line-strong)] flex flex-col animate-[slideUp_0.25s_ease-out] pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal handle bar untuk mobile */}
             <div className="flex justify-center pt-3 pb-1 sm:hidden">
-              <div className="w-12 h-1.5 rounded-full bg-white/10" />
+              <div className="w-10 h-1 rounded-full bg-white/15" />
             </div>
 
             {/* Tombol close */}
             <button
               onClick={handleCloseRequest}
-              className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all z-10 cursor-pointer"
+              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-lg bg-white/[0.06] hover:bg-white/10 active:scale-95 flex items-center justify-center transition-all z-10 cursor-pointer"
               aria-label="Tutup"
             >
-              <FiX size={18} className="text-white/60" />
+              <FiX size={17} className="text-white/70" />
             </button>
 
             {/* Body Modal */}
-            <div className="overflow-y-auto px-6 pb-6 pt-4 flex-1">
+            <div className="overflow-y-auto px-5 pb-6 pt-4 flex-1">
               {success ? (
                 /* ── Tampilan Sukses Pembayaran ── */
                 <div className="flex flex-col items-center text-center py-6 animate-fadeIn">
-                  <div className="w-16 h-16 rounded-full bg-[#5DCAA5]/15 flex items-center justify-center mb-4">
-                    <FiCheck size={32} className="text-[#5DCAA5]" />
+                  <div className="w-14 h-14 rounded-xl bg-[#5DCAA5]/15 flex items-center justify-center mb-4">
+                    <FiCheck size={28} className="text-[#5DCAA5]" />
                   </div>
                   <h2 className="text-xl font-black text-white mb-2">
                     {paymentMode === "auto" ? "Pembayaran Berhasil!" : "Bukti Terkirim!"}
                   </h2>
-                  <p className="text-sm text-white/40 leading-relaxed mb-1">
+                  <p className="text-sm text-white/65 leading-relaxed mb-1">
                     {paymentMode === "auto"
                       ? "Premium kamu sudah aktif secara otomatis. Selamat menikmati fitur tanpa batas!"
                       : "Admin akan memverifikasi pembayaran Anda dalam 1×24 jam. Akun kamu otomatis aktif setelah disetujui."}
@@ -958,7 +960,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                     {paymentMode === "manual" && (
                       <a
                         href="/setting"
-                        className="w-full py-3 rounded-xl text-sm font-bold bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] text-[var(--accent-2)] text-center block min-h-[44px] cursor-pointer hover:opacity-90 transition"
+                        className="w-full py-2.5 rounded-lg text-sm font-bold bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] text-[var(--accent-2)] text-center block min-h-[44px] cursor-pointer hover:opacity-90 transition"
                       >
                         Lihat Profil
                       </a>
@@ -968,7 +970,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                         doClose();
                         window.location.reload();
                       }}
-                      className="w-full py-3 rounded-2xl text-sm font-bold bg-[var(--accent)] hover:brightness-110 active:scale-[0.99] transition-all text-white min-h-[44px] cursor-pointer"
+                      className="w-full py-2.5 rounded-lg text-sm font-bold bg-[var(--accent)] hover:brightness-110 active:scale-[0.99] transition-all text-white min-h-[44px] cursor-pointer"
                     >
                       {paymentMode === "auto" ? "Kembali & Refresh" : "Oke, Tutup"}
                     </button>
@@ -1003,12 +1005,12 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                       {step === 1 && (
                         <div className="animate-fadeIn space-y-4">
                           {/* Selected Info Summary */}
-                          <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_8%,transparent)] p-3 flex justify-between items-center">
+                          <div className="rounded-lg border border-[color:color-mix(in_srgb,var(--accent)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_8%,transparent)] p-3 flex justify-between items-center">
                             <div>
                               <p className="text-[11px] font-bold text-[var(--accent-2)] uppercase tracking-wider">
                                 Paket {selectedPlan.name}
                               </p>
-                              <p className="text-[10px] text-white/35 mt-0.5">
+                              <p className="text-[11px] text-white/55 mt-0.5">
                                 Durasi {selectedPlan.durationDays} Hari
                               </p>
                             </div>
@@ -1019,7 +1021,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
 
                           {/* Payment Methods Selector */}
                           <div>
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider block mb-2">
+                            <span className="text-[10.5px] font-bold text-white/55 uppercase tracking-wider block mb-2">
                               Metode Pembayaran
                             </span>
                             <div className="grid gap-2">
@@ -1030,7 +1032,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                     key={method.id}
                                     type="button"
                                     onClick={() => setSelectedMethodId(method.id)}
-                                    className={`rounded-xl border px-3 py-3 text-left transition-colors min-h-[44px] cursor-pointer flex items-center justify-between ${
+                                    className={`rounded-lg border px-3 py-3 text-left transition-colors min-h-[44px] cursor-pointer flex items-center justify-between ${
                                       active
                                         ? "border-[var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_12%,transparent)]"
                                         : "border-[var(--line-soft)] bg-[var(--surface-0)] hover:border-[var(--line-strong)]"
@@ -1045,7 +1047,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                       {method.name}
                                     </div>
                                     {active && (
-                                      <div className="w-4 h-4 rounded-full bg-[color:color-mix(in_srgb,var(--accent)_22%,transparent)] flex items-center justify-center">
+                                      <div className="w-4 h-4 rounded-md bg-[color:color-mix(in_srgb,var(--accent)_22%,transparent)] flex items-center justify-center">
                                         <FiCheck size={10} className="text-[var(--accent-2)]" />
                                       </div>
                                     )}
@@ -1056,7 +1058,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           </div>
 
                           {/* Terms & Conditions Checkbox */}
-                          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 mt-2">
+                          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3.5 mt-2">
                             <label
                               htmlFor="sk-agree"
                               className="flex items-start gap-3 cursor-pointer"
@@ -1068,7 +1070,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                 onChange={(e) => setIsSkAgreed(e.target.checked)}
                                 className="mt-0.5 w-4 h-4 rounded border-white/20 bg-white/5 text-[var(--accent)] focus:ring-[var(--accent)] shrink-0 cursor-pointer"
                               />
-                              <span className="text-xs text-white/50 leading-relaxed select-none">
+                              <span className="text-xs text-white/65 leading-relaxed select-none">
                                 Saya menyetujui seluruh{" "}
                                 <button
                                   type="button"
@@ -1093,7 +1095,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                             <Button
                               onClick={handleCreateTransaction}
                               disabled={loading || !isSkAgreed}
-                              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold min-h-[44px] cursor-pointer hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold min-h-[44px] cursor-pointer hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               {loading ? (
                                 <FiLoader size={16} className="animate-spin" />
@@ -1110,13 +1112,13 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                       {step === 2 && paymentData && (
                         <div className="animate-fadeIn space-y-5">
                           <div className="text-center space-y-1">
-                            <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Total Pembayaran</p>
+                            <p className="text-[10.5px] text-white/55 uppercase tracking-widest font-bold">Total Pembayaran</p>
                             <h3 className="text-3xl font-black text-[var(--accent-2)]">{formatRupiah(paymentData.total_payment)}</h3>
-                            <p className="text-xs text-white/40">Batas Waktu: <span className="text-amber-400 font-bold font-mono">{formatTime(timeLeft)}</span></p>
+                            <p className="text-xs text-white/60">Batas Waktu: <span className="text-amber-400 font-bold font-mono">{formatTime(timeLeft)}</span></p>
                           </div>
 
                           {paymentData.payment_method === 'qris' && qrCodeUrl ? (
-                            <div className="bg-white rounded-3xl p-4 flex flex-col items-center border border-white/10 relative overflow-hidden">
+                            <div className="bg-white rounded-xl p-4 flex flex-col items-center border border-white/10 relative overflow-hidden">
                               <p className="text-[10px] font-black text-gray-800 uppercase tracking-widest mb-2 border-b border-gray-200 pb-2 w-full text-center">Scan QRIS Ini</p>
                               <img
                                 src={qrCodeUrl}
@@ -1129,31 +1131,31 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                               </p>
                               <button
                                 onClick={handleDownloadQr}
-                                className="rk-btn-primary w-full text-xs font-bold py-2.5 rounded-xl transition hover:opacity-90 flex items-center justify-center gap-1.5"
+                                className="rk-btn-primary w-full text-xs font-bold py-2.5 rounded-lg transition hover:opacity-90 flex items-center justify-center gap-1.5"
                               >
                                 <FiDownload size={14} /> Download QR Code
                               </button>
                             </div>
                           ) : (
-                            <div className="bg-white/[0.03] rounded-3xl p-5 border border-white/10 text-center">
-                              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Nomor Virtual Account</p>
+                            <div className="bg-white/[0.03] rounded-xl p-5 border border-white/10 text-center">
+                              <p className="text-[10.5px] font-bold text-white/60 uppercase tracking-widest mb-1">Nomor Virtual Account</p>
                               <p className="text-xl font-mono font-black text-white tracking-widest mb-3 select-all">
                                 {paymentData.payment_number}
                               </p>
                               <button 
                                 onClick={() => copyToClipboard(paymentData.payment_number)}
-                                className="text-xs font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl transition-all"
+                                className="text-xs font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-all"
                               >
                                 Salin Nomor
                               </button>
                             </div>
                           )}
 
-                          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
-                            <div className="flex items-center justify-center gap-2 text-sm font-bold text-white/80 mb-2">
+                          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-4 text-center">
+                            <div className="flex items-center justify-center gap-2 text-sm font-bold text-white/85 mb-1.5">
                               <FiLoader className="animate-spin text-[var(--accent-2)]" /> Menunggu Pembayaran
                             </div>
-                            <p className="text-xs text-white/40">Halaman ini akan otomatis terupdate setelah Anda melakukan pembayaran.</p>
+                            <p className="text-xs text-white/60">Halaman ini akan otomatis terupdate setelah Anda melakukan pembayaran.</p>
                           </div>
                         </div>
                       )}
@@ -1165,7 +1167,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                         <div className="animate-fadeIn space-y-4">
                           {/* Compact Plan Selector inside Modal */}
                           <div>
-                            <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider block mb-2">
+                            <span className="text-[10.5px] font-bold text-white/55 uppercase tracking-wider block mb-2">
                               Ganti Paket Pilihan
                             </span>
                             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -1176,14 +1178,14 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                     key={plan.id}
                                     type="button"
                                     onClick={() => setSelectedPlanId(plan.id)}
-                                    className={`shrink-0 rounded-2xl border px-3 py-2 text-left transition-all min-h-[44px] cursor-pointer ${
+                                    className={`shrink-0 rounded-lg border px-3 py-2 text-left transition-all min-h-[44px] cursor-pointer ${
                                       active
                                         ? "border-amber-300/50 bg-amber-500/10"
-                                        : "border-white/[0.07] bg-white/[0.025] hover:border-white/15"
+                                        : "border-white/[0.08] bg-white/[0.025] hover:border-white/15"
                                     }`}
                                   >
                                     <div className="text-xs font-black text-white">{plan.name}</div>
-                                    <div className="text-[10px] font-bold text-white/50 mt-0.5">
+                                    <div className="text-[10px] font-bold text-white/60 mt-0.5">
                                       {formatRupiah(plan.amount)}
                                     </div>
                                   </button>
@@ -1193,12 +1195,12 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           </div>
 
                           {/* Selected Info Summary */}
-                          <div className="rounded-2xl border border-amber-500/15 bg-amber-500/[0.05] p-3 flex justify-between items-center">
+                          <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.06] p-3 flex justify-between items-center">
                             <div>
                               <p className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
                                 Paket {selectedPlan.name}
                               </p>
-                              <p className="text-[10px] text-white/35 mt-0.5">
+                              <p className="text-[11px] text-white/55 mt-0.5">
                                 Aktif {selectedPlan.durationDays} Hari setelah disetujui
                               </p>
                             </div>
@@ -1208,15 +1210,15 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           </div>
 
                           {/* QRIS Scan Area */}
-                          <div className="bg-white rounded-3xl p-3.5 flex flex-col items-center border border-white/10">
+                          <div className="bg-white rounded-xl p-3.5 flex flex-col items-center border border-white/10">
                             <button
                               type="button"
                               onClick={() => setShowQrisPreview(true)}
-                              className="rounded-xl overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/60 cursor-pointer active:scale-[0.98] transition-all"
+                              className="rounded-lg overflow-hidden focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/60 cursor-pointer active:scale-[0.98] transition-all"
                               aria-label="Perbesar QRIS"
                             >
                               {qrisFailed ? (
-                                <div className="flex h-40 w-40 flex-col items-center justify-center gap-1 rounded-xl bg-gray-100 px-2 text-center">
+                                <div className="flex h-40 w-40 flex-col items-center justify-center gap-1 rounded-lg bg-gray-100 px-2 text-center">
                                   <p className="text-[11px] font-black text-gray-800">
                                     QRIS {formatRupiah(selectedPlan.amount)}
                                   </p>
@@ -1238,10 +1240,10 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                               <p className="text-xs font-black text-gray-800">
                                 RyuDev · QRIS GPN
                               </p>
-                              <p className="text-[10px] text-gray-400 font-mono mt-0.5 select-all">
+                              <p className="text-[10px] text-gray-500 font-mono mt-0.5 select-all">
                                 NMID: ID1026514213762
                               </p>
-                              <p className="mt-1 text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full inline-block">
+                              <p className="mt-1 text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md inline-block">
                                 Tap gambar untuk memperbesar
                               </p>
                             </div>
@@ -1251,7 +1253,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           <div className="pt-2">
                             <button
                               onClick={goToStep2Manual}
-                              className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold min-h-[44px] cursor-pointer bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all"
+                              className="w-full flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold min-h-[44px] cursor-pointer bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all"
                             >
                               Saya Sudah Transfer
                               <FiChevronRight size={16} />
@@ -1264,13 +1266,13 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                       {step === 2 && (
                         <div className="animate-fadeIn space-y-4">
                           {profile && (
-                            <div className="flex items-center gap-3 bg-white/[0.02] border border-white/[0.06] rounded-2xl p-3">
+                            <div className="flex items-center gap-3 bg-white/[0.03] border border-white/[0.08] rounded-lg p-3">
                               <UserAvatar src={profile.avatar_url} name={profile.username} size={32} border={profile.avatar_border} />
                               <div className="min-w-0 flex-1">
                                 <p className="text-xs font-bold text-white truncate">
                                   {profile.username}
                                 </p>
-                                <p className="text-[10px] text-white/30">
+                                <p className="text-[11px] text-white/55">
                                   Akun tujuan aktivasi premium
                                 </p>
                               </div>
@@ -1278,15 +1280,15 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           )}
 
                           {isCheckingPending ? (
-                            <div className="flex flex-col items-center justify-center py-10 gap-3 rounded-3xl border border-white/10 bg-white/[0.01]">
+                            <div className="flex flex-col items-center justify-center py-10 gap-3 rounded-xl border border-white/10 bg-white/[0.01]">
                               <FiLoader size={24} className="animate-spin text-[var(--accent-2)]" />
-                              <p className="text-xs text-white/50">Mengecek status request...</p>
+                              <p className="text-xs text-white/60">Mengecek status request...</p>
                             </div>
                           ) : hasPendingRequest ? (
-                            <div className="flex flex-col items-center justify-center p-6 gap-3 rounded-3xl border border-amber-500/30 bg-amber-500/10 text-center">
+                            <div className="flex flex-col items-center justify-center p-6 gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-center">
                               <FiAlertTriangle size={32} className="text-amber-400 mb-1" />
                               <h3 className="text-sm font-bold text-amber-300">Request Sedang Diproses</h3>
-                              <p className="text-[11px] text-amber-200/70 leading-relaxed max-w-[250px]">
+                              <p className="text-xs text-amber-200/80 leading-relaxed max-w-[260px]">
                                 Anda masih memiliki pengajuan premium yang sedang menunggu konfirmasi admin. Harap tunggu maksimal 1x24 jam sebelum mengajukan lagi.
                               </p>
                             </div>
@@ -1294,30 +1296,30 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                             <>
                               {/* Upload Box Area */}
                           <div
-                            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-white/10 p-5 hover:border-amber-300/40 hover:bg-white/[0.01] transition-all min-h-[160px]"
+                            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-white/12 p-5 hover:border-amber-300/45 hover:bg-white/[0.02] transition-all min-h-[160px]"
                             onClick={() => inputRef.current?.click()}
                           >
                             {preview ? (
                               <div className="relative w-full flex flex-col items-center">
                                 <img
                                   src={preview}
-                                  className="w-full max-h-48 object-contain rounded-2xl border border-white/10"
+                                  className="w-full max-h-48 object-contain rounded-lg border border-white/10"
                                   alt="Bukti Transfer"
                                 />
-                                <p className="text-[10px] text-white/40 mt-2 text-center underline">
+                                <p className="text-[11px] text-white/60 mt-2 text-center underline">
                                   Tap area untuk mengganti foto
                                 </p>
                               </div>
                             ) : (
                               <>
-                                <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-300">
-                                  <FiUpload size={22} />
+                                <div className="w-11 h-11 rounded-lg bg-amber-500/12 flex items-center justify-center text-amber-300">
+                                  <FiUpload size={20} />
                                 </div>
                                 <div className="text-center">
-                                  <span className="text-xs font-bold text-white/70 block">
+                                  <span className="text-xs font-bold text-white/85 block">
                                     Klik / Tap untuk Upload Bukti
                                   </span>
-                                  <span className="text-[10px] text-white/30 block mt-1">
+                                  <span className="text-[11px] text-white/55 block mt-1">
                                     Format: JPG, PNG, WebP (Maks 5MB)
                                   </span>
                                 </div>
@@ -1335,8 +1337,8 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           </div>
 
                           {file && (
-                            <div className="flex items-center justify-between px-2 py-1 bg-white/[0.02] rounded-xl border border-white/[0.05]">
-                              <span className="text-[11px] text-white/50 truncate max-w-[70%]">
+                            <div className="flex items-center justify-between px-3 py-1 bg-white/[0.03] rounded-lg border border-white/[0.08]">
+                              <span className="text-[11px] text-white/70 truncate max-w-[70%]">
                                 📄 {file.name}
                               </span>
                               <button
@@ -1345,7 +1347,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                   setFile(null);
                                   setPreview(null);
                                 }}
-                                className="text-[10px] font-bold text-red-400 hover:text-red-300 active:scale-95 transition-all p-1.5 cursor-pointer min-h-[36px] flex items-center"
+                                className="text-[10.5px] font-bold text-red-400 hover:text-red-300 active:scale-95 transition-all p-1.5 cursor-pointer min-h-[36px] flex items-center"
                               >
                                 Hapus File
                               </button>
@@ -1361,10 +1363,10 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                             </>
                           )}
 
-                          <div className="flex gap-3 pt-2">
+                          <div className="flex gap-2.5 pt-2">
                             <button
                               onClick={() => { setError(""); setStep(1); }}
-                              className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] active:scale-95 transition-all text-sm font-bold text-white/70 px-4 min-h-[44px] cursor-pointer"
+                              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 transition-all text-sm font-bold text-white/80 px-4 min-h-[44px] cursor-pointer"
                             >
                               <FiChevronLeft size={16} />
                               Kembali
@@ -1372,7 +1374,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                             <button
                               onClick={goToStep3Manual}
                               disabled={hasPendingRequest}
-                              className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold min-h-[44px] cursor-pointer bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="flex-1 flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold min-h-[44px] cursor-pointer bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               Lanjut Konfirmasi
                               <FiChevronRight size={16} />
@@ -1384,46 +1386,46 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                       {/* ──────────────── STEP 3: KONFIRMASI (MANUAL) ──────────────── */}
                       {step === 3 && (
                         <div className="animate-fadeIn space-y-4">
-                          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
+                          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
                             {isActivePremium && paymentMode === "manual" && (
-                              <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-[11px] leading-relaxed text-[var(--accent-2)]">
+                              <div className="rounded-lg border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-[11px] leading-relaxed text-[var(--accent-2)]">
                                 Durasi paket manual akan ditambahkan setelah masa Premium aktif kamu. Sisa hari tidak hangus.
                               </div>
                             )}
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-white/40">Paket Premium</span>
+                              <span className="text-white/60">Paket Premium</span>
                               <span className="font-bold text-white">{selectedPlan.name}</span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-white/40">Durasi Aktif</span>
+                              <span className="text-white/60">Durasi Aktif</span>
                               <span className="font-bold text-white">{selectedPlan.durationDays} Hari</span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-white/40">Jumlah Bayar</span>
+                              <span className="text-white/60">Jumlah Bayar</span>
                               <span className="font-black text-amber-300 text-sm">
                                 {formatRupiah(selectedPlan.amount)}
                               </span>
                             </div>
                             {profile && (
                               <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] text-xs">
-                                <span className="text-white/40">Akun Penerima</span>
+                                <span className="text-white/60">Akun Penerima</span>
                                 <span className="font-bold text-white truncate max-w-[150px]">{profile.username}</span>
                               </div>
                             )}
                           </div>
 
                           {preview && (
-                            <div className="rounded-2xl border border-white/[0.06] overflow-hidden flex items-center gap-3 p-2 bg-white/[0.01]">
+                            <div className="rounded-lg border border-white/[0.08] overflow-hidden flex items-center gap-3 p-2.5 bg-white/[0.02]">
                               <img
                                 src={preview}
-                                className="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0"
+                                className="w-12 h-12 rounded-md object-cover border border-white/10 shrink-0"
                                 alt="Bukti"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="text-[10px] text-white/30 uppercase tracking-widest font-bold">
+                                <p className="text-[10px] text-white/55 uppercase tracking-widest font-bold">
                                   Bukti Pembayaran
                                 </p>
-                                <p className="text-xs text-white/60 truncate font-mono mt-0.5">
+                                <p className="text-xs text-white/75 truncate font-mono mt-0.5">
                                   {file?.name}
                                 </p>
                               </div>
@@ -1431,7 +1433,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           )}
 
                           {/* Terms & Conditions Checkbox */}
-                          <div className="rounded-2xl border border-amber-500/10 bg-amber-500/[0.02] p-4">
+                          <div className="rounded-lg border border-amber-500/15 bg-amber-500/[0.03] p-3.5">
                             <label
                               htmlFor="sk-agree"
                               className="flex items-start gap-3 cursor-pointer"
@@ -1443,7 +1445,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                                 onChange={(e) => setIsSkAgreed(e.target.checked)}
                                 className="mt-0.5 w-4 h-4 rounded border-white/20 bg-white/5 text-amber-500 focus:ring-amber-500 shrink-0 cursor-pointer"
                               />
-                              <span className="text-xs text-white/50 leading-relaxed select-none">
+                              <span className="text-xs text-white/65 leading-relaxed select-none">
                                 Saya menyetujui seluruh{" "}
                                 <button
                                   type="button"
@@ -1464,16 +1466,16 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                           )}
 
                           {!isSkAgreed && (
-                            <div className="text-center bg-amber-500/10 border border-amber-500/20 text-amber-300/90 text-[10px] font-bold rounded-xl py-1.5 px-3">
+                            <div className="text-center bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[10.5px] font-bold rounded-lg py-1.5 px-3">
                               Silakan centang persetujuan Syarat &amp; Ketentuan untuk mengirim bukti.
                             </div>
                           )}
 
-                          <div className="flex gap-3 pt-2">
+                          <div className="flex gap-2.5 pt-2">
                             <button
                               disabled={loading}
                               onClick={() => { setError(""); setStep(2); }}
-                              className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] active:scale-95 transition-all text-sm font-bold text-white/70 px-4 min-h-[44px] cursor-pointer disabled:opacity-50"
+                              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 transition-all text-sm font-bold text-white/80 px-4 min-h-[44px] cursor-pointer disabled:opacity-50"
                             >
                               <FiChevronLeft size={16} />
                               Kembali
@@ -1481,7 +1483,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
                             <button
                               onClick={handleSubmitManual}
                               disabled={loading || !isSkAgreed}
-                              className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold min-h-[44px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all"
+                              className="flex-1 flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold min-h-[44px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 bg-amber-500 text-black hover:brightness-110 active:scale-[0.99] transition-all"
                             >
                               {loading ? (
                                 <FiLoader size={16} className="animate-spin" />
@@ -1509,16 +1511,16 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
           onClick={() => setShowCloseConfirm(false)}
         >
           <div
-            className="rk-card rounded-[2rem] p-6 w-full max-w-[320px] animate-fadeIn"
+            className="rk-card rounded-xl border border-[var(--line-strong)] p-5 w-full max-w-[320px] animate-fadeIn shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0 text-amber-400">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/12 flex items-center justify-center shrink-0 text-amber-400">
                 <FiAlertTriangle size={20} />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-white">Batalkan Pengajuan?</h3>
-                <p className="text-[11px] text-white/40 mt-1 leading-normal">
+                <p className="text-xs text-white/60 mt-1 leading-normal">
                   Bukti transfer yang sudah diupload akan dihapus. Anda harus mengulangi proses dari awal.
                 </p>
               </div>
@@ -1526,13 +1528,13 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
             <div className="flex gap-2">
               <button
                 onClick={() => setShowCloseConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-white/[0.05] hover:bg-white/10 active:scale-95 transition-all text-white/70 min-h-[44px] cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg text-xs font-bold bg-white/[0.06] hover:bg-white/10 active:scale-95 transition-all text-white/80 min-h-[44px] cursor-pointer"
               >
                 Lanjutkan
               </button>
               <button
                 onClick={doClose}
-                className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-red-500/20 text-red-400 hover:bg-red-500/30 active:scale-95 transition-all min-h-[44px] cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg text-xs font-bold bg-red-500/20 text-red-400 hover:bg-red-500/30 active:scale-95 transition-all min-h-[44px] cursor-pointer"
               >
                 Ya, Batal
               </button>
@@ -1548,7 +1550,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
           onClick={() => setShowQrisPreview(false)}
         >
           <div 
-            className="relative w-full max-w-[400px] bg-white rounded-3xl p-4 flex flex-col items-center gap-3" 
+            className="relative w-full max-w-[400px] bg-white rounded-xl p-4 flex flex-col items-center gap-3" 
             onClick={(e) => e.stopPropagation()}
           >
             <button 
@@ -1567,7 +1569,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
             {paymentMode === "auto" && (
               <button
                 onClick={handleDownloadQr}
-                className="rk-btn-primary w-full text-xs font-bold py-2.5 rounded-xl transition hover:opacity-90 flex items-center justify-center gap-1.5 mt-2"
+                className="rk-btn-primary w-full text-xs font-bold py-2.5 rounded-lg transition hover:opacity-90 flex items-center justify-center gap-1.5 mt-2"
               >
                 <FiDownload size={14} /> Download QR Code
               </button>

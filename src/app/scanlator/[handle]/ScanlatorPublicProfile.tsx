@@ -113,7 +113,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
     </button>
   );
 
-  if (loading) return shell(<>{backBar}<p className="py-20 text-center text-[13px] text-white/35">Memuat…</p></>);
+  if (loading) return shell(<>{backBar}<p className="py-20 text-center text-[13px] text-white/55">Memuat…</p></>);
 
   if (!profile) {
     return shell(
@@ -250,7 +250,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
               )}
               <UserBadges role="scanlator" />
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-white/35">@{profile.handle}</p>
+            <p className="mt-0.5 truncate text-[11px] text-white/55">@{profile.handle}</p>
             {profile.owner_username && (
               <Link
                 href={`/u/${encodeURIComponent(profile.owner_username)}`}
@@ -359,7 +359,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
             value={tipMessage}
             onChange={(e) => setTipMessage(e.target.value.slice(0, 120))}
             placeholder="Pesan dukungan singkat (opsional, maks 120 karakter)…"
-            className="w-full rounded-lg border border-white/[.09] bg-[var(--surface-0)] px-3 py-2 text-[12px] text-white placeholder:text-white/30 focus:border-amber-500/45 focus:outline-none"
+            className="w-full rounded-lg border border-white/[.09] bg-[var(--surface-0)] px-3 py-2 text-[12px] text-white placeholder:text-white/45 focus:border-amber-500/45 focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -388,7 +388,7 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
 
       {donate.length > 0 && (
         <section className="mt-3">
-          <p className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wide text-white/30">
+          <p className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wide text-white/55">
             <FiHeart size={10} /> Dukung user
           </p>
           <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -416,12 +416,12 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
       <section className="pt-5">
         <div className="mb-2.5 flex items-baseline justify-between px-1">
           <h2 className="text-[13px] font-bold text-white">Seri terbit</h2>
-          <span className="text-[10.5px] text-white/30">{projects.length} judul</span>
+          <span className="text-[10.5px] text-white/55">{projects.length} judul</span>
         </div>
 
         {projects.length === 0 ? (
           <div className="rounded-xl border border-white/[.07] bg-white/[.02] px-4 py-10 text-center">
-            <p className="text-[12px] text-white/35">Belum ada seri terbit.</p>
+            <p className="text-[12px] text-white/55">Belum ada seri terbit.</p>
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
@@ -439,11 +439,11 @@ export default function ScanlatorPublicProfile({ handle }: { handle: string }) {
                       />
                     </AdultCoverGuard>
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[10px] text-white/20">Tanpa cover</div>
+                    <div className="flex h-full w-full items-center justify-center text-[10px] text-white/55">Tanpa cover</div>
                   )}
                 </div>
                 <p className="mt-1.5 truncate text-[11px] font-semibold leading-tight text-white/80">{p.title}</p>
-                <p className="text-[10px] text-white/35">
+                <p className="text-[10px] text-white/55">
                   {p.latest_chapter ? `Ch. ${p.latest_chapter}` : "Belum ada chapter"}
                 </p>
               </Link>

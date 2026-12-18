@@ -219,34 +219,34 @@ export default function PostDetailClient({ id }: { id: string }) {
     window.setTimeout(() => setCopiedReplyId(null), 1800);
   }
 
-  if (error && !post) return <div className="mx-3 rounded-2xl border border-red-400/20 bg-red-400/5 p-8 text-center text-red-200 sm:mx-0">{error}</div>;
-  if (!post) return <div className="mx-3 rounded-2xl border border-white/10 py-20 text-center text-white/40 sm:mx-0"><FiRefreshCw className="mx-auto mb-3 animate-spin" />Memuat postingan...</div>;
+  if (error && !post) return <div className="mx-3 rounded-xl border border-red-400/20 bg-red-400/5 p-8 text-center text-red-200 sm:mx-0">{error}</div>;
+  if (!post) return <div className="mx-3 rounded-xl border border-white/10 py-20 text-center text-white/55 sm:mx-0"><FiRefreshCw className="mx-auto mb-3 animate-spin" />Memuat postingan...</div>;
 
   const author = authorOf(post);
   const profileHref = `/u/${encodeURIComponent(author.username || post.author_id)}`;
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-14 z-30 flex h-14 items-center gap-3 border-y border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_90%,transparent)] px-3 backdrop-blur-xl sm:top-16 sm:rounded-2xl sm:border-x">
-        <Link href="/komunitas?tab=timeline" aria-label="Kembali ke timeline" className="grid h-9 w-9 place-items-center rounded-full text-white/70 hover:bg-white/[0.07] hover:text-white"><FiArrowLeft /></Link>
-        <div><h1 className="font-black">Postingan</h1><p className="text-[10px] text-white/35">RyuSpace Community</p></div>
+      <div className="sticky top-14 z-30 flex h-14 items-center gap-3 border-y border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_92%,transparent)] px-3 backdrop-blur-md sm:top-16 sm:rounded-xl sm:border-x">
+        <Link href="/komunitas?tab=timeline" aria-label="Kembali ke timeline" className="grid h-9 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/[0.08] hover:text-white"><FiArrowLeft /></Link>
+        <div><h1 className="font-black">Postingan</h1><p className="text-[10.5px] text-white/55">RyuSpace Community</p></div>
       </div>
 
-      <article className="relative mx-3 overflow-hidden rounded-2xl border border-white/[0.1] bg-[var(--surface-0)] sm:mx-0 sm:rounded-3xl">
+      <article className="relative mx-3 overflow-hidden rounded-xl border border-white/[0.1] bg-[var(--surface-0)] sm:mx-0">
         <ExclusiveCommentWallpaper type={visualType(author)} />
-        <div className="relative z-[1] p-4 sm:p-6">
+        <div className="relative z-[1] p-4 sm:p-5">
           <div className="flex gap-3">
             <Link href={profileHref} className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-white/10 bg-white/5 font-black sm:h-12 sm:w-12">
               <UserAvatar src={author.avatar_url} name={author.username} size={36} border={author.avatar_border} />
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-wrap items-center gap-1.5"><Link href={profileHref} className="max-w-[10rem] truncate font-black hover:text-[var(--accent-2)] sm:max-w-[14rem]">{author.username || "User"}</Link><UserBadges user={author} /></div>
-              <p className="text-[11px] text-white/40">Level {author.level || 1} · {relativeTime(post.created_at)}{post.edited_at ? " · diedit" : ""}</p>
+              <p className="text-[11px] text-white/55">Level {author.level || 1} · {relativeTime(post.created_at)}{post.edited_at ? " · diedit" : ""}</p>
             </div>
           </div>
 
-          <div className="mt-5">
-            {editing ? <textarea value={content} onChange={(event) => setContent(event.target.value.slice(0, 500))} className="rk-input min-h-36 w-full rounded-xl p-4" /> : parseComicPost(post.content) ? null : post.content !== "[sticker]" && <LinkifiedText text={post.content} className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-white/90 sm:text-[17px]" />}
+          <div className="mt-4">
+            {editing ? <textarea value={content} onChange={(event) => setContent(event.target.value.slice(0, 500))} className="rk-input min-h-36 w-full rounded-lg p-3.5" /> : parseComicPost(post.content) ? null : post.content !== "[sticker]" && <LinkifiedText text={post.content} className="whitespace-pre-wrap break-words text-[15.5px] leading-relaxed text-white/90 sm:text-[16.5px]" />}
             {parseComicPost(post.content) ? (
               <ComicLinkCard content={post.content} imageUrl={post.image_url} />
             ) : post.image_url && (
@@ -254,44 +254,44 @@ export default function PostDetailClient({ id }: { id: string }) {
                 postId={post.id}
                 sensitive={post.is_sensitive === true}
                 owned={post.viewer_owns === true}
-                className={post.content === "[sticker]" ? "mx-auto mt-4 max-h-24 max-w-24 rounded-xl" : "mt-4 w-full rounded-2xl"}
+                className={post.content === "[sticker]" ? "mx-auto mt-4 max-h-24 max-w-24 rounded-lg" : "mt-4 w-full rounded-xl"}
               >
-                <img src={post.image_url} alt="Media postingan" className={`border border-white/10 object-contain ${post.content === "[sticker]" ? "max-h-24 w-24 rounded-xl" : "max-h-[34rem] w-full rounded-2xl"}`} referrerPolicy="no-referrer" />
+                <img src={post.image_url} alt="Media postingan" className={`border border-white/10 object-contain ${post.content === "[sticker]" ? "max-h-24 w-24 rounded-lg" : "max-h-[34rem] w-full rounded-xl"}`} referrerPolicy="no-referrer" />
               </SensitiveMedia>
             )}
           </div>
 
-          <div className="mt-6 flex items-center justify-around border-y border-white/[0.08] py-2 text-white/45">
-            <button onClick={() => document.getElementById("reply-composer")?.focus()} className="flex items-center gap-2 rounded-full px-3 py-2 text-xs hover:bg-white/5 hover:text-[var(--accent-2)]"><FiMessageCircle /> {post.replies_count}</button>
-            <button onClick={toggleLike} className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs hover:bg-white/5 ${post.viewer_liked ? "text-pink-400" : "hover:text-pink-400"}`}><FiHeart fill={post.viewer_liked ? "currentColor" : "none"} /> {post.likes_count}</button>
-            <button onClick={toggleBookmark} className={`grid h-9 w-9 place-items-center rounded-full hover:bg-white/5 ${post.viewer_bookmarked ? "text-[var(--accent-2)]" : ""}`} aria-label="Simpan postingan"><FiBookmark fill={post.viewer_bookmarked ? "currentColor" : "none"} /></button>
-            <button onClick={copyLink} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Salin tautan">{copied ? <FiCheck /> : <FiCopy />}</button>
-            {post.viewer_owns && (editing ? <><button onClick={() => setEditing(false)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/5"><FiX /></button><button onClick={save} className="grid h-9 w-9 place-items-center rounded-full text-[var(--accent-2)] hover:bg-white/5"><FiSave /></button></> : <><button onClick={() => setEditing(true)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/5" aria-label="Edit postingan"><FiEdit3 /></button><button onClick={removePost} className="grid h-9 w-9 place-items-center rounded-full text-red-300/70 hover:bg-white/5 hover:text-red-300" aria-label="Hapus postingan"><FiTrash2 /></button></>)}
+          <div className="mt-5 flex items-center justify-around border-y border-white/[0.08] py-1.5 text-white/60">
+            <button onClick={() => document.getElementById("reply-composer")?.focus()} className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-white/5 hover:text-[var(--accent-2)]"><FiMessageCircle /> {post.replies_count}</button>
+            <button onClick={toggleLike} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-white/5 ${post.viewer_liked ? "text-pink-400" : "hover:text-pink-400"}`}><FiHeart fill={post.viewer_liked ? "currentColor" : "none"} /> {post.likes_count}</button>
+            <button onClick={toggleBookmark} className={`grid h-9 w-9 place-items-center rounded-lg hover:bg-white/5 ${post.viewer_bookmarked ? "text-[var(--accent-2)]" : ""}`} aria-label="Simpan postingan"><FiBookmark fill={post.viewer_bookmarked ? "currentColor" : "none"} /></button>
+            <button onClick={copyLink} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Salin tautan">{copied ? <FiCheck /> : <FiCopy />}</button>
+            {post.viewer_owns && (editing ? <><button onClick={() => setEditing(false)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/5"><FiX /></button><button onClick={save} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--accent-2)] hover:bg-white/5"><FiSave /></button></> : <><button onClick={() => setEditing(true)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/5" aria-label="Edit postingan"><FiEdit3 /></button><button onClick={removePost} className="grid h-9 w-9 place-items-center rounded-lg text-red-300/80 hover:bg-white/5 hover:text-red-300" aria-label="Hapus postingan"><FiTrash2 /></button></>)}
           </div>
 
           {replyTo && (
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-xs text-[var(--accent-2)]">
+            <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] px-3 py-2 text-xs text-[var(--accent-2)]">
               <span className="min-w-0 truncate">Membalas <strong>@{replyTo.name}</strong></span>
-              <button onClick={() => setReplyTo(null)} className="shrink-0 rounded-full p-1 hover:bg-white/10" aria-label="Batalkan membalas"><FiX size={13} /></button>
+              <button onClick={() => setReplyTo(null)} className="shrink-0 rounded-md p-1 hover:bg-white/10" aria-label="Batalkan membalas"><FiX size={13} /></button>
             </div>
           )}
           <form onSubmit={submitReply} className="mt-4 flex items-end gap-2">
-            <textarea id="reply-composer" value={reply} onChange={(event) => setReply(event.target.value.slice(0, 500))} disabled={sendingReply} rows={2} placeholder={replyTo ? `Balas @${replyTo.name}...` : "Tulis balasan..."} className="rk-input min-h-12 flex-1 resize-none rounded-2xl px-4 py-3 text-sm" />
-            <button disabled={!reply.trim() || sendingReply} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-black disabled:opacity-35" aria-label="Kirim balasan">{sendingReply ? <FiRefreshCw className="animate-spin" /> : <FiSend />}</button>
+            <textarea id="reply-composer" value={reply} onChange={(event) => setReply(event.target.value.slice(0, 500))} disabled={sendingReply} rows={2} placeholder={replyTo ? `Balas @${replyTo.name}...` : "Tulis balasan..."} className="rk-input min-h-12 flex-1 resize-none rounded-lg px-3.5 py-2.5 text-sm" />
+            <button disabled={!reply.trim() || sendingReply} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white text-black disabled:opacity-35" aria-label="Kirim balasan">{sendingReply ? <FiRefreshCw className="animate-spin" /> : <FiSend />}</button>
           </form>
           {error && <p className="mt-3 text-xs text-red-200">{error}</p>}
         </div>
       </article>
 
-      <section className="mx-3 overflow-hidden rounded-2xl border border-white/[0.09] bg-[var(--surface-0)] sm:mx-0 sm:rounded-3xl">
-        <h2 className="border-b border-white/[0.08] px-4 py-4 font-black sm:px-6">Balasan <span className="ml-1 text-sm text-white/35">{replies.length}</span></h2>
+      <section className="mx-3 overflow-hidden rounded-xl border border-white/[0.09] bg-[var(--surface-0)] sm:mx-0">
+        <h2 className="border-b border-white/[0.08] px-4 py-3.5 font-black sm:px-5">Balasan <span className="ml-1 text-sm text-white/55">{replies.length}</span></h2>
         {replies.map((item) => {
           const replyAuthor = authorOf(item);
-          return <article key={item.id} id={`reply-${item.id}`} className={`relative overflow-hidden border-b border-white/[0.06] p-4 last:border-0 transition-colors duration-700 sm:px-6 ${highlightReplyId === item.id ? "border-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)]" : ""}`}><ExclusiveCommentWallpaper type={visualType(replyAuthor)} /><div className="relative z-[1] flex gap-3"><Link href={`/u/${encodeURIComponent(replyAuthor.username || item.author_id)}`} className="shrink-0"><UserAvatar src={replyAuthor.avatar_url} name={replyAuthor.username} size={36} border={replyAuthor.avatar_border} /></Link><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="flex min-w-0 flex-wrap items-center gap-1.5"><Link href={`/u/${encodeURIComponent(replyAuthor.username || item.author_id)}`} className="max-w-[9rem] truncate text-sm font-black hover:text-[var(--accent-2)] sm:max-w-[12rem]">{replyAuthor.username || "User"}</Link><UserBadges user={replyAuthor} /></div>{item.viewer_owns && <button onClick={() => void removeReply(item)} className="shrink-0 rounded-full p-1.5 text-white/30 hover:bg-white/5 hover:text-red-300" aria-label="Hapus balasan"><FiTrash2 size={14} /></button>}</div>{
-  item.reply_to_name ? <p className="mt-1 text-xs text-white/45">Membalas <Link href={`/u/${encodeURIComponent(item.reply_to_name)}`} className="font-bold text-[var(--accent-2)] hover:underline">@{item.reply_to_name}</Link></p> : null
-}<p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/80">{item.content}</p><time className="mt-2 block text-[10px] text-white/35">{relativeTime(item.created_at)}</time><div className="mt-1.5 flex items-center gap-1 text-white/45"><button onClick={() => void toggleReplyLike(item)} className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-white/5 ${item.viewer_liked ? "text-pink-400" : "hover:text-pink-400"}`} aria-label="Suka balasan"><FiHeart size={13} fill={item.viewer_liked ? "currentColor" : "none"} />{item.likes_count || "Suka"}</button><button onClick={() => startReplyTo(item)} className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Balas balasan"><FiMessageCircle size={13} />Balas</button><button onClick={() => void copyReplyLink(item.id)} className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Salin tautan balasan">{copiedReplyId === item.id ? <><FiCheck size={13} />Tersalin</> : <><FiCopy size={13} />Salin</>}</button></div></div></div></article>;
+          return <article key={item.id} id={`reply-${item.id}`} className={`relative overflow-hidden border-b border-white/[0.06] p-4 last:border-0 transition-colors duration-700 sm:px-5 ${highlightReplyId === item.id ? "border-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)]" : ""}`}><ExclusiveCommentWallpaper type={visualType(replyAuthor)} /><div className="relative z-[1] flex gap-3"><Link href={`/u/${encodeURIComponent(replyAuthor.username || item.author_id)}`} className="shrink-0"><UserAvatar src={replyAuthor.avatar_url} name={replyAuthor.username} size={36} border={replyAuthor.avatar_border} /></Link><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="flex min-w-0 flex-wrap items-center gap-1.5"><Link href={`/u/${encodeURIComponent(replyAuthor.username || item.author_id)}`} className="max-w-[9rem] truncate text-sm font-black hover:text-[var(--accent-2)] sm:max-w-[12rem]">{replyAuthor.username || "User"}</Link><UserBadges user={replyAuthor} /></div>{item.viewer_owns && <button onClick={() => void removeReply(item)} className="shrink-0 rounded-md p-1.5 text-white/50 hover:bg-white/5 hover:text-red-300" aria-label="Hapus balasan"><FiTrash2 size={14} /></button>}</div>{
+  item.reply_to_name ? <p className="mt-1 text-xs text-white/60">Membalas <Link href={`/u/${encodeURIComponent(item.reply_to_name)}`} className="font-bold text-[var(--accent-2)] hover:underline">@{item.reply_to_name}</Link></p> : null
+}<p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">{item.content}</p><time className="mt-2 block text-[10.5px] text-white/55">{relativeTime(item.created_at)}</time><div className="mt-1.5 flex items-center gap-1 text-white/60"><button onClick={() => void toggleReplyLike(item)} className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/5 ${item.viewer_liked ? "text-pink-400" : "hover:text-pink-400"}`} aria-label="Suka balasan"><FiHeart size={13} fill={item.viewer_liked ? "currentColor" : "none"} />{item.likes_count || "Suka"}</button><button onClick={() => startReplyTo(item)} className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Balas balasan"><FiMessageCircle size={13} />Balas</button><button onClick={() => void copyReplyLink(item.id)} className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold transition hover:bg-white/5 hover:text-[var(--accent-2)]" aria-label="Salin tautan balasan">{copiedReplyId === item.id ? <><FiCheck size={13} />Tersalin</> : <><FiCopy size={13} />Salin</>}</button></div></div></div></article>;
         })}
-        {!replies.length && <p className="px-4 py-12 text-center text-sm text-white/35">Belum ada balasan. Jadilah yang pertama membalas.</p>}
+        {!replies.length && <p className="px-4 py-12 text-center text-sm text-white/55">Belum ada balasan. Jadilah yang pertama membalas.</p>}
       </section>
     </div>
   );

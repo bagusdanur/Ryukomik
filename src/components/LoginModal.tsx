@@ -1,21 +1,15 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
-import { FaDiscord, FaTwitter } from "react-icons/fa";
-import Button from "@/components/Button";
+import { FiBookmark, FiCheckCircle, FiX } from "react-icons/fi";
 import MarqueeCoverGrid from "@/components/MarqueeCoverGrid";
 
 type LoginModalProps = {
   close: () => void;
 };
 
-type LoginTab = "social" | "password";
-
 export default function LoginModal({ close }: LoginModalProps) {
-  const [tab, setTab] = useState<LoginTab>("social");
-
   const login = () => {
-    // Auth lokal (Fase B): Google OAuth ditangani route sendiri.
     const next = encodeURIComponent(window.location.pathname + window.location.search);
     window.location.href = `/api/auth/google/start?next=${next}`;
   };
@@ -39,108 +33,64 @@ export default function LoginModal({ close }: LoginModalProps) {
       <div
         className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 
         rk-card text-white w-[92%] max-w-[380px]
-        rounded-2xl z-50 bg-[var(--surface-1)] border border-[var(--line-strong)] shadow-2xl shadow-black/80"
+        rounded-xl z-50 bg-[var(--surface-1)] border border-[var(--line-strong)] shadow-2xl shadow-black/80"
       >
         {/* HEADER */}
-        <div className="px-5 pt-5 pb-3 border-b border-white/10">
-          <h2 className="text-center text-xl font-black">
+        <div className="relative px-5 pt-5 pb-4 border-b border-white/10">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Tutup modal login"
+            className="absolute right-3.5 top-3.5 grid h-8 w-8 place-items-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white"
+          >
+            <FiX size={17} />
+          </button>
+          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--accent-2)]/25 bg-[var(--accent)]/15 text-[var(--accent-2)]">
+            <FiBookmark size={18} />
+          </div>
+          <h2 className="text-center text-lg font-black">
             Masuk ke Ryukomik
           </h2>
-          <p className="text-xs text-white/50 text-center mt-1">
-            Simpan bookmark & riwayat baca
+          <p className="text-xs text-white/60 text-center mt-1">
+            Satu klik dengan akun Google kamu
           </p>
         </div>
 
-        {/* TABS */}
-        <div className="mx-4 mt-4 flex rounded-xl bg-[var(--surface-0)] p-1 border border-[var(--line-soft)]">
-          <button
-            onClick={() => setTab("social")}
-            className={`flex-1 py-2 text-sm font-bold rounded-lg transition
-              ${
-                tab === "social"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-white/60 hover:text-white"
-              }`}
-          >
-            Social
-          </button>
-          <button
-            onClick={() => setTab("password")}
-            className={`flex-1 py-2 text-sm font-bold rounded-lg transition
-              ${
-                tab === "password"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-white/60 hover:text-white"
-              }`}
-          >
-            Email
-          </button>
-        </div>
-
         {/* CONTENT */}
-        <div className="p-5">
-          {/* SOCIAL LOGIN */}
-          {tab === "social" && (
-            <div className="space-y-3">
-              <button
-                onClick={() => login()}
-                className="w-full flex items-center justify-center gap-3
-                bg-white text-black py-3 rounded-xl
-                hover:bg-gray-100 transition"
-              >
-                <FcGoogle size={22} />
-                <span className="font-medium">Lanjutkan dengan Google</span>
-              </button>
+        <div className="p-5 space-y-4">
+          <ul className="space-y-2 rounded-lg border border-white/[0.08] bg-[var(--surface-0)] p-3.5 text-xs text-white/75">
+            <li className="flex items-center gap-2">
+              <FiCheckCircle size={13} className="shrink-0 text-[var(--accent-2)]" />
+              <span>Simpan bookmark &amp; riwayat baca lintas perangkat</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <FiCheckCircle size={13} className="shrink-0 text-[var(--accent-2)]" />
+              <span>Kumpulkan Shards, streak harian &amp; naik level</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <FiCheckCircle size={13} className="shrink-0 text-[var(--accent-2)]" />
+              <span>Ikut komentar, komunitas &amp; notifikasi rilis chapter</span>
+            </li>
+          </ul>
 
-              <button
-                disabled
-                className="w-full flex items-center justify-center gap-3
-                bg-white/10 text-white/40 py-3 rounded-2xl cursor-not-allowed"
-              >
-                <FaDiscord size={22} />
-                Discord (Coming Soon)
-              </button>
-
-              <button
-                disabled
-                className="w-full flex items-center justify-center gap-3
-                bg-white/10 text-white/40 py-3 rounded-2xl cursor-not-allowed"
-              >
-                <FaTwitter size={22} />
-                Twitter (Coming Soon)
-              </button>
-            </div>
-          )}
-
-          {/* EMAIL LOGIN */}
-          {tab === "password" && (
-            <div className="space-y-3">
-              <input
-                className="rk-input w-full rounded-2xl px-4 py-3"
-                placeholder="Email"
-              />
-
-              <input
-                type="password"
-                className="rk-input w-full rounded-2xl px-4 py-3"
-                placeholder="Password"
-              />
-
-              <Button className="w-full rounded-2xl py-3 font-bold">
-                Login
-              </Button>
-
-              <button className="block mx-auto text-xs text-white/50 hover:text-white mt-2">
-                Lupa Password?
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={login}
+            className="w-full flex items-center justify-center gap-3
+            bg-white text-black py-3 rounded-lg
+            hover:bg-gray-100 active:scale-[0.99] transition cursor-pointer"
+          >
+            <FcGoogle size={21} />
+            <span className="font-bold text-sm">Lanjutkan dengan Google</span>
+          </button>
         </div>
 
         {/* FOOTER */}
-        <div className="px-5 pb-4 text-center text-xs text-white/40">
-          Dengan login, kamu menyetujui{" "}
-          <span className="underline">Syarat & Kebijakan</span>
+        <div className="px-5 pb-4 text-center text-[11px] text-white/55">
+          Dengan masuk, kamu menyetujui{" "}
+          <Link href="/privacy" onClick={close} className="underline hover:text-white">
+            Kebijakan Privasi
+          </Link>
         </div>
       </div>
     </>

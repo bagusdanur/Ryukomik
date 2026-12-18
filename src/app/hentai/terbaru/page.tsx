@@ -114,7 +114,6 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
   return (
     <div
       className="rk-page text-white pb-28 relative"
-      style={{ fontFamily: "'Outfit', sans-serif" }}
     >
       <div className="relative z-10 max-w-lg mx-auto">
 
@@ -128,7 +127,6 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
           </div>
           <h1
             className="text-[32px] font-black leading-none tracking-tight mb-1"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             Hentai<br />
             <span className="text-[#ff5078]">Terbaru</span>
@@ -140,7 +138,6 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
         <div className="flex items-center justify-between px-5 mb-3">
           <span
             className="text-sm font-black tracking-widest"
-            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             SEMUA UPDATE
           </span>

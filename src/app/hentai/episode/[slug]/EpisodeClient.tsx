@@ -63,7 +63,6 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
   return (
     <div
       className="rk-page text-white pb-28"
-      style={{ fontFamily: "'Syne', sans-serif" }}
     >
       {episodeSlug && (
         <WatchHistoryTracker
@@ -150,44 +149,44 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
             <Link
               prefetch={false}
               href={`/hentai/episode/${data.prev}`}
-              className="rk-btn-ghost flex items-center justify-center gap-1.5 py-3 rounded-2xl active:scale-95"
+              className="rk-btn-ghost flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95"
             >
-              <svg className="w-3.5 h-3.5 text-white/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <svg className="w-3.5 h-3.5 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/40">Prev</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/75">Prev</span>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Prev</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Prev</span>
             </div>
           )}
 
           <Link
             prefetch={false}
             href={`/hentai/detail/${data.allEpisode}`}
-            className="flex items-center justify-center gap-1.5 py-3 bg-[#ff5078]/8 hover:bg-[#ff5078]/15 border border-[#ff5078]/25 rounded-2xl active:scale-95 transition-colors duration-200"
+            className="flex items-center justify-center gap-1.5 py-2.5 bg-[#ff5078]/8 hover:bg-[#ff5078]/15 border border-[#ff5078]/25 rounded-lg active:scale-95 transition-colors duration-200"
           >
             <svg className="w-3.5 h-3.5 text-[#ff8fa3]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#ff8fa3]">Semua</span>
+            <span className="text-[11px] font-black uppercase tracking-wider text-[#ff8fa3]">Semua</span>
           </Link>
 
           {data.next ? (
             <Link
               prefetch={false}
               href={`/hentai/episode/${data.next}`}
-              className="rk-btn-primary flex items-center justify-center gap-1.5 py-3 rounded-2xl active:scale-95"
+              className="rk-btn-primary flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95"
             >
-              <span className="text-[10px] font-black uppercase tracking-wider text-white">Next</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-white">Next</span>
               <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </Link>
           ) : (
-            <div className="flex items-center justify-center py-3 bg-[var(--surface-1)]/40 border border-white/5 rounded-2xl opacity-20 cursor-not-allowed">
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/30">Next</span>
+            <div className="flex items-center justify-center py-2.5 bg-[var(--surface-1)]/40 border border-white/5 rounded-lg opacity-35 cursor-not-allowed">
+              <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Next</span>
             </div>
           )}
         </div>
@@ -221,7 +220,7 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
               />
               <span
                 className={`text-[11px] font-black uppercase tracking-tight truncate ${
-                  activePlayer === idx ? "text-[#ffb3c6]" : "text-white/35"
+                  activePlayer === idx ? "text-[#ffb3c6]" : "text-white/65"
                 }`}
               >
                 {player.label}
@@ -246,7 +245,7 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
 
             {/* size info */}
             {data.size && (
-              <p className="text-[9px] text-white/20 font-bold mb-3 leading-relaxed">
+              <p className="text-[10px] text-white/55 font-bold mb-3 leading-relaxed">
                 {data.size}
               </p>
             )}
@@ -289,7 +288,7 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
                           <svg className="w-3 h-3 text-[#ff5078] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                           </svg>
-                          <span className="text-[10px] font-black uppercase tracking-tight text-white/40 group-hover:text-white/70 truncate transition-colors duration-200">
+                          <span className="text-[10.5px] font-black uppercase tracking-tight text-white/65 group-hover:text-white truncate transition-colors duration-200">
                             {link.label}
                           </span>
                         </a>
@@ -305,7 +304,7 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
         {/* ── THUMBNAIL ── */}
         <div className="h-px bg-white/[0.04] mb-5" />
         <div
-          className="relative rounded-2xl overflow-hidden border border-white/[0.05]"
+          className="relative rounded-xl overflow-hidden border border-white/[0.08]"
           style={{ aspectRatio: "16/9" }}
         >
           {data.thumbnail && (
@@ -316,7 +315,7 @@ export default function HentaiEpisodeClient({ data, episodeSlug }: HentaiEpisode
             />
           )}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-4 text-center">
-            <span className="text-[9px] font-black uppercase tracking-[.18em] text-white/25">
+            <span className="text-[9.5px] font-black uppercase tracking-[.18em] text-white/55">
               Thumbnail
             </span>
             <span className="text-[12px] font-black uppercase tracking-tight text-white leading-snug">
