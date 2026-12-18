@@ -118,13 +118,13 @@ export default function PushNotifToggle() {
     >
       <div className="flex min-w-0 items-start gap-3">
         {subscribed ? (
-          <FaBell className="mt-0.5 shrink-0 text-[var(--accent-2)]" />
+          <FaBell className="mt-0.5 shrink-0 text-white/75" />
         ) : (
-          <FaBellSlash className="mt-0.5 shrink-0 text-white/70" />
+          <FaBellSlash className="mt-0.5 shrink-0 text-white/75" />
         )}
         <div className="min-w-0">
           <p className="text-sm font-semibold text-white/85">Notifikasi Chapter Baru</p>
-          <p className="mt-1 text-xs text-white/35">
+          <p className="mt-1 text-xs text-white/55">
             Dapatkan notifikasi web saat komik bookmark kamu rilis chapter baru
           </p>
         </div>

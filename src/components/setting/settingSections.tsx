@@ -150,7 +150,7 @@ export function CosmeticsShortcutSection() {
         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-white/75">
             <ShardIcon size={14} />
           </span>
           <div className="min-w-0">
@@ -160,7 +160,7 @@ export function CosmeticsShortcutSection() {
             </span>
           </div>
         </div>
-        <span className="shrink-0 text-xs font-bold text-amber-400">Buka</span>
+        <span className="shrink-0 text-xs font-semibold text-white/60">Buka</span>
       </Link>
 
       <Link
@@ -168,7 +168,7 @@ export function CosmeticsShortcutSection() {
         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--accent-2)]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-white/75">
             <FaLayerGroup className="text-xs" />
           </span>
           <div className="min-w-0">
@@ -178,7 +178,7 @@ export function CosmeticsShortcutSection() {
             </span>
           </div>
         </div>
-        <span className="shrink-0 text-xs font-bold text-[var(--muted)]">Atur</span>
+        <span className="shrink-0 text-xs font-semibold text-white/60">Atur</span>
       </Link>
 
       <Link
@@ -186,7 +186,7 @@ export function CosmeticsShortcutSection() {
         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-white/[0.06]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-white/75">
             <FaPen className="text-xs" />
           </span>
           <div className="min-w-0">
@@ -196,7 +196,7 @@ export function CosmeticsShortcutSection() {
             </span>
           </div>
         </div>
-        <span className="shrink-0 text-xs font-bold text-[var(--muted)]">Edit</span>
+        <span className="shrink-0 text-xs font-semibold text-white/60">Edit</span>
       </Link>
     </Section>
   );
@@ -443,7 +443,7 @@ export function PrivacySection({
               <FaEye className="mt-0.5 shrink-0 text-white/70" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white/85">{item.label}</p>
-                <p className="mt-1 text-xs text-white/35">{item.desc}</p>
+                <p className="mt-1 text-xs text-white/55">{item.desc}</p>
               </div>
             </div>
             <span
@@ -561,7 +561,7 @@ export function BackupCloudSection({
 
 export function SupportInfoSection() {
   const links = [
-    { href: "/help", icon: <FaQuestionCircle className="text-[var(--accent-2)]" />, label: "Panduan Rank, Shards & Bantuan" },
+    { href: "/help", icon: <FaQuestionCircle className="text-white/75" />, label: "Panduan Rank, Shards & Bantuan" },
     { href: "/about", icon: <FaInfoCircle className="text-white/75" />, label: "Tentang Ryukomik" },
     {
       href: "/privacy-policy",
