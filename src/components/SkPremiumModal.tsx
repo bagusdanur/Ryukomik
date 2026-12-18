@@ -7,14 +7,15 @@ export default function SkPremiumModal({ close }: { close: () => void }) {
       onClick={close}
     >
       <div
-        className="rk-card relative w-full max-w-md flex flex-col rounded-3xl overflow-hidden my-auto"
+        className="rk-card relative w-full max-w-md flex flex-col rounded-xl border border-[var(--line-strong)] overflow-hidden my-auto shadow-2xl"
         style={{ maxHeight: "min(680px, 80dvh)" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex-shrink-0 p-6 pb-4 border-b border-white/5">
+        <div className="flex-shrink-0 p-5 pb-4 border-b border-white/10">
           <button
             onClick={close}
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            aria-label="Tutup"
+            className="absolute right-3.5 top-3.5 flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/20"
           >
             <FiX size={16} />
           </button>
@@ -73,10 +74,10 @@ export default function SkPremiumModal({ close }: { close: () => void }) {
           </div>
         </div>
 
-        <div className="flex-shrink-0 p-6 pt-4 border-t border-white/5">
+        <div className="flex-shrink-0 p-5 pt-4 border-t border-white/10">
           <button
             onClick={close}
-            className="w-full py-2.5 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/15 text-white transition-colors"
+            className="w-full py-2.5 rounded-lg text-sm font-bold bg-white/10 hover:bg-white/15 text-white transition-colors"
           >
             Saya Mengerti
           </button>

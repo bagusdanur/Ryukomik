@@ -117,7 +117,7 @@ export default function YukiChatEmbed() {
           role="dialog"
           aria-modal="false"
           aria-label="Chat dengan Yuki"
-          className="flex h-[min(78dvh,700px)] w-[calc(100vw-16px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[var(--surface-1)] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:h-[min(78vh,720px)] sm:w-[440px]"
+          className="flex h-[min(78dvh,700px)] w-[calc(100vw-16px)] flex-col overflow-hidden rounded-xl border border-white/12 bg-[var(--surface-1)] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:h-[min(78vh,720px)] sm:w-[440px]"
         >
           <header className="relative flex shrink-0 items-center justify-between overflow-hidden border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">

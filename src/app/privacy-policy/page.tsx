@@ -7,13 +7,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="rk-page px-4 pb-24 pt-20 text-white">
-      <div className="rk-card mx-auto max-w-2xl rounded-3xl p-5">
+    <main className="rk-page rk-app-surface px-4 pb-24 pt-20 text-white">
+      <div className="rk-card mx-auto max-w-2xl rounded-xl p-5 sm:p-6">
         <h1 className="mb-2 flex items-center gap-2 text-2xl font-black">
           <FiLock className="text-[var(--accent-2)]" /> Privacy Policy (Kebijakan Privasi)
         </h1>
 
-        <p className="text-xs text-white/50 mb-4">
+        <p className="text-xs text-white/60 mb-4">
           Terakhir diperbarui: Februari 2026
         </p>
 

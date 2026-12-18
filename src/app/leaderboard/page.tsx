@@ -7,7 +7,7 @@ import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { resolveNameColor, resolveMurimRank } from "@/lib/cosmetics";
 import { RiFlashlightFill, RiTrophyFill } from "react-icons/ri";
-import { FiArrowRight, FiBookOpen, FiZap } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen, FiHelpCircle, FiZap } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 
 type LeaderboardUser = {
@@ -306,7 +306,7 @@ export default function LeaderboardPage() {
     <main className="rk-page px-3 pb-28 pt-20 text-[var(--foreground)] sm:px-5">
       <div className="rk-shell max-w-2xl space-y-4">
         {/* Header */}
-        <section className="rk-card rounded-2xl p-4 text-center sm:p-5">
+        <section className="rk-card rounded-xl p-4 text-center sm:p-5">
           <p className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-[.14em] text-amber-400">
             <RiTrophyFill size={10} /> Peringkat Global
           </p>
@@ -314,6 +314,14 @@ export default function LeaderboardPage() {
           <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-[var(--muted)]">
             Pembaca paling aktif berdasarkan total XP dan jumlah chapter yang dibaca.
           </p>
+          <div className="mt-3 flex justify-center">
+            <Link
+              href="/help#rank"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-1.5 text-[11px] font-bold text-[var(--accent-2)] transition hover:border-[var(--line-strong)]"
+            >
+              <FiHelpCircle size={12} /> Panduan Tingkatan Rank &amp; XP <FiArrowRight size={11} />
+            </Link>
+          </div>
         </section>
 
         {/* Promo Marathon */}

@@ -161,7 +161,7 @@ export default function ReaderSettingModal({ settings, onClose }: ReaderSettingM
       onClick={onClose}
     >
       <div
-        className="rk-card flex w-full flex-col overflow-hidden rounded-3xl"
+        className="rk-card flex w-full flex-col overflow-hidden rounded-xl border border-[var(--line-strong)] shadow-2xl"
         style={{
           maxWidth: 360,
           maxHeight: "88vh",
@@ -273,7 +273,7 @@ export default function ReaderSettingModal({ settings, onClose }: ReaderSettingM
           <Button
             type="button"
             onClick={onClose}
-            className="w-full cursor-pointer rounded-2xl border-none py-2.5 text-[13px] font-bold tracking-wide text-white"
+            className="w-full cursor-pointer rounded-lg border-none py-2.5 text-[13px] font-bold tracking-wide text-white"
           >
             Finish
           </Button>

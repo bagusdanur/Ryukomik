@@ -126,9 +126,12 @@ export function ProfileSection({
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
             <UserBadges user={profile} />
           </div>
-          <p className="mt-1.5 text-[11px] font-semibold text-[var(--muted-soft)]">
-            Lv.{profile.level || 1} · {rankTier.rank} ({rankTier.label})
-          </p>
+          <Link
+            href="/help#rank"
+            className="mt-1.5 inline-block text-[11px] font-semibold text-[var(--muted-soft)] transition-colors hover:text-[var(--accent-2)]"
+          >
+            Lv.{profile.level || 1} · {rankTier.rank} ({rankTier.label}) →
+          </Link>
         </>
       ) : (
         <p className="mt-1.5 text-xs text-[var(--muted-soft)]">
@@ -521,15 +524,15 @@ export function BackupCloudSection({
               </span>
             }
           />
-          <p className="ml-8 mt-1 text-left text-[11px] text-white/35">
+          <p className="ml-8 mt-1 text-left text-[11px] text-white/55">
             {formatAutoSyncStatus(autoSyncBackup, lastAutoBackup)}
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-bold ${
+          className={`rounded-md px-2.5 py-1 text-xs font-bold ${
             autoSyncBackup
               ? "bg-[var(--accent-2)]/15 text-[var(--accent-2)]"
-              : "bg-white/10 text-white/40"
+              : "bg-white/10 text-white/60"
           }`}
         >
           {autoSyncBackup ? "ON" : "OFF"}
@@ -540,16 +543,16 @@ export function BackupCloudSection({
         onClick={onBackup}
         className="w-full flex items-center justify-between px-4 py-4 hover:bg-white/[0.06]"
       >
-        <RowLeft icon={<CiExport className="text-xl text-white/70" />} label="Create Backup Data" />
-        <span className="text-white/40 text-sm">Cloud</span>
+        <RowLeft icon={<CiExport className="text-xl text-white/75" />} label="Create Backup Data" />
+        <span className="text-white/60 text-xs font-semibold">Cloud</span>
       </button>
 
       <button
         onClick={onRestore}
         className="w-full flex items-center justify-between px-4 py-4 hover:bg-white/[0.06] transition"
       >
-        <RowLeft icon={<CiImport className="text-xl text-white/70" />} label="Restore Backup Data" />
-        <span className="text-white/40 text-sm">Sync</span>
+        <RowLeft icon={<CiImport className="text-xl text-white/75" />} label="Restore Backup Data" />
+        <span className="text-white/60 text-xs font-semibold">Sync</span>
       </button>
 
     </Section>
@@ -558,22 +561,22 @@ export function BackupCloudSection({
 
 export function SupportInfoSection() {
   const links = [
-    { href: "/about", icon: <FaInfoCircle className="text-white/70" />, label: "About" },
-    { href: "/help", icon: <FaQuestionCircle className="text-white/70" />, label: "Help" },
+    { href: "/help", icon: <FaQuestionCircle className="text-[var(--accent-2)]" />, label: "Panduan Rank, Shards & Bantuan" },
+    { href: "/about", icon: <FaInfoCircle className="text-white/75" />, label: "Tentang Ryukomik" },
     {
       href: "/privacy-policy",
-      icon: <FaShieldAlt className="text-white/70" />,
-      label: "Privacy Policy",
+      icon: <FaShieldAlt className="text-white/75" />,
+      label: "Kebijakan Privasi",
     },
     {
       href: "/dmca",
-      icon: <FaShieldAlt className="text-white/70" />,
+      icon: <FaShieldAlt className="text-white/75" />,
       label: "Hak Cipta & DMCA",
     },
     {
       href: "/terms-of-service",
-      icon: <FaShieldAlt className="text-white/70" />,
-      label: "Terms of Service",
+      icon: <FaShieldAlt className="text-white/75" />,
+      label: "Syarat & Ketentuan",
     },
   ];
 

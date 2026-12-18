@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="rk-page px-4 pb-24 pt-20 text-white">
-      <div className="rk-card mx-auto max-w-2xl rounded-3xl p-5">
+    <main className="rk-page rk-app-surface px-4 pb-24 pt-20 text-white">
+      <div className="rk-card mx-auto max-w-2xl rounded-xl p-5 sm:p-6">
         <h1 className="mb-4 flex items-center gap-2 text-2xl font-black">
           <FiFileText className="text-[var(--accent-2)]" /> Terms of Service (Syarat & Ketentuan)
         </h1>

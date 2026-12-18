@@ -7,6 +7,7 @@ import {
   FiChevronDown,
   FiChevronUp,
   FiGift,
+  FiHelpCircle,
   FiImage,
   FiLock,
   FiPackage,
@@ -701,6 +702,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
 
           <div className="flex items-center gap-2">
             <Link
+              href="/help#shards"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2.5 text-[11.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+            >
+              <FiHelpCircle size={12} /> Panduan
+            </Link>
+            <Link
               href="/border"
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[11.5px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
             >
@@ -817,6 +824,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
                     return ` · ${nextRank.rank} ${nice} di Lv ${nextRank.minLevel}`;
                   })()}
                 </p>
+                <Link
+                  href="/help#rank"
+                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[var(--accent-2)] hover:underline"
+                >
+                  <FiHelpCircle size={11} /> Lihat panduan 8 Tingkatan Rank &amp; Shards →
+                </Link>
               </div>
 
               <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5">
