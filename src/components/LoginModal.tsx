@@ -88,7 +88,7 @@ export default function LoginModal({ close }: LoginModalProps) {
         {/* FOOTER */}
         <div className="px-5 pb-4 text-center text-[11px] text-white/55">
           Dengan masuk, kamu menyetujui{" "}
-          <Link href="/privacy" onClick={close} className="underline hover:text-white">
+          <Link href="/privacy-policy" onClick={close} className="underline hover:text-white">
             Kebijakan Privasi
           </Link>
         </div>
