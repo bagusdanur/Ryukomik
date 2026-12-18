@@ -9,11 +9,17 @@ import {
   FiCheck,
   FiChevronLeft,
   FiChevronRight,
+  FiDroplet,
   FiLock,
   FiShield,
   FiX,
 } from "react-icons/fi";
 import { AuthContext } from "@/components/auth/AuthProvider";
+import {
+  THEME_COLORS,
+  THEME_COLOR_KEY,
+  applyThemeColor,
+} from "@/components/ThemeColorProvider";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { setAdultHidden } from "@/utils/adultFilter";
 import { grantAdultConsent, revokeAdultConsent } from "@/utils/adultConsent";
@@ -37,7 +43,7 @@ const Z_INDEX = 2147482500;
 const AUTO_CLOSE_MS = 30_000;
 
 type Slide = {
-  id: "welcome" | "notif" | "adult" | "login";
+  id: "welcome" | "theme" | "notif" | "adult" | "login";
   step: string;
   icon: IconType;
   tone: "violet" | "cyan" | "rose";
@@ -59,6 +65,13 @@ const SLIDES_BASE: Slide[] = [
         tempat.
       </>
     ),
+  },
+  {
+    id: "theme",
+    icon: FiDroplet,
+    tone: "cyan",
+    title: "Pilih Tema Tampilan",
+    body: <>Sesuaikan warna gelap atau terang yang paling nyaman di matamu.</>,
   },
   {
     id: "notif",
@@ -111,6 +124,7 @@ function OnboardingInner() {
 
   const [status, setStatus] = useState<"idle" | "visible" | "done">("idle");
   const [slide, setSlide] = useState(0);
+  const [themeKey, setThemeKey] = useState<string>(THEME_COLORS[0].key);
   const [notif, setNotif] = useState(false);
   const [adultAllowed, setAdultAllowed] = useState(false);
   const [note, setNote] = useState("");
@@ -146,6 +160,14 @@ function OnboardingInner() {
       }
       try {
         setAdultAllowed(localStorage.getItem("rk-hide-adult") === "0");
+      } catch {
+        /* abaikan */
+      }
+      try {
+        const savedTheme = localStorage.getItem(THEME_COLOR_KEY);
+        if (savedTheme && THEME_COLORS.some((t) => t.key === savedTheme)) {
+          setThemeKey(savedTheme);
+        }
       } catch {
         /* abaikan */
       }
@@ -186,6 +208,18 @@ function OnboardingInner() {
       setAdultHidden(!allow);
       if (allow) grantAdultConsent();
       else revokeAdultConsent();
+    } catch {
+      /* abaikan */
+    }
+  }, [resetIdle]);
+
+  const selectTheme = useCallback((nextKey: string) => {
+    resetIdle();
+    setThemeKey(nextKey);
+    try {
+      localStorage.setItem(THEME_COLOR_KEY, nextKey);
+      applyThemeColor(nextKey);
+      window.dispatchEvent(new CustomEvent("rk-theme-color-change", { detail: { themeKey: nextKey } }));
     } catch {
       /* abaikan */
     }
@@ -264,7 +298,7 @@ function OnboardingInner() {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[392px] rounded-[24px] overflow-hidden flex flex-col"
+        className="relative w-full max-w-[392px] rounded-xl overflow-hidden flex flex-col"
         style={{
           background: "var(--surface-0)",
           border: "1px solid var(--line-soft)",
@@ -276,7 +310,7 @@ function OnboardingInner() {
         <div className="flex items-center justify-between px-5 pt-4">
           <div className="flex items-center gap-2">
             <span
-              className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-black text-white"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-black text-white"
               style={{ background: "var(--accent)" }}
             >
               R
@@ -298,15 +332,15 @@ function OnboardingInner() {
               type="button"
               onClick={close}
               aria-label="Tutup"
-              className="h-8 w-8 grid place-items-center rounded-full"
-              style={{ background: "rgba(255,255,255,.06)", color: "var(--muted)" }}
+              className="h-8 w-8 grid place-items-center rounded-lg"
+              style={{ background: "var(--surface-2)", color: "var(--muted)" }}
             >
               <FiX size={16} />
             </button>
           </div>
         </div>
 
-        <div className="h-[2px] mx-5 mt-3 rounded-full" style={{ background: "rgba(255,255,255,.07)" }}>
+        <div className="h-[2px] mx-5 mt-3 rounded-full" style={{ background: "var(--line-soft)" }}>
           <div
             className="h-full rounded-full transition-all duration-300"
             style={{
@@ -336,15 +370,20 @@ function OnboardingInner() {
               transitionDuration: "260ms",
             }}
           >
-            {SLIDES.map((item, index) => {
+            {SLIDES.map((item) => {
               const ItemIcon = item.icon;
+              const isCompactHeader = item.id === "theme";
               return (
                 <section
                   key={item.step}
-                  className="min-w-full flex flex-col items-center text-center gap-2.5 px-6 pt-5 pb-2"
+                  className="min-w-full flex flex-col items-center text-center gap-2 px-5 pt-4 pb-2"
                 >
                   <div
-                    className="w-[104px] h-[104px] rounded-[26px] grid place-items-center"
+                    className={
+                      isCompactHeader
+                        ? "w-14 h-14 rounded-xl grid place-items-center"
+                        : "w-[92px] h-[92px] rounded-xl grid place-items-center"
+                    }
                     style={{
                       background: TONE[item.tone],
                       border: "1px solid var(--line-soft)",
@@ -356,26 +395,88 @@ function OnboardingInner() {
                             : "var(--accent)",
                     }}
                   >
-                    <ItemIcon size={44} strokeWidth={1.6} />
+                    <ItemIcon size={isCompactHeader ? 26 : 40} strokeWidth={1.6} />
                   </div>
 
                   <div
-                    className="text-[9.5px] font-extrabold uppercase mt-1"
+                    className="text-[9.5px] font-extrabold uppercase mt-0.5"
                     style={{ color: "var(--accent-2)", letterSpacing: ".14em" }}
                   >
                     {item.step}
                   </div>
 
-                  <h2 className="text-[21px] leading-[1.2] font-black text-white m-0">{item.title}</h2>
+                  <h2 className="text-[20px] leading-[1.2] font-black text-white m-0">{item.title}</h2>
 
-                  <p className="text-[13px] leading-[1.55] m-0 max-w-[290px]" style={{ color: "var(--muted)" }}>
+                  <p className="text-[12.5px] leading-[1.5] m-0 max-w-[300px]" style={{ color: "var(--muted)" }}>
                     {item.body}
                   </p>
+
+                  {item.id === "theme" && (
+                    <div className="w-full max-w-[336px] flex flex-col gap-2 mt-1">
+                      <div className="grid grid-cols-3 gap-1.5 w-full">
+                        {THEME_COLORS.map((theme) => {
+                          const active = themeKey === theme.key;
+                          return (
+                            <button
+                              key={theme.key}
+                              type="button"
+                              onClick={() => selectTheme(theme.key)}
+                              aria-pressed={active}
+                              className="relative flex flex-col items-start gap-1.5 rounded-lg p-2 text-left transition-colors"
+                              style={{
+                                background: theme.surface1,
+                                border: active
+                                  ? "1.5px solid var(--accent)"
+                                  : `1px solid ${theme.lineSoft || "rgba(255,255,255,0.10)"}`,
+                              }}
+                            >
+                              <div className="flex w-full items-center justify-between gap-1">
+                                <span className="flex items-center gap-1">
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-[4px]"
+                                    style={{
+                                      background: theme.background,
+                                      border: `1px solid ${theme.lineSoft || "rgba(255,255,255,0.18)"}`,
+                                    }}
+                                  />
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-[4px]"
+                                    style={{ background: theme.accent }}
+                                  />
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-[4px]"
+                                    style={{ background: theme.accent2 }}
+                                  />
+                                </span>
+                                {active && (
+                                  <span
+                                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] text-white"
+                                    style={{ background: "var(--accent)" }}
+                                  >
+                                    <FiCheck size={10} strokeWidth={3} />
+                                  </span>
+                                )}
+                              </div>
+                              <span
+                                className="w-full truncate text-[10.5px] font-bold leading-tight"
+                                style={{ color: theme.foreground }}
+                              >
+                                {theme.name}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[10.5px] m-0" style={{ color: "var(--muted-soft)" }}>
+                        Tema langsung diterapkan dan bisa diubah kapan saja di Pengaturan.
+                      </p>
+                    </div>
+                  )}
 
                   {item.id === "notif" && (
                     <div className="w-full max-w-[300px] flex flex-col gap-2 mt-1">
                       <label
-                        className="w-full flex items-center justify-between gap-3 rounded-[13px] px-3.5 py-2.5 cursor-pointer"
+                        className="w-full flex items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 cursor-pointer"
                         style={{ background: "var(--surface-1)", border: "1px solid var(--line-soft)" }}
                       >
                         <span className="flex items-center gap-2.5 text-left">
@@ -401,7 +502,7 @@ function OnboardingInner() {
                       <button
                         type="button"
                         onClick={askNotif}
-                        className="rk-btn-ghost w-full h-10 rounded-[13px] font-extrabold text-[12.5px]"
+                        className="rk-btn-ghost w-full h-10 rounded-lg font-extrabold text-[12.5px]"
                       >
                         Izinkan Notifikasi
                       </button>
@@ -419,7 +520,7 @@ function OnboardingInner() {
                         <button
                           type="button"
                           onClick={() => applyAdult(false)}
-                          className="flex-1 h-10 rounded-[13px] font-extrabold text-[12.5px]"
+                          className="flex-1 h-10 rounded-lg font-extrabold text-[12.5px]"
                           style={
                             !adultAllowed
                               ? { background: "var(--accent)", color: "#fff" }
@@ -431,7 +532,7 @@ function OnboardingInner() {
                         <button
                           type="button"
                           onClick={() => applyAdult(true)}
-                          className="flex-1 h-10 rounded-[13px] font-extrabold text-[12.5px]"
+                          className="flex-1 h-10 rounded-lg font-extrabold text-[12.5px]"
                           style={
                             adultAllowed
                               ? { background: "var(--accent)", color: "#fff" }
@@ -455,7 +556,7 @@ function OnboardingInner() {
                         <button
                           type="button"
                           onClick={close}
-                          className="rk-btn-primary w-full h-11 rounded-[13px] font-extrabold text-[13px] flex items-center justify-center gap-2"
+                          className="rk-btn-primary w-full h-11 rounded-lg font-extrabold text-[13px] flex items-center justify-center gap-2"
                         >
                           <FiCheck size={17} /> Mulai Baca
                         </button>
@@ -463,8 +564,8 @@ function OnboardingInner() {
                         <button
                           type="button"
                           onClick={login}
-                          className="w-full h-11 rounded-[13px] font-extrabold text-[13px] flex items-center justify-center gap-2.5 text-[#121522]"
-                          style={{ background: "#fff", border: "1px solid #fff" }}
+                          className="w-full h-11 rounded-lg font-extrabold text-[13px] flex items-center justify-center gap-2.5 text-[#121522]"
+                          style={{ background: "#fff", border: "1px solid var(--line-soft)" }}
                         >
                           <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
                             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.5 13.8l7.9 6.1C12.4 13.9 17.7 9.5 24 9.5z" />
@@ -493,7 +594,7 @@ function OnboardingInner() {
             onClick={() => go(slide - 1)}
             disabled={slide === 0}
             aria-label="Sebelumnya"
-            className="rk-btn-ghost w-10 h-10 rounded-full grid place-items-center disabled:opacity-25 disabled:pointer-events-none"
+            className="rk-btn-ghost w-10 h-10 rounded-lg grid place-items-center disabled:opacity-25 disabled:pointer-events-none"
           >
             <FiChevronLeft size={17} />
           </button>
@@ -508,7 +609,7 @@ function OnboardingInner() {
                 className="h-1.5 rounded-full border-0 p-0 transition-all duration-300"
                 style={{
                   width: index === slide ? 18 : 6,
-                  background: index === slide ? "var(--accent)" : "rgba(255,255,255,.16)",
+                  background: index === slide ? "var(--accent)" : "var(--line-soft)",
                 }}
               />
             ))}
@@ -517,7 +618,7 @@ function OnboardingInner() {
           <button
             type="button"
             onClick={() => (isLast ? close() : go(slide + 1))}
-            className="rk-btn-primary h-10 px-4 rounded-[12px] font-black text-[13px] text-white flex items-center gap-1"
+            className="rk-btn-primary h-10 px-4 rounded-lg font-black text-[13px] text-white flex items-center gap-1"
           >
             {isLast ? "Selesai" : "Lanjut"}
             {!isLast && <FiChevronRight size={15} />}
