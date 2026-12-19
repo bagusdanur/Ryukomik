@@ -137,7 +137,7 @@ export default function YukiChatEmbed() {
             role="dialog"
             aria-modal="true"
             aria-label={activeTab === "live" ? "Live Chat Ryukomik" : "Chat dengan Yuki"}
-            className="flex h-[85dvh] w-full flex-col overflow-hidden rounded-t-xl border-t border-[var(--line-soft)] bg-[var(--surface-0)] pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_50px_rgba(0,0,0,0.55)] sm:h-[min(78vh,680px)] sm:w-[430px] sm:rounded-xl sm:border sm:pb-0 sm:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
+            className="flex h-[84dvh] w-full flex-col overflow-hidden rounded-t-lg border-t border-[var(--line-soft)] bg-[var(--surface-0)] pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_50px_rgba(0,0,0,0.55)] sm:h-[min(78vh,680px)] sm:w-[420px] sm:rounded-lg sm:border sm:pb-0 sm:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
           >
             {/* Indikator handle bottom-sheet di mobile */}
             <div className="flex shrink-0 justify-center pt-2 pb-1 bg-[var(--surface-1)] sm:hidden">
@@ -240,7 +240,7 @@ export default function YukiChatEmbed() {
       <div
         role="group"
         aria-label="Akses cepat Live Chat dan Yuki AI"
-        className="flex h-10 items-stretch overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)]/95 text-[var(--foreground)] shadow-lg backdrop-blur-md"
+        className="flex h-10 items-stretch overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[var(--surface-1)]/95 text-[var(--foreground)] shadow-lg backdrop-blur-md"
       >
         <button
           type="button"

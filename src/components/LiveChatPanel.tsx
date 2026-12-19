@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { FiArrowDown, FiLogIn, FiSend, FiTrash2 } from "react-icons/fi";
 import { AuthContext } from "@/components/auth/AuthProvider";
-import UserBadges from "@/components/UserBadges";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { resolveMurimRank } from "@/lib/cosmetics";
 import { socialFetch, socialRead } from "@/lib/social/client";
@@ -21,6 +20,8 @@ type Props = {
   onNavigateProfile?: () => void;
 };
 
+const GROUP_WINDOW_MS = 2 * 60 * 1000;
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -29,6 +30,14 @@ function formatTime(iso: string): string {
     minute: "2-digit",
     hour12: false,
   });
+}
+
+function shouldGroup(prev: LiveChatMessage | undefined, curr: LiveChatMessage): boolean {
+  if (!prev || prev.userId !== curr.userId) return false;
+  const prevMs = new Date(prev.createdAt).getTime();
+  const currMs = new Date(curr.createdAt).getTime();
+  if (Number.isNaN(prevMs) || Number.isNaN(currMs)) return false;
+  return currMs - prevMs >= 0 && currMs - prevMs <= GROUP_WINDOW_MS;
 }
 
 export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Props) {
@@ -202,93 +211,135 @@ export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Pro
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[var(--background)]">
-      {/* Daftar pesan */}
+      {/* Aliran Live Chat datar & rapat (gaya Discord / YouTube Live) */}
       <div
         ref={listRef}
         onScroll={handleScroll}
-        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-3.5"
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-2"
       >
         {loading ? (
           <div className="flex h-full items-center justify-center text-xs font-medium text-[var(--muted-soft)]">
             Memuat obrolan...
           </div>
         ) : messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-6 text-center">
-            <p className="text-sm font-black text-[var(--foreground)]">Belum ada obrolan</p>
-            <p className="text-xs text-[var(--muted-soft)]">
-              Jadilah yang pertama menyapa pembaca Ryukomik di Live Chat.
+          <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
+            <p className="text-xs font-bold text-[var(--foreground)]">Belum ada obrolan</p>
+            <p className="text-[11px] text-[var(--muted-soft)]">
+              Sapa pembaca Ryukomik lainnya di sini.
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-2.5">
-            {messages.map((msg) => {
+          <ul className="flex flex-col">
+            {messages.map((msg, index) => {
+              const grouped = shouldGroup(messages[index - 1], msg);
               const isOwn = Boolean(currentUserId && msg.userId === currentUserId);
-              const isAdmin = (msg.role || "").toLowerCase() === "admin";
+              const role = (msg.role || "").toLowerCase();
+              const isAdmin = role === "admin";
+              const isStaff = role === "staff" || role === "moderator";
               const canDelete = Boolean(isMod || isOwn);
               const initial = (msg.username || "P").slice(0, 1).toUpperCase();
               const profileHref = `/u/${encodeURIComponent(msg.username)}`;
               const murimRank = resolveMurimRank(msg.level);
-              const showFallbackInitiate = !murimRank.showBadge && !msg.profileTitle;
+
+              if (grouped) {
+                return (
+                  <li
+                    key={msg.id}
+                    className="group flex items-start gap-2.5 px-3 py-[2px] hover:bg-[var(--surface-1)]/70"
+                  >
+                    <span className="w-[30px] shrink-0 text-right text-[9.5px] leading-[1.6] text-transparent select-none group-hover:text-[var(--muted-soft)]">
+                      {formatTime(msg.createdAt)}
+                    </span>
+                    <p className="min-w-0 flex-1 break-words text-[13px] leading-[1.45] text-[var(--foreground)]/92">
+                      {msg.body}
+                    </p>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(msg.id)}
+                        aria-label="Hapus pesan"
+                        className="grid h-5 w-5 shrink-0 place-items-center rounded text-[var(--muted-soft)] opacity-60 transition hover:text-rose-400 hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                      >
+                        <FiTrash2 size={11} />
+                      </button>
+                    )}
+                  </li>
+                );
+              }
 
               return (
                 <li
                   key={msg.id}
-                  className={`group flex items-start gap-2.5 rounded-xl border p-2.5 transition ${
-                    isAdmin
-                      ? "border-rose-500/30 bg-rose-500/[0.06]"
-                      : isOwn
-                        ? "border-[var(--accent)]/35 bg-[color:color-mix(in_srgb,var(--accent)_9%,var(--surface-1))]"
-                        : "border-[var(--line-soft)] bg-[var(--surface-1)]"
+                  className={`group flex items-start gap-2.5 px-3 pb-1 hover:bg-[var(--surface-1)]/70 ${
+                    index === 0 ? "pt-1" : "mt-2 pt-1"
                   }`}
                 >
-                  {/* Foto profil → tap langsung masuk ke profil publik */}
+                  {/* Foto profil → tap langsung masuk profil publik */}
                   <Link
                     href={profileHref}
                     onClick={onNavigateProfile}
                     aria-label={`Lihat profil ${msg.username}`}
-                    className={`relative mt-0.5 shrink-0 overflow-hidden rounded-lg border transition active:scale-95 ${
-                      isAdmin
-                        ? "border-rose-500/60"
-                        : msg.isPremium
-                          ? "border-amber-400/60"
-                          : "border-[var(--line-soft)]"
-                    }`}
+                    className="mt-0.5 shrink-0 overflow-hidden rounded-[5px] border border-[var(--line-soft)] transition active:scale-95"
                   >
                     {msg.avatarUrl ? (
                       <img
                         src={msg.avatarUrl}
                         alt={msg.username}
-                        width={36}
-                        height={36}
+                        width={30}
+                        height={30}
                         loading="lazy"
-                        className="h-9 w-9 object-cover"
+                        className="h-[30px] w-[30px] object-cover"
                       />
                     ) : (
-                      <span className="grid h-9 w-9 place-items-center bg-[var(--surface-2)] text-xs font-black text-[var(--foreground)]">
+                      <span className="grid h-[30px] w-[30px] place-items-center bg-[var(--surface-2)] text-[11px] font-black text-[var(--foreground)]">
                         {initial}
                       </span>
                     )}
                   </Link>
 
                   <div className="min-w-0 flex-1">
-                    {/* Baris nama + waktu + aksi hapus */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5">
+                    {/* Satu baris identitas: Nama + Role mikro (Admin / VIP / Murim) + Waktu */}
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
                         <Link
                           href={profileHref}
                           onClick={onNavigateProfile}
-                          className="truncate text-[13px] font-extrabold leading-tight hover:underline"
+                          className="max-w-[130px] truncate text-[12.5px] font-bold leading-tight hover:underline"
                           style={{ color: msg.nameColor || "var(--foreground)" }}
                         >
                           {msg.username}
                         </Link>
-                        <span className="shrink-0 text-[10px] font-bold text-[var(--muted-soft)]">
-                          Lv.{msg.level}
+
+                        {isAdmin && (
+                          <span className="rounded-[3px] border border-rose-500/35 bg-rose-500/15 px-1 py-[1px] text-[8.5px] font-black uppercase leading-none tracking-wider text-rose-400">
+                            ADMIN
+                          </span>
+                        )}
+                        {!isAdmin && isStaff && (
+                          <span className="rounded-[3px] border border-emerald-500/35 bg-emerald-500/15 px-1 py-[1px] text-[8.5px] font-black uppercase leading-none tracking-wider text-emerald-400">
+                            MOD
+                          </span>
+                        )}
+                        {msg.isPremium && (
+                          <span className="rounded-[3px] border border-amber-500/35 bg-amber-500/15 px-1 py-[1px] text-[8.5px] font-black uppercase leading-none tracking-wider text-amber-400">
+                            VIP
+                          </span>
+                        )}
+                        <span
+                          title={`${murimRank.rank} · Lv.${msg.level}`}
+                          className="rounded-[3px] border px-1 py-[1px] text-[8.5px] font-extrabold uppercase leading-none tracking-wide"
+                          style={{
+                            color: murimRank.text,
+                            borderColor: `${murimRank.edgeFrom}55`,
+                            background: murimRank.core,
+                          }}
+                        >
+                          {murimRank.label}
                         </span>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <span className="text-[10px] font-medium text-[var(--muted-soft)]">
+                      <div className="flex shrink-0 items-center gap-1">
+                        <span className="text-[10px] text-[var(--muted-soft)]">
                           {formatTime(msg.createdAt)}
                         </span>
                         {canDelete && (
@@ -296,35 +347,16 @@ export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Pro
                             type="button"
                             onClick={() => void handleDelete(msg.id)}
                             aria-label="Hapus pesan"
-                            className="grid h-6 w-6 place-items-center rounded-md text-[var(--muted-soft)] transition hover:bg-rose-500/15 hover:text-rose-400 sm:opacity-0 sm:group-hover:opacity-100"
+                            className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] opacity-60 transition hover:text-rose-400 hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                           >
-                            <FiTrash2 size={12} />
+                            <FiTrash2 size={11} />
                           </button>
                         )}
                       </div>
                     </div>
 
-                    {/* Baris role: Admin / Staff / Scanlator + VIP + Rank Murim */}
-                    <div className="mt-1 flex flex-wrap items-center gap-1">
-                      <UserBadges
-                        role={msg.role}
-                        isScanlator={msg.isScanlator}
-                        isPremium={msg.isPremium}
-                        level={msg.level}
-                        profileTitle={msg.profileTitle}
-                      />
-                      {showFallbackInitiate && (
-                        <span
-                          title={`${murimRank.rank} · Initiate (Lv ${murimRank.minLevel}+)`}
-                          className="inline-flex items-center rounded-[5px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-1.5 py-[2px] text-[8.5px] font-black uppercase leading-none tracking-[0.06em] text-[var(--muted)]"
-                        >
-                          {murimRank.label}
-                        </span>
-                      )}
-                    </div>
-
                     {/* Isi pesan */}
-                    <p className="mt-1.5 break-words text-[13px] leading-[1.5] text-[var(--foreground)]/92">
+                    <p className="mt-0.5 break-words text-[13px] leading-[1.45] text-[var(--foreground)]/92">
                       {msg.body}
                     </p>
                   </div>
@@ -338,7 +370,7 @@ export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Pro
           <button
             type="button"
             onClick={() => scrollToBottom("smooth")}
-            className="sticky bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold text-white shadow-lg"
+            className="sticky bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold text-white shadow-md"
             style={{ background: "var(--accent)" }}
           >
             <FiArrowDown size={12} />
@@ -349,13 +381,13 @@ export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Pro
 
       {/* Status error singkat */}
       {error && (
-        <div className="shrink-0 border-t border-rose-500/25 bg-rose-500/10 px-3.5 py-2 text-[11.5px] font-medium text-rose-400">
+        <div className="shrink-0 border-t border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-[11px] font-medium text-rose-400">
           {error}
         </div>
       )}
 
-      {/* Composer mobile-friendly */}
-      <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-1)] p-3">
+      {/* Composer */}
+      <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-1)] p-2.5">
         {user ? (
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <input
@@ -363,31 +395,31 @@ export default function LiveChatPanel({ onOnlineChange, onNavigateProfile }: Pro
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={280}
-              placeholder={connected ? "Tulis pesan ke Live Chat..." : "Menyambung..."}
-              className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:outline-none sm:h-10 sm:text-xs"
+              placeholder={connected ? "Kirim pesan..." : "Menyambung..."}
+              className="h-10 min-w-0 flex-1 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:outline-none sm:h-9 sm:text-xs"
             />
             <button
               type="submit"
               disabled={sending || !draft.trim()}
               aria-label="Kirim pesan"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white transition active:scale-95 disabled:opacity-40 sm:h-10 sm:w-10"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-white transition active:scale-95 disabled:opacity-40 sm:h-9 sm:w-9"
               style={{ background: "var(--accent)" }}
             >
-              <FiSend size={15} />
+              <FiSend size={14} />
             </button>
           </form>
         ) : (
-          <div className="flex items-center justify-between gap-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2">
             <span className="text-xs font-medium text-[var(--muted)]">
-              Masuk untuk ikut ngobrol di Live Chat
+              Masuk untuk ikut ngobrol
             </span>
             <button
               type="button"
               onClick={handleLogin}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white active:scale-95"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold text-white active:scale-95"
               style={{ background: "var(--accent)" }}
             >
-              <FiLogIn size={13} />
+              <FiLogIn size={12} />
               Masuk
             </button>
           </div>
