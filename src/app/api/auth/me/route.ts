@@ -1,25 +1,22 @@
 import { NextResponse } from "next/server";
 
 import { findAuthUserById } from "@/lib/auth/userStore";
-import { resolveSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { readAllCookies, resolveSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { signAccessToken } from "@/lib/auth/jwt";
 
 export const dynamic = "force-dynamic";
 
-function readCookie(request: Request, name: string): string {
-  const header = request.headers.get("cookie") || "";
-  for (const part of header.split(";")) {
-    const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
-  }
-  return "";
-}
-
 export async function GET(request: Request) {
-  const token = readCookie(request, SESSION_COOKIE);
-  if (!token) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  const tokens = readAllCookies(request, SESSION_COOKIE);
+  if (!tokens.length) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  }
 
-  const session = await resolveSession(token);
+  let session: { userId: string } | null = null;
+  for (const token of tokens) {
+    session = await resolveSession(token);
+    if (session) break;
+  }
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
 
   const user = await findAuthUserById(session.userId);

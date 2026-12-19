@@ -12,12 +12,81 @@ export type GoogleIdentity = {
   picture: string | null;
 };
 
+const TRUSTED_AUTH_HOSTS = new Set(["ryukomik.com", "www.ryukomik.com", "v1.ryukomik.com"]);
+
 export function googleConfigured(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
 
 export function authBaseUrl(): string {
   return (process.env.AUTH_BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://ryukomik.com").replace(/\/$/, "");
+}
+
+function isTrustedAuthHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  if (TRUSTED_AUTH_HOSTS.has(lower)) return true;
+  if (process.env.NODE_ENV !== "production" && (lower === "localhost" || lower === "127.0.0.1")) {
+    return true;
+  }
+  return false;
+}
+
+export function resolveRequestOrigin(request: Request): string {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const hostHeader = forwardedHost || request.headers.get("host")?.trim() || "";
+  const hostname = hostHeader.split(":")[0]?.toLowerCase() || "";
+
+  if (hostname && isTrustedAuthHost(hostname)) {
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const proto = forwardedProto || (hostname === "localhost" || hostname === "127.0.0.1" ? "http" : "https");
+    return `${proto}://${hostHeader}`.replace(/\/$/, "");
+  }
+
+  return authBaseUrl();
+}
+
+export function buildOAuthNextUrl(request: Request, requestedPath: string): string {
+  const safePath =
+    requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/";
+  const origin = resolveRequestOrigin(request);
+  if (origin !== authBaseUrl()) {
+    return `${origin}${safePath}`;
+  }
+  return safePath;
+}
+
+export function resolveOAuthRedirectTarget(
+  storedNextUrl: string | null | undefined,
+  fallbackBase = authBaseUrl(),
+): string {
+  const value = (storedNextUrl || "").trim();
+  if (!value) return `${fallbackBase}/`;
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    return `${fallbackBase}${value}`;
+  }
+  try {
+    const parsed = new URL(value);
+    if (
+      (parsed.protocol === "https:" || (process.env.NODE_ENV !== "production" && parsed.protocol === "http:")) &&
+      isTrustedAuthHost(parsed.hostname)
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    /* abaikan URL tidak valid */
+  }
+  return `${fallbackBase}/`;
+}
+
+export function resolveOAuthReturnOrigin(
+  storedNextUrl: string | null | undefined,
+  fallbackBase = authBaseUrl(),
+): string {
+  try {
+    return new URL(resolveOAuthRedirectTarget(storedNextUrl, fallbackBase)).origin;
+  } catch {
+    return fallbackBase;
+  }
 }
 
 export function googleRedirectUri(): string {

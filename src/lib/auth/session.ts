@@ -69,12 +69,38 @@ export async function revokeAllSessions(userId: string): Promise<void> {
   );
 }
 
+export function sessionCookieDomain(): string | undefined {
+  if (process.env.NODE_ENV !== "production") return undefined;
+  const base = (process.env.AUTH_BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://ryukomik.com").toLowerCase();
+  if (base.includes("ryukomik.com")) return ".ryukomik.com";
+  return undefined;
+}
+
+export function readAllCookies(request: Request, name: string): string[] {
+  const header = request.headers.get("cookie") || "";
+  const values: string[] = [];
+  for (const part of header.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) {
+      try {
+        const decoded = decodeURIComponent(rest.join("="));
+        if (decoded) values.push(decoded);
+      } catch {
+        /* abaikan cookie rusak */
+      }
+    }
+  }
+  return values;
+}
+
 export function sessionCookieOptions(expiresAt: Date) {
+  const domain = sessionCookieDomain();
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
     expires: expiresAt,
+    ...(domain ? { domain } : {}),
   };
 }
