@@ -5,19 +5,20 @@
 
 
 :root {
-  --background: #090a12;
-  --foreground: #f7f7fb;
-  --surface-0: #0d0f1a;
-  --surface-1: #121522;
-  --surface-2: #191d2d;
-  --surface-3: #23283a;
-  --line-soft: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(165, 180, 252, 0.22);
-  --muted: rgba(247, 247, 251, 0.68);
-  --muted-soft: rgba(247, 247, 251, 0.50);
-  --accent: #8b5cf6;
-  --accent-2: #22d3ee;
-  --accent-3: #f43f5e;
+  --background: #000000;
+  --foreground: #f8fafc;
+  --surface-0: #070709;
+  --surface-1: #0e0e12;
+  --surface-2: #17171c;
+  --surface-3: #222229;
+  --line-soft: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --muted: rgba(248, 250, 252, 0.66);
+  --muted-soft: rgba(248, 250, 252, 0.45);
+  --accent: #e4e4e7;
+  --accent-fg: #09090b;
+  --accent-2: #38bdf8;
+  --accent-3: #fb7185;
   --font-geist-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -85,7 +86,7 @@ img {
 
   .rk-btn-primary {
     background: var(--accent);
-    color: white;
+    color: var(--accent-fg, #ffffff);
     box-shadow: none;
     transition: transform 120ms ease;
   }
@@ -557,11 +558,20 @@ img {
   }
   .rk-switch:checked::after {
     transform: translateX(20px);
+    background: var(--accent-fg, #ffffff);
   }
   .rk-switch:focus-visible {
     outline: 2px solid var(--accent-2);
     outline-offset: 2px;
   }
+}
+
+/* Pastikan teks & ikon di atas latar --accent tetap terbaca pada tema aksen terang (Pure Black, Mono Dark, dll). */
+html[data-accent-light="1"] .rk-btn-primary,
+html[data-accent-light="1"] .bg-\[var\(--accent\)\].text-white,
+html[data-accent-light="1"] [style*="background: var(--accent)"].text-white,
+html[data-accent-light="1"] [style*="background:var(--accent)"].text-white {
+  color: var(--accent-fg, #09090b) !important;
 }
 
 @keyframes rk-shard-slide-in {

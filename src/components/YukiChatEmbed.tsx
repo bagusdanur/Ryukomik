@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FiMessageCircle, FiUsers, FiX } from "react-icons/fi";
-import LiveChatPanel from "@/components/LiveChatPanel";
+import { AuthContext } from "@/components/auth/AuthProvider";
+import LiveChatPanel, { LIVE_CHAT_SEEN_SEQ_KEY } from "@/components/LiveChatPanel";
+import { useSupabaseUser } from "@/hooks/useSupabaseUser";
+import { socialRead } from "@/lib/social/client";
 
 const YUKI_EMBED_URL = "https://yuki.ryukomik.com/embed.html";
 const YUKI_ORIGIN = "https://yuki.ryukomik.com";
@@ -66,13 +69,50 @@ function resolveYukiContext(pathname: string) {
 
 export default function YukiChatEmbed() {
   const pathname = usePathname();
+  const { user: localUser } = useContext(AuthContext);
+  const { user: supaUser } = useSupabaseUser();
+  const user = localUser || supaUser;
+
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>("live");
   const [embedContext, setEmbedContext] = useState("");
   const [liveOnline, setLiveOnline] = useState<number>(0);
+  const [unreadReplies, setUnreadReplies] = useState<number>(0);
 
   const hasMobileCommunityComposer =
     pathname === "/feed" || pathname === "/komunitas" || pathname === "/files";
+
+  // Cek jumlah balasan Live Chat yang belum dibaca secara ringan saat panel tertutup.
+  useEffect(() => {
+    if (!user?.id || (open && activeTab === "live")) return;
+    let active = true;
+
+    const checkUnread = () => {
+      if (document.visibilityState === "hidden") return;
+      let sinceSeq = 0;
+      try {
+        sinceSeq = Number(localStorage.getItem(LIVE_CHAT_SEEN_SEQ_KEY) || "0");
+      } catch {
+        sinceSeq = 0;
+      }
+      socialRead<{ unreadReplies?: number }>(
+        `/api/social/live-chat?unreadOnly=1&sinceSeq=${Math.max(0, Math.floor(sinceSeq))}`,
+      )
+        .then((res) => {
+          if (active && typeof res.unreadReplies === "number") {
+            setUnreadReplies(res.unreadReplies);
+          }
+        })
+        .catch(() => undefined);
+    };
+
+    checkUnread();
+    const timer = window.setInterval(checkUnread, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [user?.id, open, activeTab]);
 
   useEffect(() => {
     if (!open) return;
@@ -84,7 +124,6 @@ export default function YukiChatEmbed() {
     };
     window.addEventListener("keydown", closeOnEscape);
 
-    // Kunci scroll latar di layar mobile agar swipe obrolan tidak menggeser halaman belakang.
     const isMobile = window.innerWidth < 640;
     const prevOverflow = document.body.style.overflow;
     if (isMobile) document.body.style.overflow = "hidden";
@@ -97,7 +136,9 @@ export default function YukiChatEmbed() {
 
   const openPanel = (tab: ActiveTab) => {
     setActiveTab(tab);
-    if (tab === "yuki") {
+    if (tab === "live") {
+      setUnreadReplies(0);
+    } else {
       setEmbedContext(resolveYukiContext(pathname));
       const storageDocument = document as StorageAccessDocument;
       storageDocument.requestStorageAccessForOrigin?.(YUKI_ORIGIN).catch(() => {});
@@ -109,8 +150,6 @@ export default function YukiChatEmbed() {
     ? `${YUKI_EMBED_URL}?ctx=${encodeURIComponent(embedContext)}`
     : YUKI_EMBED_URL;
 
-  // Sembunyikan di halaman baca dan semua halaman Scanlator/aturan —
-  // widget menutupi tombol simpan & tab di layar kecil.
   if (
     pathname.startsWith("/chapter") ||
     pathname.startsWith("/novel/chapter") ||
@@ -123,42 +162,37 @@ export default function YukiChatEmbed() {
   if (open) {
     return (
       <>
-        {/* Backdrop khusus mobile — tap di luar untuk menutup bottom sheet */}
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-[69] bg-black/60 backdrop-blur-[2px] sm:hidden"
         />
 
-        <aside
-          className="fixed inset-x-0 bottom-0 z-[70] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:z-[55]"
-        >
+        <aside className="fixed inset-x-0 bottom-0 z-[70] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:z-[55]">
           <section
             role="dialog"
             aria-modal="true"
             aria-label={activeTab === "live" ? "Live Chat Ryukomik" : "Chat dengan Yuki"}
             className="flex h-[84dvh] w-full flex-col overflow-hidden rounded-t-lg border-t border-[var(--line-soft)] bg-[var(--surface-0)] pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_50px_rgba(0,0,0,0.55)] sm:h-[min(78vh,680px)] sm:w-[420px] sm:rounded-lg sm:border sm:pb-0 sm:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
           >
-            {/* Indikator handle bottom-sheet di mobile */}
-            <div className="flex shrink-0 justify-center pt-2 pb-1 bg-[var(--surface-1)] sm:hidden">
+            <div className="flex shrink-0 justify-center bg-[var(--surface-1)] pt-2 pb-1 sm:hidden">
               <span className="h-1 w-9 rounded-full bg-[var(--line-strong)]" />
             </div>
 
             <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2.5">
-              {/* Switcher tab Live Chat | Yuki AI */}
-              <div className="flex flex-1 items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-1 sm:flex-initial">
+              <div className="flex flex-1 items-center gap-1 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] p-1 sm:flex-initial">
                 <button
                   type="button"
                   onClick={() => openPanel("live")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
                     activeTab === "live"
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--accent-fg,#ffffff)]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      activeTab === "live" ? "bg-emerald-300" : "bg-emerald-400"
+                      activeTab === "live" ? "bg-emerald-500" : "bg-emerald-400"
                     }`}
                   />
                   <span>Live Chat</span>
@@ -166,11 +200,16 @@ export default function YukiChatEmbed() {
                     <span
                       className={`rounded px-1.5 py-[1px] text-[10px] font-black ${
                         activeTab === "live"
-                          ? "bg-white/20 text-white"
+                          ? "bg-black/15 text-[var(--accent-fg,#ffffff)]"
                           : "bg-[var(--surface-2)] text-[var(--muted)]"
                       }`}
                     >
                       {liveOnline}
+                    </span>
+                  )}
+                  {activeTab !== "live" && unreadReplies > 0 && (
+                    <span className="rounded bg-rose-500 px-1.5 py-[1px] text-[10px] font-black text-white">
+                      {unreadReplies > 9 ? "9+" : unreadReplies}
                     </span>
                   )}
                 </button>
@@ -178,9 +217,9 @@ export default function YukiChatEmbed() {
                 <button
                   type="button"
                   onClick={() => openPanel("yuki")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
                     activeTab === "yuki"
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--accent-fg,#ffffff)]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]"
                   }`}
                 >
@@ -193,7 +232,7 @@ export default function YukiChatEmbed() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Tutup panel chat"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:h-8 sm:w-8"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:h-8 sm:w-8"
               >
                 <FiX size={17} />
               </button>
@@ -203,6 +242,7 @@ export default function YukiChatEmbed() {
               <div className="min-h-0 flex-1">
                 <LiveChatPanel
                   onOnlineChange={setLiveOnline}
+                  onUnreadRepliesChange={setUnreadReplies}
                   onNavigateProfile={() => setOpen(false)}
                 />
               </div>
@@ -246,14 +286,20 @@ export default function YukiChatEmbed() {
           type="button"
           onClick={() => openPanel("live")}
           aria-label="Buka Live Chat"
-          title="Live Chat"
+          title={unreadReplies > 0 ? `Live Chat (${unreadReplies} balasan baru)` : "Live Chat"}
           className="relative grid h-10 w-10 place-items-center transition hover:bg-[var(--surface-2)] active:scale-95"
         >
           <FiUsers size={16} className="text-[var(--foreground)]" />
-          <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-65" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
+          {unreadReplies > 0 ? (
+            <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded bg-rose-500 px-1 text-[9px] font-black leading-none text-white">
+              {unreadReplies > 9 ? "9+" : unreadReplies}
+            </span>
+          ) : (
+            <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-65" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+          )}
         </button>
 
         <span aria-hidden="true" className="my-2 w-px bg-[var(--line-soft)]" />
@@ -265,7 +311,13 @@ export default function YukiChatEmbed() {
           title="Yuki AI"
           className="grid h-10 w-10 place-items-center transition hover:bg-[var(--surface-2)] active:scale-95"
         >
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--accent)] text-white">
+          <span
+            className="grid h-7 w-7 place-items-center rounded-md"
+            style={{
+              background: "var(--accent)",
+              color: "var(--accent-fg, #ffffff)",
+            }}
+          >
             <FiMessageCircle size={14} />
           </span>
         </button>

@@ -3,9 +3,11 @@ import { authErrorResponse } from "@/lib/social/authResponse";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import {
   cleanLiveChatBody,
+  countUnreadLiveChatReplies,
   createLiveChatMessage,
   deleteLiveChatMessage,
   listLiveChatMessages,
+  validateLiveChatMedia,
 } from "@/lib/social/liveChat";
 import {
   checkLiveChatCooldown,
@@ -22,7 +24,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(request: Request) {
   try {
-    const messages = await listLiveChatMessages(60);
+    const url = new URL(request.url);
+    const unreadOnly = url.searchParams.get("unreadOnly") === "1";
 
     let viewerId: string | null = null;
     let isMod = false;
@@ -37,6 +40,20 @@ export async function GET(request: Request) {
         isMod = false;
       }
     }
+
+    if (unreadOnly) {
+      if (!viewerId) {
+        return socialJson(
+          { unreadReplies: 0, latestSeq: 0 },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      const sinceSeq = Number(url.searchParams.get("sinceSeq") || "0");
+      const summary = await countUnreadLiveChatReplies(viewerId, sinceSeq);
+      return socialJson(summary, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    const messages = await listLiveChatMessages(60);
 
     return socialJson(
       {
@@ -69,13 +86,33 @@ export async function POST(request: Request) {
       );
     }
 
-    const payload = (await request.json().catch(() => ({}))) as { body?: unknown };
+    const payload = (await request.json().catch(() => ({}))) as {
+      body?: unknown;
+      mediaUrl?: unknown;
+      mediaType?: unknown;
+      replyToId?: unknown;
+    };
     const text = cleanLiveChatBody(payload.body);
-    if (!text) {
+    const media = validateLiveChatMedia(payload.mediaUrl, payload.mediaType);
+    if (media.error) {
+      return socialJson({ error: media.error }, { status: 400 });
+    }
+    if (!text && !media.mediaUrl) {
       return socialJson({ error: "Pesan tidak boleh kosong." }, { status: 400 });
     }
 
-    const message = await createLiveChatMessage(userId, text);
+    const replyToId =
+      typeof payload.replyToId === "string" && UUID.test(payload.replyToId.trim())
+        ? payload.replyToId.trim()
+        : null;
+
+    const message = await createLiveChatMessage({
+      userId,
+      body: text,
+      mediaUrl: media.mediaUrl,
+      mediaType: media.mediaType,
+      replyToId,
+    });
     publishLiveChat({ kind: "message", message });
 
     return socialJson({ message }, { status: 201, headers: { "Cache-Control": "no-store" } });
@@ -100,7 +137,10 @@ export async function DELETE(request: Request) {
     const canModerate = Boolean(role.isAdmin || role.isStaff);
     const deleted = await deleteLiveChatMessage(id, userId, canModerate);
     if (!deleted) {
-      return socialJson({ error: "Pesan tidak ditemukan atau tidak berhak menghapus." }, { status: 404 });
+      return socialJson(
+        { error: "Pesan tidak ditemukan atau tidak berhak menghapus." },
+        { status: 404 },
+      );
     }
 
     publishLiveChat({ kind: "delete", id });

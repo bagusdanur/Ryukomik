@@ -454,8 +454,8 @@ export function PrivacySection({
               }`}
             >
               <span
-                className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${
-                  active ? "left-6" : "left-1"
+                className={`absolute top-1 h-4 w-4 rounded-full transition ${
+                  active ? "left-6 bg-[var(--accent-fg,#ffffff)]" : "left-1 bg-white"
                 }`}
               />
             </span>

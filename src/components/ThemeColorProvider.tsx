@@ -18,11 +18,30 @@ export interface ThemeColor {
   muted?: string;
   mutedSoft?: string;
   accent: string;
+  accentFg?: string;
   accent2: string;
   accent3: string;
 }
 
 export const THEME_COLORS: ThemeColor[] = [
+  {
+    key: "pure-black",
+    name: "Pure Black",
+    foreground: "#f8fafc",
+    background: "#000000",
+    surface0: "#070709",
+    surface1: "#0e0e12",
+    surface2: "#17171c",
+    surface3: "#222229",
+    lineSoft: "rgba(255, 255, 255, 0.10)",
+    lineStrong: "rgba(255, 255, 255, 0.22)",
+    muted: "rgba(248, 250, 252, 0.66)",
+    mutedSoft: "rgba(248, 250, 252, 0.45)",
+    accent: "#e4e4e7",
+    accentFg: "#09090b",
+    accent2: "#38bdf8",
+    accent3: "#fb7185",
+  },
   {
     key: "violet-cyan",
     name: "Violet Night",
@@ -85,21 +104,9 @@ export const THEME_COLORS: ThemeColor[] = [
     surface2: "#202020",
     surface3: "#2a2a2a",
     accent: "#e5e7eb",
+    accentFg: "#09090b",
     accent2: "#94a3b8",
     accent3: "#f43f5e",
-  },
-  {
-    key: "pure-black",
-    name: "Pure Black",
-    foreground: "#f8fafc",
-    background: "#000000",
-    surface0: "#050505",
-    surface1: "#0a0a0a",
-    surface2: "#141414",
-    surface3: "#202020",
-    accent: "#d4d4d8",
-    accent2: "#67e8f9",
-    accent3: "#fb7185",
   },
   {
     key: "soft-slate",
@@ -111,6 +118,7 @@ export const THEME_COLORS: ThemeColor[] = [
     surface2: "#252b36",
     surface3: "#313846",
     accent: "#a5b4fc",
+    accentFg: "#0f172a",
     accent2: "#7dd3fc",
     accent3: "#fda4af",
   },
@@ -124,6 +132,7 @@ export const THEME_COLORS: ThemeColor[] = [
     surface2: "#18283e",
     surface3: "#23364f",
     accent: "#60a5fa",
+    accentFg: "#07111f",
     accent2: "#5eead4",
     accent3: "#f87171",
   },
@@ -212,9 +221,12 @@ export function applyThemeColor(themeKey?: string | null) {
   root.style.setProperty("--line-strong", theme.lineStrong || "rgba(165, 180, 252, 0.22)");
   root.style.setProperty("--muted", theme.muted || "rgba(247, 247, 251, 0.62)");
   root.style.setProperty("--muted-soft", theme.mutedSoft || "rgba(247, 247, 251, 0.42)");
+  const accentFg = theme.accentFg || "#ffffff";
   root.style.setProperty("--accent", theme.accent);
+  root.style.setProperty("--accent-fg", accentFg);
   root.style.setProperty("--accent-2", theme.accent2);
   root.style.setProperty("--accent-3", theme.accent3);
+  root.setAttribute("data-accent-light", accentFg !== "#ffffff" ? "1" : "0");
 
   document
     .querySelector<HTMLMetaElement>('meta[name="theme-color"]')

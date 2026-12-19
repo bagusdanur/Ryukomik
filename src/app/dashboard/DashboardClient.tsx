@@ -39,7 +39,8 @@ import BackupTab from "@/components/dashboard/BackupTab";
 import ScanlatorTab from "@/components/dashboard/ScanlatorTab";
 import RewardsTab from "@/components/dashboard/RewardsTab";
 import AnnouncementsTab from "@/components/dashboard/AnnouncementsTab";
-import { FiBookOpen, FiGift, FiPenTool } from "react-icons/fi";
+import SocialModerationTab from "@/components/dashboard/SocialModerationTab";
+import { FiBookOpen, FiPenTool } from "react-icons/fi";
 import { getSession } from "@/lib/auth/getSession";
 import { logoutEverywhere } from "@/lib/auth/logout";
 
@@ -63,9 +64,10 @@ type DashboardPage =
   | "project-db"
   | "backup"
   | "scanlator"
-  | "rewards";
+  | "rewards"
+  | "social";
 
-const DASHBOARD_PAGES: DashboardPage[] = ["dashboard", "users", "requests", "source-health", "comments", "events", "apk", "quick-ads", "codes", "project", "announcements", "marathon", "project-db", "backup", "scanlator", "rewards"];
+const DASHBOARD_PAGES: DashboardPage[] = ["dashboard", "users", "requests", "source-health", "comments", "events", "apk", "quick-ads", "codes", "project", "announcements", "marathon", "project-db", "backup", "scanlator", "rewards", "social"];
 
 
 type AdminUser = User & {
@@ -1365,11 +1367,6 @@ export default function AdminDashboard() {
       icon: <FiPenTool size={18} />,
       label: "Scanlator",
     },
-    {
-      id: "rewards",
-      icon: <FiGift size={18} />,
-      label: "Shards",
-    },
   ];
 
   // ── render ─────────────────────────────────────────────────────────────
@@ -1461,6 +1458,7 @@ export default function AdminDashboard() {
         {page === "backup" && <BackupTab getAdminToken={getAdminToken} />}
         {page === "scanlator" && <ScanlatorTab getAdminToken={getAdminToken} />}
         {page === "rewards" && <RewardsTab getAdminToken={getAdminToken} />}
+        {page === "social" && <SocialModerationTab />}
         {page === "users" && (
           <UsersTab
             users={users}

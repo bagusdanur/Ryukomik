@@ -6,6 +6,15 @@ import "server-only";
  * sangat ringan dan tidak membutuhkan Redis.
  */
 
+export type LiveChatMediaType = "image" | "sticker";
+
+export type LiveChatReplyRef = {
+  id: string;
+  userId: string | null;
+  username: string;
+  excerpt: string;
+};
+
 export type LiveChatMessage = {
   id: string;
   userId: string;
@@ -19,6 +28,9 @@ export type LiveChatMessage = {
   nameColor: string | null;
   profileTitle: string | null;
   body: string;
+  mediaUrl: string | null;
+  mediaType: LiveChatMediaType | null;
+  replyTo: LiveChatReplyRef | null;
   createdAt: string;
   seq: number;
 };

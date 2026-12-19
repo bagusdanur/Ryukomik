@@ -27,7 +27,7 @@ import AdBanner from "@/components/AdBanner";
 import AntiAdblock from "@/components/AntiAdblock";
 
 export const viewport: Viewport = {
-  themeColor: "#090a12",
+  themeColor: "#000000",
 };
 
 export const metadata: Metadata = {
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={plusJakarta.variable} suppressHydrationWarning>
+    <html lang="id" data-accent-light="1" className={plusJakarta.variable} suppressHydrationWarning>
       <head>
         <meta name="admaven-placement" content="BpjaGrTk9"/>
         {/* Iklan khusus deployment SFW (v1.ryukomik.com). */}

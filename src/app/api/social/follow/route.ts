@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       await client.query("insert into social_follows(follower_id,following_id) values($1,$2) on conflict do nothing", [userId, targetUserId]);
       const actor = await client.query<{ username: string }>("select username from social_profiles where user_id=$1", [userId]);
       const actorName = actor.rows[0]?.username || "User";
-      if (notifyFollow) await client.query("insert into social_notifications(user_id,actor_id,actor_name,type,target_id) values($1,$2,$3,'new_follower',$2::text)", [targetUserId, userId, actorName]);
+      if (notifyFollow) await client.query("insert into social_notifications(user_id,actor_id,actor_name,type,target_id) values($1,$2,$3,'new_follower',$4)", [targetUserId, userId, actorName, String(userId)]);
       await client.query("insert into social_activity_events(actor_id,actor_name,event_type,entity_id,entity_label,visibility) values($1,$2,'followed_user',$3,$4,'followers')", [userId, actorName, targetUserId, target.username]);
     });
     revalidateTag("social-profile", { expire: 0 });
