@@ -311,6 +311,21 @@ img {
   .bg-\[\#05060b\] {
     background-color: #05060b !important;
   }
+
+  /* Di dalam @layer utilities agar menang atas .text-white !important pada tema aksen terang (Pure Black, Mono Dark, Soft Slate, Midnight Blue). */
+  html[data-accent-light="1"] .rk-btn-primary,
+  html[data-accent-light="1"] .rk-btn-primary.text-white,
+  html[data-accent-light="1"] .bg-\[var\(--accent\)\],
+  html[data-accent-light="1"] .bg-\[var\(--accent\)\].text-white,
+  html[data-accent-light="1"] .bg-\[var\(--accent\)\] .text-white,
+  html[data-accent-light="1"] [style*="background: var(--accent)"],
+  html[data-accent-light="1"] [style*="background:var(--accent)"] {
+    color: var(--accent-fg, #09090b) !important;
+  }
+
+  html[data-accent-light="1"] .bg-\[var\(--accent\)\] > .bg-white.rounded-full {
+    background-color: var(--accent-fg, #09090b) !important;
+  }
 }
 
 .swiper-pagination-bullet {
@@ -402,7 +417,7 @@ img {
 
 .rk-hero-swiper .swiper-slide-active .rk-hero-ch-badge {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg, #ffffff);
 }
 
 ::-webkit-scrollbar {
@@ -564,14 +579,6 @@ img {
     outline: 2px solid var(--accent-2);
     outline-offset: 2px;
   }
-}
-
-/* Pastikan teks & ikon di atas latar --accent tetap terbaca pada tema aksen terang (Pure Black, Mono Dark, dll). */
-html[data-accent-light="1"] .rk-btn-primary,
-html[data-accent-light="1"] .bg-\[var\(--accent\)\].text-white,
-html[data-accent-light="1"] [style*="background: var(--accent)"].text-white,
-html[data-accent-light="1"] [style*="background:var(--accent)"].text-white {
-  color: var(--accent-fg, #09090b) !important;
 }
 
 @keyframes rk-shard-slide-in {

@@ -65,8 +65,8 @@ export default function AdultFilterToggle() {
         }`}
       >
         <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-            hidden ? "translate-x-6" : "translate-x-1"
+          className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+            hidden ? "translate-x-6 bg-[var(--accent-fg,#ffffff)]" : "translate-x-1 bg-white"
           }`}
         />
       </span>

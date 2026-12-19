@@ -310,8 +310,8 @@ function OnboardingInner() {
         <div className="flex items-center justify-between px-5 pt-4">
           <div className="flex items-center gap-2">
             <span
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-black text-white"
-              style={{ background: "var(--accent)" }}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-black"
+              style={{ background: "var(--accent)", color: "var(--accent-fg, #ffffff)" }}
             >
               R
             </span>
@@ -450,8 +450,8 @@ function OnboardingInner() {
                                 </span>
                                 {active && (
                                   <span
-                                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] text-white"
-                                    style={{ background: "var(--accent)" }}
+                                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px]"
+                                    style={{ background: "var(--accent)", color: "var(--accent-fg, #ffffff)" }}
                                   >
                                     <FiCheck size={10} strokeWidth={3} />
                                   </span>
@@ -523,7 +523,7 @@ function OnboardingInner() {
                           className="flex-1 h-10 rounded-lg font-extrabold text-[12.5px]"
                           style={
                             !adultAllowed
-                              ? { background: "var(--accent)", color: "#fff" }
+                              ? { background: "var(--accent)", color: "var(--accent-fg, #ffffff)" }
                               : { background: "var(--surface-1)", color: "var(--muted)", border: "1px solid var(--line-soft)" }
                           }
                         >
@@ -535,7 +535,7 @@ function OnboardingInner() {
                           className="flex-1 h-10 rounded-lg font-extrabold text-[12.5px]"
                           style={
                             adultAllowed
-                              ? { background: "var(--accent)", color: "#fff" }
+                              ? { background: "var(--accent)", color: "var(--accent-fg, #ffffff)" }
                               : { background: "var(--surface-1)", color: "var(--muted)", border: "1px solid var(--line-soft)" }
                           }
                         >
