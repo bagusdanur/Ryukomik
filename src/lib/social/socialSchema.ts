@@ -7,17 +7,34 @@ declare global {
 }
 
 /**
- * Inisialisasi kolom & tabel tambahan fitur sosial ala X/Twitter secara idempoten:
- * - social_posts.reposts_count
- * - social_post_reposts
- * - social_profiles.pinned_post_id
+ * Verifikasi kolom & tabel tambahan fitur sosial ala X/Twitter secara aman.
+ * Hanya mencoba DDL jika kolom belum ada; tidak melempar error hak milik tabel
+ * saat kolom sudah dibuat lewat migrasi postgres.
  */
 export async function ensureSocialExtras(): Promise<void> {
   if (!globalThis.__ryukomikSocialExtrasReady) {
     globalThis.__ryukomikSocialExtrasReady = (async () => {
-      await socialQuery(
-        `alter table social_posts add column if not exists reposts_count int not null default 0`,
+      const check = await socialQuery<{ has_reposts: boolean; has_pinned: boolean }>(
+        `select
+           exists(
+             select 1 from information_schema.columns
+              where table_name = 'social_posts' and column_name = 'reposts_count'
+           ) as has_reposts,
+           exists(
+             select 1 from information_schema.columns
+              where table_name = 'social_profiles' and column_name = 'pinned_post_id'
+           ) as has_pinned`,
       );
+      if (!check.rows[0]?.has_reposts) {
+        await socialQuery(
+          `alter table social_posts add column if not exists reposts_count int not null default 0`,
+        ).catch(() => undefined);
+      }
+      if (!check.rows[0]?.has_pinned) {
+        await socialQuery(
+          `alter table social_profiles add column if not exists pinned_post_id uuid`,
+        ).catch(() => undefined);
+      }
       await socialQuery(`
         create table if not exists social_post_reposts (
           post_id uuid not null,
@@ -25,14 +42,7 @@ export async function ensureSocialExtras(): Promise<void> {
           created_at timestamptz not null default now(),
           primary key (post_id, user_id)
         )
-      `);
-      await socialQuery(`
-        create index if not exists idx_social_post_reposts_user
-          on social_post_reposts (user_id, created_at desc)
-      `);
-      await socialQuery(
-        `alter table social_profiles add column if not exists pinned_post_id uuid`,
-      );
+      `).catch(() => undefined);
     })().catch((error) => {
       globalThis.__ryukomikSocialExtrasReady = undefined;
       throw error;
