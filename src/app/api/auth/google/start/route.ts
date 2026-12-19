@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { buildGoogleAuthUrl, createOAuthState, googleConfigured } from "@/lib/auth/google";
+import {
+  buildGoogleAuthUrl,
+  buildOAuthNextUrl,
+  createOAuthState,
+  googleConfigured,
+  resolveRequestOrigin,
+} from "@/lib/auth/google";
 
 export const dynamic = "force-dynamic";
 
@@ -36,15 +42,15 @@ export async function GET(request: Request) {
     request.headers.get("x-real-ip") ||
     "unknown";
   if (rateLimited(ip)) {
-    const url = new URL(request.url);
+    const origin = resolveRequestOrigin(request);
     // Kembali ke halaman asal dengan pesan, bukan JSON mentah.
-    return NextResponse.redirect(new URL("/?login=busy", url.origin));
+    return NextResponse.redirect(`${origin}/?login=busy`);
   }
 
   const url = new URL(request.url);
   const requested = url.searchParams.get("next") || "/";
-  // Cegah open redirect: hanya path relatif.
-  const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+  // Simpan origin subdomain tepercaya (mis. v1.ryukomik.com) supaya callback kembali ke asal.
+  const next = buildOAuthNextUrl(request, requested);
 
   const { state, challenge } = await createOAuthState(next);
   return NextResponse.redirect(buildGoogleAuthUrl(state, challenge));

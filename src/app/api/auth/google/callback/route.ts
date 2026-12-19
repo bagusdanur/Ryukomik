@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { authBaseUrl, consumeOAuthState, exchangeGoogleCode, googleConfigured } from "@/lib/auth/google";
+import {
+  authBaseUrl,
+  consumeOAuthState,
+  exchangeGoogleCode,
+  googleConfigured,
+  resolveOAuthRedirectTarget,
+  resolveOAuthReturnOrigin,
+} from "@/lib/auth/google";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { upsertAuthUserFromGoogle } from "@/lib/auth/userStore";
 import { socialQuery } from "@/lib/social/db";
@@ -27,8 +34,10 @@ export async function GET(request: Request) {
   const pending = await consumeOAuthState(state);
   if (!pending) return NextResponse.redirect(`${base}/?login=error`);
 
+  const returnOrigin = resolveOAuthReturnOrigin(pending.nextUrl, base);
+
   const identity = await exchangeGoogleCode(code, pending.verifier);
-  if (!identity) return NextResponse.redirect(`${base}/?login=error`);
+  if (!identity) return NextResponse.redirect(`${returnOrigin}/?login=error`);
 
   const user = await upsertAuthUserFromGoogle({
     sub: identity.sub,
@@ -48,7 +57,7 @@ export async function GET(request: Request) {
     .map((value) => (value ? new Date(value).getTime() : 0))
     .reduce((left, right) => Math.max(left, right), 0);
   if (profile?.is_banned || bannedUntil > Date.now()) {
-    return NextResponse.redirect(`${base}/?login=banned`);
+    return NextResponse.redirect(`${returnOrigin}/?login=banned`);
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip");
@@ -57,8 +66,8 @@ export async function GET(request: Request) {
     ip,
   });
 
-  const target = pending.nextUrl.startsWith("/") && !pending.nextUrl.startsWith("//") ? pending.nextUrl : "/";
-  const response = NextResponse.redirect(`${base}${target}`);
+  const redirectTarget = resolveOAuthRedirectTarget(pending.nextUrl, base);
+  const response = NextResponse.redirect(redirectTarget);
 
   // Hanya refresh token yang disimpan di cookie — httpOnly, tidak bisa dibaca
   // JavaScript, jadi XSS tidak bisa mencurinya. Access token diminta klien ke
