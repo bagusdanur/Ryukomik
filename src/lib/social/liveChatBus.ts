@@ -11,11 +11,13 @@ export type LiveChatMessage = {
   userId: string;
   username: string;
   avatarUrl: string | null;
+  avatarBorder: string | null;
   role: string | null;
   isPremium: boolean;
   isScanlator: boolean;
   level: number;
   nameColor: string | null;
+  profileTitle: string | null;
   body: string;
   createdAt: string;
   seq: number;

@@ -83,7 +83,16 @@ export default function YukiChatEmbed() {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+
+    // Kunci scroll latar di layar mobile agar swipe obrolan tidak menggeser halaman belakang.
+    const isMobile = window.innerWidth < 640;
+    const prevOverflow = document.body.style.overflow;
+    if (isMobile) document.body.style.overflow = "hidden";
+
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      if (isMobile) document.body.style.overflow = prevOverflow;
+    };
   }, [open, activeTab, pathname]);
 
   const openPanel = (tab: ActiveTab) => {
@@ -111,133 +120,156 @@ export default function YukiChatEmbed() {
     return null;
   }
 
+  if (open) {
+    return (
+      <>
+        {/* Backdrop khusus mobile — tap di luar untuk menutup bottom sheet */}
+        <div
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-[69] bg-black/60 backdrop-blur-[2px] sm:hidden"
+        />
+
+        <aside
+          className="fixed inset-x-0 bottom-0 z-[70] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:z-[55]"
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeTab === "live" ? "Live Chat Ryukomik" : "Chat dengan Yuki"}
+            className="flex h-[85dvh] w-full flex-col overflow-hidden rounded-t-xl border-t border-[var(--line-soft)] bg-[var(--surface-0)] pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_50px_rgba(0,0,0,0.55)] sm:h-[min(78vh,680px)] sm:w-[430px] sm:rounded-xl sm:border sm:pb-0 sm:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
+          >
+            {/* Indikator handle bottom-sheet di mobile */}
+            <div className="flex shrink-0 justify-center pt-2 pb-1 bg-[var(--surface-1)] sm:hidden">
+              <span className="h-1 w-9 rounded-full bg-[var(--line-strong)]" />
+            </div>
+
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2.5">
+              {/* Switcher tab Live Chat | Yuki AI */}
+              <div className="flex flex-1 items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-1 sm:flex-initial">
+                <button
+                  type="button"
+                  onClick={() => openPanel("live")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
+                    activeTab === "live"
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      activeTab === "live" ? "bg-emerald-300" : "bg-emerald-400"
+                    }`}
+                  />
+                  <span>Live Chat</span>
+                  {liveOnline > 0 && (
+                    <span
+                      className={`rounded px-1.5 py-[1px] text-[10px] font-black ${
+                        activeTab === "live"
+                          ? "bg-white/20 text-white"
+                          : "bg-[var(--surface-2)] text-[var(--muted)]"
+                      }`}
+                    >
+                      {liveOnline}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openPanel("yuki")}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
+                    activeTab === "yuki"
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  <FiMessageCircle size={13} />
+                  <span>Yuki AI</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup panel chat"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:h-8 sm:w-8"
+              >
+                <FiX size={17} />
+              </button>
+            </header>
+
+            {activeTab === "live" ? (
+              <div className="min-h-0 flex-1">
+                <LiveChatPanel
+                  onOnlineChange={setLiveOnline}
+                  onNavigateProfile={() => setOpen(false)}
+                />
+              </div>
+            ) : (
+              <div className="relative min-h-0 flex-1 bg-[var(--background)]">
+                <div className="absolute inset-0 flex items-center justify-center text-xs text-[var(--muted-soft)]">
+                  Menyiapkan Yuki...
+                </div>
+                <div className="absolute inset-0 z-[1] overflow-hidden bg-[var(--background)]">
+                  <iframe
+                    src={embedUrl}
+                    title="Yuki"
+                    loading="lazy"
+                    allow="clipboard-write"
+                    className="h-[113.637%] w-[113.637%] origin-top-left scale-[0.88] border-0 bg-[var(--background)] sm:h-[108.696%] sm:w-[108.696%] sm:scale-[0.92]"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+        </aside>
+      </>
+    );
+  }
+
   return (
     <aside
-      className={`fixed right-2 z-[55] sm:bottom-5 sm:right-5 ${
-        hasMobileCommunityComposer && !open
+      className={`fixed right-2.5 z-[55] sm:bottom-5 sm:right-5 ${
+        hasMobileCommunityComposer
           ? "bottom-[calc(8.5rem+env(safe-area-inset-bottom))]"
           : "bottom-[calc(5.1rem+env(safe-area-inset-bottom))]"
       }`}
     >
-      {open ? (
-        <section
-          role="dialog"
-          aria-modal="false"
-          aria-label={activeTab === "live" ? "Live Chat Ryukomik" : "Chat dengan Yuki"}
-          className="flex h-[min(78dvh,680px)] w-[calc(100vw-16px)] flex-col overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:h-[min(78vh,700px)] sm:w-[430px]"
+      {/* Split Pill Ikon-Only: sangat ringkas untuk mobile & desktop */}
+      <div
+        role="group"
+        aria-label="Akses cepat Live Chat dan Yuki AI"
+        className="flex h-10 items-stretch overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)]/95 text-[var(--foreground)] shadow-lg backdrop-blur-md"
+      >
+        <button
+          type="button"
+          onClick={() => openPanel("live")}
+          aria-label="Buka Live Chat"
+          title="Live Chat"
+          className="relative grid h-10 w-10 place-items-center transition hover:bg-[var(--surface-2)] active:scale-95"
         >
-          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2.5">
-            {/* Switcher tab Live Chat | Yuki AI */}
-            <div className="flex items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-1">
-              <button
-                type="button"
-                onClick={() => openPanel("live")}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition ${
-                  activeTab === "live"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    activeTab === "live" ? "bg-emerald-300" : "bg-emerald-400"
-                  }`}
-                />
-                <span>Live Chat</span>
-                {liveOnline > 0 && (
-                  <span
-                    className={`rounded px-1 text-[10px] font-black ${
-                      activeTab === "live"
-                        ? "bg-white/20 text-white"
-                        : "bg-[var(--surface-2)] text-[var(--muted)]"
-                    }`}
-                  >
-                    {liveOnline}
-                  </span>
-                )}
-              </button>
+          <FiUsers size={16} className="text-[var(--foreground)]" />
+          <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-65" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+        </button>
 
-              <button
-                type="button"
-                onClick={() => openPanel("yuki")}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition ${
-                  activeTab === "yuki"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                <FiMessageCircle size={13} />
-                <span>Yuki AI</span>
-              </button>
-            </div>
+        <span aria-hidden="true" className="my-2 w-px bg-[var(--line-soft)]" />
 
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup panel chat"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
-            >
-              <FiX size={16} />
-            </button>
-          </header>
-
-          {activeTab === "live" ? (
-            <div className="min-h-0 flex-1">
-              <LiveChatPanel onOnlineChange={setLiveOnline} />
-            </div>
-          ) : (
-            <div className="relative min-h-0 flex-1 bg-[var(--background)]">
-              <div className="absolute inset-0 flex items-center justify-center text-xs text-[var(--muted-soft)]">
-                Menyiapkan Yuki...
-              </div>
-              <div className="absolute inset-0 z-[1] overflow-hidden bg-[var(--background)]">
-                <iframe
-                  src={embedUrl}
-                  title="Yuki"
-                  loading="lazy"
-                  allow="clipboard-write"
-                  className="h-[113.637%] w-[113.637%] origin-top-left scale-[0.88] border-0 bg-[var(--background)] sm:h-[108.696%] sm:w-[108.696%] sm:scale-[0.92]"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-      ) : (
-        /* Opsi 2: Split Pill ringkas — satu kotak tipis dengan dua klik cepat (Live | Yuki) */
-        <div
-          role="group"
-          aria-label="Akses cepat Live Chat dan Yuki AI"
-          className="flex h-10 items-stretch overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] text-[var(--foreground)] shadow-lg"
+        <button
+          type="button"
+          onClick={() => openPanel("yuki")}
+          aria-label="Buka chat Yuki AI"
+          title="Yuki AI"
+          className="grid h-10 w-10 place-items-center transition hover:bg-[var(--surface-2)] active:scale-95"
         >
-          <button
-            type="button"
-            onClick={() => openPanel("live")}
-            aria-label="Buka Live Chat"
-            className="flex items-center gap-1.5 px-2.5 text-xs font-bold tracking-wide transition hover:bg-[var(--surface-2)] active:scale-[0.98]"
-          >
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            <FiUsers size={13} className="text-[var(--muted)]" />
-            <span>Live</span>
-          </button>
-
-          <span aria-hidden="true" className="my-2 w-px bg-[var(--line-soft)]" />
-
-          <button
-            type="button"
-            onClick={() => openPanel("yuki")}
-            aria-label="Buka chat Yuki AI"
-            className="flex items-center gap-1.5 pl-2 pr-2.5 text-xs font-bold tracking-wide transition hover:bg-[var(--surface-2)] active:scale-[0.98]"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent)] text-white">
-              <FiMessageCircle size={13} />
-            </span>
-            <span>Yuki</span>
-          </button>
-        </div>
-      )}
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--accent)] text-white">
+            <FiMessageCircle size={14} />
+          </span>
+        </button>
+      </div>
     </aside>
   );
 }

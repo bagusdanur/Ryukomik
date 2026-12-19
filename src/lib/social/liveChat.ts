@@ -18,11 +18,13 @@ type RawLiveChatRow = {
   created_at: string;
   username: string | null;
   avatar_url: string | null;
+  avatar_border: string | null;
   role: string | null;
   is_premium: boolean | null;
   is_scanlator: boolean | null;
   level: number | null;
   name_color: string | null;
+  profile_title: string | null;
 };
 
 function mapRow(row: RawLiveChatRow): LiveChatMessage {
@@ -32,11 +34,13 @@ function mapRow(row: RawLiveChatRow): LiveChatMessage {
     userId: row.user_id,
     username: row.username?.trim() || "Pembaca",
     avatarUrl: row.avatar_url || null,
+    avatarBorder: row.avatar_border || null,
     role: row.role || null,
     isPremium: Boolean(row.is_premium),
     isScanlator: Boolean(row.is_scanlator),
     level: Number(row.level) || 1,
     nameColor: row.name_color || null,
+    profileTitle: row.profile_title || null,
     body: row.body,
     createdAt: row.created_at,
   };
@@ -86,10 +90,12 @@ export async function listLiveChatMessages(limit = 60): Promise<LiveChatMessage[
             m.created_at,
             p.username,
             p.avatar_url,
+            p.avatar_border,
             p.role,
             p.is_premium,
             p.level,
             p.name_color,
+            p.profile_title,
             exists (
               select 1 from scanlator_profiles s
                where s.user_id = m.user_id and s.status <> 'revoked'
@@ -121,10 +127,12 @@ export async function createLiveChatMessage(
             i.created_at,
             p.username,
             p.avatar_url,
+            p.avatar_border,
             p.role,
             p.is_premium,
             p.level,
             p.name_color,
+            p.profile_title,
             exists (
               select 1 from scanlator_profiles s
                where s.user_id = i.user_id and s.status <> 'revoked'
