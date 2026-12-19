@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -497,6 +498,7 @@ function Composer({
 function PostCard({
   post,
   isAuthed,
+  currentUserId,
   onChanged,
   onNotify,
   onHashtagClick,
@@ -508,6 +510,7 @@ function PostCard({
 }: {
   post: Post;
   isAuthed: boolean;
+  currentUserId?: string | null;
   onChanged: () => void;
   onNotify: (msg: string, isError?: boolean) => void;
   onHashtagClick: (tag: string) => void;
@@ -676,7 +679,8 @@ function PostCard({
   const refreshRoot = refreshThread || refreshReplies;
   const profileHref = `/u/${encodeURIComponent(author.username || post.author_id)}`;
   const customNameColor = resolveNameColor(author.name_color);
-  const canDelete = Boolean(post.viewer_owns || post.viewer_can_moderate);
+  const isOwner = Boolean(post.viewer_owns || (currentUserId && post.author_id === currentUserId));
+  const canDelete = Boolean(isOwner || post.viewer_can_moderate);
 
   const openThread = () => {
     if (post.pending || post.parent_id) return;
@@ -726,108 +730,135 @@ function PostCard({
               </span>
             </div>
 
-            {/* Menu dropdown titik tiga */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Opsi postingan"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!post.pending) setMenuOpen((v) => !v);
-                }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white"
-              >
-                {post.pending ? (
-                  <FiRefreshCw className="animate-spin" size={14} />
-                ) : (
-                  <FiMoreHorizontal size={16} />
-                )}
-              </button>
+            {/* Tombol titik tiga → buka Action Sheet via portal agar tidak pernah terpotong overflow card */}
+            <button
+              type="button"
+              aria-label="Opsi postingan"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!post.pending) setMenuOpen(true);
+              }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/55 transition hover:bg-white/5 hover:text-white"
+            >
+              {post.pending ? (
+                <FiRefreshCw className="animate-spin" size={14} />
+              ) : (
+                <FiMoreHorizontal size={16} />
+              )}
+            </button>
 
-              {menuOpen && (
-                <>
+            {menuOpen &&
+              typeof document !== "undefined" &&
+              createPortal(
+                <div
+                  className="fixed inset-0 z-[90] flex items-end justify-center bg-black/65 backdrop-blur-[2px] sm:items-center sm:p-4"
+                  onClick={() => setMenuOpen(false)}
+                >
                   <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 top-9 z-40 w-48 overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[var(--surface-2)] py-1 shadow-xl">
-                    <button
-                      type="button"
-                      onClick={copyLink}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-white/80 hover:bg-white/[0.06]"
-                    >
-                      <FiCopy size={13} /> Salin tautan
-                    </button>
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Opsi postingan"
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full max-w-sm overflow-hidden rounded-t-xl border-t border-[var(--line-strong)] bg-[var(--surface-1)] pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-xl sm:border sm:pb-1"
+                  >
+                    <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+                      <span className="h-1 w-9 rounded-full bg-white/20" />
+                    </div>
+                    <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-2.5">
+                      <span className="truncate text-xs font-bold text-white/60">
+                        @{author.username || "User"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMenuOpen(false)}
+                        aria-label="Tutup menu"
+                        className="rounded-md p-1 text-white/45 hover:text-white"
+                      >
+                        <FiX size={15} />
+                      </button>
+                    </div>
 
-                    {post.viewer_owns && !post.parent_id && (
-                      <>
+                    <div className="divide-y divide-white/[0.06] py-1">
+                      <button
+                        type="button"
+                        onClick={copyLink}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-white/85 hover:bg-white/[0.05]"
+                      >
+                        <FiCopy size={15} className="text-white/55" /> Salin tautan
+                      </button>
+
+                      {isOwner && (
                         <button
                           type="button"
                           onClick={() => {
                             setMenuOpen(false);
                             onRequestEdit(post);
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-white/80 hover:bg-white/[0.06]"
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-white/85 hover:bg-white/[0.05]"
                         >
-                          <FiEdit2 size={13} /> Edit postingan
+                          <FiEdit2 size={15} className="text-[var(--accent-2)]" /> Edit postingan
                         </button>
+                      )}
+
+                      {isOwner && !post.parent_id && (
                         <button
                           type="button"
                           onClick={togglePin}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-white/80 hover:bg-white/[0.06]"
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-white/85 hover:bg-white/[0.05]"
                         >
-                          <BsPinAngle size={13} />{" "}
-                          {post.is_pinned ? "Lepas sematan" : "Sematkan di profil"}
+                          <BsPinAngle size={15} className="text-[var(--accent-2)]" />{" "}
+                          {post.is_pinned ? "Lepas sematan profil" : "Sematkan di profil"}
                         </button>
-                      </>
-                    )}
+                      )}
 
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          onRequestDelete(post);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold text-rose-400 hover:bg-rose-500/10"
-                      >
-                        <FiTrash2 size={13} />{" "}
-                        {post.viewer_owns ? "Hapus postingan" : "Hapus (Admin)"}
-                      </button>
-                    )}
-
-                    {!post.viewer_owns && isAuthed && (
-                      <>
+                      {canDelete && (
                         <button
                           type="button"
                           onClick={() => {
                             setMenuOpen(false);
-                            onRequestReport(post);
+                            onRequestDelete(post);
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-amber-300 hover:bg-white/[0.06]"
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold text-rose-400 hover:bg-rose-500/10"
                         >
-                          <FiFlag size={13} /> Laporkan postingan
+                          <FiTrash2 size={15} />{" "}
+                          {isOwner ? "Hapus postingan" : "Hapus (Admin)"}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void applyRelation("mute")}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-white/75 hover:bg-white/[0.06]"
-                        >
-                          <FiVolumeX size={13} /> Bisukan @{author.username || "user"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void applyRelation("block")}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
-                        >
-                          <FiSlash size={13} /> Blokir @{author.username || "user"}
-                        </button>
-                      </>
-                    )}
+                      )}
+
+                      {!isOwner && isAuthed && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onRequestReport(post);
+                            }}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-amber-300 hover:bg-white/[0.05]"
+                          >
+                            <FiFlag size={15} /> Laporkan postingan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void applyRelation("mute")}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-white/80 hover:bg-white/[0.05]"
+                          >
+                            <FiVolumeX size={15} className="text-white/55" /> Bisukan @
+                            {author.username || "user"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void applyRelation("block")}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10"
+                          >
+                            <FiSlash size={15} /> Blokir @{author.username || "user"}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </>
+                </div>,
+                document.body,
               )}
-            </div>
           </div>
 
           {post.reply_to_name && (
@@ -969,6 +1000,7 @@ function PostCard({
               key={reply.id}
               post={reply}
               isAuthed={isAuthed}
+              currentUserId={currentUserId}
               onChanged={onChanged}
               onNotify={onNotify}
               onHashtagClick={onHashtagClick}
@@ -1484,6 +1516,7 @@ function SocialTimelineEnabled() {
                 key={post.id}
                 post={post}
                 isAuthed={Boolean(user)}
+                currentUserId={user?.id ?? null}
                 onChanged={() => setVersion((value) => value + 1)}
                 onNotify={showToast}
                 onHashtagClick={(tag) => {
