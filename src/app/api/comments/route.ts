@@ -150,6 +150,8 @@ async function fetchComments(
         is_premium: person?.is_premium ?? false,
         total_reads: person?.total_reads ?? 0,
         avatar_border: person?.avatar_border ?? null,
+        banner_url: person?.banner_url ?? null,
+        banner_preset: person?.banner_preset ?? null,
         name_color: person?.name_color ?? null,
         comment_bubble: person?.comment_bubble ?? null,
         profile_title: person?.profile_title ?? null,

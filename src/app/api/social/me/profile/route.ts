@@ -39,6 +39,7 @@ export async function GET(request: Request) {
     // Dipakai UI untuk menyembunyikan border yang terkunci; penegakannya tetap
     // di PATCH (sumber kebenaran = getCachedRole, bukan nilai kiriman klien).
     const role = await getCachedRole(userId);
+    const ownsCustomBanner = role.isAdmin || (await userOwnsCosmetic(userId, "banner:custom-upload"));
     return socialJson(
       {
         profile: result.rows[0]
@@ -55,6 +56,7 @@ export async function GET(request: Request) {
           : null,
         is_admin: role.isAdmin,
         is_staff: role.isStaff,
+        owns_custom_banner: ownsCustomBanner,
         // Dipakai galeri border: peringkat minggu ini + title terbaik yang pernah diraih.
         ...(await getMarathonStanding(userId).then((standing) => ({
           marathon_rank: standing.current,
@@ -204,11 +206,16 @@ export async function PATCH(request: Request) {
     );
 
     // Sinkronkan status equipped di user_cosmetics untuk banner saat user mengganti ke banner eksklusif/default/URL kustom.
-    if ("banner_preset" in updates) {
-      await socialQuery(
-        "update user_cosmetics set equipped = false where user_id = $1 and kind = 'banner' and equipped = true",
-        [userId],
-      );
+    if ("banner_preset" in updates || "banner_url" in updates) {
+      if ("banner_preset" in updates) {
+        await socialQuery(
+          "update user_cosmetics set equipped = false where user_id = $1 and kind = 'banner' and equipped = true",
+          [userId],
+        );
+      }
+      clearAllCommentsCache();
+      revalidateTag("comments", { expire: 0 });
+      revalidateTag("social-posts", { expire: 0 });
     }
 
     // Sinkronkan status equipped di user_cosmetics untuk border agar Inventaris & Toko selalu konsisten.

@@ -20,6 +20,8 @@ type Author = {
   username?: string;
   avatar_url?: string | null;
   avatar_border?: string | null;
+  banner_url?: string | null;
+  banner_preset?: string | null;
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
@@ -128,6 +130,8 @@ export default function PublicProfilePosts({ username }: { username: string }) {
             variant="row"
             visualType={visualType(author)}
             commentBubble={author.comment_bubble}
+            bannerUrl={author.banner_url}
+            bannerPreset={author.banner_preset}
             className="hover:bg-white/[0.02]"
           >
             <div className="relative z-[1] p-4">

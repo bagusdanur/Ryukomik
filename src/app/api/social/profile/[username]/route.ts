@@ -3,7 +3,10 @@ import { socialQuery } from "@/lib/social/db";
 import { socialError, socialJson } from "@/lib/social/http";
 import { getVerifiedUserId } from "@/lib/serverRoleCache";
 
-export async function GET(request:Request,context:{params:Promise<{username:string}>}){try{const {username}=await context.params;const result=await socialQuery(`select p.user_id as id,p.username,p.avatar_url,p.avatar_border,p.banner_url,p.banner_preset,p.name_color,p.comment_bubble,p.profile_title,p.bio,p.level,p.xp,p.role,p.is_premium,p.premium_until,p.total_reads,p.total_comments,p.created_at,p.show_public_reads,p.show_public_comments,p.show_public_join_date,
+export async function GET(request:Request,context:{params:Promise<{username:string}>}){try{const {username}=await context.params;const result=await socialQuery(`select p.user_id as id,p.username,p.avatar_url,p.avatar_border,p.banner_url,p.banner_preset,p.name_color,p.comment_bubble,p.profile_title,p.bio,p.level,p.xp,p.role,p.is_premium,p.premium_until,
+    greatest(coalesce(p.total_reads,0),(select count(*)::int from user_reads ur where ur.user_id=p.user_id)) as total_reads,
+    (select count(*)::int from comments cm where cm.user_id=p.user_id and cm.deleted_at is null) as total_comments,
+    p.created_at,p.show_public_reads,p.show_public_comments,p.show_public_join_date,
     (select count(*)::int from social_follows f where f.following_id=p.user_id) followers,
     (select count(*)::int from social_follows f where f.follower_id=p.user_id) following,
     (select count(*)::int from social_collections c where c.user_id=p.user_id and c.visibility='public') collections,

@@ -451,10 +451,29 @@ export default function BorderGallery({
     if (item.kind === "banner") {
       const bannerId = String(p.bannerId || item.slug.replace(/^banner:/, ""));
       if (bannerId === "custom-upload") {
+        if (activeBannerUrl && activeBannerUrl.startsWith("https://")) {
+          return (
+            <div className="relative h-20 overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[var(--surface-0)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeBannerUrl}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover opacity-75"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <span className="absolute bottom-1 left-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[9.5px] font-bold text-white/90">
+                Profil · Komentar · Sosial
+              </span>
+            </div>
+          );
+        }
         return (
-          <div className="flex h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] text-[var(--muted)]">
-            <FiImage size={16} />
-            <span className="text-[10.5px] font-semibold">URL Banner Kustom</span>
+          <div className="flex h-20 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] px-2 text-center text-[var(--muted)]">
+            <FiImage size={15} />
+            <span className="text-[10px] font-semibold leading-tight">Link Gambar / GIF Sendiri</span>
+            <span className="text-[9px] text-[var(--muted-soft)]">Profil · Komentar · Sosial</span>
           </div>
         );
       }
@@ -848,15 +867,22 @@ export default function BorderGallery({
 
                   {item.slug === "banner:custom-upload" ? (
                     embedded ? (
-                      <span className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface-3)] text-[11px] font-bold text-[var(--muted)]">
-                        Lisensi aktif
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          document.getElementById("custom-banner-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          (document.getElementById("custom-banner-url-input") as HTMLInputElement | null)?.focus();
+                        }}
+                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-lg border border-[var(--line-strong)] bg-[var(--surface-2)] text-[11px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-3)]"
+                      >
+                        {activeBannerUrl && !activeBannerPreset ? "Terpasang · Ganti URL" : "Pasang URL Banner"}
+                      </button>
                     ) : (
                       <Link
-                        href="/social-settings"
-                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                        href="/social-settings#custom-banner-form"
+                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[11.5px] font-bold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                       >
-                        Atur URL Banner →
+                        {activeBannerUrl && !activeBannerPreset ? "Terpasang · Ganti URL →" : "Pasang URL Banner →"}
                       </Link>
                     )
                   ) : (

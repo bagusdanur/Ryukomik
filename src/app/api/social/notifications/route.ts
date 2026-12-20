@@ -30,40 +30,84 @@ export async function GET(request: Request) {
     await ensureSocialProfile(userId);
     const searchParams = new URL(request.url).searchParams;
     const cursor = decodeSocialCursor(searchParams.get("cursor"));
+    const tab = searchParams.get("tab");
     const requestedAfter = searchParams.get("after");
     const after = requestedAfter && Number.isFinite(Date.parse(requestedAfter))
       ? new Date(requestedAfter).toISOString()
       : null;
-    const result = await socialQuery<NotificationRow>(
-      `with combined as (
-         select n.id,n.actor_name,n.type,n.slug,n.chapter,n.target_id,n.is_read,n.created_at,
-                null::text as notification_title,null::text as notification_message
-         from social_notifications n where n.user_id=$1
-         union all
-         select a.id,'Ryukomik'::text as actor_name,'announcement'::text as type,a.link as slug,
-                null::text as chapter,a.id::text as target_id,(r.user_id is not null) as is_read,
-                a.published_at as created_at,a.title as notification_title,a.message as notification_message
-         from social_announcements a
-         join social_profiles viewer on viewer.user_id=$1
-         left join social_announcement_reads r on r.announcement_id=a.id and r.user_id=$1
-         where a.is_active and a.published_at<=now() and (a.expires_at is null or a.expires_at>now())
-           and (a.audience='all' or (a.audience='premium' and viewer.is_premium)
-                or (a.audience='free' and not viewer.is_premium))
-       )
-       select * from combined
-       where ($2::timestamptz is null or (created_at,id) < ($2::timestamptz,$3::uuid))
-         and ($4::timestamptz is null or created_at > $4::timestamptz)
-       order by created_at desc,id desc limit 21`,
+
+    const announcementSql = `
+      select a.id,'Ryukomik'::text as actor_name,'announcement'::text as type,a.link as slug,
+             null::text as chapter,a.id::text as target_id,(r.user_id is not null) as is_read,
+             a.published_at as created_at,a.title as notification_title,a.message as notification_message
+      from social_announcements a
+      join social_profiles viewer on viewer.user_id=$1
+      left join social_announcement_reads r on r.announcement_id=a.id and r.user_id=$1
+      where a.is_active and a.published_at<=now() and (a.expires_at is null or a.expires_at>now())
+        and (a.audience='all' or (a.audience='premium' and viewer.is_premium)
+             or (a.audience='free' and not viewer.is_premium))
+    `;
+
+    // Tab Info khusus: langsung ambil semua pengumuman aktif tanpa terpotong notifikasi pribadi.
+    if (tab === "info") {
+      const infoResult = await socialQuery<NotificationRow>(
+        `${announcementSql} order by a.published_at desc, a.id desc limit 50`,
+        [userId],
+      );
+      const items = infoResult.rows;
+      return socialJson(
+        {
+          items,
+          unreadCount: items.filter((item) => !item.is_read).length,
+          nextCursor: null,
+          incremental: false,
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    // Ambil notifikasi pribadi (paginated)
+    const personalResult = await socialQuery<NotificationRow>(
+      `select n.id,n.actor_name,n.type,n.slug,n.chapter,n.target_id,n.is_read,n.created_at,
+              null::text as notification_title,null::text as notification_message
+       from social_notifications n
+       where n.user_id=$1
+         and ($2::timestamptz is null or (n.created_at,n.id) < ($2::timestamptz,$3::uuid))
+         and ($4::timestamptz is null or n.created_at > $4::timestamptz)
+       order by n.created_at desc,n.id desc limit 21`,
       [userId, cursor?.createdAt || null, cursor?.id || null, after],
     );
-    const items = result.rows.slice(0, 20);
-    const last = items.at(-1);
+
+    const personalItems = personalResult.rows.slice(0, 20);
+    const lastPersonal = personalItems.at(-1);
+    const nextCursor =
+      personalResult.rows.length > 20 && lastPersonal
+        ? encodeSocialCursor(lastPersonal.created_at, lastPersonal.id)
+        : null;
+
+    // Saat load awal (tanpa cursor & bukan tab=notif), SELALU sertakan semua pengumuman aktif
+    // agar tab Info di dropdown & /notifications langsung menampilkan seluruh pengumuman
+    // tanpa perlu klik "Muat lainnya".
+    let announcementItems: NotificationRow[] = [];
+    if (tab !== "notif" && !cursor) {
+      const annRes = await socialQuery<NotificationRow>(
+        `${announcementSql}
+         and ($2::timestamptz is null or a.published_at > $2::timestamptz)
+         order by a.published_at desc, a.id desc limit 50`,
+        [userId, after],
+      );
+      announcementItems = annRes.rows;
+    }
+
+    const items = [...personalItems, ...announcementItems].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
 
     return socialJson(
       {
         items,
         unreadCount: items.filter((item) => !item.is_read).length,
-        nextCursor: result.rows.length > 20 && last ? encodeSocialCursor(last.created_at, last.id) : null,
+        nextCursor,
         incremental: Boolean(after),
       },
       { headers: { "Cache-Control": "private, no-store" } },

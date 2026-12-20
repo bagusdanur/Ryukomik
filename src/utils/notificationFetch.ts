@@ -71,9 +71,14 @@ export async function fetchCachedNotifications(
       const candidates = result.incremental && cached
         ? [...incoming, ...cached.data]
         : incoming;
-      const notifications = [...new Map(candidates.map((item) => [item.id, item])).values()]
-        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-        .slice(0, 40);
+      const merged = [...new Map(candidates.map((item) => [item.id, item])).values()]
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      // Jangan pernah memotong pengumuman resmi (announcement) saat daftar notif pribadi penuh.
+      const announcements = merged.filter((item) => item.type === "announcement");
+      const personal = merged.filter((item) => item.type !== "announcement").slice(0, 40);
+      const notifications = [...announcements, ...personal].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
       const nextCursor = result.incremental
         ? notificationCursors.get(userId) || null
         : result.nextCursor || null;

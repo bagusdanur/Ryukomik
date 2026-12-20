@@ -98,6 +98,8 @@ export async function GET(request: Request) {
                 'username', sp.username,
                 'avatar_url', sp.avatar_url,
                 'avatar_border', sp.avatar_border,
+                'banner_url', sp.banner_url,
+                'banner_preset', sp.banner_preset,
                 'name_color', sp.name_color,
                 'comment_bubble', sp.comment_bubble,
                 'profile_title', sp.profile_title,

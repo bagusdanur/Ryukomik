@@ -17,6 +17,7 @@ export default function NotificationsClient() {
   const { user } = useSupabaseUser();
   const { items: sharedItems, unread, loading, nextCursor, markRead } = useSharedNotifications(user?.id);
   const [olderItems, setOlderItems] = useState<NotificationItem[]>([]);
+  const [infoItems, setInfoItems] = useState<NotificationItem[]>([]);
   const [cursor, setCursor] = useState<string | null | undefined>(undefined);
   const [filter, setFilter] = useState<FilterTab>("all");
   const [readingAnnouncement, setReadingAnnouncement] = useState<NotificationItem | null>(null);
@@ -30,10 +31,30 @@ export default function NotificationsClient() {
     }
   }, []);
 
-  const items = useMemo(
-    () => [...sharedItems, ...olderItems.filter((old) => !sharedItems.some((item) => item.id === old.id))],
-    [olderItems, sharedItems],
-  );
+  // Pastikan seluruh pengumuman aktif selalu termuat penuh di halaman notifikasi.
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    socialFetch<{ items: NotificationItem[] }>("/api/social/notifications?tab=info")
+      .then((res) => {
+        if (active) setInfoItems(res.items || []);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  const items = useMemo(() => {
+    const byId = new Map<string, NotificationItem>();
+    for (const item of infoItems) byId.set(item.id, item);
+    for (const item of olderItems) byId.set(item.id, item);
+    // sharedItems menang supaya status is_read terbaru selalu sinkron
+    for (const item of sharedItems) byId.set(item.id, item);
+    return [...byId.values()].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+  }, [infoItems, olderItems, sharedItems]);
   const activeCursor = cursor === undefined ? nextCursor : cursor;
 
   const infoCount = useMemo(() => items.filter((i) => isInfoNotification(i) && !i.is_read).length, [items]);
@@ -56,6 +77,8 @@ export default function NotificationsClient() {
   async function markOne(id: string) {
     const item = items.find((entry) => entry.id === id);
     if (!item || item.is_read) return;
+    setInfoItems((prev) => prev.map((entry) => (entry.id === id ? { ...entry, is_read: true } : entry)));
+    setOlderItems((prev) => prev.map((entry) => (entry.id === id ? { ...entry, is_read: true } : entry)));
     await markRead([id]);
   }
 
@@ -116,7 +139,11 @@ export default function NotificationsClient() {
           <button
             type="button"
             disabled={!unread}
-            onClick={() => void markRead()}
+            onClick={() => {
+              setInfoItems((prev) => prev.map((entry) => ({ ...entry, is_read: true })));
+              setOlderItems((prev) => prev.map((entry) => ({ ...entry, is_read: true })));
+              void markRead();
+            }}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[12px] font-bold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)] disabled:opacity-40"
           >
             <FiCheck size={13} /> Tandai semua
@@ -157,7 +184,7 @@ export default function NotificationsClient() {
           {filter === "info" ? "Belum ada pengumuman resmi." : "Tidak ada notifikasi pada filter ini."}
         </div>
       )}
-      {activeCursor && (
+      {activeCursor && filter !== "info" && (
         <button
           type="button"
           onClick={() => void loadMore()}

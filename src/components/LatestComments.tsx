@@ -45,6 +45,8 @@ const DEFAULT_PROFILE = Object.freeze({
   username: "",
   avatar_url: "",
   avatar_border: null,
+  banner_url: null,
+  banner_preset: null,
   name_color: null,
   comment_bubble: null,
   profile_title: null,
@@ -65,6 +67,8 @@ type CommentProfile = {
   username?: string;
   avatar_url?: string;
   avatar_border?: string | null;
+  banner_url?: string | null;
+  banner_preset?: string | null;
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
@@ -247,6 +251,8 @@ const getLatestCommentsCached = unstable_cache(
               avatar_url: person.avatar_url ?? undefined,
               total_reads: person.total_reads,
               avatar_border: person.avatar_border,
+              banner_url: person.banner_url ?? null,
+              banner_preset: person.banner_preset ?? null,
               name_color: person.name_color ?? null,
               comment_bubble: person.comment_bubble ?? null,
               profile_title: person.profile_title ?? null,
@@ -256,7 +262,7 @@ const getLatestCommentsCached = unstable_cache(
       };
     });
   },
-  ["latest-comments-v3"],
+  ["latest-comments-v4"],
   { revalidate: LATEST_COMMENTS_TTL, tags: ["comments"] }
 );
 
@@ -366,6 +372,8 @@ function CommentCard({
       variant="card"
       visualType={type}
       commentBubble={profile.comment_bubble}
+      bannerUrl={profile.banner_url}
+      bannerPreset={profile.banner_preset}
       className="group font-sans hover:border-[var(--line-strong)]"
     >
       <div className="relative z-[1] flex gap-3 px-3.5 py-3">

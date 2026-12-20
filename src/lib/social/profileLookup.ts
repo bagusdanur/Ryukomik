@@ -21,6 +21,8 @@ export type SocialProfileLite = {
   is_premium: boolean;
   total_reads: number;
   avatar_border: string | null;
+  banner_url?: string | null;
+  banner_preset?: string | null;
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
@@ -36,6 +38,7 @@ export async function getSocialProfiles(
     const { rows } = await socialQuery<SocialProfileLite>(
       `select p.user_id, p.username, p.avatar_url, p.level, coalesce(p.xp, 0) as xp, p.role, p.is_premium,
               coalesce(p.total_reads, 0) as total_reads, p.avatar_border,
+              p.banner_url, p.banner_preset,
               p.name_color, p.comment_bubble, p.profile_title,
               exists (
                 select 1 from scanlator_profiles s

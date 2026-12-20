@@ -41,6 +41,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
                 'username', s.username,
                 'avatar_url', s.avatar_url,
                 'avatar_border', s.avatar_border,
+                'banner_url', s.banner_url,
+                'banner_preset', s.banner_preset,
                 'name_color', s.name_color,
                 'comment_bubble', s.comment_bubble,
                 'profile_title', s.profile_title,

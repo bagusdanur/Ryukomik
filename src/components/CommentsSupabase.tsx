@@ -39,6 +39,8 @@ type Profile = {
   is_premium?: boolean | null;
   xp?: number | null;
   total_reads?: number | null;
+  banner_url?: string | null;
+  banner_preset?: string | null;
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
@@ -510,6 +512,8 @@ const CommentItem = memo(({
         variant="card"
         visualType={type}
         commentBubble={profile?.comment_bubble}
+        bannerUrl={profile?.banner_url}
+        bannerPreset={profile?.banner_preset}
         className="p-3.5"
       >
         <div className="relative z-[1] flex gap-3">
