@@ -12,10 +12,9 @@ export async function GET(request:Request,context:{params:Promise<{username:stri
     (select count(*)::int from social_collections c where c.user_id=p.user_id and c.visibility='public') collections,
     exists (select 1 from scanlator_profiles s where s.user_id=p.user_id and s.status <> 'revoked') is_scanlator
     from social_profiles p where lower(p.username)=lower($1) limit 1`,[decodeURIComponent(username)]);const row=result.rows[0] as Record<string, any>;if(!row)return socialJson({error:"Profil tidak ditemukan."},{status:404});
-  // Hormati preferensi privasi pemilik profil: sembunyikan angka, jangan hapus
-  // fieldnya supaya klien tidak perlu menebak.
+  // Total baca & komentar selalu ditampilkan di profil publik; tanggal bergabung mengikuti preferensi privasi.
   const profile: Record<string, any> = {...row,
-    total_reads: row.show_public_reads === false ? null : row.total_reads,
-    total_comments: row.show_public_comments === false ? null : row.total_comments,
+    total_reads: Number(row.total_reads ?? 0),
+    total_comments: Number(row.total_comments ?? 0),
     created_at: row.show_public_join_date === false ? null : row.created_at,
   };let viewerFollowing=false;const token=bearerToken(request);if(token){const viewerId=await getVerifiedUserId(token).catch(()=>null);if(viewerId){const followed=await socialQuery("select 1 from social_follows where follower_id=$1 and following_id=$2",[viewerId,profile.id]);viewerFollowing=Boolean(followed.rowCount);}}return socialJson({profile,viewerFollowing},{headers:{"Cache-Control":token?"private, no-store":"public, s-maxage=300, stale-while-revalidate=300"}});}catch(error){return socialError(error);}}

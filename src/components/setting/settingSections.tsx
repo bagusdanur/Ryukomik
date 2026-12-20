@@ -411,19 +411,9 @@ export function PrivacySection({
 }) {
   const items = [
     {
-      key: "show_public_reads",
-      label: "Total Chapter Dibaca",
-      desc: "Tampilkan jumlah chapter dibaca di profil publik",
-    },
-    {
-      key: "show_public_comments",
-      label: "Komentar Terbaru",
-      desc: "Tampilkan jumlah dan daftar komentar di profil publik",
-    },
-    {
       key: "show_public_join_date",
       label: "Tanggal Bergabung",
-      desc: "Tampilkan kapan akun kamu bergabung",
+      desc: "Tampilkan kapan akun kamu bergabung di profil publik",
     },
   ];
 
