@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -18,22 +19,30 @@ import {
   FiSend,
   FiSmile,
   FiTrash2,
+  FiVolumeX,
   FiX,
 } from "react-icons/fi";
+import { BsPinAngle, BsPinAngleFill } from "react-icons/bs";
 import { AuthContext } from "@/components/auth/AuthProvider";
 import { stickers } from "@/data/stickers";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { getSession } from "@/lib/auth/getSession";
 import { resolveMurimRank } from "@/lib/cosmetics";
 import { socialFetch, socialRead } from "@/lib/social/client";
-import type { LiveChatMessage } from "@/lib/social/liveChatBus";
+import type { LiveChatMessage, LiveChatReactions } from "@/lib/social/liveChatBus";
 
 export const LIVE_CHAT_SEEN_SEQ_KEY = "rk_livechat_seen_seq";
 
 type LiveChatListResponse = {
   messages: LiveChatMessage[];
+  pinned?: LiveChatMessage | null;
   online: number;
-  viewer?: { userId: string | null; isMod: boolean };
+  viewer?: {
+    userId: string | null;
+    username?: string | null;
+    isMod: boolean;
+    mutedUntil?: string | null;
+  };
 };
 
 type Props = {
@@ -44,7 +53,14 @@ type Props = {
 
 const GROUP_WINDOW_MS = 2 * 60 * 1000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const QUICK_EMOJIS = ["👍", "❤️", "😂", "🔥", "😮", "😭"] as const;
+const MUTE_PRESETS = [
+  { label: "5m", minutes: 5 },
+  { label: "15m", minutes: 15 },
+  { label: "1j", minutes: 60 },
+  { label: "24j", minutes: 1440 },
+] as const;
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -75,6 +91,41 @@ function saveSeenSeq(seq: number) {
   }
 }
 
+function isMentioned(body: string, username: string | null): boolean {
+  if (!body || !username) return false;
+  const clean = username.trim().toLowerCase();
+  if (!clean) return false;
+  const handle = clean.replace(/\s+/g, "_");
+  const lower = body.toLowerCase();
+  return lower.includes(`@${clean}`) || lower.includes(`@${handle}`);
+}
+
+function renderFormattedBody(body: string, myUsername: string | null) {
+  const parts = body.split(/(@[A-Za-z0-9_.\-]{2,32})/g);
+  const myClean = myUsername?.trim().toLowerCase() || "";
+  const myHandle = myClean.replace(/\s+/g, "_");
+
+  return parts.map((part, idx) => {
+    if (part.startsWith("@") && part.length > 2) {
+      const target = part.slice(1).toLowerCase();
+      const hitsMe = Boolean(myClean && (target === myClean || target === myHandle));
+      return (
+        <span
+          key={idx}
+          className={
+            hitsMe
+              ? "rounded bg-[color:color-mix(in_srgb,var(--accent-2)_22%,transparent)] px-1 font-bold text-[var(--accent-2)]"
+              : "font-bold text-[var(--accent-2)]"
+          }
+        >
+          {part}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export default function LiveChatPanel({
   onOnlineChange,
   onUnreadRepliesChange,
@@ -85,13 +136,17 @@ export default function LiveChatPanel({
   const user = localUser || supaUser;
 
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
+  const [pinned, setPinned] = useState<LiveChatMessage | null>(null);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [viewerId, setViewerId] = useState<string | null>(null);
+  const [viewerUsername, setViewerUsername] = useState<string | null>(null);
   const [isMod, setIsMod] = useState(false);
+  const [mutedUntil, setMutedUntil] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [unreadBelow, setUnreadBelow] = useState(false);
   const [unreadReplyBelow, setUnreadReplyBelow] = useState(false);
 
@@ -101,15 +156,24 @@ export default function LiveChatPanel({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [reactPickerFor, setReactPickerFor] = useState<string | null>(null);
+  const [muteTarget, setMuteTarget] = useState<{ userId: string; username: string } | null>(null);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pinnedToBottomRef = useRef(true);
   const currentUserIdRef = useRef<string | null>(null);
+  const viewerUsernameRef = useRef<string | null>(null);
 
   const currentUserId = viewerId || user?.id || null;
   currentUserIdRef.current = currentUserId;
+  viewerUsernameRef.current = viewerUsername;
+
+  const flashNotice = useCallback((text: string) => {
+    setNotice(text);
+    window.setTimeout(() => setNotice((prev) => (prev === text ? "" : prev)), 2800);
+  }, []);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
     const el = listRef.current;
@@ -142,6 +206,43 @@ export default function LiveChatPanel({
     }
   }, []);
 
+  // Daftar user aktif terbaru untuk autocomplete @mention
+  const recentUsers = useMemo(() => {
+    const seen = new Map<string, { username: string; avatarUrl: string | null }>();
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const m = messages[i];
+      if (!m.username || m.userId === currentUserId) continue;
+      const key = m.username.toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, { username: m.username, avatarUrl: m.avatarUrl });
+      }
+      if (seen.size >= 24) break;
+    }
+    return [...seen.values()];
+  }, [messages, currentUserId]);
+
+  const mentionMatch = useMemo(() => {
+    const m = draft.match(/(?:^|\s)@([A-Za-z0-9_.\-]{0,24})$/);
+    return m ? m[1].toLowerCase() : null;
+  }, [draft]);
+
+  const mentionSuggestions = useMemo(() => {
+    if (mentionMatch === null) return [];
+    return recentUsers
+      .filter((u) => {
+        const lower = u.username.toLowerCase();
+        const handle = lower.replace(/\s+/g, "_");
+        return !mentionMatch || lower.includes(mentionMatch) || handle.includes(mentionMatch);
+      })
+      .slice(0, 5);
+  }, [mentionMatch, recentUsers]);
+
+  const insertMention = (username: string) => {
+    const token = username.replace(/\s+/g, "_");
+    setDraft((prev) => prev.replace(/(^|\s)@[A-Za-z0-9_.\-]{0,24}$/, `$1@${token} `));
+    inputRef.current?.focus();
+  };
+
   // Muat riwayat awal & tandai balasan sudah dibaca.
   useEffect(() => {
     let active = true;
@@ -151,8 +252,11 @@ export default function LiveChatPanel({
         if (!active) return;
         const list = Array.isArray(data.messages) ? data.messages : [];
         setMessages(list);
+        setPinned(data.pinned ?? null);
         setViewerId(data.viewer?.userId ?? user?.id ?? null);
+        setViewerUsername(data.viewer?.username ?? null);
         setIsMod(Boolean(data.viewer?.isMod));
+        setMutedUntil(data.viewer?.mutedUntil ?? null);
         if (typeof data.online === "number") onOnlineChange?.(data.online);
         const latest = list[list.length - 1]?.seq || 0;
         if (latest > 0) saveSeenSeq(latest);
@@ -207,15 +311,16 @@ export default function LiveChatPanel({
         });
 
         const me = currentUserIdRef.current;
-        const isReplyToMe = Boolean(
-          me && incoming.replyTo?.userId === me && incoming.userId !== me,
-        );
+        const isDirectPing =
+          Boolean(me && incoming.userId !== me) &&
+          (incoming.replyTo?.userId === me ||
+            isMentioned(incoming.body, viewerUsernameRef.current));
 
         if (pinnedToBottomRef.current) {
           window.setTimeout(() => scrollToBottom("smooth"), 20);
         } else {
           setUnreadBelow(true);
-          if (isReplyToMe) setUnreadReplyBelow(true);
+          if (isDirectPing) setUnreadReplyBelow(true);
         }
       } catch {
         /* abaikan */
@@ -227,6 +332,37 @@ export default function LiveChatPanel({
         const data = JSON.parse((event as MessageEvent).data) as { id?: string };
         if (!data.id) return;
         setMessages((prev) => prev.filter((m) => m.id !== data.id));
+        setPinned((prev) => (prev?.id === data.id ? null : prev));
+      } catch {
+        /* abaikan */
+      }
+    });
+
+    es.addEventListener("reaction", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data) as {
+          id?: string;
+          reactions?: LiveChatReactions;
+        };
+        if (!data.id || !data.reactions) return;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === data.id ? { ...m, reactions: data.reactions } : m)),
+        );
+      } catch {
+        /* abaikan */
+      }
+    });
+
+    es.addEventListener("pin", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data) as {
+          pinned?: LiveChatMessage | null;
+        };
+        const nextPinned = data.pinned ?? null;
+        setPinned(nextPinned);
+        setMessages((prev) =>
+          prev.map((m) => ({ ...m, isPinned: Boolean(nextPinned && m.id === nextPinned.id) })),
+        );
       } catch {
         /* abaikan */
       }
@@ -304,7 +440,7 @@ export default function LiveChatPanel({
     if (!file) return;
 
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      setError("Format gambar harus JPG, PNG, atau WebP.");
+      setError("Format gambar harus JPG, PNG, WebP, atau GIF.");
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
@@ -340,12 +476,64 @@ export default function LiveChatPanel({
     }
   };
 
+  const handleToggleReaction = async (messageId: string, emoji: string) => {
+    if (!user) return;
+    setReactPickerFor(null);
+    try {
+      const res = await socialFetch<{ reactions: LiveChatReactions }>("/api/social/live-chat", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "react", messageId, emoji }),
+      });
+      if (res.reactions) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === messageId ? { ...m, reactions: res.reactions } : m)),
+        );
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal memberi reaksi.");
+    }
+  };
+
+  const handleTogglePin = async (messageId: string | null) => {
+    if (!isMod) return;
+    try {
+      const res = await socialFetch<{ pinned: LiveChatMessage | null }>("/api/social/live-chat", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "pin", messageId }),
+      });
+      const nextPinned = res.pinned ?? null;
+      setPinned(nextPinned);
+      setMessages((prev) =>
+        prev.map((m) => ({ ...m, isPinned: Boolean(nextPinned && m.id === nextPinned.id) })),
+      );
+      flashNotice(nextPinned ? "Pesan disematkan di atas obrolan." : "Sematkan dilepas.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal menyematkan pesan.");
+    }
+  };
+
+  const handleMuteUser = async (targetUserId: string, username: string, minutes: number) => {
+    if (!isMod) return;
+    setMuteTarget(null);
+    try {
+      await socialFetch("/api/social/live-chat", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "mute", targetUserId, minutes }),
+      });
+      const label = minutes >= 60 ? `${minutes / 60} jam` : `${minutes} menit`;
+      flashNotice(`@${username} di-mute selama ${label}.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Gagal mute pengguna.");
+    }
+  };
+
   const handleDelete = async (id: string) => {
     try {
       await socialFetch<{ ok: boolean }>(`/api/social/live-chat?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
       setMessages((prev) => prev.filter((m) => m.id !== id));
+      setPinned((prev) => (prev?.id === id ? null : prev));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Gagal menghapus pesan.");
     }
@@ -354,6 +542,7 @@ export default function LiveChatPanel({
   const startReply = (msg: LiveChatMessage) => {
     setReplyTo(msg);
     setStickerOpen(false);
+    setReactPickerFor(null);
     window.setTimeout(() => inputRef.current?.focus(), 20);
   };
 
@@ -362,12 +551,45 @@ export default function LiveChatPanel({
     window.location.href = `/api/auth/google/start?next=${next}`;
   };
 
+  const isCurrentlyMuted = Boolean(mutedUntil && Date.parse(mutedUntil) > Date.now());
+
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[var(--background)]">
-      {/* Aliran Live Chat datar & rapat (gaya Discord / YouTube Live) */}
+      {/* Banner Pesan Disematkan (Pin Admin/Mod) */}
+      {pinned && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2">
+          <BsPinAngleFill size={12} className="shrink-0 text-[var(--accent-2)]" />
+          <button
+            type="button"
+            onClick={() => jumpToMessage(pinned.id)}
+            className="min-w-0 flex-1 text-left"
+          >
+            <p className="truncate text-[11px] font-bold text-[var(--foreground)]">
+              <span className="text-[var(--accent-2)]">{pinned.username}:</span>{" "}
+              {pinned.body || (pinned.mediaType === "sticker" ? "[Stiker]" : "[Gambar]")}
+            </p>
+          </button>
+          {isMod && (
+            <button
+              type="button"
+              onClick={() => void handleTogglePin(null)}
+              aria-label="Lepas pin"
+              title="Lepas pin"
+              className="grid h-5 w-5 shrink-0 place-items-center rounded text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+            >
+              <FiX size={12} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Aliran Live Chat datar & rapat */}
       <div
         ref={listRef}
         onScroll={handleScroll}
+        onClick={() => {
+          if (reactPickerFor) setReactPickerFor(null);
+        }}
         className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-2"
       >
         {loading ? (
@@ -389,14 +611,21 @@ export default function LiveChatPanel({
               const isReplyToMe = Boolean(
                 currentUserId && msg.replyTo?.userId === currentUserId && !isOwn,
               );
+              const mentionsMe = Boolean(!isOwn && isMentioned(msg.body, viewerUsername));
+              const isPingToMe = isReplyToMe || mentionsMe;
               const isHighlighted = highlightedId === msg.id;
               const role = (msg.role || "").toLowerCase();
               const isAdmin = role === "admin";
               const isStaff = role === "staff" || role === "moderator";
               const canDelete = Boolean(isMod || isOwn);
+              const canMute = Boolean(isMod && !isOwn && !isAdmin);
+              const isPinnedMsg = Boolean(pinned && pinned.id === msg.id);
               const initial = (msg.username || "P").slice(0, 1).toUpperCase();
               const profileHref = `/u/${encodeURIComponent(msg.username)}`;
               const murimRank = resolveMurimRank(msg.level);
+              const reactionEntries = Object.entries(msg.reactions || {}).filter(
+                ([, list]) => Array.isArray(list) && list.length > 0,
+              );
 
               const renderMedia = () => {
                 if (!msg.mediaUrl) return null;
@@ -426,13 +655,132 @@ export default function LiveChatPanel({
                 );
               };
 
+              const renderReactions = () => {
+                if (!reactionEntries.length) return null;
+                return (
+                  <div className="mt-1 flex flex-wrap items-center gap-1">
+                    {reactionEntries.map(([emoji, users]) => {
+                      const reacted = Boolean(currentUserId && users.includes(currentUserId));
+                      return (
+                        <button
+                          key={emoji}
+                          type="button"
+                          disabled={!user}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleToggleReaction(msg.id, emoji);
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold transition ${
+                            reacted
+                              ? "border-[var(--accent)] bg-[color:color-mix(in_srgb,var(--accent)_18%,transparent)] text-[var(--foreground)]"
+                              : "border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] hover:border-[var(--line-strong)]"
+                          }`}
+                        >
+                          <span>{emoji}</span>
+                          <span className="tabular-nums text-[9.5px]">{users.length}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              };
+
+              const renderActions = () => (
+                <div className="relative flex shrink-0 items-center gap-0.5 opacity-75 sm:opacity-0 sm:group-hover:opacity-100">
+                  {user && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setReactPickerFor((cur) => (cur === msg.id ? null : msg.id));
+                        }}
+                        aria-label="Beri reaksi"
+                        title="Reaksi"
+                        className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-[var(--foreground)]"
+                      >
+                        <FiSmile size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startReply(msg)}
+                        aria-label="Balas pesan"
+                        title="Balas"
+                        className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-[var(--foreground)]"
+                      >
+                        <FiCornerUpLeft size={11} />
+                      </button>
+                    </>
+                  )}
+                  {isMod && (
+                    <button
+                      type="button"
+                      onClick={() => void handleTogglePin(isPinnedMsg ? null : msg.id)}
+                      aria-label={isPinnedMsg ? "Lepas pin" : "Sematkan pesan"}
+                      title={isPinnedMsg ? "Lepas pin" : "Pin pesan"}
+                      className={`grid h-5 w-5 place-items-center rounded transition ${
+                        isPinnedMsg
+                          ? "text-[var(--accent-2)]"
+                          : "text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {isPinnedMsg ? <BsPinAngleFill size={10} /> : <BsPinAngle size={10} />}
+                    </button>
+                  )}
+                  {canMute && (
+                    <button
+                      type="button"
+                      onClick={() => setMuteTarget({ userId: msg.userId, username: msg.username })}
+                      aria-label={`Mute ${msg.username}`}
+                      title={`Mute @${msg.username}`}
+                      className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-amber-400"
+                    >
+                      <FiVolumeX size={11} />
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(msg.id)}
+                      aria-label="Hapus pesan"
+                      title="Hapus"
+                      className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-rose-400"
+                    >
+                      <FiTrash2 size={11} />
+                    </button>
+                  )}
+
+                  {reactPickerFor === msg.id && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute right-0 top-6 z-30 flex items-center gap-0.5 rounded-lg border border-[var(--line-strong)] bg-[var(--surface-1)] p-1 shadow-xl"
+                    >
+                      {QUICK_EMOJIS.map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => void handleToggleReaction(msg.id, emoji)}
+                          className="grid h-6 w-6 place-items-center rounded text-sm transition hover:bg-white/10 active:scale-90"
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+
               if (grouped) {
                 return (
                   <li
                     key={msg.id}
                     data-chat-id={msg.id}
                     className={`group flex items-start gap-2.5 px-3 py-[2px] transition-colors hover:bg-[var(--surface-1)]/70 ${
-                      isHighlighted ? "bg-[color:color-mix(in_srgb,var(--accent-2)_16%,transparent)]" : ""
+                      isHighlighted
+                        ? "bg-[color:color-mix(in_srgb,var(--accent-2)_16%,transparent)]"
+                        : isPingToMe
+                          ? "border-l-2 border-[var(--accent-2)] bg-[color:color-mix(in_srgb,var(--accent-2)_8%,transparent)] pl-2.5"
+                          : ""
                     }`}
                   >
                     <span className="w-[30px] shrink-0 text-right text-[9.5px] leading-[1.6] text-transparent select-none group-hover:text-[var(--muted-soft)]">
@@ -441,33 +789,13 @@ export default function LiveChatPanel({
                     <div className="min-w-0 flex-1">
                       {msg.body && (
                         <p className="break-words text-[13px] leading-[1.45] text-[var(--foreground)]/92">
-                          {msg.body}
+                          {renderFormattedBody(msg.body, viewerUsername)}
                         </p>
                       )}
                       {renderMedia()}
+                      {renderReactions()}
                     </div>
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-70 sm:opacity-0 sm:group-hover:opacity-100">
-                      {user && (
-                        <button
-                          type="button"
-                          onClick={() => startReply(msg)}
-                          aria-label="Balas pesan"
-                          className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-[var(--foreground)]"
-                        >
-                          <FiCornerUpLeft size={11} />
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => void handleDelete(msg.id)}
-                          aria-label="Hapus pesan"
-                          className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] transition hover:text-rose-400"
-                        >
-                          <FiTrash2 size={11} />
-                        </button>
-                      )}
-                    </div>
+                    {renderActions()}
                   </li>
                 );
               }
@@ -481,7 +809,7 @@ export default function LiveChatPanel({
                   } ${
                     isHighlighted
                       ? "bg-[color:color-mix(in_srgb,var(--accent-2)_16%,transparent)]"
-                      : isReplyToMe
+                      : isPingToMe
                         ? "border-l-2 border-[var(--accent-2)] bg-[color:color-mix(in_srgb,var(--accent-2)_8%,transparent)] pl-2.5"
                         : ""
                   }`}
@@ -502,7 +830,6 @@ export default function LiveChatPanel({
                   )}
 
                   <div className="flex items-start gap-2.5">
-                    {/* Foto profil → tap langsung masuk profil publik */}
                     <Link
                       href={profileHref}
                       onClick={onNavigateProfile}
@@ -526,7 +853,6 @@ export default function LiveChatPanel({
                     </Link>
 
                     <div className="min-w-0 flex-1">
-                      {/* Satu baris identitas: Nama + Role mikro (Admin / VIP / Murim) + Waktu */}
                       <div className="flex min-w-0 items-center gap-1.5">
                         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
                           <Link
@@ -569,42 +895,28 @@ export default function LiveChatPanel({
                               BALASAN
                             </span>
                           )}
+                          {!isReplyToMe && mentionsMe && (
+                            <span className="rounded-[3px] border border-[var(--accent-2)]/40 bg-[color:color-mix(in_srgb,var(--accent-2)_14%,transparent)] px-1 py-[1px] text-[8.5px] font-black uppercase leading-none tracking-wider text-[var(--accent-2)]">
+                              MENTION
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex shrink-0 items-center gap-0.5">
                           <span className="mr-0.5 text-[10px] text-[var(--muted-soft)]">
                             {formatTime(msg.createdAt)}
                           </span>
-                          {user && (
-                            <button
-                              type="button"
-                              onClick={() => startReply(msg)}
-                              aria-label="Balas pesan"
-                              className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] opacity-75 transition hover:text-[var(--foreground)] sm:opacity-0 sm:group-hover:opacity-100"
-                            >
-                              <FiCornerUpLeft size={11} />
-                            </button>
-                          )}
-                          {canDelete && (
-                            <button
-                              type="button"
-                              onClick={() => void handleDelete(msg.id)}
-                              aria-label="Hapus pesan"
-                              className="grid h-5 w-5 place-items-center rounded text-[var(--muted-soft)] opacity-75 transition hover:text-rose-400 sm:opacity-0 sm:group-hover:opacity-100"
-                            >
-                              <FiTrash2 size={11} />
-                            </button>
-                          )}
+                          {renderActions()}
                         </div>
                       </div>
 
-                      {/* Isi teks + media */}
                       {msg.body && (
                         <p className="mt-0.5 break-words text-[13px] leading-[1.45] text-[var(--foreground)]/92">
-                          {msg.body}
+                          {renderFormattedBody(msg.body, viewerUsername)}
                         </p>
                       )}
                       {renderMedia()}
+                      {renderReactions()}
                     </div>
                   </div>
                 </li>
@@ -617,17 +929,65 @@ export default function LiveChatPanel({
           <button
             type="button"
             onClick={() => scrollToBottom("smooth")}
-            className="sticky bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold shadow-md"
+            className="sticky bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold shadow-md"
             style={{
               background: unreadReplyBelow ? "var(--accent-2)" : "var(--accent)",
               color: unreadReplyBelow ? "#09090b" : "var(--accent-fg, #ffffff)",
             }}
           >
             <FiArrowDown size={12} />
-            {unreadReplyBelow ? "Balasan baru untukmu" : "Pesan baru"}
+            {unreadReplyBelow ? "Balasan / mention baru" : "Pesan baru"}
           </button>
         )}
       </div>
+
+      {/* Panel Mute Cepat (Admin/Mod) */}
+      {muteTarget && isMod && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-amber-500/30 bg-[var(--surface-1)] px-3 py-2">
+          <span className="text-[11px] font-bold text-amber-400">
+            Mute @{muteTarget.username}:
+          </span>
+          <div className="flex items-center gap-1">
+            {MUTE_PRESETS.map((p) => (
+              <button
+                key={p.minutes}
+                type="button"
+                onClick={() => void handleMuteUser(muteTarget.userId, muteTarget.username, p.minutes)}
+                className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-bold text-amber-300 hover:bg-amber-500/20"
+              >
+                {p.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setMuteTarget(null)}
+              aria-label="Batal mute"
+              className="ml-1 rounded p-0.5 text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+            >
+              <FiX size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Autocomplete @mention */}
+      {mentionSuggestions.length > 0 && user && (
+        <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-1)] px-2 py-1.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {mentionSuggestions.map((u) => (
+              <button
+                key={u.username}
+                type="button"
+                onClick={() => insertMention(u.username)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-2 py-1 text-[11px] font-bold text-[var(--foreground)] hover:border-[var(--accent)]"
+              >
+                <span className="text-[var(--accent-2)]">@</span>
+                <span>{u.username}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Picker Stiker */}
       {stickerOpen && user && (
@@ -722,7 +1082,12 @@ export default function LiveChatPanel({
         </div>
       )}
 
-      {/* Status error singkat */}
+      {/* Notice & Error */}
+      {notice && (
+        <div className="shrink-0 border-t border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-medium text-emerald-400">
+          {notice}
+        </div>
+      )}
       {error && (
         <div className="shrink-0 border-t border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-[11px] font-medium text-rose-400">
           {error}
@@ -731,12 +1096,24 @@ export default function LiveChatPanel({
 
       {/* Composer */}
       <div className="shrink-0 border-t border-[var(--line-soft)] bg-[var(--surface-1)] p-2.5">
-        {user ? (
+        {isCurrentlyMuted ? (
+          <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11.5px] font-semibold text-amber-300">
+            <FiVolumeX size={14} className="shrink-0" />
+            <span>
+              Kamu sedang di-mute sampai{" "}
+              {new Date(mutedUntil!).toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+              .
+            </span>
+          </div>
+        ) : user ? (
           <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={(e) => void handleImageFile(e)}
               className="hidden"
             />
@@ -774,7 +1151,7 @@ export default function LiveChatPanel({
                 replyTo
                   ? `Balas @${replyTo.username}...`
                   : connected
-                    ? "Kirim pesan..."
+                    ? "Kirim pesan... (ketik @ untuk mention)"
                     : "Menyambung..."
               }
               className="h-10 min-w-0 flex-1 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:outline-none sm:h-9 sm:text-xs"

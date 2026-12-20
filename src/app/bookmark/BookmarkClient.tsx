@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
+import HistoryThumb from "@/components/history/HistoryThumb";
 import { scheduleBookmarkSync, pullAndMergeBookmarks, removeBookmarkLocal, clearBookmarksLocal } from "@/utils/bookmarkSync";
 
 type BookmarkItem = {
@@ -55,6 +56,21 @@ export default function BookmarkPage() {
     syncToServer();
   };
 
+  const handleHealedThumb = (slug: string, source: string | undefined, url: string) => {
+    const src = source || "komiku";
+    setBookmarks((prev) => {
+      const next = prev.map((b) =>
+        b.slug === slug && (b.source || "komiku") === src ? { ...b, image: url } : b,
+      );
+      try {
+        localStorage.setItem("bookmarks", JSON.stringify(next));
+      } catch {
+        /* abaikan */
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="rk-page px-4 pb-24 pt-20 text-white md:px-18">
       <div className="rk-shell">
@@ -88,11 +104,14 @@ export default function BookmarkPage() {
               hapus
             </button>
 
-            <a href={`/komik/${item.slug}`}>
-              <img
-                src={item.image}
-                alt={item.title}
-                className="aspect-[3/4] w-full rounded-xl border border-white/[0.08] object-cover"
+            <a href={`/komik/${item.source || "komiku"}/${item.slug}`}>
+              <HistoryThumb
+                thumbnail={item.image}
+                title={item.title}
+                source={item.source || "komiku"}
+                slug={item.slug}
+                onResolvedThumb={(url) => handleHealedThumb(item.slug, item.source, url)}
+                className="aspect-[3/4] w-full rounded-xl"
               />
             </a>
 

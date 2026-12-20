@@ -15,6 +15,8 @@ export type LiveChatReplyRef = {
   excerpt: string;
 };
 
+export type LiveChatReactions = Record<string, string[]>;
+
 export type LiveChatMessage = {
   id: string;
   userId: string;
@@ -31,6 +33,8 @@ export type LiveChatMessage = {
   mediaUrl: string | null;
   mediaType: LiveChatMediaType | null;
   replyTo: LiveChatReplyRef | null;
+  reactions?: LiveChatReactions;
+  isPinned?: boolean;
   createdAt: string;
   seq: number;
 };
@@ -38,6 +42,8 @@ export type LiveChatMessage = {
 export type LiveChatSignal =
   | { kind: "message"; message: LiveChatMessage }
   | { kind: "delete"; id: string }
+  | { kind: "reaction"; id: string; reactions: LiveChatReactions }
+  | { kind: "pin"; pinned: LiveChatMessage | null }
   | { kind: "presence"; online: number };
 
 type Listener = (signal: LiveChatSignal) => void;

@@ -6,8 +6,9 @@ import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import UserBadges from "@/components/UserBadges";
 import UserAvatar from "@/components/UserAvatar";
 import { resolveNameColor, resolveMurimRank } from "@/lib/cosmetics";
+import { getSession } from "@/lib/auth/getSession";
 import { RiFlashlightFill, RiTrophyFill } from "react-icons/ri";
-import { FiArrowRight, FiBookOpen, FiHelpCircle, FiZap } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen, FiHelpCircle, FiMessageCircle, FiZap } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 
 type LeaderboardUser = {
@@ -31,13 +32,19 @@ type LeaderboardUser = {
 type LeaderboardData = {
   xp: LeaderboardUser[];
   reads: LeaderboardUser[];
+  comments?: LeaderboardUser[];
 };
 
-type Kategori = "xp" | "reads";
+type MyLeaderboardStanding = LeaderboardUser & {
+  ranks: { xp: number; reads: number; comments: number };
+};
+
+type Kategori = "xp" | "reads" | "comments";
 
 const KATEGORI: { key: Kategori; label: string; satuan: string }[] = [
   { key: "xp", label: "Total XP", satuan: "XP" },
-  { key: "reads", label: "Chapter Dibaca", satuan: "ch" },
+  { key: "reads", label: "Chapter", satuan: "ch" },
+  { key: "comments", label: "Komentar", satuan: "kom" },
 ];
 
 const MEDAL_STYLE = [
@@ -48,6 +55,7 @@ const MEDAL_STYLE = [
 
 function nilaiMetrik(user: LeaderboardUser, kategori: Kategori) {
   if (kategori === "reads") return Math.max(0, Number(user.total_reads) || 0);
+  if (kategori === "comments") return Math.max(0, Number(user.total_comments) || 0);
   return Math.max(0, Number(user.xp) || 0);
 }
 
@@ -283,6 +291,7 @@ function RankRow({
 /* ─── Page ─── */
 export default function LeaderboardPage() {
   const [data, setData] = useState<LeaderboardData | null>(null);
+  const [me, setMe] = useState<MyLeaderboardStanding | null>(null);
   const [kategori, setKategori] = useState<Kategori>("xp");
   const [loading, setLoading] = useState(true);
   const { user } = useSupabaseUser();
@@ -298,9 +307,37 @@ export default function LeaderboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (!currentUserId) {
+      setMe(null);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const { data: sessionData } = await getSession();
+      const token = sessionData.session?.access_token;
+      if (!token || !alive) return;
+      const res = await fetch("/api/leaderboard?me=1", {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (!res.ok || !alive) return;
+      const json = (await res.json()) as { me?: MyLeaderboardStanding | null };
+      if (alive) setMe(json.me ?? null);
+    })().catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [currentUserId]);
+
   const users = data?.[kategori] || [];
   const top3 = users.slice(0, 3);
   const rest = users.slice(3);
+  const myRank = me?.ranks?.[kategori] ?? null;
+  const myValue = me ? nilaiMetrik(me, kategori) : 0;
+  const tenthValue = users.length >= 10 ? nilaiMetrik(users[9], kategori) : null;
+  const gapToTop10 =
+    myRank && myRank > 10 && tenthValue !== null ? Math.max(1, tenthValue - myValue + 1) : null;
+  const activeUnit = KATEGORI.find((k) => k.key === kategori)?.satuan || "";
 
   return (
     <main className="rk-page px-3 pb-28 pt-20 text-[var(--foreground)] sm:px-5">
@@ -312,7 +349,7 @@ export default function LeaderboardPage() {
           </p>
           <h1 className="mt-2 text-xl font-black text-[var(--foreground)]">Leaderboard Ryukomik</h1>
           <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-[var(--muted)]">
-            Pembaca paling aktif berdasarkan total XP dan jumlah chapter yang dibaca.
+            Pembaca paling aktif berdasarkan total XP, jumlah chapter dibaca, dan komentar.
           </p>
           <div className="mt-3 flex justify-center">
             <Link
@@ -344,7 +381,7 @@ export default function LeaderboardPage() {
         </Link>
 
         {/* Pilihan kategori */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-1">
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-1">
           {KATEGORI.map((k) => {
             const aktif = k.key === kategori;
             return (
@@ -352,13 +389,19 @@ export default function LeaderboardPage() {
                 key={k.key}
                 type="button"
                 onClick={() => setKategori(k.key)}
-                className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg text-[11.5px] font-bold uppercase tracking-[0.06em] transition-colors ${
+                className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold uppercase tracking-[0.05em] transition-colors sm:text-[11.5px] ${
                   aktif
                     ? "bg-[var(--accent)] text-white"
                     : "text-[var(--muted)] hover:bg-[var(--surface-0)] hover:text-[var(--foreground)]"
                 }`}
               >
-                {k.key === "xp" ? <FiZap size={12} /> : <FiBookOpen size={12} />}
+                {k.key === "xp" ? (
+                  <FiZap size={12} />
+                ) : k.key === "reads" ? (
+                  <FiBookOpen size={12} />
+                ) : (
+                  <FiMessageCircle size={12} />
+                )}
                 {k.label}
               </button>
             );
@@ -417,6 +460,30 @@ export default function LeaderboardPage() {
                   ))}
                 </div>
               </>
+            )}
+            {me && myRank !== null && (
+              <section className="rk-card rounded-xl border-[var(--accent)]/35 p-3.5">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--accent-2)]">
+                    Peringkatmu Saat Ini
+                  </span>
+                  {gapToTop10 !== null ? (
+                    <span className="text-[10.5px] font-semibold text-[var(--muted)]">
+                      +{gapToTop10.toLocaleString("id-ID")} {activeUnit} lagi ke Top 10
+                    </span>
+                  ) : (
+                    <span className="text-[10.5px] font-bold text-emerald-400">
+                      Masuk Top 10!
+                    </span>
+                  )}
+                </div>
+                <RankRow
+                  user={{ ...me, rank: myRank }}
+                  index={myRank - 1}
+                  isSelf
+                  kategori={kategori}
+                />
+              </section>
             )}
           </>
         )}

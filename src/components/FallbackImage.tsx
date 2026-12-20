@@ -65,6 +65,8 @@ export default function FallbackImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      width={180}
+      height={240}
       referrerPolicy={referrerPolicy}
       loading={loading || "lazy"}
       fetchPriority={fetchPriority}

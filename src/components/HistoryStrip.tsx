@@ -41,7 +41,6 @@ export default function HistoryStrip() {
     if (!mounted) return;
     const missing = items.filter((item) => {
       if (!item.comicSlug || item.thumbnail) return false;
-      if ((item.source || "komiku") === "project") return false;
       const key = `${item.source || "komiku"}|${item.comicSlug}`;
       if (attempted.current.has(key)) return false;
       attempted.current.add(key);
@@ -111,6 +110,7 @@ export default function HistoryStrip() {
                       .replace(/\b\w/g, (c) => c.toUpperCase())
               }
               image={item.thumbnail}
+              source={item.source || "komiku"}
               eyebrow={item.lastChapter || "Lanjut baca"}
               meta={relativeTime(new Date(item.updatedAt).toISOString())}
             />

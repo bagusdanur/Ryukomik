@@ -1,12 +1,18 @@
 import { assertSameOrigin, bearerToken, requireUserId } from "@/lib/social/auth";
 import { authErrorResponse } from "@/lib/social/authResponse";
+import { socialQuery } from "@/lib/social/db";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import {
   cleanLiveChatBody,
   countUnreadLiveChatReplies,
   createLiveChatMessage,
   deleteLiveChatMessage,
+  getLiveChatMute,
+  getPinnedLiveChatMessage,
   listLiveChatMessages,
+  setLiveChatMute,
+  setLiveChatPin,
+  toggleLiveChatReaction,
   validateLiveChatMedia,
 } from "@/lib/social/liveChat";
 import {
@@ -29,6 +35,8 @@ export async function GET(request: Request) {
 
     let viewerId: string | null = null;
     let isMod = false;
+    let viewerUsername: string | null = null;
+    let mutedUntil: string | null = null;
     const token = bearerToken(request);
     if (token) {
       try {
@@ -53,13 +61,29 @@ export async function GET(request: Request) {
       return socialJson(summary, { headers: { "Cache-Control": "no-store" } });
     }
 
-    const messages = await listLiveChatMessages(60);
+    const [messages, pinned] = await Promise.all([
+      listLiveChatMessages(60),
+      getPinnedLiveChatMessage(),
+    ]);
+
+    if (viewerId) {
+      const [mute, prof] = await Promise.all([
+        getLiveChatMute(viewerId),
+        socialQuery<{ username: string | null }>(
+          "select username from social_profiles where user_id = $1 limit 1",
+          [viewerId],
+        ),
+      ]);
+      mutedUntil = mute?.mutedUntil ?? null;
+      viewerUsername = prof.rows[0]?.username ?? null;
+    }
 
     return socialJson(
       {
         messages,
+        pinned,
         online: liveChatOnlineCount(),
-        viewer: { userId: viewerId, isMod },
+        viewer: { userId: viewerId, username: viewerUsername, isMod, mutedUntil },
       },
       { headers: { "Cache-Control": "no-store" } },
     );
@@ -73,6 +97,19 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const userId = await requireUserId(request);
     await ensureSocialProfile(userId);
+
+    const mute = await getLiveChatMute(userId);
+    if (mute) {
+      const untilText = new Date(mute.mutedUntil).toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Jakarta",
+      });
+      return socialJson(
+        { error: `Kamu sedang di-mute di Live Chat sampai ${untilText} WIB.` },
+        { status: 403 },
+      );
+    }
 
     if (!socialLimit(request, userId, 25)) {
       return socialJson({ error: "Terlalu cepat, tunggu sebentar ya." }, { status: 429 });
@@ -123,6 +160,74 @@ export async function POST(request: Request) {
   }
 }
 
+export async function PATCH(request: Request) {
+  try {
+    assertSameOrigin(request);
+    const userId = await requireUserId(request);
+    const body = (await request.json().catch(() => ({}))) as {
+      action?: string;
+      messageId?: string | null;
+      emoji?: string;
+      targetUserId?: string;
+      minutes?: number;
+      reason?: string;
+    };
+
+    if (body.action === "react") {
+      if (!socialLimit(request, userId, 45)) {
+        return socialJson({ error: "Terlalu cepat." }, { status: 429 });
+      }
+      const messageId = typeof body.messageId === "string" ? body.messageId.trim() : "";
+      const emoji = typeof body.emoji === "string" ? body.emoji.trim() : "";
+      if (!UUID.test(messageId) || !emoji) {
+        return socialJson({ error: "Reaksi tidak valid." }, { status: 400 });
+      }
+      const reactions = await toggleLiveChatReaction(messageId, userId, emoji);
+      if (!reactions) {
+        return socialJson({ error: "Pesan atau emoji tidak valid." }, { status: 400 });
+      }
+      publishLiveChat({ kind: "reaction", id: messageId, reactions });
+      return socialJson({ ok: true, id: messageId, reactions }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    const role = await getCachedRole(userId);
+    const isMod = Boolean(role.isAdmin || role.isStaff);
+    if (!isMod) {
+      return socialJson({ error: "Khusus Admin atau Moderator." }, { status: 403 });
+    }
+
+    if (body.action === "pin") {
+      const rawId = typeof body.messageId === "string" ? body.messageId.trim() : null;
+      if (rawId && !UUID.test(rawId)) {
+        return socialJson({ error: "ID pesan tidak valid." }, { status: 400 });
+      }
+      const pinned = await setLiveChatPin(rawId);
+      publishLiveChat({ kind: "pin", pinned });
+      return socialJson({ ok: true, pinned }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    if (body.action === "mute") {
+      const targetUserId = typeof body.targetUserId === "string" ? body.targetUserId.trim() : "";
+      if (!UUID.test(targetUserId) || targetUserId === userId) {
+        return socialJson({ error: "Target user tidak valid." }, { status: 400 });
+      }
+      const targetRole = await getCachedRole(targetUserId);
+      if (targetRole.isAdmin) {
+        return socialJson({ error: "Tidak dapat mute Admin." }, { status: 403 });
+      }
+      const minutes = Number(body.minutes ?? 10);
+      const res = await setLiveChatMute(targetUserId, minutes, userId, body.reason);
+      return socialJson({ ok: true, ...res }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    return socialJson({ error: "Aksi tidak dikenali." }, { status: 400 });
+  } catch (error) {
+    const authResponse = authErrorResponse(error);
+    if (authResponse) return authResponse;
+    return socialError(error);
+  }
+}
+
 export async function DELETE(request: Request) {
   try {
     assertSameOrigin(request);
@@ -135,7 +240,7 @@ export async function DELETE(request: Request) {
 
     const role = await getCachedRole(userId);
     const canModerate = Boolean(role.isAdmin || role.isStaff);
-    const deleted = await deleteLiveChatMessage(id, userId, canModerate);
+    const { deleted, wasPinned } = await deleteLiveChatMessage(id, userId, canModerate);
     if (!deleted) {
       return socialJson(
         { error: "Pesan tidak ditemukan atau tidak berhak menghapus." },
@@ -144,6 +249,9 @@ export async function DELETE(request: Request) {
     }
 
     publishLiveChat({ kind: "delete", id });
+    if (wasPinned) {
+      publishLiveChat({ kind: "pin", pinned: null });
+    }
     return socialJson({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const authResponse = authErrorResponse(error);

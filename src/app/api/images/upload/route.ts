@@ -6,7 +6,7 @@ import { authErrorResponse } from "@/lib/social/authResponse";
 export const runtime = "nodejs";
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 type ImgBbResponse = {
   success?: boolean;
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) return jsonResponse({ error: "File gambar tidak ditemukan." }, 400);
 
   if (!ALLOWED_TYPES.has(file.type)) {
-    return jsonResponse({ error: "Format gambar harus JPG, PNG, atau WebP." }, 400);
+    return jsonResponse({ error: "Format gambar harus JPG, PNG, WebP, atau GIF." }, 400);
   }
   if (file.size === 0) return jsonResponse({ error: "File gambar kosong." }, 400);
   if (file.size > MAX_UPLOAD_BYTES) {

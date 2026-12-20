@@ -27,6 +27,7 @@ function chapterHref(item: { source?: string | null; lastChapterSlug?: string | 
 export default function HistoryPage() {
   const history = useHistoryStore((state) => state.history);
   const clearHistory = useHistoryStore((state) => state.clearHistory);
+  const updateThumbs = useHistoryStore((state) => state.updateHistoryThumbs);
   const [resolvedTitles, setResolvedTitles] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -76,6 +77,11 @@ export default function HistoryPage() {
             <HistoryThumb
               thumbnail={item.thumbnail}
               title={resolvedTitles[item.comicSlug || ""] || displayTitle(item)}
+              source={item.source || "komiku"}
+              slug={item.comicSlug}
+              onResolvedThumb={(url) => {
+                if (item.comicSlug) updateThumbs([{ comicSlug: item.comicSlug, thumbnail: url }]);
+              }}
               className="h-16 w-11"
             />
 

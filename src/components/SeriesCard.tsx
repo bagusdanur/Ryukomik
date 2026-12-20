@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { MouseEventHandler, ReactNode } from "react";
 import FallbackImage from "@/components/FallbackImage";
 import { getProxiedThumbnailUrl } from "@/lib/imageProxy";
+import { fixKomikuCoverUrl } from "@/lib/komikuCover";
 import AdultCoverGuard from "@/components/adult/AdultCoverGuard";
 import { isAdultSource } from "@/utils/adultConsent";
 
@@ -54,18 +55,23 @@ export default function SeriesCard({
     onClick?.(event);
   };
 
+  const normalizedImage = useMemo(
+    () => (image ? fixKomikuCoverUrl(image) : ""),
+    [image],
+  );
+
   const candidates = useMemo(() => {
-    if (imageCandidates) return imageCandidates;
-    if (image) {
-      const proxied = getProxiedThumbnailUrl(image, detectedSource);
-      if (proxied !== image) {
+    if (imageCandidates) return imageCandidates.map((u) => fixKomikuCoverUrl(u));
+    if (normalizedImage) {
+      const proxied = getProxiedThumbnailUrl(normalizedImage, detectedSource);
+      if (proxied && proxied !== normalizedImage) {
         // Kiryuu: direct dulu (hemat egress), proxy backend cadangan.
         // Sumber proxy-first (adult/doujindesu) tetap proxy lebih dulu.
-        return detectedSource === "kiryuu" ? [image, proxied] : [proxied, image];
+        return detectedSource === "kiryuu" ? [normalizedImage, proxied] : [proxied, normalizedImage];
       }
     }
     return [];
-  }, [imageCandidates, image, detectedSource]);
+  }, [imageCandidates, normalizedImage, detectedSource]);
 
   return (
     <Link
@@ -81,7 +87,7 @@ export default function SeriesCard({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"
-            src={image || ""}
+            src={normalizedImage}
             candidates={candidates}
             alt={title || "Komik"}
             sizes="(max-width: 640px) 32vw, (max-width: 1024px) 20vw, 160px"

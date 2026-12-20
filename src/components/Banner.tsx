@@ -30,7 +30,11 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
           <img
             src={center.image}
             alt=""
+            width={194}
+            height={291}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            fetchPriority="low"
             decoding="async"
             className="h-full w-full scale-125 object-cover opacity-55 blur-[32px]"
           />
@@ -62,8 +66,11 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
             <img
               src={prev.image}
               alt=""
+              width={155}
+              height={232}
               referrerPolicy="no-referrer"
-              loading="eager"
+              loading="lazy"
+              fetchPriority="low"
               decoding="async"
               className="h-full w-full object-cover"
             />
@@ -80,6 +87,8 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
           <img
             src={center.image}
             alt={center.title || "Spotlight"}
+            width={194}
+            height={291}
             referrerPolicy="no-referrer"
             loading="eager"
             fetchPriority="high"
@@ -112,8 +121,11 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
             <img
               src={next.image}
               alt=""
+              width={155}
+              height={232}
               referrerPolicy="no-referrer"
-              loading="eager"
+              loading="lazy"
+              fetchPriority="low"
               decoding="async"
               className="h-full w-full object-cover"
             />

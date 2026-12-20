@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
-import { FiCheckCircle, FiImage, FiLock, FiTrash2 } from "react-icons/fi";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { FiCheckCircle, FiImage, FiLock, FiTrash2, FiUpload } from "react-icons/fi";
 import UserAvatar from "@/components/UserAvatar";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import BorderGallery, { type EquippedCosmeticsSnapshot } from "@/components/border/BorderGallery";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import CosmeticCardSurface from "@/components/rewards/CosmeticCardSurface";
+import { getSession } from "@/lib/auth/getSession";
 import { socialFetch } from "@/lib/social/client";
 import {
   bannerPresetSvgDataUri,
@@ -36,9 +37,11 @@ export default function SocialProfileEditor() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ownsCustomBanner, setOwnsCustomBanner] = useState(false);
   const [bannerImgError, setBannerImgError] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     socialFetch<{ profile: Profile; owns_custom_banner?: boolean; is_admin?: boolean }>("/api/social/me/profile")
@@ -66,6 +69,64 @@ export default function SocialProfileEditor() {
   const handleEquippedChange = (patch: EquippedCosmeticsSnapshot) => {
     setProfile((current) => (current ? { ...current, ...patch } : current));
   };
+
+  async function handleBannerFileUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+    if (!allowed.has(file.type)) {
+      setIsError(true);
+      setMessage("Format file harus JPG, PNG, WebP, atau GIF.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setIsError(true);
+      setMessage("Ukuran gambar/GIF maksimal 8 MB.");
+      return;
+    }
+
+    setUploadingBanner(true);
+    setMessage("");
+    setIsError(false);
+    try {
+      const { data } = await getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Login diperlukan untuk mengunggah banner.");
+
+      const form = new FormData();
+      form.append("image", file);
+      const res = await fetch("/api/images/upload", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !json.url) throw new Error(json.error || "Upload banner gagal.");
+
+      const uploadedUrl = json.url;
+      setBannerImgError(false);
+      setProfile((current) =>
+        current ? { ...current, banner_url: uploadedUrl, banner_preset: null } : current,
+      );
+
+      if (ownsCustomBanner) {
+        await socialFetch("/api/social/me/profile", {
+          method: "PATCH",
+          body: JSON.stringify({ bio: profile?.bio, banner_url: uploadedUrl }),
+        });
+        setMessage("Gambar/GIF banner berhasil diunggah & langsung dipasang!");
+      } else {
+        setMessage("Gambar diunggah ke pratinjau. Beli Lisensi Banner Kustom di Toko Shards lalu klik Simpan untuk memasangnya.");
+      }
+    } catch (error) {
+      setIsError(true);
+      setMessage(error instanceof Error ? error.message : "Upload banner gagal.");
+    } finally {
+      setUploadingBanner(false);
+    }
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -235,23 +296,41 @@ export default function SocialProfileEditor() {
         </div>
 
         <div className="space-y-2.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="custom-banner-url-input" className="flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)]">
               <FiImage size={13} className="text-[var(--accent-2)]" />
-              Link Gambar / GIF Banner (HTTPS)
+              Upload atau Tempel Link Gambar / GIF
             </label>
-            {trimmedBannerUrl && (
+            <div className="flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => void handleBannerFileUpload(e)}
+                className="hidden"
+              />
               <button
                 type="button"
-                onClick={() => {
-                  update("banner_url", "");
-                  setBannerImgError(false);
-                }}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 hover:text-rose-300"
+                disabled={uploadingBanner}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--foreground)] transition hover:bg-[var(--surface-3)] disabled:opacity-50"
               >
-                <FiTrash2 size={11} /> Hapus URL
+                <FiUpload size={11} />
+                {uploadingBanner ? "Mengunggah…" : "Upload Gambar / GIF"}
               </button>
-            )}
+              {trimmedBannerUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    update("banner_url", "");
+                    setBannerImgError(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 hover:text-rose-300"
+                >
+                  <FiTrash2 size={11} /> Hapus
+                </button>
+              )}
+            </div>
           </div>
 
           <input

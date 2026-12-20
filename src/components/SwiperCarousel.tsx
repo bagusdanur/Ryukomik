@@ -52,7 +52,12 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
           <img
             src={activeItem.image}
             alt=""
+            width={194}
+            height={291}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
             className="h-full w-full scale-125 object-cover opacity-55 blur-[32px] transition-opacity duration-500"
           />
           <div className="absolute inset-0 bg-black/35" />
@@ -135,8 +140,8 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
                     alt={item.title || "Spotlight"}
                     referrerPolicy="no-referrer"
                     priority={idx === 0}
-                    fetchPriority={idx === 0 ? "high" : "auto"}
-                    loading={idx < 3 ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : "low"}
+                    loading={idx === 0 ? "eager" : "lazy"}
                     unoptimized
                     fill
                     sizes="(max-width: 640px) 168px, (max-width: 768px) 185px, 210px"

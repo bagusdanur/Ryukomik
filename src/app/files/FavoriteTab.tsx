@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
-import { getProxiedThumbnailUrl } from "@/lib/imageProxy";
+import HistoryThumb from "@/components/history/HistoryThumb";
 import { useHistoryStore } from "@/store/historyStore";
 
 type BookmarkItem = {
@@ -198,10 +198,28 @@ export default function FavoriteTab({ search = "" }: FavoriteTabProps) {
               </span>
             ) : null}
 
-            <a href={`/komik/${item.source}/${item.slug}`}>
-              <div className="aspect-[3/4] overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.04]">
-                <img referrerPolicy="no-referrer" src={getProxiedThumbnailUrl(item.image, item.source)} className="h-full w-full object-cover" alt={item.title ?? "Bookmark"} />
-              </div>
+            <a href={`/komik/${item.source || "komiku"}/${item.slug}`}>
+              <HistoryThumb
+                thumbnail={item.image}
+                title={item.title ?? "Bookmark"}
+                source={item.source || "komiku"}
+                slug={item.slug}
+                onResolvedThumb={(url) => {
+                  const src = item.source || "komiku";
+                  setData((prev) => {
+                    const next = prev.map((b) =>
+                      b.slug === item.slug && (b.source || "komiku") === src ? { ...b, image: url } : b,
+                    );
+                    try {
+                      localStorage.setItem("bookmarks", JSON.stringify(next));
+                    } catch {
+                      /* abaikan */
+                    }
+                    return next;
+                  });
+                }}
+                className="aspect-[3/4] w-full rounded-xl"
+              />
               <p className="mt-2 text-sm font-bold leading-snug text-white/90 line-clamp-2 transition-colors duration-200 group-hover:text-cyan-100">{item.title}</p>
               {update?.at ? (
                 <p className="mt-0.5 text-[10px] font-semibold text-cyan-200/70">{relativeUpdate(update.at)}</p>

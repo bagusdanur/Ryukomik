@@ -34,6 +34,7 @@ function timeAgo(timestamp?: number) {
 export default function HistoryTab({ search = "" }: HistoryTabProps) {
   const historyStore = useHistoryStore((state) => state.history);
   const removeHistory = useHistoryStore((state) => state.removeHistory);
+  const updateThumbs = useHistoryStore((state) => state.updateHistoryThumbs);
   const [data, setData] = useState<ReadHistoryItem[]>([]);
   const [resolvedTitles, setResolvedTitles] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<ReadHistoryItem | null>(null); // item yang mau dihapus
@@ -188,6 +189,11 @@ const cleanTitle = useCallback((title?: string) => {
             <HistoryThumb
               thumbnail={item.thumbnail}
               title={resolvedTitles[item.comicSlug] || item.title}
+              source={item.source || "komiku"}
+              slug={item.comicSlug}
+              onResolvedThumb={(url) => {
+                if (item.comicSlug) updateThumbs([{ comicSlug: item.comicSlug, thumbnail: url }]);
+              }}
               className="h-14 w-10"
             />
             <div className="flex flex-col gap-1 min-w-0">

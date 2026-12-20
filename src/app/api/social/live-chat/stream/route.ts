@@ -34,6 +34,8 @@ export async function GET(request: Request) {
       const unsubscribe = subscribeLiveChat((signal: LiveChatSignal) => {
         if (signal.kind === "message") send("message", signal.message);
         else if (signal.kind === "delete") send("delete", { id: signal.id });
+        else if (signal.kind === "reaction") send("reaction", { id: signal.id, reactions: signal.reactions });
+        else if (signal.kind === "pin") send("pin", { pinned: signal.pinned });
         else if (signal.kind === "presence") send("presence", { online: signal.online });
       });
 
