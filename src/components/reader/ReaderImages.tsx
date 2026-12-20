@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import { FiArrowDown, FiRefreshCw } from "react-icons/fi";
 import { getChapterImageCandidates } from "@/lib/imageProxy";
 import type { ImageScaling, PageSpacing, ReadingMode } from "@/store/readerStore";
@@ -115,7 +116,7 @@ function ReaderImage({ src, source, slugStr, index, imgStyle, imageScaling, read
       }}
     >
       {!loaded && !failed && index < EAGER_IMAGE_COUNT && (
-        <div className="absolute inset-0 z-0 bg-[#05060b]" />
+        <div className="absolute inset-0 z-0 bg-[var(--background)]" />
       )}
 
       <img
@@ -189,6 +190,7 @@ export default function ReaderImages({
   pageSpacing = "none",
   nextChapterSlug,
 }: ReaderImagesProps) {
+  const router = useRouter();
   const [activePage, setActivePage] = useState(0);
   const [prevSlug, setPrevSlug] = useState(slugStr);
   const fetchedNextChapterRef = useRef<string | null>(null);
@@ -261,35 +263,48 @@ export default function ReaderImages({
     });
   }, [activePage, images, source]);
 
-  // Preload metadata & gambar pertama chapter selanjutnya
+  // Preload hemat VPS saat pembaca mencapai >= 75% (atau 3 halaman sebelum akhir):
+  // 1) Prefetch route Next.js chapter berikutnya agar klik Next instan.
+  // 2) Untuk sumber non-project (CDN eksternal), hangatkan 2 gambar pertama
+  //    kecuali koneksi lambat / mode hemat data (Save-Data).
   useEffect(() => {
     if (!nextChapterSlug || images.length === 0) return;
 
-    const isNearEnd = activePage >= images.length - 3;
-    if (!isNearEnd) return;
+    const thresholdPage = Math.max(0, Math.min(images.length - 3, Math.floor(images.length * 0.75)));
+    if (activePage < thresholdPage) return;
 
     if (fetchedNextChapterRef.current === nextChapterSlug) return;
     fetchedNextChapterRef.current = nextChapterSlug;
 
     const { source: nextSource, slugStr: nextCleanSlug } = parseNextChapterSlug(
       nextChapterSlug,
-      source
+      source,
     );
+    const nextHref = `/chapter/${nextSource}/${nextCleanSlug}`;
+    router.prefetch(nextHref);
 
-    let apiPath = `https://api.ryukomik.com/${nextSource}/chapter/${nextCleanSlug}`;
-    if (nextSource === "project") {
-      apiPath = `/api/project/chapter/${nextCleanSlug}`;
+    // Hormati mode hemat data / jaringan sangat lambat
+    const conn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g") {
+      return;
     }
 
-    fetch(apiPath)
-      .then((res) => {
-        if (!res.ok) throw new Error("Gagal mengambil data chapter selanjutnya");
-        return res.json();
-      })
+    // Untuk sumber project, cukup prefetch route agar tidak double-hit API internal
+    // atau menabrak cookie image-session sebelum user benar-benar membuka chapter.
+    if (nextSource === "project") return;
+
+    const controller = new AbortController();
+    fetch(`https://api.ryukomik.com/${nextSource}/chapter/${nextCleanSlug}?v=4`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (json && json.success && Array.isArray(json.images)) {
-          // Preload 3 gambar pertama dari chapter selanjutnya
-          const nextImages = json.images.slice(0, 3);
+          const nextImages = json.images.slice(0, 2);
           nextImages.forEach((imgUrl: string) => {
             const candidates = getChapterImageCandidates(nextSource, imgUrl);
             const primarySrc = candidates[0] || imgUrl;
@@ -302,10 +317,12 @@ export default function ReaderImages({
           });
         }
       })
-      .catch((err) => {
-        console.warn("Preload chapter selanjutnya gagal:", err);
+      .catch(() => {
+        /* non-fatal */
       });
-  }, [activePage, images.length, nextChapterSlug, source]);
+
+    return () => controller.abort();
+  }, [activePage, images.length, nextChapterSlug, source, router]);
 
   const containerClass = getContainerClass(readingMode, pageSpacing);
   const imgStyle = getImgStyle(imageScaling);

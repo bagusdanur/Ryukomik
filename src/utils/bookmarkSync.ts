@@ -3,11 +3,52 @@
 import { supabase } from "@/lib/supabaseClient";
 import { getSession } from "@/lib/auth/getSession";
 
-type LocalBookmark = {
+export type BookmarkStatus = "reading" | "plan" | "completed";
+
+export const BOOKMARK_STATUS_ORDER: readonly BookmarkStatus[] = [
+  "reading",
+  "plan",
+  "completed",
+] as const;
+
+export const BOOKMARK_STATUS_META: Record<
+  BookmarkStatus,
+  { label: string; short: string; badgeClass: string }
+> = {
+  reading: {
+    label: "Sedang Dibaca",
+    short: "Dibaca",
+    badgeClass: "border-sky-500/35 bg-sky-500/12 text-sky-300",
+  },
+  plan: {
+    label: "Rencana Baca",
+    short: "Rencana",
+    badgeClass: "border-amber-500/35 bg-amber-500/12 text-amber-300",
+  },
+  completed: {
+    label: "Selesai",
+    short: "Selesai",
+    badgeClass: "border-emerald-500/35 bg-emerald-500/12 text-emerald-300",
+  },
+};
+
+export function normalizeBookmarkStatus(value?: string | null): BookmarkStatus {
+  if (value === "plan" || value === "completed" || value === "reading") return value;
+  return "reading";
+}
+
+export function nextBookmarkStatus(current?: string | null): BookmarkStatus {
+  const norm = normalizeBookmarkStatus(current);
+  const idx = BOOKMARK_STATUS_ORDER.indexOf(norm);
+  return BOOKMARK_STATUS_ORDER[(idx + 1) % BOOKMARK_STATUS_ORDER.length];
+}
+
+export type LocalBookmark = {
   slug: string;
   title?: string;
   image?: string;
   source?: string;
+  status?: BookmarkStatus;
 };
 
 type ServerBookmark = {
@@ -20,6 +61,25 @@ type ServerBookmark = {
 const BOOKMARKS_KEY = "bookmarks";
 const TOMBSTONE_KEY = "bookmark_deleted";
 const DELETED_ALL_KEY = "bookmark_deleted_all_at";
+const STATUS_MAP_KEY = "bookmark_statuses_v1";
+
+function readStatusMap(): Record<string, BookmarkStatus> {
+  try {
+    const raw = localStorage.getItem(STATUS_MAP_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, BookmarkStatus>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeStatusMap(map: Record<string, BookmarkStatus>): void {
+  try {
+    localStorage.setItem(STATUS_MAP_KEY, JSON.stringify(map));
+  } catch {
+    /* abaikan */
+  }
+}
 
 function bookmarkKey(item: { slug: string; source?: string }): string {
   return `${item.source || "komiku"}|${item.slug}`;
@@ -123,12 +183,20 @@ export async function pullAndMergeBookmarks(userId: string): Promise<boolean> {
       return true;
     });
 
+    const statusMap = readStatusMap();
     const map = new Map<string, LocalBookmark>();
-    // Item lokal menang (karena source judul/gambar terbaru di perangkat ini).
-    for (const item of readLocalBookmarks()) map.set(bookmarkKey(item), item);
+    // Item lokal menang (karena source judul/gambar/status terbaru di perangkat ini).
+    for (const item of readLocalBookmarks()) {
+      const key = bookmarkKey(item);
+      const status = item.status || statusMap[key];
+      map.set(key, status ? { ...item, status: normalizeBookmarkStatus(status) } : item);
+    }
     for (const item of serverFiltered) {
       const key = bookmarkKey(item);
-      if (!map.has(key)) map.set(key, item);
+      if (!map.has(key)) {
+        const savedStatus = statusMap[key];
+        map.set(key, savedStatus ? { ...item, status: normalizeBookmarkStatus(savedStatus) } : item);
+      }
     }
 
     const merged = [...map.values()];
@@ -189,6 +257,24 @@ export async function syncBookmarks(userId: string): Promise<boolean> {
   }
 }
 
+/** Ubah status baca satu bookmark (Sedang Dibaca / Rencana Baca / Selesai). */
+export function setBookmarkStatusLocal(
+  slug: string,
+  source: string | undefined,
+  status: BookmarkStatus,
+): LocalBookmark[] {
+  const key = `${source || "komiku"}|${slug}`;
+  const statusMap = readStatusMap();
+  statusMap[key] = status;
+  writeStatusMap(statusMap);
+
+  const updated = readLocalBookmarks().map((item) =>
+    bookmarkKey(item) === key ? { ...item, status } : item,
+  );
+  writeLocalBookmarks(updated);
+  return updated;
+}
+
 /** Hapus satu bookmark: catat tombstone (supaya tidak balik dari server). */
 export function removeBookmarkLocal(slug: string, source?: string): LocalBookmark[] {
   const key = `${source || "komiku"}|${slug}`;
@@ -196,6 +282,12 @@ export function removeBookmarkLocal(slug: string, source?: string): LocalBookmar
   tombstones[key] = Date.now();
   writeTombstones(tombstones);
   writeDeletedAllAt(0);
+
+  const statusMap = readStatusMap();
+  if (key in statusMap) {
+    delete statusMap[key];
+    writeStatusMap(statusMap);
+  }
 
   const remaining = readLocalBookmarks().filter((item) => bookmarkKey(item) !== key);
   writeLocalBookmarks(remaining);
@@ -206,6 +298,7 @@ export function removeBookmarkLocal(slug: string, source?: string): LocalBookmar
 export function clearBookmarksLocal(): void {
   writeDeletedAllAt(Date.now());
   writeTombstones({});
+  writeStatusMap({});
   writeLocalBookmarks([]);
 }
 
