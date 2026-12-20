@@ -92,7 +92,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
 
   if (!rooms.length) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
+      <div className="rounded-xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
         <p className="text-sm font-bold text-white/70">Tidak ada nobar aktif</p>
         <p className="mt-1.5 text-[11px] font-semibold text-white/35">
           Semua ruang sudah selesai. Buka episode untuk memulai yang baru.
@@ -109,7 +109,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
           <button
             key={room.id}
             onClick={() => router.push(`/anime/nobar/${room.id}`)}
-            className="group flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left transition active:scale-[0.99]"
+            className="group flex w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-left transition active:scale-[0.99]"
           >
             {/* Poster portrait, tinggi tetap */}
             <span className="relative block h-[84px] w-[58px] shrink-0 overflow-hidden rounded-xl bg-white/[0.06]">

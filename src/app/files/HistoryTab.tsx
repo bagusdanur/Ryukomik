@@ -170,7 +170,7 @@ const cleanTitle = useCallback((title?: string) => {
   );
 
   if (filtered.length === 0) {
-    return <p className="rk-card-soft rounded-2xl py-10 text-center text-white/60">Belum ada history</p>;
+    return <p className="rk-card-soft rounded-xl py-10 text-center text-white/60">Belum ada history</p>;
   }
 
   return (
@@ -181,7 +181,7 @@ const cleanTitle = useCallback((title?: string) => {
           <a
             key={i}
             href={`/chapter/${item.source}/${item.lastChapterSlug}`}
-            className="rk-card-soft group flex items-center justify-between rounded-2xl p-3 transition-colors duration-200 hover:border-cyan-200/20"
+            className="rk-card-soft group flex items-center justify-between rounded-xl p-3 transition-colors duration-200 hover:border-cyan-200/20"
           >
             {/* LEFT */}
             <div className="flex min-w-0 items-center gap-3">
@@ -225,7 +225,7 @@ const cleanTitle = useCallback((title?: string) => {
       {/* POPUP KONFIRMASI */}
       {confirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="rk-card w-full max-w-sm rounded-2xl p-5 text-white">
+          <div className="rk-card w-full max-w-sm rounded-xl p-5 text-white">
             <h3 className="font-semibold text-lg mb-2">Hapus history?</h3>
             <p className="text-sm text-white/70 mb-4 line-clamp-2">
               ini akan menghapus permanen history {confirm.title}

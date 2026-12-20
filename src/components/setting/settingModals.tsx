@@ -82,7 +82,7 @@ export function ThemeModal({ activeTheme, onChangeTheme, onClose }: ThemeModalPr
               key={theme.key}
               type="button"
               onClick={() => onChangeTheme(theme.key)}
-              className={`flex items-center justify-between gap-3 rounded-2xl border px-3 py-3 text-left ${
+              className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left ${
                 active
                   ? "border-[var(--accent)]/45 bg-[var(--accent)]/12"
                   : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"

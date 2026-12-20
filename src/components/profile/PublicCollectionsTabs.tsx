@@ -78,7 +78,7 @@ export default function PublicCollectionsTabs({
         })}
       </div>
 
-      <article className="rk-card-soft max-w-full overflow-hidden rounded-2xl border border-white/[0.07] p-3">
+      <article className="rk-card-soft max-w-full overflow-hidden rounded-xl border border-white/[0.07] p-3">
         <div className="mb-3 flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-sm font-black text-white">

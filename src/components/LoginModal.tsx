@@ -18,14 +18,14 @@ export default function LoginModal({ close }: LoginModalProps) {
     <>
       {/* BACKDROP WITH MARQUEE */}
       <div
-        className="fixed inset-0 z-40 overflow-hidden bg-[#07090e]/85 backdrop-blur-sm"
+        className="fixed inset-0 z-40 overflow-hidden bg-black/85 backdrop-blur-sm"
         onClick={close}
       >
         <MarqueeCoverGrid
           opacity={0.16}
           tiltAngle={-8}
           scale={1.12}
-          overlayGradient="radial-gradient(circle at center, rgba(7, 9, 14, 0.6) 20%, rgba(7, 9, 14, 0.92) 90%), linear-gradient(to bottom, rgba(7, 9, 14, 0.8) 0%, transparent 40%, rgba(7, 9, 14, 0.95) 100%)"
+          overlayGradient="radial-gradient(circle at center, rgba(0, 0, 0, 0.65) 20%, rgba(0, 0, 0, 0.94) 90%), linear-gradient(to bottom, rgba(0, 0, 0, 0.82) 0%, transparent 40%, rgba(0, 0, 0, 0.96) 100%)"
         />
       </div>
 

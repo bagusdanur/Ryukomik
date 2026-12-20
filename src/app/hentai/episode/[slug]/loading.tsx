@@ -30,9 +30,9 @@ export default function Loading() {
         </div>
 
         <div className="grid grid-cols-3 gap-2 mb-5">
-          <div className="h-11 rounded-2xl bg-white/5 animate-pulse" />
-          <div className="h-11 rounded-2xl bg-[#ff5078]/10 animate-pulse" />
-          <div className="h-11 rounded-2xl bg-white/5 animate-pulse" />
+          <div className="h-11 rounded-xl bg-white/5 animate-pulse" />
+          <div className="h-11 rounded-xl bg-[#ff5078]/10 animate-pulse" />
+          <div className="h-11 rounded-xl bg-white/5 animate-pulse" />
         </div>
       </div>
     </div>

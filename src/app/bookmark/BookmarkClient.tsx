@@ -73,7 +73,7 @@ export default function BookmarkPage() {
 
       <div className="my-4 h-px bg-white/10" />
 
-      <div className="rk-card-soft mb-6 rounded-2xl p-3 text-sm text-white/70">
+      <div className="rk-card-soft mb-6 rounded-xl p-3 text-sm text-white/70">
         Anda dapat menyimpan daftar judul komik di sini hingga 200. Daftar manga
         disimpan di browser yang dapat Anda gunakan saat ini.
       </div>
@@ -92,7 +92,7 @@ export default function BookmarkPage() {
               <img
                 src={item.image}
                 alt={item.title}
-                className="aspect-[3/4] w-full rounded-2xl border border-white/[0.08] object-cover"
+                className="aspect-[3/4] w-full rounded-xl border border-white/[0.08] object-cover"
               />
             </a>
 
@@ -104,7 +104,7 @@ export default function BookmarkPage() {
       </div>
 
       {bookmarks.length === 0 && (
-        <p className="rk-card-soft mt-10 rounded-2xl py-10 text-center text-white/70">Belum ada bookmark...</p>
+        <p className="rk-card-soft mt-10 rounded-xl py-10 text-center text-white/70">Belum ada bookmark...</p>
       )}
       </div>
     </div>

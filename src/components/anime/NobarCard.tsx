@@ -132,7 +132,7 @@ export default function NobarCard({
             <button
               key={room.id}
               onClick={() => router.push(`/anime/nobar/${room.id}`)}
-              className="group w-[calc((100%-1rem)/3)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] text-left transition active:scale-[0.97]"
+              className="group w-[calc((100%-1rem)/3)] shrink-0 snap-start overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] text-left transition active:scale-[0.97]"
             >
               {/* Poster portrait 2:3 (sama seperti kartu anime) */}
               <span className="relative block aspect-[2/3] w-full overflow-hidden bg-white/[0.06]">
@@ -182,7 +182,7 @@ export default function NobarCard({
         {showAll && (
           <Link
             href="/anime/nobar"
-            className="grid w-[calc((100%-1rem)/3)] shrink-0 snap-start place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] text-white/45 transition active:scale-[0.97]"
+            className="grid w-[calc((100%-1rem)/3)] shrink-0 snap-start place-items-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] text-white/45 transition active:scale-[0.97]"
           >
             <span className="flex flex-col items-center gap-1.5 px-2 text-center">
               <ArrowRight size={18} />

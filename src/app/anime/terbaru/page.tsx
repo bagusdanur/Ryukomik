@@ -163,7 +163,7 @@ export default async function TerbaruPage() {
               prefetch={false}
               href={`/anime/detail/${anime.slug}`}
               key={i}
-              className="rk-card-soft group block overflow-hidden rounded-2xl"
+              className="rk-card-soft group block overflow-hidden rounded-xl"
             >
               <div
                 className="relative"

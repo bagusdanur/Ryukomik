@@ -16,7 +16,7 @@ export default function GenrePage() {
           <a
             key={g}
             href={`/genre/${g.toLowerCase().replace(/\s+/g, "-")}`}
-            className="rk-card-soft rounded-2xl p-3 text-center text-sm font-semibold text-white/80 transition hover:border-cyan-200/20 hover:text-cyan-100"
+            className="rk-card-soft rounded-xl p-3 text-center text-sm font-semibold text-white/80 transition hover:border-cyan-200/20 hover:text-cyan-100"
           >
             {g}
           </a>

@@ -32,7 +32,7 @@ function SourceChip({
   return (
     <button
       onClick={onClick}
-      className={`relative flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium transition-all
+      className={`relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-all
         ${
           isActive
             ? ""
@@ -97,11 +97,11 @@ export default function SourcePicker({ source, onSelect, onAdultGate }: SourcePi
       className={`
         fixed bottom-0 left-0 right-0 z-[70]
         flex max-h-[85vh] flex-col
-        rk-card rounded-t-2xl p-5 pt-4 pb-safe
+        rk-card rounded-t-xl p-5 pt-4 pb-safe
         animate-slideUp
 
         md:absolute md:bottom-auto md:left-auto md:right-0 md:top-full
-        md:mt-2 md:max-h-[70vh] md:min-w-[240px] md:rounded-2xl md:p-4
+        md:mt-2 md:max-h-[70vh] md:min-w-[240px] md:rounded-xl md:p-4
         md:animate-fadeIn
       `}
     >

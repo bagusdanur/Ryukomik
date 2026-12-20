@@ -36,7 +36,7 @@ function LoadingSkeleton() {
       <div className="relative z-10 max-w-lg mx-auto px-5 pt-7">
         <div className="grid grid-cols-3 gap-2 mt-20">
           {Array.from({ length: 20 }).map((_, i) => (
-            <div key={i} className="rounded-2xl overflow-hidden bg-white/5" style={{ aspectRatio: "2/3" }} />
+            <div key={i} className="rounded-xl overflow-hidden bg-white/5" style={{ aspectRatio: "2/3" }} />
           ))}
         </div>
       </div>
@@ -119,7 +119,7 @@ function DonghuaTerbaruContent() {
             {Array.from({ length: 20 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-2xl overflow-hidden bg-white/5"
+                className="rounded-xl overflow-hidden bg-white/5"
                 style={{ aspectRatio: "2/3" }}
               />
             ))}
@@ -131,7 +131,7 @@ function DonghuaTerbaruContent() {
                 prefetch={false}
                 href={`/donghua/episode/${item.slug}`}
                 key={i}
-                className="rk-card-soft group block overflow-hidden rounded-2xl"
+                className="rk-card-soft group block overflow-hidden rounded-xl"
               >
                 <div className="relative" style={{ aspectRatio: "2/3" }}>
                   <img

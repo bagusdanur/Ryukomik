@@ -72,7 +72,7 @@ export default function SwitchCategoryButton() {
       <button
         onClick={() => setOpen((v) => !v)}
         title="Ganti Kategori"
-        className="relative w-9 h-9 rounded-xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center active:scale-90 group"
+        className="relative w-9 h-9 rounded-lg bg-[var(--surface-1)] border border-white/5 flex items-center justify-center active:scale-90 group"
         style={{
           borderColor: open ? `${active.color}55` : undefined,
         }}
@@ -112,10 +112,10 @@ export default function SwitchCategoryButton() {
       {/* ── Dropdown ── */}
       {open && (
         <div
-          className="absolute right-0 top-11 z-50 rounded-2xl overflow-hidden"
+          className="absolute right-0 top-11 z-50 rounded-xl overflow-hidden"
           style={{
-            background: "#161616",
-            border: "1px solid rgba(255,255,255,0.07)",
+            background: "var(--surface-1)",
+            border: "1px solid rgba(255,255,255,0.08)",
             minWidth: 160,
           }}
         >

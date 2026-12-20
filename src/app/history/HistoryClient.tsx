@@ -71,7 +71,7 @@ export default function HistoryPage() {
           <a
             key={i}
             href={chapterHref(item)}
-            className="rk-card-soft flex items-center gap-3 rounded-2xl p-3 transition hover:border-cyan-200/20"
+            className="rk-card-soft flex items-center gap-3 rounded-xl p-3 transition hover:border-cyan-200/20"
           >
             <HistoryThumb
               thumbnail={item.thumbnail}
@@ -98,7 +98,7 @@ export default function HistoryPage() {
       </div>
 
       {history.length === 0 && (
-        <p className="rk-card-soft mt-10 rounded-2xl py-10 text-center text-white/60">Belum ada history...</p>
+        <p className="rk-card-soft mt-10 rounded-xl py-10 text-center text-white/60">Belum ada history...</p>
       )}
       </div>
     </div>

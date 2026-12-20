@@ -43,7 +43,7 @@ export default async function NobarIndexPage() {
       </header>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
           <p className="text-sm font-bold text-white/70">Belum ada nobar aktif</p>
           <p className="mt-1.5 text-[11px] font-semibold text-white/35">
             Buka episode anime mana pun lalu tekan tombol <span className="text-rose-200">Nobar</span> untuk

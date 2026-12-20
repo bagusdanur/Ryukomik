@@ -25,7 +25,7 @@ export default function ReaderBottomNav({ data, currentSlug, source, router, onS
   return (
     <>
       <div
-        className="rk-reader-chrome fixed bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full border p-2 sm:gap-2"
+        className="rk-reader-chrome fixed bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-xl border p-1.5 sm:gap-2"
         onClick={(e) => e.stopPropagation()}
       >
         <NavBtn

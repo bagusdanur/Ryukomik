@@ -185,7 +185,7 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
       {showSettings && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed top-16 right-4 z- bg-[var(--surface-1)] border border-white/10 p-5 rounded-2xl shadow-2xl w-72 animate-in fade-in zoom-in duration-200"
+          className="fixed top-16 right-4 z- bg-[var(--surface-1)] border border-white/10 p-5 rounded-xl shadow-2xl w-72 animate-in fade-in zoom-in duration-200"
         >
           <div className="space-y-5">
             <div>
@@ -271,7 +271,7 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
       </main>
 
       <div
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z- flex items-center gap-1 sm:gap-3 px-2 py-1.5 sm:p-2 bg-[var(--surface-1)]/80 backdrop-blur-xl border border-white/10 rounded-xl sm:rounded-2xl shadow-xl transition-all duration-500 ${
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z- flex items-center gap-1 sm:gap-3 px-2 py-1.5 sm:p-2 bg-[var(--surface-1)]/80 backdrop-blur-xl border border-white/10 rounded-xl sm:rounded-xl shadow-xl transition-all duration-500 ${
           showUI ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
         }`}
       >
@@ -344,7 +344,7 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
       
       {showComment && (
         <div className="fixed inset-0 bg-black/80 z-20 flex items-end">
-          <div className="bg-[var(--surface-1)] w-full max-h-[90vh] rounded-t-2xl shadow-2xl flex flex-col">
+          <div className="bg-[var(--surface-1)] w-full max-h-[90vh] rounded-t-xl shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
               <span className="font-bold text-lg">Komentar</span>
               <button

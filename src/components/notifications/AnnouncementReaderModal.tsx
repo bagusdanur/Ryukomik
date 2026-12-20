@@ -38,7 +38,7 @@ export default function AnnouncementReaderModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-3.5">

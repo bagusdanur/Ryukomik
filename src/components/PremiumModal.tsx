@@ -189,7 +189,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
           >
             {/* ICON */}
             <div className="flex items-center justify-center mb-3">
-              <FaCrown className="text-3xl text-cyan-200" />
+              <FaCrown className="text-3xl text-[var(--accent-2)]" />
             </div>
 
             {/* STATUS */}
@@ -200,7 +200,7 @@ export default function PremiumModal({ open, onClose }: PremiumModalProps) {
             {/* DATE */}
             <p
               className="font-semibold mt-1 text-center text-lg"
-              style={{ color: "#67e8f9" }}
+              style={{ color: "var(--accent-2)" }}
             >
               {profile?.premium_until
                 ? new Date(profile.premium_until).toLocaleDateString("id-ID")

@@ -66,7 +66,7 @@ export default async function SearchPage({
         <div className="px-5 pt-6 pb-2">
           <div className="flex items-center gap-2 mb-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-            <span className="text-[9px] font-bold tracking-[.2em] uppercase text-[#67e8f9]">
+            <span className="text-[9px] font-bold tracking-[.2em] uppercase text-[var(--accent-2)]">
               Pencarian
             </span>
           </div>
@@ -76,7 +76,7 @@ export default async function SearchPage({
           >
             Cari
             <br />
-            <span className="text-[#67e8f9]">Anime</span>
+            <span className="text-[var(--accent-2)]">Anime</span>
           </h1>
 
           {query && (
@@ -115,7 +115,7 @@ export default async function SearchPage({
                     prefetch={false}
                     href={`/anime/detail/${anime.slug}`}
                     key={anime.slug}
-                    className="group block rounded-2xl overflow-hidden border border-white/5 bg-[var(--surface-1)]"
+                    className="group block rounded-xl overflow-hidden border border-white/5 bg-[var(--surface-1)]"
                   >
                     <div className="relative" style={{ aspectRatio: "2/3" }}>
                       <img
@@ -188,7 +188,7 @@ export default async function SearchPage({
             ) : (
               /* Empty State */
               <div className="px-5 py-16 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center">
                   <svg
                     width="24"
                     height="24"

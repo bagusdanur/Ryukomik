@@ -86,7 +86,7 @@ export default function MaintenanceBanner({
         style={{ backgroundColor: "rgba(20,18,26,0.75)", backdropFilter: "blur(6px)" }}
       >
         <div
-          className="rounded-2xl w-full max-w-md overflow-hidden"
+          className="rounded-xl w-full max-w-md overflow-hidden"
           style={{ backgroundColor: "var(--surface-1)", border: "1px solid color-mix(in srgb, var(--accent) 35%, transparent)" }}
         >
           {/* Top accent bar */}
@@ -203,7 +203,7 @@ export default function MaintenanceBanner({
         style={{ backgroundColor: "#181620" }}
       >
         <div
-          className="relative rounded-2xl w-full max-w-md overflow-hidden"
+          className="relative rounded-xl w-full max-w-md overflow-hidden"
           style={{ backgroundColor: "var(--surface-1)", border: "1px solid color-mix(in srgb, var(--accent) 30%, transparent)" }}
         >
           {/* Top accent bar */}

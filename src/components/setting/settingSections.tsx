@@ -69,7 +69,7 @@ export function ProfileSection({
   const rankTier = resolveMurimRank(profile?.level);
 
   return (
-    <div className="rk-card relative overflow-hidden rounded-2xl px-4 py-6 text-center sm:px-5 sm:py-7">
+    <div className="rk-card relative overflow-hidden rounded-xl px-4 py-6 text-center sm:px-5 sm:py-7">
       {isLogin ? (
         <div className="relative mx-auto inline-flex items-center justify-center">
           <UserAvatar

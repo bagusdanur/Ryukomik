@@ -50,7 +50,7 @@ export default function SocialProfileEditor() {
 
   if (!profile) {
     return (
-      <div className="rk-card rounded-2xl p-8 text-center text-sm text-[var(--muted-soft)]">
+      <div className="rk-card rounded-xl p-8 text-center text-sm text-[var(--muted-soft)]">
         {message || "Memuat profil…"}
       </div>
     );
@@ -101,7 +101,7 @@ export default function SocialProfileEditor() {
   return (
     <div className="space-y-5 pb-10">
       {/* Pratinjau Langsung Profil & Kosmetik Aktif */}
-      <div className="rk-card overflow-hidden rounded-2xl">
+      <div className="rk-card overflow-hidden rounded-xl">
         <div
           className="relative h-28 overflow-hidden bg-[var(--surface-2)]"
           style={
@@ -171,7 +171,7 @@ export default function SocialProfileEditor() {
         </div>
       </div>
 
-      <div className="rk-card rounded-2xl p-4 text-[12.5px] leading-relaxed text-[var(--muted)]">
+      <div className="rk-card rounded-xl p-4 text-[12.5px] leading-relaxed text-[var(--muted)]">
         Nama, avatar, role, dan level mengikuti akun utama dan tersinkron otomatis. Ubah data tersebut melalui{" "}
         <Link href="/setting" className="font-bold text-[var(--accent-2)] hover:underline">
           pengaturan akun
@@ -180,7 +180,7 @@ export default function SocialProfileEditor() {
       </div>
 
       {/* Inventaris Kosmetik Terpadu (Frame, Warna Nama, Gelembung, Banner, Gelar) */}
-      <section className="rk-card space-y-3 rounded-2xl p-4">
+      <section className="rk-card space-y-3 rounded-xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] pb-3">
           <div>
             <h3 className="text-[14px] font-black text-[var(--foreground)]">Inventaris Kosmetik</h3>
@@ -208,7 +208,7 @@ export default function SocialProfileEditor() {
       </section>
 
       {/* Form Bio & Banner Kustom */}
-      <form onSubmit={save} className="rk-card space-y-4 rounded-2xl p-4">
+      <form onSubmit={save} className="rk-card space-y-4 rounded-xl p-4">
         <h3 className="text-[14px] font-black text-[var(--foreground)]">Bio &amp; Banner Kustom</h3>
 
         <label className="block">

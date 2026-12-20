@@ -171,7 +171,7 @@ export default function NovelDetailClient({ data, slug }: NovelDetailClientProps
         <p className={`text-white/70 text-sm leading-relaxed transition-all ${!expand && "line-clamp-3"}`}>
           {data.synopsis}
         </p>
-        <button onClick={() => setExpand(!expand)} className="text-sm text-[#67e8f9] font-medium mt-2">
+        <button onClick={() => setExpand(!expand)} className="text-sm text-[var(--accent-2)] font-medium mt-2">
           {expand ? "Tutup" : "Lihat selengkapnya"}
         </button>
       </div>
@@ -185,7 +185,7 @@ export default function NovelDetailClient({ data, slug }: NovelDetailClientProps
 
       {/* CHAPTER */}
       <div className="px-4 mt-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white/5 p-4 rounded-2xl border border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white/5 p-4 rounded-xl border border-white/10">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <h2 className="text-base font-bold whitespace-nowrap">Chapters</h2>
@@ -226,11 +226,11 @@ export default function NovelDetailClient({ data, slug }: NovelDetailClientProps
               <div
                 key={i}
                 onClick={() => router.push(`/novel/chapter/${chSlug}`)}
-                className={`flex justify-between items-center rounded-xl p-4 transition border cursor-pointer ${isLastRead ? "border-[rgba(34,211,238,0.35)]" : "bg-white/5 border-transparent hover:bg-white/10"}`}
+                className={`flex justify-between items-center rounded-xl p-4 transition border cursor-pointer ${isLastRead ? "border-[var(--accent)]/40 bg-[var(--accent)]/10" : "bg-white/5 border-transparent hover:bg-white/10"}`}
               >
                 <span className="text-sm">{(ch.title ?? "").replace("Chapter", "Ch.")}</span>
                 {isLastRead && (
-                  <span className="text-[10px] text-[#67e8f9] uppercase tracking-wider font-bold">
+                  <span className="text-[10px] text-[var(--accent-2)] uppercase tracking-wider font-bold">
                     Terakhir dibaca
                   </span>
                 )}

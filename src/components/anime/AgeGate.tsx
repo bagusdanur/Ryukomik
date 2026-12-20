@@ -41,7 +41,7 @@ export default function AgeGate() {
     >
       {/* Card */}
       <div
-        className="w-full max-w-sm rounded-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-sm rounded-xl flex flex-col overflow-hidden"
         style={{
           background: "var(--surface-1)",
           border: "1px solid rgba(255,80,120,0.2)",
@@ -59,7 +59,7 @@ export default function AgeGate() {
           {/* badge besar */}
           <div className="relative flex items-center justify-center">
             <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center"
+              className="w-16 h-16 rounded-xl flex items-center justify-center"
               style={{
                 background: "#ff5078",
               }}

@@ -98,10 +98,10 @@ export default async function KomikList({ searchParams }: Props) {
     <p className="mb-5 text-sm text-white/60">Total: <b>{total}</b> · Halaman {page}</p>
     {items.length ? <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">{items.map((item, index) => {
       const href = buildComicUrl(source, item.slug || slugFromLink(item.link)).replace("https://ryukomik.com", "");
-      return <Link key={`${href}-${index}`} href={href} className="group"><div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.04]">
+      return <Link key={`${href}-${index}`} href={href} className="group"><div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.04]">
         <Image src={item.image || "/icon.png"} alt={item.title} fill sizes="(max-width: 640px) 33vw, 16vw" className="object-cover" />
       </div><p className="mt-2 line-clamp-2 text-sm font-bold text-white/90 group-hover:text-cyan-100">{item.title}</p><p className="text-xs text-violet-200/70">{item.status}</p></Link>;
-    })}</div> : <div className="rk-state rounded-2xl px-5 py-10 text-center text-white/60">Daftar komik belum tersedia.</div>}
+    })}</div> : <div className="rk-state rounded-xl px-5 py-10 text-center text-white/60">Daftar komik belum tersedia.</div>}
     <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-4">{page > 1 && <Link rel="prev" href={pageUrl(page - 1)} className="rounded-xl px-4 py-2">Prev</Link>}<span className="text-sm text-white/60">Page {page}</span>{items.length > 0 && <Link rel="next" href={pageUrl(page + 1)} className="rounded-xl px-4 py-2">Next</Link>}</nav>
   </div></main>;
 }

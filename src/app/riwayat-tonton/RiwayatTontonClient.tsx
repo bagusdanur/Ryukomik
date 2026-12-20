@@ -87,7 +87,7 @@ export default function RiwayatTontonClient() {
 
         <div className="mb-4 h-px bg-white/10" />
 
-        <div className="mb-4 flex gap-1 rounded-2xl border border-white/10 bg-white/[.03] p-1 w-fit">
+        <div className="mb-4 flex gap-1 rounded-xl border border-white/10 bg-white/[.03] p-1 w-fit">
           {filters.map((entry) => (
             <button
               key={entry.key}
@@ -105,7 +105,7 @@ export default function RiwayatTontonClient() {
         </div>
 
         {!mounted ? null : items.length === 0 ? (
-          <p className="rk-card-soft rounded-2xl py-10 text-center text-white/60">
+          <p className="rk-card-soft rounded-xl py-10 text-center text-white/60">
             Belum ada riwayat tonton.
           </p>
         ) : (
@@ -115,7 +115,7 @@ export default function RiwayatTontonClient() {
                 <Link
                   prefetch={false}
                   href={getWatchEpisodeHref(item.type, item.episodeSlug)}
-                  className="rk-card-soft block overflow-hidden rounded-2xl"
+                  className="rk-card-soft block overflow-hidden rounded-xl"
                 >
                   <div className="relative" style={{ aspectRatio: "2/3" }}>
                     <AdultCoverGuard adult={item.type === "hentai"} revealKey="watch-hentai">

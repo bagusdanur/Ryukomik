@@ -355,7 +355,7 @@ export default function ChapterList({
                     </span>
 
                     {isLastRead && !batchMode && (
-                      <span className="rounded-[4px] border border-[rgba(34,211,238,0.35)] bg-[var(--accent)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#67e8f9]">
+                      <span className="rounded-[4px] border border-[var(--accent)]/35 bg-[var(--accent)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--accent-2)]">
                         Terakhir
                       </span>
                     )}

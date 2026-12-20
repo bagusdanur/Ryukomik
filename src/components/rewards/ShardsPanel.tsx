@@ -1421,7 +1421,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
             onClick={() => { if (!isBusy) setConfirmAction(null); }}
           >
             <div
-              className="w-full max-w-sm rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
+              className="w-full max-w-sm rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="space-y-1">

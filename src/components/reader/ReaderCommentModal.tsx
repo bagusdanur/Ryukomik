@@ -10,7 +10,7 @@ interface ReaderCommentModalProps {
 export default function ReaderCommentModal({ source, slugStr, onClose }: ReaderCommentModalProps) {
   return (
     <div className="fixed inset-0 z-20 flex items-end bg-black/80 backdrop-blur-sm">
-      <div className="rk-card flex max-h-[90vh] w-full flex-col rounded-t-2xl border-t border-[var(--line-strong)] shadow-2xl">
+      <div className="rk-card flex max-h-[90vh] w-full flex-col rounded-t-xl border-t border-[var(--line-strong)] shadow-2xl">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
           <span className="text-base font-black">Komentar</span>
           <button

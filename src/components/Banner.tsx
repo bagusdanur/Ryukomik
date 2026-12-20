@@ -131,7 +131,7 @@ const SwiperCarousel = dynamic(() => import("./SwiperCarousel"), {
 export default function Banner({ data }: { data?: BannerItem[] }) {
   if (!data || data.length === 0) {
     return (
-      <div className="rk-state mx-3 mt-16 flex h-56 items-center justify-center rounded-2xl text-sm">
+      <div className="rk-state mx-3 mt-16 flex h-56 items-center justify-center rounded-xl text-sm">
         Tidak ada spotlight
       </div>
     );

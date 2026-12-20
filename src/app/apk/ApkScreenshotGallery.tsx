@@ -51,7 +51,7 @@ export default function ApkScreenshotGallery({
         {screenshots.map((src, index) => (
           <button
             type="button"
-            className="relative aspect-[9/16] h-[360px] max-h-[62vh] w-[72vw] max-w-[260px] shrink-0 snap-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] text-left shadow-lg shadow-black/20 transition active:scale-[0.99] sm:h-[520px] sm:w-[292px] sm:max-w-none"
+            className="relative aspect-[9/16] h-[360px] max-h-[62vh] w-[72vw] max-w-[260px] shrink-0 snap-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] text-left shadow-lg shadow-black/20 transition active:scale-[0.99] sm:h-[520px] sm:w-[292px] sm:max-w-none"
             key={src}
             onClick={() => setActiveIndex(index)}
             aria-label={`Buka screenshot Ryukomik ${index + 1}`}
@@ -99,7 +99,7 @@ export default function ApkScreenshotGallery({
             <FiChevronLeft aria-hidden="true" className="h-6 w-6" />
           </button>
 
-          <div className="relative z-10 aspect-[9/16] h-full max-h-[86vh] w-auto max-w-[92vw] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-2xl shadow-black/50">
+          <div className="relative z-10 aspect-[9/16] h-full max-h-[86vh] w-auto max-w-[92vw] overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] shadow-2xl shadow-black/50">
             <Image
               src={screenshots[activeIndex]}
               alt={`Screenshot Ryukomik ${activeIndex + 1}`}

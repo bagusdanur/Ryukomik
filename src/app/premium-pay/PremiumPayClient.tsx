@@ -918,7 +918,7 @@ export default function PremiumPayClient({ autoEnabled = true }: { autoEnabled?:
           onClick={handleCloseRequest}
         >
           <div
-            className="rk-card relative w-full sm:max-w-md max-h-[92vh] sm:max-h-[85vh] overflow-hidden rounded-t-2xl sm:rounded-xl border border-[var(--line-strong)] flex flex-col animate-[slideUp_0.25s_ease-out] pb-safe"
+            className="rk-card relative w-full sm:max-w-md max-h-[92vh] sm:max-h-[85vh] overflow-hidden rounded-t-xl sm:rounded-xl border border-[var(--line-strong)] flex flex-col animate-[slideUp_0.25s_ease-out] pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal handle bar untuk mobile */}

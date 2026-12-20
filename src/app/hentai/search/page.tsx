@@ -118,7 +118,7 @@ export default async function HentaiSearchPage({
                     prefetch={false}
                     href={`/hentai/episode/${item.slug}`}
                     key={item.slug}
-                    className="group block rounded-2xl overflow-hidden border border-white/5 bg-[var(--surface-1)]"
+                    className="group block rounded-xl overflow-hidden border border-white/5 bg-[var(--surface-1)]"
                   >
                     <div className="relative" style={{ aspectRatio: "2/3" }}>
                       <img
@@ -181,7 +181,7 @@ export default async function HentaiSearchPage({
               </div>
             ) : (
               <div className="px-5 py-16 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center">
                   <svg
                     width="24"
                     height="24"

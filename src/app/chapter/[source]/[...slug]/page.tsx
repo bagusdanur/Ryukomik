@@ -343,7 +343,7 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
   if (data.blocked) {
     return (
       <div className="rk-page flex min-h-[60vh] items-center justify-center px-4 text-white">
-        <div className="rk-card w-full max-w-md rounded-2xl p-6 text-center">
+        <div className="rk-card w-full max-w-md rounded-xl p-6 text-center">
           <h1 className="text-lg font-black">Sumber komik sedang diblokir</h1>
           <p className="mt-2 text-sm leading-relaxed text-white/60">
             Server sumber menolak permintaan sementara, jadi chapter ini belum bisa dimuat.

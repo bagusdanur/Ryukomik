@@ -148,7 +148,7 @@ export default function JadwalPage({ initialData = null }: { initialData?: Jadwa
                 <Link
                   href={`/anime/detail/${anime.slug}`}
                   key={i}
-                  className="group flex items-center gap-3 rounded-2xl border border-transparent px-2 py-3 transition-colors duration-200 hover:border-[var(--accent)]/30 hover:bg-[var(--surface-1)]"
+                  className="group flex items-center gap-3 rounded-xl border border-transparent px-2 py-3 transition-colors duration-200 hover:border-[var(--accent)]/30 hover:bg-[var(--surface-1)]"
                 >
                   {/* thumbnail */}
                   <div className="w-12 h-16 rounded-xl overflow-hidden flex-shrink-0 border border-white/5 relative">

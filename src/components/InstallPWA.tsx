@@ -58,9 +58,9 @@ export default function InstallPWA() {
 
   return (
     <div className="fixed top-3 inset-x-0 z-[9999] flex justify-center px-3">
-      <div className="rk-card relative flex w-full max-w-2xl items-center gap-3 rounded-2xl px-4 py-3 shadow-xl shadow-black/40 sm:gap-4 sm:px-5">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]">
-          <Image src="/icon.png" alt="Ryukomik" width={28} height={28} className="h-7 w-7 rounded-lg" />
+      <div className="rk-card relative flex w-full max-w-2xl items-center gap-3 rounded-xl px-4 py-3 shadow-xl shadow-black/40 sm:gap-4 sm:px-5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]">
+          <Image src="/icon.png" alt="Ryukomik" width={28} height={28} className="h-7 w-7 rounded-md" />
         </span>
 
         <div className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export default function InstallPWA() {
 
         <button
           onClick={installApp}
-          className="rk-btn-primary shrink-0 rounded-xl px-4 py-2 text-xs font-black"
+          className="rk-btn-primary shrink-0 rounded-lg px-4 py-2 text-xs font-black"
         >
           Install
         </button>

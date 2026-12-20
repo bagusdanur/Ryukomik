@@ -486,7 +486,7 @@ export default function HentaiPlayer({ src }: { src?: string }) {
             >
               
               <div 
-                className="bg-[#05060b]/90 backdrop-blur-md border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-[0_10px_40px_rgba(0,0,0,0.5)] pointer-events-auto flex flex-col gap-1 sm:gap-2 relative"
+                className="bg-[var(--surface-0)]/95 backdrop-blur-md border border-white/10 rounded-xl p-2 sm:p-3 shadow-[0_10px_40px_rgba(0,0,0,0.5)] pointer-events-auto flex flex-col gap-1 sm:gap-2 relative"
                 onClick={(e) => { e.stopPropagation(); handleMouseMove(); }}
                 onMouseMove={(e) => { e.stopPropagation(); handleMouseMove(); }}
                 onTouchStart={(e) => { e.stopPropagation(); handleMouseMove(); }}

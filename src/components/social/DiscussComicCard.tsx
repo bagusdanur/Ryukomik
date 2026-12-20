@@ -85,7 +85,7 @@ export default function DiscussComicCard({ title, source, slug, thumbnail, isAdu
       {open && (
         <div className="fixed inset-0 z-[90] grid place-items-end bg-black/75 p-0 backdrop-blur-[2px] sm:place-items-center sm:p-4">
           <button type="button" aria-label="Tutup" onClick={() => setOpen(false)} className="absolute inset-0" />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl sm:rounded-2xl">
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl sm:rounded-xl">
             <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
               <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-wider text-[var(--accent-2)]">Posting ke Komunitas</p>

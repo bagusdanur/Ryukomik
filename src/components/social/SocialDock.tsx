@@ -34,7 +34,7 @@ export default function SocialDock() {
 
   return (
     <nav
-      className="fixed bottom-[max(.5rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100vw-1rem)] max-w-sm -translate-x-1/2 items-center justify-around gap-1 overflow-visible rounded-2xl border border-white/10 bg-[color:color-mix(in_srgb,var(--surface-0)_94%,transparent)] p-1.5 shadow-2xl backdrop-blur-xl sm:bottom-5 sm:w-auto sm:max-w-none sm:justify-center"
+      className="fixed bottom-[max(.5rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100vw-1rem)] max-w-sm -translate-x-1/2 items-center justify-around gap-1 overflow-visible rounded-xl border border-white/10 bg-[color:color-mix(in_srgb,var(--surface-0)_94%,transparent)] p-1.5 shadow-2xl backdrop-blur-xl sm:bottom-5 sm:w-auto sm:max-w-none sm:justify-center"
       aria-label="Menu sosial"
     >
       {links.map((item) => {

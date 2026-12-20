@@ -123,7 +123,7 @@ export default function BatchDownloadButton({ source, chapters, isPremium, user 
         {open ? <FiChevronUp size={13} /> : <FiChevronDown size={13} />}
       </button>
 
-      {open && <div className="absolute right-0 top-11 z-50 w-[min(340px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl">
+      {open && <div className="absolute right-0 top-11 z-50 w-[min(340px,calc(100vw-32px))] overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent-2)]"><FiDownload size={17} /></span>

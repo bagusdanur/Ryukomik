@@ -3,7 +3,7 @@
 export default function AgeModal({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70">
-      <div className="bg-[var(--surface-1)] p-6 rounded-2xl w-[90%] max-w-sm border border-white/10 text-center">
+      <div className="bg-[var(--surface-1)] p-6 rounded-xl w-[90%] max-w-sm border border-white/10 text-center">
         
         <h2 className="text-white text-lg font-semibold mb-3">
           Konten 18+

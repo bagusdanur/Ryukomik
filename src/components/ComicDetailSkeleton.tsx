@@ -29,7 +29,7 @@ export default function ComicDetailSkeleton({
 
       <section className="rk-shell relative z-10 -mt-14 px-4">
         <div className="flex items-start gap-4">
-          <div className="h-40 w-28 shrink-0 animate-pulse rounded-2xl border border-white/[.1] bg-white/[.09]" />
+          <div className="h-40 w-28 shrink-0 animate-pulse rounded-xl border border-white/[.1] bg-white/[.09]" />
           <div className="min-w-0 flex-1 pt-2">
             <div className="h-6 w-11/12 animate-pulse rounded bg-white/[.09]" />
             <div className="mt-2 h-6 w-8/12 animate-pulse rounded bg-white/[.08]" />

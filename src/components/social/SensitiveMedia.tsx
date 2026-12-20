@@ -42,7 +42,7 @@ type Props = {
   postId: string;
   sensitive?: boolean;
   owned?: boolean;
-  /** Kelas pembungkus (mis. rounded-2xl). */
+  /** Kelas pembungkus (mis. rounded-xl). */
   className?: string;
   children: ReactNode;
 };

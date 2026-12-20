@@ -72,7 +72,7 @@ export default function ProjectUpvoteButton({ slug, initialCount = 0, initialCou
       {reactions.map(({ id, label, icon: Icon }) => {
         const active = selected === id;
         return <button key={id} type="button" onClick={() => react(id)} disabled={loading || userLoading} aria-pressed={active}
-          className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-2 transition active:scale-95 disabled:opacity-60 sm:rounded-2xl sm:px-3 sm:py-3.5 ${active ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] shadow-[0_0_18px_color-mix(in_srgb,var(--accent)_14%,transparent)]" : "border-white/10 bg-white/[.04] hover:border-[var(--accent-2)]/30 hover:bg-white/[.07]"}`}>
+          className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-2 transition active:scale-95 disabled:opacity-60 sm:rounded-xl sm:px-3 sm:py-3.5 ${active ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] shadow-[0_0_18px_color-mix(in_srgb,var(--accent)_14%,transparent)]" : "border-white/10 bg-white/[.04] hover:border-[var(--accent-2)]/30 hover:bg-white/[.07]"}`}>
           <span className={`grid h-7 w-7 place-items-center rounded-full sm:h-10 sm:w-10 ${active ? "bg-[var(--accent)] text-white" : "bg-white/[.07] text-[var(--accent-2)]"}`}><Icon className="text-[13px] sm:text-[19px]" /></span>
           <span className="mt-1.5 max-w-full truncate text-[9px] font-bold text-white/65 sm:mt-2 sm:text-[11px]">{label}</span>
           <span className="text-xs font-black tabular-nums text-white sm:mt-0.5 sm:text-sm">{counts[id]}</span>

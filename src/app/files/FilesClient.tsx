@@ -17,7 +17,7 @@ type MiniProfile = { id: string; username: string; avatar_url?: string | null;
   avatar_border?: string | null; level?: number };
 
 const TabLoading = () => (
-  <div className="rk-card-soft rounded-2xl py-10 text-center text-sm text-white/50">
+  <div className="rk-card-soft rounded-xl py-10 text-center text-sm text-white/50">
     Loading...
   </div>
 );

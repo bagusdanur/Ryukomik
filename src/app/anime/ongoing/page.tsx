@@ -97,7 +97,7 @@ export default async function OngoingPage() {
                 href={`/anime/detail/${anime.slug}`}
                 key={anime.slug || i}
                 prefetch={false}
-                className="rk-card-soft group block overflow-hidden rounded-2xl"
+                className="rk-card-soft group block overflow-hidden rounded-xl"
                 style={{ animationDelay: `${i * 0.05}s` }}
               >
                 <div className="relative" style={{ aspectRatio: "2/3" }}>
@@ -148,7 +148,7 @@ export default async function OngoingPage() {
             ))}
           </div>
         ) : (
-          <div className="mx-5 rounded-2xl border border-white/10 bg-white/[.04] px-4 py-8 text-center">
+          <div className="mx-5 rounded-xl border border-white/10 bg-white/[.04] px-4 py-8 text-center">
             <p className="text-sm font-semibold text-white/70">
               Data anime ongoing belum bisa dimuat.
             </p>

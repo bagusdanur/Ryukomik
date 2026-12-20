@@ -14,7 +14,7 @@ export default function PublicProfileSocialBar({ username }: { username: string 
       .then(setData).catch(() => undefined);
   }, [username]);
   if (!data) return null;
-  return <aside className="rk-card mx-auto -mt-2 mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-5 rounded-2xl px-4 py-3 text-white">
+  return <aside className="rk-card mx-auto -mt-2 mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-5 rounded-xl px-4 py-3 text-white">
     <span className="text-xs text-white/55"><strong className="text-white">{data.profile.followers}</strong> pengikut</span>
     <span className="text-xs text-white/55"><strong className="text-white">{data.profile.following}</strong> mengikuti</span>
     <span className="text-xs text-white/55"><strong className="text-white">{data.profile.collections}</strong> koleksi</span>

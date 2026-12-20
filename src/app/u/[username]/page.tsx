@@ -39,7 +39,7 @@ export default async function PublicSocialProfilePage({ params }: RouteProps) {
   return (
     <main className="rk-page min-h-dvh px-0 pb-24 pt-14 text-white sm:px-4 sm:pt-20">
       <div className="mx-auto max-w-2xl">
-        <div className="sticky top-14 z-30 flex h-14 items-center justify-between border-x border-b border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_88%,transparent)] px-3 backdrop-blur-xl sm:top-16 sm:rounded-t-2xl sm:border-t">
+        <div className="sticky top-14 z-30 flex h-14 items-center justify-between border-x border-b border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_88%,transparent)] px-3 backdrop-blur-xl sm:top-16 sm:rounded-t-xl sm:border-t">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/feed"

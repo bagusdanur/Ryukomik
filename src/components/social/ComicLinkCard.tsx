@@ -58,7 +58,7 @@ export default function ComicLinkCard({
         />
       )}
       <div
-        className={`mt-3 flex gap-3 rounded-2xl border p-2.5 transition ${
+        className={`mt-3 flex gap-3 rounded-xl border p-2.5 transition ${
           isNobar
             ? "border-rose-400/20 bg-rose-500/[0.04] hover:border-rose-400/35 hover:bg-rose-500/[0.07]"
             : "border-white/[0.08] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.035]"

@@ -210,9 +210,9 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
   const nameColor = resolveNameColor(profile.name_color);
 
   return (
-    <header className="mx-auto max-w-2xl overflow-visible border-x border-b border-white/[0.09] bg-[var(--surface-0)] text-white sm:rounded-b-2xl">
+    <header className="mx-auto max-w-2xl overflow-visible border-x border-b border-white/[0.09] bg-[var(--surface-0)] text-white sm:rounded-b-xl">
       <div
-        className="relative h-36 overflow-hidden bg-[var(--surface-2)] sm:h-48 sm:rounded-t-2xl"
+        className="relative h-36 overflow-hidden bg-[var(--surface-2)] sm:h-48 sm:rounded-t-xl"
         style={
           bannerPreset
             ? {
@@ -292,7 +292,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
                   onClick={() => setMenuOpen(false)}
                   aria-label="Tutup menu"
                 />
-                <div className="absolute right-0 top-14 z-50 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[var(--surface-1)] p-2 shadow-2xl">
+                <div className="absolute right-0 top-14 z-50 w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-white/10 bg-[var(--surface-1)] p-2 shadow-2xl">
                   {ownProfile ? (
                     <>
                       <Link href="/social-settings" className={menuItem}>
@@ -468,7 +468,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
           onClick={() => { if (!modalBusy) setModalAction(null); }}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
+            className="w-full max-w-sm rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[15px] font-bold text-[var(--foreground)]">

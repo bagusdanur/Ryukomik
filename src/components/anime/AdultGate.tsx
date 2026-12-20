@@ -31,14 +31,14 @@ export default function AdultGate({ children }: { children: React.ReactNode }) {
   };
 
   if (state === "loading") {
-    return <div className="mx-5 h-40 animate-pulse rounded-2xl bg-white/5" />;
+    return <div className="mx-5 h-40 animate-pulse rounded-xl bg-white/5" />;
   }
 
   if (state === "hidden") return null;
   if (state === "verified") return <>{children}</>;
 
   return (
-    <div className="mx-5 rounded-2xl border border-rose-500/25 bg-rose-500/[.06] p-6 text-center">
+    <div className="mx-5 rounded-xl border border-rose-500/25 bg-rose-500/[.06] p-6 text-center">
       <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-black text-rose-300">
         18+
       </span>

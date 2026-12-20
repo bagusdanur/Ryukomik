@@ -58,7 +58,7 @@ function episodeBadge(item: WatchItem): string {
 function CardGrid({ section }: { section: SectionConfig }) {
   if (section.items.length === 0) {
     return (
-      <p className="mx-5 rounded-2xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/40">
+      <p className="mx-5 rounded-xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/40">
         Belum ada update. Coba lagi beberapa saat.
       </p>
     );
@@ -73,7 +73,7 @@ function CardGrid({ section }: { section: SectionConfig }) {
             prefetch={false}
             href={`${section.episodeBase}/${item.slug}`}
             key={`${section.key}-${item.slug}`}
-            className="rk-card-soft group block overflow-hidden rounded-2xl"
+            className="rk-card-soft group block overflow-hidden rounded-xl"
           >
             <div className="relative" style={{ aspectRatio: "2/3" }}>
               <img src={thumb} alt={item.title || section.label} loading="lazy" decoding="async" className="h-full w-full object-cover" />

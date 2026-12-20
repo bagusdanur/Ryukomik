@@ -16,7 +16,7 @@ export default function Loading() {
 
           <div className="flex gap-4">
             <div className="relative shrink-0">
-              <div className="w-[110px] aspect-[2/3] rounded-2xl bg-white/5 animate-pulse" />
+              <div className="w-[110px] aspect-[2/3] rounded-xl bg-white/5 animate-pulse" />
             </div>
 
             <div className="flex-1 pt-1 space-y-3">
@@ -38,8 +38,8 @@ export default function Loading() {
         </div>
 
         <div className="px-5 grid grid-cols-2 gap-2 mb-6">
-          <div className="h-12 rounded-2xl bg-white/5 animate-pulse" />
-          <div className="h-12 rounded-2xl bg-[#ff5078]/20 animate-pulse" />
+          <div className="h-12 rounded-xl bg-white/5 animate-pulse" />
+          <div className="h-12 rounded-xl bg-[#ff5078]/20 animate-pulse" />
         </div>
 
         <div className="px-5 mb-6 space-y-2">

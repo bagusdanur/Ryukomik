@@ -58,7 +58,7 @@ export default function AnimeHeader() {
 
             <Link
               href="/anime/search"
-              className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-2xl active:scale-90"
+              className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
             >
               <svg
                 width="15"
@@ -79,7 +79,7 @@ export default function AnimeHeader() {
             <Button
               variant="ghost"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-2xl active:scale-90"
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-xl active:scale-90"
               aria-label="Menu"
             >
               <span

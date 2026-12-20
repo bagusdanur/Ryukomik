@@ -63,7 +63,7 @@ export default function NotificationPrompt() {
 
   return (
     <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm transition-all duration-300 sm:bottom-6">
-      <div className="rk-card rounded-2xl p-4 shadow-2xl backdrop-blur-xl">
+      <div className="rk-card rounded-xl p-4 shadow-2xl backdrop-blur-xl">
         <button
           onClick={handleDismiss}
           className="absolute right-2 top-2 rounded-full p-1 text-[var(--muted-soft)] transition hover:bg-white/10 hover:text-white"

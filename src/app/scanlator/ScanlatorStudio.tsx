@@ -2075,7 +2075,7 @@ export default function ScanlatorStudio() {
           aria-modal="true"
           onClick={(e) => { if (e.target === e.currentTarget) setHistoryChapter(null); }}
         >
-          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-t-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] sm:rounded-xl">
+          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-t-xl border border-[var(--line-soft)] bg-[var(--surface-1)] sm:rounded-xl">
             <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
               <div>
                 <p className="text-[13px] font-bold text-[var(--foreground)]">Riwayat · Ch. {historyChapter.number}</p>

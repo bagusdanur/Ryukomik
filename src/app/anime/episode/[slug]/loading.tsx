@@ -25,9 +25,9 @@ export default function Loading() {
         </div>
 
         <div className="mb-5 grid grid-cols-3 gap-2">
-          <div className="h-11 rounded-2xl bg-white/5" />
-          <div className="h-11 rounded-2xl bg-[var(--accent)]/10" />
-          <div className="h-11 rounded-2xl bg-white/5" />
+          <div className="h-11 rounded-xl bg-white/5" />
+          <div className="h-11 rounded-xl bg-[var(--accent)]/10" />
+          <div className="h-11 rounded-xl bg-white/5" />
         </div>
 
         <div className="h-px bg-white/[0.04]" />

@@ -151,7 +151,7 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
               prefetch={false}
               href={`/hentai/episode/${item.slug}`}
               key={i}
-              className="rk-card-soft group block overflow-hidden rounded-2xl"
+              className="rk-card-soft group block overflow-hidden rounded-xl"
             >
               <div className="relative" style={{ aspectRatio: "2/3" }}>
                 <img

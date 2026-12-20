@@ -678,7 +678,7 @@ export default function NobarRoom({
             onClick={() => setShareOpen(false)}
             className="absolute inset-0"
           />
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-xl">
+          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-rose-300/80">

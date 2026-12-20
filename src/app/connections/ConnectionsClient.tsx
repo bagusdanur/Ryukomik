@@ -67,7 +67,7 @@ export default function ConnectionsClient() {
     <div className="space-y-2">{items.map((person) => {
       const isSelf = person.id === viewerId;
       const following = Boolean(followingMap[person.id]);
-      return <article key={person.id} className="rk-card-soft flex gap-3 rounded-2xl p-3">
+      return <article key={person.id} className="rk-card-soft flex gap-3 rounded-xl p-3">
         <Link href={`/u/${encodeURIComponent(person.username)}`} className="shrink-0"><UserAvatar src={person.avatar_url} name={person.username} size={48} border={person.avatar_border} /></Link>
         <div className="min-w-0 flex-1">
           <Link href={`/u/${encodeURIComponent(person.username)}`} className="block truncate font-black hover:text-cyan-200">{person.username}</Link>

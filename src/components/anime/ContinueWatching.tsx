@@ -65,7 +65,7 @@ export default function ContinueWatching() {
             prefetch={false}
             key={item.key}
             href={getWatchEpisodeHref(item.type, item.episodeSlug)}
-            className="rk-card-soft group block overflow-hidden rounded-2xl"
+            className="rk-card-soft group block overflow-hidden rounded-xl"
           >
             <div className="relative" style={{ aspectRatio: "2/3" }}>
               <AdultCoverGuard adult={item.type === "hentai"} revealKey="watch-hentai">

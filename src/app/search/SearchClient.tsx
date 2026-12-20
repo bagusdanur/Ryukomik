@@ -354,7 +354,7 @@ export default function SearchClient({
       </div>
 
       {ADULT_ENABLED && q && !hideAdult && (
-        <div className="rk-card mb-5 rounded-2xl p-4">
+        <div className="rk-card mb-5 rounded-xl p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-bold text-rose-200">
@@ -416,13 +416,13 @@ export default function SearchClient({
       </div>
 
       {error && combinedData.length === 0 && (
-        <div className="rk-state rounded-2xl mt-5 px-4 py-8 text-center text-sm text-rose-300">
+        <div className="rk-state rounded-xl mt-5 px-4 py-8 text-center text-sm text-rose-300">
           Terjadi kesalahan memuat data.
         </div>
       )}
 
       {!loading && combinedData.length === 0 && !adultLoading && !error && (
-        <div className="rk-state rounded-2xl mt-5 px-4 py-10 text-center text-sm text-white/50">
+        <div className="rk-state rounded-xl mt-5 px-4 py-10 text-center text-sm text-white/50">
           Tidak ada hasil ditemukan.
         </div>
       )}

@@ -93,7 +93,7 @@ export default function StatsPanel() {
 
   if (needLogin || !data) {
     return (
-      <div className="rk-state rounded-2xl px-4 py-10 text-center">
+      <div className="rk-state rounded-xl px-4 py-10 text-center">
         <p className="text-sm" style={{ color: "var(--muted)" }}>Login dulu untuk melihat statistik bacaanmu.</p>
       </div>
     );
@@ -112,7 +112,7 @@ export default function StatsPanel() {
 
   return (
     <div className="min-w-0 space-y-3">
-      <div className="rk-card-soft overflow-hidden rounded-2xl p-4">
+      <div className="rk-card-soft overflow-hidden rounded-xl p-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: "color-mix(in srgb, var(--accent) 15%, transparent)", color: "var(--accent-2)" }}>
             <FiTrendingUp size={18} />
@@ -147,7 +147,7 @@ export default function StatsPanel() {
         )}
       </div>
 
-      <div className="rk-card-soft overflow-hidden rounded-2xl p-4">
+      <div className="rk-card-soft overflow-hidden rounded-xl p-4">
         <p className="text-[13px] font-bold text-white">Bacaan 7 hari terakhir</p>
         <div className="mt-3 flex items-end justify-between gap-2">
           {data.last7Days.map((d) => (
@@ -186,7 +186,7 @@ export default function StatsPanel() {
                 <Link
                   key={`${item.source || ""}:${item.slug}`}
                   href={href}
-                  className="rk-card-soft group flex min-w-0 items-center justify-between rounded-2xl p-3 transition-colors duration-200 hover:border-cyan-200/20"
+                  className="rk-card-soft group flex min-w-0 items-center justify-between rounded-xl p-3 transition-colors duration-200 hover:border-cyan-200/20"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <HistoryThumb thumbnail={item.thumbnail || undefined} title={title} className="h-14 w-10 shrink-0" />

@@ -10,7 +10,7 @@ export default function PremiumBanner() {
         href="/premium"
         onClick={(event) => event.stopPropagation()}
         aria-label="Lihat paket Ryukomik Premium"
-        className="group block overflow-hidden rounded-xl border border-violet-300/20 bg-[#0a0912] shadow-[0_18px_50px_rgba(0,0,0,.4)] transition-transform duration-300 hover:scale-[1.01] sm:rounded-2xl"
+        className="group block overflow-hidden rounded-xl border border-violet-300/20 bg-[#0a0912] shadow-[0_18px_50px_rgba(0,0,0,.4)] transition-transform duration-300 hover:scale-[1.01] sm:rounded-xl"
       >
         <Image
           src="/premium-promo-15k.webp"

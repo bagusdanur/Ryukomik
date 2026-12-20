@@ -141,7 +141,7 @@ export default function ScanlatorApplyPage() {
                 </Panel>
 
                 <label className="flex items-start gap-2.5 rounded-lg border border-white/[.06] px-3 py-2.5 text-[11px] leading-relaxed text-white/50">
-                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5cf6]" />
+                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" />
                   <span>
                     Saya setuju{" "}
                     <Link href="/aturan/scanlator" className="font-semibold text-[var(--accent-2)]">Syarat &amp; Ketentuan Scanlator</Link>{" "}

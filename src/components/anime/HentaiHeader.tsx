@@ -57,7 +57,7 @@ export default function HentaiHeader() {
 
             <Link
               href="/hentai/search"
-              className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-2xl active:scale-90"
+              className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/50">
                 <circle cx="11" cy="11" r="8" />
@@ -69,7 +69,7 @@ export default function HentaiHeader() {
             <Button
               variant="ghost"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-2xl active:scale-90"
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-xl active:scale-90"
               aria-label="Menu"
             >
               <span
