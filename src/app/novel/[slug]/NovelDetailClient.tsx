@@ -118,9 +118,21 @@ export default function NovelDetailClient({ data, slug }: NovelDetailClientProps
     return url.split("/novel/")[1]?.replace(/\/$/, "");
   };
 
-  if (!data) return (
-    <div className="min-h-screen flex items-center justify-center text-white">
-      <p>Gagal memuat. <button onClick={() => router.refresh()} className="underline">Coba lagi</button></p>
+  if (!data || !data.title) return (
+    <div className="min-h-screen flex items-center justify-center px-4 text-white">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-6 text-center">
+        <p className="text-sm font-black text-white">Sumber Novel Sedang Nonaktif</p>
+        <p className="mt-2 text-xs leading-relaxed text-white/55">
+          Halaman novel untuk sementara dinonaktifkan karena sumber eksternal tidak tersedia.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="rk-btn-primary mt-4 w-full rounded-lg py-2.5 text-xs font-bold"
+        >
+          Kembali ke Beranda
+        </button>
+      </div>
     </div>
   );
 

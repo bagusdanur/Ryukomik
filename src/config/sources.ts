@@ -32,7 +32,10 @@ export const SOURCES: readonly SourceConfig[] = [
   // supaya URL lama tidak jadi 404 mendadak. Kembalikan ke "manga" kalau login
   // upstream sudah bisa ditembus.
   { id: "vt",         label: "6",       group: "legacy",    order: 6, activeColor: "accent",   hasFilter: true },
-  { id: "meionovels", label: "Novel",   group: "novel",     order: 9, activeColor: "accent"   },
+  // MeioNovels DIMATIKAN SEMENTARA: upstream merombak situs & memblokir scraping
+  // detail/chapter (konten kosong). Grup "legacy" menyembunyikannya dari pemilih
+  // sumber & pencarian, sementara ID tetap dikenali agar link/riwayat lama aman.
+  { id: "meionovels", label: "Novel",   group: "legacy",    order: 9, activeColor: "accent"   },
   { id: "project",  label: "Project", group: "project", order: 9, activeColor: "emerald-500", hasFilter: true },
   // Tetap valid untuk URL, histori, bookmark, dan komentar lama, tetapi tidak ditampilkan di pemilih sumber.
   { id: "ikiru", label: "Ikiru Legacy", group: "legacy", order: 99, activeColor: "accent-2" },

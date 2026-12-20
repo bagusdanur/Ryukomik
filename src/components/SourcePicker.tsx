@@ -146,11 +146,10 @@ export default function SourcePicker({ source, onSelect, onAdultGate }: SourcePi
           </div>
         </div>
 
-        <SectionDivider />
-
         {/* Adult Group — hilang total saat filter 18+ aktif di Setting */}
-        {!hideAdult && (
+        {!hideAdult && ADULT_SOURCES.length > 0 && (
           <>
+            <SectionDivider />
             <div>
               <p className="flex items-center gap-1.5 text-[10px] font-semibold text-rose-400/80 uppercase tracking-wider mb-3">
                 <FaExclamationTriangle className="text-[11px]" /> 18+
@@ -166,27 +165,30 @@ export default function SourcePicker({ source, onSelect, onAdultGate }: SourcePi
                 ))}
               </div>
             </div>
-
-            <SectionDivider />
           </>
         )}
 
-        {/* Novel Group */}
-        <div>
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold text-white/40 uppercase tracking-wider mb-3">
-            <FaFolderOpen className="text-[11px]" /> Lainnya
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {NOVEL_SOURCES.map(config => (
-              <SourceChip
-                key={config.id}
-                config={config}
-                isActive={source === config.id}
-                onClick={() => handleSelect(config)}
-              />
-            ))}
-          </div>
-        </div>
+        {/* Novel Group — hanya tampil jika ada sumber novel aktif */}
+        {NOVEL_SOURCES.length > 0 && (
+          <>
+            <SectionDivider />
+            <div>
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold text-white/40 uppercase tracking-wider mb-3">
+                <FaFolderOpen className="text-[11px]" /> Lainnya
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {NOVEL_SOURCES.map(config => (
+                  <SourceChip
+                    key={config.id}
+                    config={config}
+                    isActive={source === config.id}
+                    onClick={() => handleSelect(config)}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
