@@ -30,7 +30,10 @@ export type NobarPlayback = {
   /** Jam server saat event ini dibuat — dipakai klien menghitung elapsed tanpa
    *  mencampur jam server dengan jam klien. */
   serverNow: string;
-  /** Urutan monotonik event sinkronisasi & alasan perubahan (seek/play/pause/heartbeat/force). */
+  /** Diisi saat host berpindah episode di dalam ruang yang sama. */
+  episodeSlug?: string;
+  episodeTitle?: string | null;
+  /** Urutan monotonik event sinkronisasi & alasan perubahan (seek/play/pause/heartbeat/force/episode). */
   seq?: number;
   reason?: NobarSyncReason;
 };

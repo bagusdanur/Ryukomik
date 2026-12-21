@@ -1,7 +1,7 @@
 import { assertSameOrigin, requireUserId } from "@/lib/social/auth";
 import { socialQuery, socialTransaction } from "@/lib/social/db";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
-import { ROOM_IDLE_MINUTES, toRoom, type NobarRoomRow } from "@/lib/social/nobar";
+import { closeIdleRooms, toRoom, type NobarRoomRow } from "@/lib/social/nobar";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { authErrorResponse } from "@/lib/social/authResponse";
 
@@ -130,27 +130,4 @@ export async function POST(request: Request) {
     if (authResponse) return authResponse;
     return socialError(error);
   }
-}
-
-/** Tandai ruang selesai bila tak ada yang aktif lagi.
- *
- * Dua syarat (mana yang lebih dulu):
- *  1. Tidak ada peserta yang heartbeat dalam 90 detik terakhir — ini yang
- *     membuat ruang "mati sendiri" begitu host & penonton menutup tab.
- *  2. Sudah lama sekali tidak ada aktivitas playback (jaring pengaman).
- */
-export async function closeIdleRooms(slug?: string) {
-  await socialQuery(
-    `update nobar_rooms r set ended_at=now()
-      where r.ended_at is null
-        and (
-          not exists (
-            select 1 from nobar_members m
-             where m.room_id=r.id and m.last_seen > now() - interval '120 seconds'
-          )
-          or r.playback_updated_at < now() - ($1 || ' minutes')::interval
-        )
-        ${slug ? "and r.episode_slug=$2" : ""}`,
-    slug ? [ROOM_IDLE_MINUTES, slug] : [ROOM_IDLE_MINUTES],
-  );
 }

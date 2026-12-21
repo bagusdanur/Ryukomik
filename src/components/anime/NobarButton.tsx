@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { FiRadio, FiUsers, FiArrowRight } from "react-icons/fi";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { getSession } from "@/lib/auth/getSession";
+import { encodeNobarSlug, type NobarMediaType } from "@/lib/social/nobarShared";
 
 type Room = { id: string; hostName: string; episodeTitle: string | null };
 
@@ -26,6 +27,7 @@ export default function NobarButton({
   thumbnail,
   playerLabel,
   playerUrl,
+  mediaType = "anime",
 }: {
   slug: string;
   title?: string;
@@ -34,6 +36,7 @@ export default function NobarButton({
   thumbnail?: string;
   playerLabel?: string;
   playerUrl?: string;
+  mediaType?: NobarMediaType;
 }) {
   const router = useRouter();
   const [room, setRoom] = useState<Room | null>(null);
@@ -41,12 +44,15 @@ export default function NobarButton({
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const encodedSlug = encodeNobarSlug(slug, mediaType);
+  const encodedSeriesSlug = animeSlug ? encodeNobarSlug(animeSlug, mediaType) : undefined;
+
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setInterval> | null = null;
 
     const load = () =>
-      socialRead<{ room: Room | null; memberCount: number }>(`/api/social/nobar?slug=${encodeURIComponent(slug)}`)
+      socialRead<{ room: Room | null; memberCount: number }>(`/api/social/nobar?slug=${encodeURIComponent(encodedSlug)}`)
         .then((data) => {
           if (!alive) return;
           setRoom(data.room);
@@ -73,7 +79,7 @@ export default function NobarButton({
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [slug]);
+  }, [encodedSlug]);
 
   async function start() {
     setBusy(true);
@@ -85,7 +91,15 @@ export default function NobarButton({
       }
       const result = await socialFetch<{ room: { id: string } }>("/api/social/nobar", {
         method: "POST",
-        body: JSON.stringify({ episodeSlug: slug, episodeTitle: title, playerLabel, playerUrl, animeSlug, animeTitle, thumbnail }),
+        body: JSON.stringify({
+          episodeSlug: encodedSlug,
+          episodeTitle: title,
+          playerLabel,
+          playerUrl,
+          animeSlug: encodedSeriesSlug,
+          animeTitle,
+          thumbnail,
+        }),
       });
       router.push(`/anime/nobar/${result.room.id}`);
     } catch {
@@ -123,6 +137,8 @@ export default function NobarButton({
     );
   }
 
+  const isDonghua = mediaType === "donghua";
+
   // ── Belum ada ruang: ajakan ──
   return (
     <button
@@ -131,15 +147,23 @@ export default function NobarButton({
       className="group flex w-full items-center gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-3 text-left transition hover:border-[var(--accent)]/40 hover:bg-[var(--surface-2)] active:scale-[0.99] disabled:opacity-60 sm:px-4 sm:py-3.5"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)]">
-        <FiUsers className="text-[var(--accent-2)]" size={17} />
+        <FiUsers className={isDonghua ? "text-amber-300" : "text-[var(--accent-2)]"} size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-black text-white/90">Nonton bareng</span>
+        <span className="block text-[13px] font-black text-white/90">
+          {isDonghua ? "Nobar Donghua" : "Nonton bareng"}
+        </span>
         <span className="block truncate text-[10px] font-semibold text-white/45">
           {busy ? "Membuat ruang..." : "Tonton episode ini bersamaan, plus chat"}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/15 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-[var(--accent-2)] transition group-hover:bg-[var(--accent)] group-hover:text-white sm:px-3.5">
+      <span
+        className={`flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-[11px] font-black uppercase tracking-wider transition sm:px-3.5 ${
+          isDonghua
+            ? "border-amber-400/40 bg-amber-500/15 text-amber-300 group-hover:bg-amber-500 group-hover:text-black"
+            : "border-[var(--accent)]/35 bg-[var(--accent)]/15 text-[var(--accent-2)] group-hover:bg-[var(--accent)] group-hover:text-white"
+        }`}
+      >
         {busy ? "..." : "Mulai"} <FiArrowRight size={13} />
       </span>
     </button>

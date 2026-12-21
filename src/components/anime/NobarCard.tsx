@@ -24,6 +24,7 @@ import Link from "next/link";
 import { Radio, ArrowRight, Users } from "lucide-react";
 import { socialRead } from "@/lib/social/client";
 import { thumbUrl } from "@/lib/anime/thumb";
+import { parseNobarSlug } from "@/lib/social/nobarShared";
 
 type Room = {
   id: string;
@@ -128,6 +129,7 @@ export default function NobarCard({
       <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {rooms.map(({ room, memberCount }) => {
           const poster = thumbUrl(room.thumbnail);
+          const isDonghua = parseNobarSlug(room.episodeSlug).mediaType === "donghua";
           return (
             <button
               key={room.id}
@@ -140,7 +142,7 @@ export default function NobarCard({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={poster}
-                    alt={stripSuffix(room.animeTitle) || "Anime"}
+                    alt={stripSuffix(room.animeTitle) || (isDonghua ? "Donghua" : "Anime")}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
@@ -164,9 +166,17 @@ export default function NobarCard({
                 {/* Judul di gradient bawah (gaya kartu anime) */}
                 <span className="absolute inset-x-0 bottom-0 px-2 pb-2 pt-8">
                   <span className="mb-1 flex items-center gap-1">
-                    <span className={`h-1 w-1 rounded-full ${room.isPlaying ? "bg-rose-400" : "bg-white/40"}`} />
-                    <span className="text-[7px] font-semibold uppercase tracking-widest text-white/50">
-                      {room.isPlaying ? "Diputar" : "Nobar"}
+                    <span
+                      className={`h-1 w-1 rounded-full ${
+                        isDonghua ? "bg-amber-400" : room.isPlaying ? "bg-rose-400" : "bg-white/40"
+                      }`}
+                    />
+                    <span
+                      className={`text-[7px] font-black uppercase tracking-widest ${
+                        isDonghua ? "text-amber-300" : "text-white/50"
+                      }`}
+                    >
+                      {isDonghua ? "Donghua" : room.isPlaying ? "Diputar" : "Nobar"}
                     </span>
                   </span>
                   <span className="block line-clamp-2 text-[10px] font-bold leading-snug text-white">

@@ -5,6 +5,7 @@ import {
   MEMBER_ACTIVE_SECONDS,
   REACTION_WINDOW_SECONDS,
   ROOM_IDLE_MINUTES,
+  closeIdleRooms,
   toRoom,
   type NobarRoomRow,
 } from "@/lib/social/nobar";
@@ -151,6 +152,8 @@ export async function PATCH(request: Request, context: Ctx) {
       positionSeconds?: number;
       playerLabel?: string;
       playerUrl?: string;
+      episodeSlug?: string;
+      episodeTitle?: string;
       reason?: string;
     };
     const playing = typeof body.isPlaying === "boolean" ? body.isPlaying : null;
@@ -161,13 +164,53 @@ export async function PATCH(request: Request, context: Ctx) {
     const label = body.playerLabel ? String(body.playerLabel).trim().slice(0, 60) : null;
     const playerUrl =
       body.playerUrl && /^https?:\/\//i.test(body.playerUrl) ? String(body.playerUrl).trim().slice(0, 2048) : null;
-    const validReasons = new Set<NobarSyncReason>(["play", "pause", "seek", "heartbeat", "force", "server"]);
+    const nextEpisodeSlug =
+      typeof body.episodeSlug === "string" && body.episodeSlug.trim()
+        ? body.episodeSlug.trim().slice(0, 200)
+        : null;
+    const nextEpisodeTitle =
+      typeof body.episodeTitle === "string" && body.episodeTitle.trim()
+        ? body.episodeTitle.trim().slice(0, 200)
+        : null;
+    const validReasons = new Set<NobarSyncReason>([
+      "play",
+      "pause",
+      "seek",
+      "heartbeat",
+      "force",
+      "server",
+      "episode",
+    ]);
     const reason: NobarSyncReason =
       typeof body.reason === "string" && validReasons.has(body.reason as NobarSyncReason)
         ? (body.reason as NobarSyncReason)
-        : playerUrl
-          ? "server"
-          : "heartbeat";
+        : nextEpisodeSlug
+          ? "episode"
+          : playerUrl
+            ? "server"
+            : "heartbeat";
+
+    // Jika host berpindah episode di dalam ruang yang sama:
+    // 1. Tutup dulu ruang nganggur atau ruang lama milik host sendiri di episode tujuan
+    //    supaya unique index `nobar_one_active_room(episode_slug)` tidak bentrok.
+    // 2. Kalau ada host lain yang benar-benar sedang aktif di episode tujuan, beri pesan jelas (409).
+    if (nextEpisodeSlug) {
+      await closeIdleRooms(nextEpisodeSlug);
+      await socialQuery(
+        "update nobar_rooms set ended_at=now() where episode_slug=$1 and host_id=$2 and id<>$3 and ended_at is null",
+        [nextEpisodeSlug, userId, id],
+      );
+      const conflict = await socialQuery<{ id: string }>(
+        "select id from nobar_rooms where episode_slug=$1 and id<>$2 and ended_at is null limit 1",
+        [nextEpisodeSlug, id],
+      );
+      if (conflict.rowCount) {
+        return socialJson(
+          { error: "Episode tujuan sedang dipakai ruang nobar aktif milik host lain." },
+          { status: 409 },
+        );
+      }
+    }
 
     const result = await socialQuery<NobarRoomRow>(
       `update nobar_rooms set
@@ -175,10 +218,12 @@ export async function PATCH(request: Request, context: Ctx) {
          position_seconds = coalesce($4, position_seconds),
          player_label = coalesce($5, player_label),
          player_url = coalesce($6, player_url),
+         episode_slug = coalesce($7, episode_slug),
+         episode_title = coalesce($8, episode_title),
          playback_updated_at = now()
        where id=$1 and host_id=$2 and ended_at is null
        returning *`,
-      [id, userId, playing, position, label, playerUrl],
+      [id, userId, playing, position, label, playerUrl, nextEpisodeSlug, nextEpisodeTitle],
     );
     if (!result.rowCount) return socialJson({ error: "Hanya host yang bisa mengatur putar." }, { status: 403 });
 
@@ -188,7 +233,7 @@ export async function PATCH(request: Request, context: Ctx) {
       [id, userId],
     ).catch(() => {});
 
-    // Dorong state putar terbaru ke semua penonton SEKETIKA (play/pause/seek/heartbeat/force).
+    // Dorong state putar terbaru ke semua penonton SEKETIKA (play/pause/seek/heartbeat/force/episode).
     const r = toRoom(result.rows[0]);
     const nowIso = new Date().toISOString();
     publish(id, {
@@ -200,11 +245,13 @@ export async function PATCH(request: Request, context: Ctx) {
         playerUrl: r.playerUrl,
         playbackUpdatedAt: r.playbackUpdatedAt,
         serverNow: nowIso,
+        episodeSlug: r.episodeSlug,
+        episodeTitle: r.episodeTitle,
         seq: Date.now(),
         reason,
       },
     });
-    return socialJson({ success: true, serverNow: nowIso });
+    return socialJson({ success: true, serverNow: nowIso, room: r });
   } catch (error) {
     const authResponse = authErrorResponse(error);
     if (authResponse) return authResponse;

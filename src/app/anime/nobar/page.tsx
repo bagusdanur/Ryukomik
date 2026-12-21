@@ -6,9 +6,9 @@ import NobarRoomList, { type NobarListRoom } from "@/components/anime/NobarRoomL
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Nobar Anime - Ryukomik",
+  title: "Nobar Live Anime & Donghua - Ryukomik",
   description:
-    "Nonton bareng anime sub indo bersama penonton lain. Lihat semua ruang nobar yang sedang aktif di Ryukomik.",
+    "Nonton bareng anime dan donghua sub indo bersama penonton lain. Lihat semua ruang nobar yang sedang aktif di Ryukomik.",
 };
 
 const ACTIVE_ROOM = `
@@ -35,9 +35,9 @@ export default async function NobarIndexPage() {
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
         </span>
         <div>
-          <h1 className="text-lg font-black leading-none text-white">Nobar Anime</h1>
+          <h1 className="text-lg font-black leading-none text-white">Nobar Live</h1>
           <p className="mt-1 text-[11px] font-semibold text-white/40">
-            Nonton bareng yang sedang aktif sekarang
+            Nonton bareng anime &amp; donghua yang sedang aktif sekarang
           </p>
         </div>
       </header>
@@ -46,15 +46,23 @@ export default async function NobarIndexPage() {
         <div className="rounded-xl border border-white/10 bg-white/[0.02] px-5 py-12 text-center">
           <p className="text-sm font-bold text-white/70">Belum ada nobar aktif</p>
           <p className="mt-1.5 text-[11px] font-semibold text-white/35">
-            Buka episode anime mana pun lalu tekan tombol <span className="text-rose-200">Nobar</span> untuk
-            mulai nonton bareng.
+            Buka episode anime atau donghua mana pun lalu tekan tombol{" "}
+            <span className="text-rose-200">Nonton bareng</span> untuk mulai.
           </p>
-          <Link
-            href="/anime/terbaru"
-            className="mt-4 inline-flex items-center gap-1 rounded-xl bg-rose-500 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-white active:scale-95"
-          >
-            Cari anime
-          </Link>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <Link
+              href="/anime/terbaru"
+              className="inline-flex items-center gap-1 rounded-lg bg-rose-500 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-white active:scale-95"
+            >
+              Cari anime
+            </Link>
+            <Link
+              href="/donghua/terbaru"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-amber-300 active:scale-95"
+            >
+              Cari donghua
+            </Link>
+          </div>
         </div>
       ) : (
         <NobarRoomList rooms={rows} />

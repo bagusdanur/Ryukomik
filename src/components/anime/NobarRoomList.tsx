@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Radio, Users, ArrowRight, Play } from "lucide-react";
 import { thumbUrl } from "@/lib/anime/thumb";
+import { parseNobarSlug } from "@/lib/social/nobarShared";
 
 export type NobarListRoom = {
   id: string;
@@ -105,6 +106,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
     <div className="space-y-2.5">
       {rooms.map((room) => {
         const poster = thumbUrl(room.thumbnail);
+        const isDonghua = parseNobarSlug(room.episode_slug).mediaType === "donghua";
         return (
           <button
             key={room.id}
@@ -117,7 +119,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={poster}
-                  alt={stripSuffix(room.anime_title) || "Anime"}
+                  alt={stripSuffix(room.anime_title) || (isDonghua ? "Donghua" : "Anime")}
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
@@ -133,8 +135,19 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-black text-white">
-                {stripSuffix(room.anime_title) || stripSuffix(room.episode_title) || "Nobar"}
+              <span className="flex items-center gap-1.5">
+                <span
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider ${
+                    isDonghua
+                      ? "bg-amber-500/20 text-amber-300 border border-amber-400/30"
+                      : "bg-cyan-500/15 text-cyan-200 border border-cyan-400/25"
+                  }`}
+                >
+                  {isDonghua ? "Donghua" : "Anime"}
+                </span>
+                <span className="truncate text-[13px] font-black text-white">
+                  {stripSuffix(room.anime_title) || stripSuffix(room.episode_title) || "Nobar"}
+                </span>
               </span>
               <span className="mt-0.5 block truncate text-[11px] font-semibold text-white/40">
                 {room.anime_title ? stripSuffix(room.episode_title) || "Episode" : `Host: ${room.host_name}`}

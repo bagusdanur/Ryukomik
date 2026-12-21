@@ -11,15 +11,40 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Send, Copy, Check, X, Users, MessageCircle, Radio, Share2, RefreshCw } from "lucide-react";
+import {
+  Send,
+  Copy,
+  Check,
+  X,
+  Users,
+  MessageCircle,
+  Radio,
+  Share2,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  ListVideo,
+  Search,
+} from "lucide-react";
 import AnimePlayer, {
   type AnimePlayerSyncMetrics,
   type AnimePlayerSyncState,
 } from "@/components/anime/AnimePlayer";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { relativeTime } from "@/lib/social/relativeTime";
-import { NOBAR_EMOJIS, MAX_SYNC_STALE_S, type NobarSyncReason } from "@/lib/social/nobarShared";
-import { playerDisplayName } from "@/lib/anime/playerName";
+import {
+  NOBAR_EMOJIS,
+  MAX_SYNC_STALE_S,
+  encodeNobarSlug,
+  getNobarEpisodePageHref,
+  parseNobarSlug,
+  type NobarEpisodeOption,
+  type NobarEpisodePayload,
+  type NobarMediaType,
+  type NobarPlayer,
+  type NobarSyncReason,
+} from "@/lib/social/nobarShared";
+import { isCleanPlayer, playerDisplayName } from "@/lib/anime/playerName";
 import { thumbUrl } from "@/lib/anime/thumb";
 import { getSession } from "@/lib/auth/getSession";
 
@@ -34,7 +59,25 @@ function formatClock(seconds: number): string {
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-type Player = { name?: string; iframe?: string; streamUrl?: string };
+function serverLabelForMedia(player: NobarPlayer, mediaType: NobarMediaType): string {
+  if (isCleanPlayer(player)) return playerDisplayName(player);
+  if (mediaType === "donghua") return (player.name || "Server").trim() || "Server";
+  return playerDisplayName(player);
+}
+
+function pickPreferredPlayer(players: NobarPlayer[], mediaType: NobarMediaType): NobarPlayer | null {
+  if (!players.length) return null;
+  if (mediaType === "donghua") {
+    return (
+      players.find((p) => isCleanPlayer(p)) ||
+      players.find((p) => (p.name || "").toLowerCase().includes("premium")) ||
+      players[0]
+    );
+  }
+  return players.find((p) => isCleanPlayer(p)) || players[0];
+}
+
+type Player = NobarPlayer;
 type Member = { userId: string; name: string; avatarUrl: string | null; isHost: boolean };
 type Message = { id: string; userId: string; name: string; body: string; createdAt: string; seq: number };
 type Reaction = { emoji: string; count: number };
@@ -42,6 +85,7 @@ type Room = {
   id: string;
   episodeSlug: string;
   episodeTitle: string | null;
+  animeSlug?: string | null;
   animeTitle?: string | null;
   thumbnail?: string | null;
   hostId: string;
@@ -67,10 +111,19 @@ export default function NobarRoom({
   roomId,
   episode,
   episodeSlug,
+  mediaType: initialMediaType,
+  initialSeriesSlug,
 }: {
   roomId: string;
-  episode: { title?: string; players?: Player[] };
+  episode: {
+    title?: string;
+    players?: Player[];
+    prevSlug?: string | null;
+    nextSlug?: string | null;
+  };
   episodeSlug: string;
+  mediaType?: NobarMediaType;
+  initialSeriesSlug?: string | null;
 }) {
   const [room, setRoom] = useState<Room | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -90,6 +143,38 @@ export default function NobarRoom({
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+
+  // State episode aktif (bisa berubah kapan saja tanpa buat room baru saat host ganti episode).
+  const initialParsed = parseNobarSlug(episodeSlug);
+  const resolvedMediaType: NobarMediaType =
+    initialMediaType ||
+    (room?.episodeSlug ? parseNobarSlug(room.episodeSlug).mediaType : initialParsed.mediaType);
+
+  const [activeEp, setActiveEp] = useState<{
+    storedSlug: string;
+    rawSlug: string;
+    title: string;
+    players: Player[];
+    prevSlug: string | null;
+    nextSlug: string | null;
+    seriesSlug: string | null;
+  }>(() => ({
+    storedSlug: episodeSlug,
+    rawSlug: initialParsed.rawSlug,
+    title: episode.title || "",
+    players: (episode.players || []).filter((p) => p.iframe || p.streamUrl),
+    prevSlug: episode.prevSlug ?? null,
+    nextSlug: episode.nextSlug ?? null,
+    seriesSlug: initialSeriesSlug ?? null,
+  }));
+  const [episodeList, setEpisodeList] = useState<NobarEpisodeOption[] | null>(null);
+  const [episodeListLoading, setEpisodeListLoading] = useState(false);
+  const [episodePickerOpen, setEpisodePickerOpen] = useState(false);
+  const [episodeSearch, setEpisodeSearch] = useState("");
+  const [switchingEpisode, setSwitchingEpisode] = useState(false);
+  const [episodeNotice, setEpisodeNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Titik acuan sinkron: posisi video (detik) pada saat data diterima, plus jam
   // KLIEN saat itu. AnimePlayer menambah (Date.now() - atClientMs) sendiri.
   const [syncPoint, setSyncPoint] = useState<{
@@ -103,20 +188,34 @@ export default function NobarRoom({
   const [forceSyncedFlash, setForceSyncedFlash] = useState(false);
   const [snapToLiveTick, setSnapToLiveTick] = useState(0);
   const [liveClockSec, setLiveClockSec] = useState<number | null>(null);
-  // Menandai host baru memilih server: AnimePlayer akan langsung memutar.
+  // Menandai host baru memilih server / episode: AnimePlayer akan langsung memutar.
   const [hostAutoPlay, setHostAutoPlay] = useState(false);
 
   const cursorRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastPlaybackUpdatedMsRef = useRef<number>(0);
-  const lastAppliedRoomRef = useRef<{ isPlaying: boolean; playerUrl: string | null } | null>(null);
+  const lastAppliedRoomRef = useRef<{
+    isPlaying: boolean;
+    playerUrl: string | null;
+    episodeSlug: string | null;
+  } | null>(null);
   const lastHostPosRef = useRef<number>(0);
+  const loadedEpSlugRef = useRef<string>(episodeSlug);
   const isHost = Boolean(room && viewerId && room.hostId === viewerId);
 
-  const players = useMemo(
-    () => (episode.players || []).filter((p) => p.iframe || p.streamUrl),
-    [episode.players],
-  );
+  const players = activeEp.players;
+
+  const showEpisodeNotice = useCallback((text: string) => {
+    setEpisodeNotice(text);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setEpisodeNotice(null), 4200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
@@ -142,10 +241,12 @@ export default function NobarRoom({
     const stateChanged =
       !prevRoom ||
       prevRoom.isPlaying !== data.room.isPlaying ||
-      prevRoom.playerUrl !== data.room.playerUrl;
+      prevRoom.playerUrl !== data.room.playerUrl ||
+      prevRoom.episodeSlug !== data.room.episodeSlug;
     lastAppliedRoomRef.current = {
       isPlaying: data.room.isPlaying,
       playerUrl: data.room.playerUrl,
+      episodeSlug: data.room.episodeSlug,
     };
 
     if (
@@ -218,6 +319,8 @@ export default function NobarRoom({
       playerUrl: string | null;
       playbackUpdatedAt: string;
       serverNow: string;
+      episodeSlug?: string;
+      episodeTitle?: string | null;
       seq?: number;
       reason?: NobarSyncReason;
     }) => {
@@ -230,15 +333,26 @@ export default function NobarRoom({
               playerLabel: p.playerLabel,
               playerUrl: p.playerUrl,
               playbackUpdatedAt: p.playbackUpdatedAt,
+              episodeSlug: p.episodeSlug ?? current.episodeSlug,
+              episodeTitle: p.episodeTitle !== undefined ? p.episodeTitle : current.episodeTitle,
             }
           : current,
       );
       const prevApplied = lastAppliedRoomRef.current;
+      const nextEpSlug = p.episodeSlug ?? prevApplied?.episodeSlug ?? null;
       const playStateChanged =
         !prevApplied ||
         prevApplied.isPlaying !== p.isPlaying ||
-        prevApplied.playerUrl !== p.playerUrl;
-      lastAppliedRoomRef.current = { isPlaying: p.isPlaying, playerUrl: p.playerUrl };
+        prevApplied.playerUrl !== p.playerUrl ||
+        prevApplied.episodeSlug !== nextEpSlug;
+      lastAppliedRoomRef.current = {
+        isPlaying: p.isPlaying,
+        playerUrl: p.playerUrl,
+        episodeSlug: nextEpSlug,
+      };
+      if (p.reason === "episode" && p.episodeTitle) {
+        showEpisodeNotice(`Berpindah ke: ${p.episodeTitle.replace(/\s*Sub(?:title)?\s*Indo(?:nesia)?\s*$/i, "")}`);
+      }
       // Elapsed dihitung dari DUA nilai jam SERVER (serverNow - playbackUpdatedAt),
       // lalu dikompensasi ~150ms (estimasi transit Host->Server->SSE).
       // Anti-jitter: untuk heartbeat rutin saat status play/server sama, abaikan
@@ -468,9 +582,140 @@ export default function NobarRoom({
     }
   }
 
+  // Ketika episodeSlug di ruang berubah (Host ganti episode tanpa bikin room baru),
+  // tarik metadata episode terbaru (server, prev/next, judul) secara otomatis.
+  useEffect(() => {
+    const nextStored = room?.episodeSlug;
+    if (!nextStored || nextStored === loadedEpSlugRef.current) return;
+    loadedEpSlugRef.current = nextStored;
+    const parsed = parseNobarSlug(nextStored);
+    let cancelled = false;
+    fetch(
+      `/api/social/nobar/episode?type=${parsed.mediaType}&slug=${encodeURIComponent(parsed.rawSlug)}`,
+    )
+      .then((res) => res.json())
+      .then((payload: { episode?: NobarEpisodePayload | null }) => {
+        if (cancelled) return;
+        const ep = payload.episode;
+        if (ep) {
+          setActiveEp((prev) => ({
+            storedSlug: nextStored,
+            rawSlug: ep.slug,
+            title: ep.title || room?.episodeTitle || prev.title,
+            players: ep.players,
+            prevSlug: ep.prevSlug,
+            nextSlug: ep.nextSlug,
+            seriesSlug: ep.seriesSlug || prev.seriesSlug,
+          }));
+        } else {
+          setActiveEp((prev) => ({
+            ...prev,
+            storedSlug: nextStored,
+            rawSlug: parsed.rawSlug,
+            title: room?.episodeTitle || prev.title,
+          }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [room?.episodeSlug, room?.episodeTitle]);
+
+  async function openEpisodePicker() {
+    setEpisodePickerOpen(true);
+    setEpisodeSearch("");
+    if (episodeList !== null || episodeListLoading) return;
+    const rawSeries =
+      activeEp.seriesSlug ||
+      (room?.animeSlug ? parseNobarSlug(room.animeSlug).rawSlug : "");
+    if (!rawSeries && !activeEp.rawSlug) {
+      setEpisodeList([]);
+      return;
+    }
+    setEpisodeListLoading(true);
+    try {
+      const qs = new URLSearchParams({
+        type: resolvedMediaType,
+        list: "1",
+      });
+      if (rawSeries) qs.set("series", rawSeries);
+      if (activeEp.rawSlug) qs.set("slug", activeEp.rawSlug);
+      const res = await fetch(`/api/social/nobar/episode?${qs.toString()}`);
+      const payload = (await res.json()) as {
+        episode?: NobarEpisodePayload | null;
+        episodes?: NobarEpisodeOption[];
+      };
+      setEpisodeList(payload.episodes || []);
+      if (payload.episode?.seriesSlug) {
+        setActiveEp((prev) => ({ ...prev, seriesSlug: payload.episode?.seriesSlug || prev.seriesSlug }));
+      }
+    } catch {
+      setEpisodeList([]);
+    } finally {
+      setEpisodeListLoading(false);
+    }
+  }
+
+  async function switchEpisode(targetRawSlug: string) {
+    if (!isHost || switchingEpisode || !targetRawSlug) return;
+    setSwitchingEpisode(true);
+    setError("");
+    try {
+      const res = await fetch(
+        `/api/social/nobar/episode?type=${resolvedMediaType}&slug=${encodeURIComponent(targetRawSlug)}`,
+      );
+      const payload = (await res.json()) as { episode?: NobarEpisodePayload | null };
+      const ep = payload.episode;
+      if (!ep) throw new Error("Gagal memuat data episode tujuan.");
+
+      const chosen = pickPreferredPlayer(ep.players, resolvedMediaType);
+      const encodedSlug = encodeNobarSlug(ep.slug, resolvedMediaType);
+      const playerUrl = chosen ? chosen.iframe || chosen.streamUrl || "" : "";
+      const playerLabel = chosen ? serverLabelForMedia(chosen, resolvedMediaType) : null;
+
+      setHostAutoPlay(true);
+      lastHostPosRef.current = 0;
+
+      await patchRoom({
+        episodeSlug: encodedSlug,
+        episodeTitle: ep.title,
+        playerUrl: playerUrl || undefined,
+        playerLabel: playerLabel || undefined,
+        positionSeconds: 0,
+        isPlaying: Boolean(playerUrl),
+        reason: "episode",
+      });
+
+      loadedEpSlugRef.current = encodedSlug;
+      setActiveEp((prev) => ({
+        storedSlug: encodedSlug,
+        rawSlug: ep.slug,
+        title: ep.title,
+        players: ep.players,
+        prevSlug: ep.prevSlug,
+        nextSlug: ep.nextSlug,
+        seriesSlug: ep.seriesSlug || prev.seriesSlug,
+      }));
+      setSyncPoint({
+        basePosition: 0,
+        atClientMs: Date.now(),
+        seq: Date.now(),
+        reason: "episode",
+      });
+      setEpisodePickerOpen(false);
+      showEpisodeNotice(`Berpindah ke: ${ep.title}`);
+      await poll();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Gagal mengganti episode.");
+    } finally {
+      setSwitchingEpisode(false);
+    }
+  }
+
   async function pickPlayer(player: Player) {
-    // Nama server diseragamkan dengan halaman episode ("Ryu-lokal 480p").
-    const label = playerDisplayName(player);
+    // Nama server diseragamkan dengan halaman episode ("Ryu-lokal 480p" / label Donghua).
+    const label = serverLabelForMedia(player, resolvedMediaType);
     // Host memilih server -> langsung putar dan pertahankan posisi detik terakhir.
     setHostAutoPlay(true);
     await patchRoom({
@@ -496,7 +741,21 @@ export default function NobarRoom({
   }
 
   const displayTitle =
-    episode.title?.replace(" Sub Indo", "") || room?.episodeTitle || room?.animeTitle || "Ruang Nobar";
+    (activeEp.title || room?.episodeTitle || room?.animeTitle || "Ruang Nobar").replace(
+      /\s*Sub(?:title)?\s*Indo(?:nesia)?\s*$/i,
+      "",
+    );
+
+  const filteredEpisodeList = useMemo(() => {
+    if (!episodeList) return [];
+    const q = episodeSearch.trim().toLowerCase();
+    if (!q) return episodeList;
+    return episodeList.filter(
+      (ep) =>
+        ep.title.toLowerCase().includes(q) ||
+        (ep.num && ep.num.toLowerCase().includes(q)),
+    );
+  }, [episodeList, episodeSearch]);
 
   async function shareToCommunity(event: FormEvent) {
     event.preventDefault();
@@ -545,6 +804,15 @@ export default function NobarRoom({
             <span className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[.2em] text-rose-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" /> Nobar
             </span>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider ${
+                resolvedMediaType === "donghua"
+                  ? "border border-amber-400/35 bg-amber-500/15 text-amber-300"
+                  : "border border-cyan-400/30 bg-cyan-500/12 text-cyan-200"
+              }`}
+            >
+              {resolvedMediaType === "donghua" ? "Donghua" : "Anime"}
+            </span>
             {room && !ended && (
               <span className="text-[10px] font-bold text-white/55">
                 {members.length} di ruangan
@@ -552,7 +820,7 @@ export default function NobarRoom({
             )}
           </div>
           <h1 className="mt-0.5 truncate text-[15px] font-black leading-tight text-white sm:text-base">
-            {episode.title?.replace(" Sub Indo", "") || room?.episodeTitle || "Ruang Nobar"}
+            {displayTitle}
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -588,7 +856,7 @@ export default function NobarRoom({
         <div className="min-w-0">
           <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-black">
             {room?.playerUrl ? (
-              <AnimePlayer key={room.playerUrl} src={room.playerUrl} sync={sync} />
+              <AnimePlayer key={`${activeEp.storedSlug}::${room.playerUrl}`} src={room.playerUrl} sync={sync} />
             ) : (
               <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
                 <div className="absolute inset-0 grid place-items-center px-6 text-center">
@@ -714,11 +982,63 @@ export default function NobarRoom({
             )}
           </div>
 
+          {episodeNotice && (
+            <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-emerald-400/30 bg-emerald-500/12 px-3 py-2 text-[11.5px] font-bold text-emerald-200">
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+              <span className="truncate">{episodeNotice}</span>
+            </div>
+          )}
+
           {!syncCapable && room?.playerUrl && !ended && (
             <p className="mt-2 text-[11px] leading-relaxed text-white/55">
               Server ini tidak bisa disinkronkan otomatis, jadi tonton sendiri-sendiri sambil ngobrol. Pilih server
-              &ldquo;Ryu-lokal&rdquo; untuk nonton bareng yang benar-benar sinkron.
+              &ldquo;Ryu-lokal&rdquo; bila tersedia untuk nonton bareng yang benar-benar sinkron.
             </p>
+          )}
+
+          {/* Host: ganti episode langsung di dalam ruang tanpa bikin room baru */}
+          {isHost && !ended && (
+            <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-2.5">
+              <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+                <p className="text-[9.5px] font-black uppercase tracking-[.15em] text-white/45">
+                  Episode Nobar (ganti tanpa tutup ruang)
+                </p>
+                {switchingEpisode && (
+                  <span className="text-[10px] font-bold text-[var(--accent-2)]">
+                    Memuat episode...
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-[auto_1fr_auto] gap-1.5">
+                <button
+                  type="button"
+                  disabled={!activeEp.prevSlug || switchingEpisode}
+                  onClick={() => activeEp.prevSlug && void switchEpisode(activeEp.prevSlug)}
+                  className="flex items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[11px] font-bold text-white/80 transition hover:bg-white/[0.1] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ChevronLeft size={14} />
+                  <span className="hidden sm:inline">Prev</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={switchingEpisode}
+                  onClick={() => void openEpisodePicker()}
+                  className="flex min-w-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-3 py-2 text-[11px] font-black text-white transition hover:bg-[var(--accent)]/20 disabled:opacity-50"
+                >
+                  <ListVideo size={14} className="shrink-0 text-[var(--accent-2)]" />
+                  <span className="truncate">Ganti Episode</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!activeEp.nextSlug || switchingEpisode}
+                  onClick={() => activeEp.nextSlug && void switchEpisode(activeEp.nextSlug)}
+                  className="flex items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[11px] font-bold text-white/80 transition hover:bg-white/[0.1] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Host: pilih server */}
@@ -741,7 +1061,7 @@ export default function NobarRoom({
                           : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/65 hover:border-[var(--line-strong)] hover:text-white"
                       }`}
                     >
-                      {playerDisplayName(player)}
+                      {serverLabelForMedia(player, resolvedMediaType)}
                     </button>
                   );
                 })}
@@ -901,10 +1221,101 @@ export default function NobarRoom({
 
       {error && <p className="mt-3 text-center text-xs text-rose-300">{error}</p>}
       <p className="mt-5 text-center text-[11px] text-white/35">
-        <Link href={`/anime/episode/${episodeSlug}`} className="font-bold hover:text-[var(--accent-2)]">
+        <Link
+          href={getNobarEpisodePageHref(activeEp.storedSlug)}
+          className="font-bold hover:text-[var(--accent-2)]"
+        >
           ← Kembali ke episode
         </Link>
       </p>
+
+      {/* Modal Pilih Episode (Host ganti episode tanpa buat room baru) */}
+      {episodePickerOpen && (
+        <div className="fixed inset-0 z-[95] grid place-items-end bg-black/75 p-0 backdrop-blur-sm sm:place-items-center sm:p-4">
+          <button
+            type="button"
+            aria-label="Tutup daftar episode"
+            onClick={() => setEpisodePickerOpen(false)}
+            className="absolute inset-0"
+          />
+          <div className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-t-xl border border-white/12 bg-[var(--surface-1)] shadow-2xl sm:rounded-xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[9.5px] font-black uppercase tracking-widest text-[var(--accent-2)]">
+                  Ganti Episode Langsung
+                </p>
+                <h2 className="mt-0.5 truncate text-sm font-black text-white">
+                  {room?.animeTitle || displayTitle}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEpisodePickerOpen(false)}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-white/70 hover:text-white"
+                aria-label="Tutup"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="shrink-0 border-b border-white/[0.08] px-4 py-2.5">
+              <div className="relative">
+                <Search
+                  size={13}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+                />
+                <input
+                  type="text"
+                  value={episodeSearch}
+                  onChange={(e) => setEpisodeSearch(e.target.value)}
+                  placeholder="Cari nomor atau judul episode..."
+                  className="w-full rounded-lg border border-white/12 bg-[var(--surface-0)] py-2 pl-8 pr-3 text-xs text-white outline-none placeholder:text-white/40 focus:border-[var(--accent)]/60"
+                />
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {episodeListLoading ? (
+                <p className="py-10 text-center text-xs text-white/50">Memuat daftar episode...</p>
+              ) : filteredEpisodeList.length === 0 ? (
+                <p className="py-10 text-center text-xs text-white/50">
+                  Daftar episode tidak tersedia untuk seri ini. Gunakan tombol Prev/Next bila ada.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {filteredEpisodeList.map((ep) => {
+                    const isCurrent = ep.slug === activeEp.rawSlug;
+                    return (
+                      <button
+                        key={ep.slug}
+                        type="button"
+                        disabled={switchingEpisode || isCurrent}
+                        onClick={() => void switchEpisode(ep.slug)}
+                        className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition ${
+                          isCurrent
+                            ? "border-[var(--accent)]/55 bg-[var(--accent)]/15 text-white"
+                            : "border-white/[0.07] bg-white/[0.02] text-white/80 hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+                        } disabled:opacity-75`}
+                      >
+                        <span className="min-w-0 flex-1 truncate text-xs font-bold">{ep.title}</span>
+                        {isCurrent ? (
+                          <span className="shrink-0 rounded bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
+                            Diputar
+                          </span>
+                        ) : (
+                          <span className="shrink-0 text-[10px] font-bold text-white/45">
+                            Putar →
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {shareOpen && (
         <div className="fixed inset-0 z-[90] grid place-items-end bg-black/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-4">

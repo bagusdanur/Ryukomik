@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import WatchHistoryTracker from "@/components/anime/WatchHistoryTracker";
+import NobarButton from "@/components/anime/NobarButton";
 
 type DonghuaPlayer = {
   label?: string;
@@ -220,6 +221,26 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
             </div>
           )}
         </div>
+
+        {/* ── NOBAR DONGHUA ── */}
+        {episodeSlug && (
+          <div className="mb-5">
+            <NobarButton
+              mediaType="donghua"
+              slug={episodeSlug}
+              title={cleanTitle}
+              animeSlug={seriesSlug || nav.allEpisode}
+              animeTitle={
+                seriesTitle ||
+                (data?.title || data?.episodeTitle || "").replace(/\s*(?:episode|ep)\s*[\d.]+.*$/i, "").trim() ||
+                cleanTitle
+              }
+              thumbnail={data.thumbnail || undefined}
+              playerLabel={activePlayers[activePlayer]?.label}
+              playerUrl={activePlayers[activePlayer]?.iframe}
+            />
+          </div>
+        )}
 
         {/* ── DIVIDER ── */}
         <div className="h-px bg-white/[0.04] mb-5" />

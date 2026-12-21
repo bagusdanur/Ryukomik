@@ -1,5 +1,6 @@
 import "server-only";
 
+import { socialQuery } from "@/lib/social/db";
 import { NOBAR_EMOJIS, NOBAR_MESSAGE_MAX, NOBAR_POLL_MS } from "@/lib/social/nobarShared";
 export { NOBAR_EMOJIS, NOBAR_MESSAGE_MAX, NOBAR_POLL_MS };
 
@@ -106,4 +107,21 @@ export function livePosition(room: NobarRoom, now = Date.now()): number {
 
 export function cleanMessage(value: unknown) {
   return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+}
+
+/** Tandai ruang selesai bila tak ada peserta aktif atau playback sudah basi. */
+export async function closeIdleRooms(slug?: string) {
+  await socialQuery(
+    `update nobar_rooms r set ended_at=now()
+      where r.ended_at is null
+        and (
+          not exists (
+            select 1 from nobar_members m
+             where m.room_id=r.id and m.last_seen > now() - interval '120 seconds'
+          )
+          or r.playback_updated_at < now() - ($1 || ' minutes')::interval
+        )
+        ${slug ? "and r.episode_slug=$2" : ""}`,
+    slug ? [ROOM_IDLE_MINUTES, slug] : [ROOM_IDLE_MINUTES],
+  );
 }

@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from "react";
 import { useWatchHistoryStore } from "@/store/watchHistoryStore";
 import Button from "@/components/Button";
 import WatchBookmarkButton from "@/components/anime/WatchBookmarkButton";
+import NobarCard from "@/components/anime/NobarCard";
+import { encodeNobarSlug } from "@/lib/social/nobarShared";
 
 type DonghuaInfo = {
   status?: string;
@@ -288,6 +290,9 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
             thumbnail={data.thumbnail}
           />
         </div>
+
+        {/* ── NOBAR AKTIF (join langsung dari sini) ── */}
+        <NobarCard animeSlug={encodeNobarSlug(slug, "donghua")} />
 
         {/* ── SYNOPSIS ── */}
         <div className="px-5 mb-6">
