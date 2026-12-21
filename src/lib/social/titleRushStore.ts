@@ -170,7 +170,7 @@ export async function getTitleRushLeaderboard(weekStart: string, limit = 10) {
   return rows;
 }
 
-/** Juara aktif (sudah diberi hadiah) lengkap dengan profil. */
+/** Juara aktif (sudah diberi hadiah) lengkap dengan profil — hanya 1 periode terbaru. */
 export async function getAwardedTitleRushWinnersDetailed(sinceIso: string, limit = 3) {
   const { rows } = await socialQuery(
     `select w.id::text as id, w.user_id, w.rank, w.score, w.total_rounds, w.best_streak,
@@ -179,7 +179,13 @@ export async function getAwardedTitleRushWinnersDetailed(sinceIso: string, limit
                               'role', p.role, 'is_premium', p.is_premium) as profiles
        from title_rush_winners w
        left join social_profiles p on p.user_id = w.user_id
-      where w.awarded_at is not null and w.awarded_at >= $1::timestamptz
+      where w.awarded_at is not null
+        and w.awarded_at >= $1::timestamptz
+        and w.week_start = (
+          select max(week_start)
+            from title_rush_winners
+           where awarded_at is not null and awarded_at >= $1::timestamptz
+        )
       order by w.rank asc
       limit $2`,
     [sinceIso, limit],
@@ -204,7 +210,7 @@ export async function getTitleRushWinnerHistory(beforeWeek: string, limit = 80) 
   return rows;
 }
 
-/** Juara yang sudah diberi hadiah sejak `since` (badge di leaderboard/komentar). */
+/** Juara yang sudah diberi hadiah sejak `since` — hanya 1 periode (week_start) terbaru. */
 export async function listAwardedTitleRushWinners(sinceIso: string, userIds?: string[], limit?: number) {
   const params: unknown[] = [sinceIso];
   let filter = "";
@@ -215,7 +221,13 @@ export async function listAwardedTitleRushWinners(sinceIso: string, userIds?: st
   params.push(limit ?? 100);
   const { rows } = await socialQuery<{ user_id: string; rank: number }>(
     `select user_id, rank from title_rush_winners
-      where awarded_at is not null and awarded_at >= $1::timestamptz${filter}
+      where awarded_at is not null
+        and awarded_at >= $1::timestamptz
+        and week_start = (
+          select max(week_start)
+            from title_rush_winners
+           where awarded_at is not null and awarded_at >= $1::timestamptz
+        )${filter}
       order by rank asc
       limit $${params.length}`,
     params,

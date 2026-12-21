@@ -149,6 +149,9 @@ export async function getLeaderboard(
   if (!event) return { event: null, periodKey: null, rows: [] };
 
   const period_key = periodType === "weekly" ? weekKey(now) : monthKey(now);
+  // Badge juara aktif hanya milik pemenang 1 periode terakhir yang baru selesai
+  // (bukan gabungan seluruh riwayat minggu/bulan sebelumnya).
+  const reigning_key = periodType === "weekly" ? previousWeekKey(now) : previousMonthKey(now);
   const { rows } = await socialQuery<LeaderboardRow>(
     `select s.user_id,
             coalesce(p.username, 'user-' || left(s.user_id::text, 8)) as username,
@@ -165,16 +168,16 @@ export async function getLeaderboard(
            from marathon_winners w
           where w.event_id = s.event_id
             and w.user_id = s.user_id
+            and w.period_type = $2
+            and w.period_key = $5
             and w.status <> 'void'
-          order by case w.period_type when 'monthly' then 0 else 1 end,
-                   w.rank asc,
-                   w.created_at desc
+          order by w.rank asc
           limit 1
        ) wb on true
       where s.event_id = $1 and s.period_type = $2 and s.period_key = $3
       order by s.chapters desc, s.updated_at asc
       limit $4`,
-    [event.id, periodType, period_key, limit],
+    [event.id, periodType, period_key, limit, reigning_key],
   );
 
   return { event, periodKey: period_key, rows };
