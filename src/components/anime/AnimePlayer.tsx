@@ -374,7 +374,7 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
     v.addEventListener("playing", onPlaying);
     const beat = setInterval(() => {
       if (!v.paused && !buffering && Number.isFinite(v.currentTime)) report("heartbeat");
-    }, 3000);
+    }, 5000);
     return () => {
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
@@ -398,12 +398,15 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
     });
   }, [syncRole, syncCapable, hostForceTick]);
 
-  // Penonton: mesin sinkronisasi live 3-zona (sub-detik tanpa stutter).
-  // - Zona 1 (|drift| <= 0.25s): terkunci di 1.0x (identik siaran live).
-  // - Zona 2 (0.30s < |drift| <= 1.8s): micro-catchup playbackRate 0.94x–1.06x
-  //   dengan preservesPitch=true supaya audio tetap alami tanpa buffering seek.
-  // - Zona 3 (|drift| > 1.8s, join awal, atau host seek/force): snap instan +
-  //   0.18s lead untuk menyerap jeda decode agar mendarat tepat di ±0.1s.
+  // Penonton: mesin sinkronisasi live 3-zona (anti-loop, mulus tanpa stutter).
+  // - Zona 1 (|drift| <= 0.40s): terkunci 1.0x → LIVE.
+  // - Zona 2 (0.40s < |drift| <= 2.2s): micro-catchup playbackRate 0.88x–1.15x
+  //   (preservesPitch=true) supaya mengejar dalam beberapa detik tanpa buffering.
+  //   Selama |drift| <= 1.25s, UI tetap menampilkan LIVE (karena <1 detik sudah
+  //   setara siaran langsung) sambil mengejar diam-diam di latar belakang.
+  // - Zona 3 (|drift| > 2.2s, join awal, atau host seek/force): snap instan +
+  //   0.55s lead (menyerap waktu decode/keyframe) dengan cooldown 3.5 detik agar
+  //   jaringan lambat tidak terjebak loop seek-buffering.
   const lastHandledSeqRef = useRef<number>(0);
   const initialSnappedRef = useRef(false);
   const viewerCorrectRef = useRef<((forceSnap?: boolean) => void) | null>(null);
@@ -477,16 +480,18 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
       // Join awal: langsung lompat ke detik live begitu metadata siap.
       if (!initialSnappedRef.current) {
         initialSnappedRef.current = true;
-        if (absDrift > 0.4) {
+        if (absDrift > 0.6) {
           lastSeek = now;
-          v.currentTime = Math.min(upper, goal + (st.isPlaying ? 0.18 : 0));
+          v.currentTime = Math.min(upper, goal + (st.isPlaying ? 0.55 : 0));
+          emitMetrics("catching");
+          return;
         }
       }
 
       // Host sedang pause: sejajarkan detik tanpa memutar.
       if (!st.isPlaying) {
         if (v.playbackRate !== 1) v.playbackRate = 1;
-        if ((forceSnap || absDrift > 0.35) && now - lastSeek > 500) {
+        if ((forceSnap || absDrift > 0.5) && now - lastSeek > 700) {
           lastSeek = now;
           v.currentTime = goal;
         }
@@ -512,32 +517,33 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
 
       if (st.seq !== undefined) lastHandledSeqRef.current = st.seq;
 
-      // Zona 3: hard snap untuk selisih > 1.8s atau seek/force eksplisit dari host.
-      if ((isExplicitJump && absDrift > 0.5) || (absDrift > 1.8 && now - lastSeek > 1600)) {
+      // Zona 3: hard snap untuk selisih > 2.2s (cooldown 3.5s) atau seek/force eksplisit.
+      if ((isExplicitJump && absDrift > 0.8) || (absDrift > 2.2 && now - lastSeek > 3500)) {
         lastSeek = now;
         v.playbackRate = 1;
-        v.currentTime = Math.min(upper, goal + 0.18);
+        v.currentTime = Math.min(upper, goal + 0.55);
         emitMetrics("catching");
         return;
       }
 
-      // Zona 2: micro-rate catchup halus (0.30s..1.8s) tanpa buffering seek.
-      if (absDrift > 0.3) {
+      // Zona 2: micro-rate catchup halus (0.40s..2.2s) tanpa buffering seek.
+      if (absDrift > 0.4) {
         const rate =
-          drift > 0.85
-            ? 1.06
-            : drift > 0.3
-              ? 1.03
-              : drift < -0.85
-                ? 0.94
-                : 0.97;
+          drift > 1.2
+            ? 1.15
+            : drift > 0.4
+              ? 1.08
+              : drift < -1.2
+                ? 0.88
+                : 0.93;
         if (v.playbackRate !== rate) v.playbackRate = rate;
-        emitMetrics("catching");
+        // Selisih <= 1.25 dtk sudah terasa identik live; kejar diam-diam di latar.
+        emitMetrics(absDrift > 1.25 ? "catching" : "live");
         return;
       }
 
-      // Zona 1: sudah terkunci ketat (<= 0.22s histeresis) → 1.0x mulus.
-      if (absDrift <= 0.22 && v.playbackRate !== 1) {
+      // Zona 1: sudah terkunci ketat (<= 0.30s histeresis) → 1.0x mulus.
+      if (absDrift <= 0.3 && v.playbackRate !== 1) {
         v.playbackRate = 1;
       }
       emitMetrics("live");
@@ -897,13 +903,13 @@ export default function AnimePlayer({ src, sync }: { src?: string; sync?: AnimeP
                 onClick={snapViewerToLive}
                 title="Sinkronkan ke detik LIVE host"
                 className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider transition ${
-                  viewerSyncUi.status === "live" && Math.abs(viewerSyncUi.drift) <= 0.8
+                  viewerSyncUi.status === "live" && Math.abs(viewerSyncUi.drift) <= 1.5
                     ? "bg-rose-500/20 text-rose-300 border border-rose-500/35"
                     : "bg-rose-500 text-white hover:bg-rose-400"
                 }`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                {Math.abs(viewerSyncUi.drift) > 0.8 ? "Ke LIVE" : "LIVE"}
+                {Math.abs(viewerSyncUi.drift) > 1.5 ? "Ke LIVE" : "LIVE"}
               </button>
             ) : (
               <button onClick={togglePlay} className="text-white/90 hover:text-[var(--accent-2)] transition-colors">

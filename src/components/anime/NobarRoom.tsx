@@ -233,9 +233,16 @@ export default function NobarRoom({
             }
           : current,
       );
+      const prevApplied = lastAppliedRoomRef.current;
+      const playStateChanged =
+        !prevApplied ||
+        prevApplied.isPlaying !== p.isPlaying ||
+        prevApplied.playerUrl !== p.playerUrl;
       lastAppliedRoomRef.current = { isPlaying: p.isPlaying, playerUrl: p.playerUrl };
       // Elapsed dihitung dari DUA nilai jam SERVER (serverNow - playbackUpdatedAt),
-      // lalu dikompensasi sedikit (~80ms transit SSE) agar detik viewer tepat sejajar.
+      // lalu dikompensasi ~150ms (estimasi transit Host->Server->SSE).
+      // Anti-jitter: untuk heartbeat rutin saat status play/server sama, abaikan
+      // perbedaan kecil (<0.65 dtk) agar jam penonton tidak bergoyang tiap 5 detik.
       const serverMs = new Date(p.serverNow).getTime();
       const updatedMs = new Date(p.playbackUpdatedAt).getTime();
       if (Number.isFinite(serverMs) && Number.isFinite(updatedMs)) {
@@ -244,11 +251,26 @@ export default function NobarRoom({
         const elapsed = p.isPlaying && raw <= MAX_SYNC_STALE_S ? Math.max(0, raw) : 0;
         const basePos = p.positionSeconds + elapsed;
         if (Number.isFinite(basePos)) lastHostPosRef.current = basePos;
-        setSyncPoint({
-          basePosition: basePos,
-          atClientMs: Date.now() - 80,
-          seq: p.seq ?? Date.now(),
-          reason: p.reason,
+        const atMs = Date.now() - 150;
+        setSyncPoint((prev) => {
+          if (
+            prev &&
+            !playStateChanged &&
+            p.reason === "heartbeat" &&
+            p.isPlaying
+          ) {
+            const predictedNow = prev.basePosition + Math.max(0, (Date.now() - prev.atClientMs) / 1000);
+            const incomingNow = basePos + Math.max(0, (Date.now() - atMs) / 1000);
+            if (Math.abs(incomingNow - predictedNow) < 0.65) {
+              return prev;
+            }
+          }
+          return {
+            basePosition: basePos,
+            atClientMs: atMs,
+            seq: p.seq ?? Date.now(),
+            reason: p.reason,
+          };
         });
       }
     };
@@ -678,7 +700,7 @@ export default function NobarRoom({
                     type="button"
                     onClick={() => setSnapToLiveTick((v) => v + 1)}
                     className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition active:scale-95 ${
-                      Math.abs(syncMetrics?.drift ?? 0) > 0.8 || syncMetrics?.status === "catching"
+                      Math.abs(syncMetrics?.drift ?? 0) > 1.5 || syncMetrics?.status === "catching"
                         ? "border-rose-400/50 bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
                         : "border-white/12 bg-white/[0.05] text-white/75 hover:bg-white/[0.1] hover:text-white"
                     }`}
