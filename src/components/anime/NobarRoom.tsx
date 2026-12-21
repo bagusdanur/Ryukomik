@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Send,
   Copy,
@@ -25,6 +26,7 @@ import {
   ChevronRight,
   ListVideo,
   Search,
+  LogOut,
 } from "lucide-react";
 import AnimePlayer, {
   type AnimePlayerSyncMetrics,
@@ -125,6 +127,7 @@ export default function NobarRoom({
   mediaType?: NobarMediaType;
   initialSeriesSlug?: string | null;
 }) {
+  const router = useRouter();
   const [room, setRoom] = useState<Room | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -143,6 +146,10 @@ export default function NobarRoom({
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [closedLive, setClosedLive] = useState(false);
+  const [exitCountdown, setExitCountdown] = useState<number | null>(null);
+  const wasOpenRef = useRef(false);
+  const exitStartedRef = useRef(false);
 
   // State episode aktif (bisa berubah kapan saja tanpa buat room baru saat host ganti episode).
   const initialParsed = parseNobarSlug(episodeSlug);
@@ -221,11 +228,36 @@ export default function NobarRoom({
     getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
   }, []);
 
+  const triggerLiveClosed = useCallback(() => {
+    if (exitStartedRef.current) return;
+    exitStartedRef.current = true;
+    setClosedLive(true);
+    setExitCountdown(3);
+  }, []);
+
+  useEffect(() => {
+    if (exitCountdown === null) return;
+    if (exitCountdown <= 0) {
+      router.replace("/tonton");
+      return;
+    }
+    const timer = setTimeout(() => {
+      setExitCountdown((current) => (current === null ? null : current - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [exitCountdown, router]);
+
   const applyPoll = useCallback((data: Poll, halfRttMs = 0) => {
     setRoom(data.room);
     setMembers(data.members);
     setReactions(data.reactions);
     setViewerId(data.viewerId);
+
+    if (!data.room.endedAt) {
+      wasOpenRef.current = true;
+    } else if (wasOpenRef.current) {
+      triggerLiveClosed();
+    }
 
     // Posisi host "saat respons server dibuat":
     //   base = positionSeconds + (serverNow - playbackUpdatedAt) bila diputar.
@@ -431,6 +463,9 @@ export default function NobarRoom({
             ? { ...current, endedAt: current.endedAt || new Date().toISOString(), isPlaying: false }
             : current,
         );
+        triggerLiveClosed();
+        stopFallback();
+        es.close();
       });
 
       es.onerror = () => {
@@ -730,7 +765,11 @@ export default function NobarRoom({
   async function closeRoom() {
     setConfirmClose(false);
     await socialFetch(`/api/social/nobar/${roomId}`, { method: "DELETE" }).catch(() => {});
-    await poll();
+    setRoom((current) =>
+      current ? { ...current, endedAt: current.endedAt || new Date().toISOString(), isPlaying: false } : current,
+    );
+    sseRef.current?.close();
+    triggerLiveClosed();
   }
 
   function copyLink() {
@@ -855,7 +894,47 @@ export default function NobarRoom({
         {/* ── Video ── */}
         <div className="min-w-0">
           <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-black">
-            {room?.playerUrl ? (
+            {ended ? (
+              <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090a10] px-5 text-center">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl border border-rose-400/30 bg-rose-500/15 text-rose-300">
+                    <LogOut size={18} />
+                  </span>
+                  <p className="mt-3 text-sm font-black text-white">
+                    Ruang Nobar Telah Ditutup
+                  </p>
+                  <p className="mt-1 max-w-xs text-[11.5px] leading-relaxed text-white/55">
+                    {closedLive && exitCountdown !== null
+                      ? `Host mengakhiri sesi nobar ini. Otomatis keluar ke Tonton dalam ${exitCountdown} detik...`
+                      : "Sesi nobar ini sudah berakhir oleh Host."}
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <Link
+                      href="/tonton"
+                      className="rounded-lg bg-rose-500 px-3.5 py-2 text-[11px] font-black uppercase tracking-wider text-white transition hover:bg-rose-400"
+                    >
+                      Ke Tonton
+                    </Link>
+                    <Link
+                      href={getNobarEpisodePageHref(activeEp.storedSlug)}
+                      onClick={() => setExitCountdown(null)}
+                      className="rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-[11px] font-bold text-white/85 transition hover:bg-white/[0.12] hover:text-white"
+                    >
+                      Tonton sendiri
+                    </Link>
+                    {exitCountdown !== null && (
+                      <button
+                        type="button"
+                        onClick={() => setExitCountdown(null)}
+                        className="rounded-lg border border-white/10 px-2.5 py-2 text-[10.5px] font-bold text-white/50 hover:text-white/80"
+                      >
+                        Tetap di sini
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : room?.playerUrl ? (
               <AnimePlayer key={`${activeEp.storedSlug}::${room.playerUrl}`} src={room.playerUrl} sync={sync} />
             ) : (
               <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
