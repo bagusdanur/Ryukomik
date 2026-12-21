@@ -1,4 +1,5 @@
 import "server-only";
+import type { NobarSyncReason } from "@/lib/social/nobarShared";
 
 /**
  * Bus event nobar (in-memory).
@@ -29,11 +30,15 @@ export type NobarPlayback = {
   /** Jam server saat event ini dibuat — dipakai klien menghitung elapsed tanpa
    *  mencampur jam server dengan jam klien. */
   serverNow: string;
+  /** Urutan monotonik event sinkronisasi & alasan perubahan (seek/play/pause/heartbeat/force). */
+  seq?: number;
+  reason?: NobarSyncReason;
 };
 
 export type NobarSignal =
   | { kind: "chat"; message: NobarChatMessage }
   | { kind: "playback"; playback: NobarPlayback }
+  | { kind: "closed" }
   | { kind: "reaction" }
   | { kind: "presence" };
 

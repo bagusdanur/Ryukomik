@@ -9,6 +9,7 @@ import {
   type NobarRoomRow,
 } from "@/lib/social/nobar";
 import { publish } from "@/lib/social/nobarBus";
+import type { NobarSyncReason } from "@/lib/social/nobarShared";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { authErrorResponse } from "@/lib/social/authResponse";
 
@@ -145,7 +146,13 @@ export async function PATCH(request: Request, context: Ctx) {
     if (!UUID.test(id)) return socialJson({ error: "Ruang tidak ditemukan." }, { status: 404 });
     if (!socialLimit(request, userId, 120)) return socialJson({ error: "Terlalu sering." }, { status: 429 });
 
-    const body = (await request.json()) as { isPlaying?: boolean; positionSeconds?: number; playerLabel?: string; playerUrl?: string };
+    const body = (await request.json()) as {
+      isPlaying?: boolean;
+      positionSeconds?: number;
+      playerLabel?: string;
+      playerUrl?: string;
+      reason?: string;
+    };
     const playing = typeof body.isPlaying === "boolean" ? body.isPlaying : null;
     const position =
       typeof body.positionSeconds === "number" && Number.isFinite(body.positionSeconds)
@@ -154,8 +161,15 @@ export async function PATCH(request: Request, context: Ctx) {
     const label = body.playerLabel ? String(body.playerLabel).trim().slice(0, 60) : null;
     const playerUrl =
       body.playerUrl && /^https?:\/\//i.test(body.playerUrl) ? String(body.playerUrl).trim().slice(0, 2048) : null;
+    const validReasons = new Set<NobarSyncReason>(["play", "pause", "seek", "heartbeat", "force", "server"]);
+    const reason: NobarSyncReason =
+      typeof body.reason === "string" && validReasons.has(body.reason as NobarSyncReason)
+        ? (body.reason as NobarSyncReason)
+        : playerUrl
+          ? "server"
+          : "heartbeat";
 
-    const result = await socialQuery<{ id: string }>(
+    const result = await socialQuery<NobarRoomRow>(
       `update nobar_rooms set
          is_playing = coalesce($3, is_playing),
          position_seconds = coalesce($4, position_seconds),
@@ -163,28 +177,34 @@ export async function PATCH(request: Request, context: Ctx) {
          player_url = coalesce($6, player_url),
          playback_updated_at = now()
        where id=$1 and host_id=$2 and ended_at is null
-       returning id`,
+       returning *`,
       [id, userId, playing, position, label, playerUrl],
     );
     if (!result.rowCount) return socialJson({ error: "Hanya host yang bisa mengatur putar." }, { status: 403 });
 
-    // Dorong state putar terbaru ke semua penonton SEKETIKA (play/pause/seek).
-    const fresh = await socialQuery<NobarRoomRow>("select * from nobar_rooms where id=$1", [id]);
-    if (fresh.rows[0]) {
-      const r = toRoom(fresh.rows[0]);
-      publish(id, {
-        kind: "playback",
-        playback: {
-          isPlaying: r.isPlaying,
-          positionSeconds: r.positionSeconds,
-          playerLabel: r.playerLabel,
-          playerUrl: r.playerUrl,
-          playbackUpdatedAt: r.playbackUpdatedAt,
-          serverNow: new Date().toISOString(),
-        },
-      });
-    }
-    return socialJson({ success: true });
+    // Segarkan kehadiran host agar ruang tidak pernah auto-tutup selama host siaran.
+    void socialQuery(
+      "update nobar_members set last_seen=now() where room_id=$1 and user_id=$2 and last_seen < now() - interval '10 seconds'",
+      [id, userId],
+    ).catch(() => {});
+
+    // Dorong state putar terbaru ke semua penonton SEKETIKA (play/pause/seek/heartbeat/force).
+    const r = toRoom(result.rows[0]);
+    const nowIso = new Date().toISOString();
+    publish(id, {
+      kind: "playback",
+      playback: {
+        isPlaying: r.isPlaying,
+        positionSeconds: r.positionSeconds,
+        playerLabel: r.playerLabel,
+        playerUrl: r.playerUrl,
+        playbackUpdatedAt: r.playbackUpdatedAt,
+        serverNow: nowIso,
+        seq: Date.now(),
+        reason,
+      },
+    });
+    return socialJson({ success: true, serverNow: nowIso });
   } catch (error) {
     const authResponse = authErrorResponse(error);
     if (authResponse) return authResponse;
@@ -204,6 +224,7 @@ export async function DELETE(request: Request, context: Ctx) {
       [id, userId],
     );
     if (!result.rowCount) return socialJson({ error: "Hanya host yang bisa menutup ruang." }, { status: 403 });
+    publish(id, { kind: "closed" });
     return socialJson({ success: true });
   } catch (error) {
     const authResponse = authErrorResponse(error);

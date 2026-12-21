@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
 import { useWatchHistoryStore } from "@/store/watchHistoryStore";
 import Button from "@/components/Button";
+import WatchBookmarkButton from "@/components/anime/WatchBookmarkButton";
 
 type DonghuaInfo = {
   status?: string;
@@ -239,7 +240,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         </div>
 
         {/* ── ACTION BUTTONS ── */}
-        <div className="px-5 grid grid-cols-2 gap-2 mb-6">
+        <div className="px-5 grid grid-cols-2 gap-2 mb-2.5">
           <Link
             prefetch={false}
             href={`/donghua/episode/${firstEpisodeSlug}?s=${encodeURIComponent(slug)}`}
@@ -276,6 +277,16 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </Link>
+        </div>
+
+        {/* ── WATCHLIST BOOKMARK ── */}
+        <div className="px-5 mb-6">
+          <WatchBookmarkButton
+            type="donghua"
+            slug={slug}
+            title={cleanTitle}
+            thumbnail={data.thumbnail}
+          />
         </div>
 
         {/* ── SYNOPSIS ── */}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
 import { useWatchHistoryStore } from "@/store/watchHistoryStore";
 import NobarCard from "@/components/anime/NobarCard";
+import WatchBookmarkButton from "@/components/anime/WatchBookmarkButton";
 
 type AnimeGenre = {
   name?: string;
@@ -250,7 +251,7 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
         </div>
 
         {/* ── ACTION BUTTONS ── */}
-        <div className="px-5 grid grid-cols-2 gap-2 mb-6">
+        <div className="px-5 grid grid-cols-2 gap-2 mb-2.5">
           <Link
             prefetch={false}
             href={`/anime/episode/${data.firstEpisode?.slug ?? ""}?s=${encodeURIComponent(slug)}&t=${encodeURIComponent(data?.title ?? "")}`}
@@ -289,6 +290,16 @@ export default function DetailClient({ data, slug }: DetailClientProps) {
               />
             </svg>
           </Link>
+        </div>
+
+        {/* ── WATCHLIST BOOKMARK ── */}
+        <div className="px-5 mb-6">
+          <WatchBookmarkButton
+            type="anime"
+            slug={slug}
+            title={cleanTitle}
+            thumbnail={data.thumbnail}
+          />
         </div>
 
         {/* ── NOBAR AKTIF (join langsung dari sini) ── */}

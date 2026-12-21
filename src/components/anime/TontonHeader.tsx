@@ -43,16 +43,28 @@ export default function TontonHeader() {
           </div>
         </Link>
 
-        <Link
-          href="/anime/search"
-          className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
-          aria-label="Cari anime"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/50">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/bookmark-tonton"
+            className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
+            aria-label="Bookmark Tonton"
+            title="Watchlist / Bookmark Tonton"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="text-white/60">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+            </svg>
+          </Link>
+          <Link
+            href="/anime/search"
+            className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
+            aria-label="Cari anime"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/50">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </Link>
+        </div>
       </div>
 
       <div className={`mx-auto grid w-full max-w-lg gap-2 px-4 pb-3 ${ADULT_ENABLED ? "grid-cols-3" : "grid-cols-2"}`}>

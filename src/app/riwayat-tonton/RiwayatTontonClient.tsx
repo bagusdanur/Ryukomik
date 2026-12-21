@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Trash2 } from "lucide-react";
+import { Bookmark, Trash2 } from "lucide-react";
 import { getWatchEpisodeHref, useWatchHistoryStore, type WatchType } from "@/store/watchHistoryStore";
 import { ADULT_ENABLED } from "@/config/siteMode";
 import { ADULT_PREF_EVENT, isAdultHidden } from "@/utils/adultFilter";
@@ -74,15 +74,24 @@ export default function RiwayatTontonClient() {
               Tersimpan di perangkat ini. Klik kartu untuk melanjutkan episode terakhir.
             </p>
           </div>
-          {mounted && history.length > 0 && (
-            <button
-              type="button"
-              onClick={clear}
-              className="rounded-xl bg-rose-500 px-4 py-2 text-sm font-bold hover:bg-rose-400"
+          <div className="flex items-center gap-2">
+            <Link
+              href="/bookmark-tonton"
+              className="flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-bold text-white/80 transition hover:bg-white/[0.09] hover:text-white"
             >
-              Hapus semua
-            </button>
-          )}
+              <Bookmark size={13} />
+              Watchlist
+            </Link>
+            {mounted && history.length > 0 && (
+              <button
+                type="button"
+                onClick={clear}
+                className="rounded-lg bg-rose-500 px-3.5 py-2 text-xs font-black hover:bg-rose-400"
+              >
+                Hapus semua
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="mb-4 h-px bg-white/10" />

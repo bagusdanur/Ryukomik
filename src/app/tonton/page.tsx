@@ -3,6 +3,7 @@ import Link from "next/link";
 import AdultGate from "@/components/anime/AdultGate";
 import ContinueWatching from "@/components/anime/ContinueWatching";
 import NobarCard from "@/components/anime/NobarCard";
+import WatchBookmarkSection from "@/components/anime/WatchBookmarkSection";
 import { adultContentHidden } from "@/lib/adultPrefServer";
 import { nekoImg } from "@/utils/neko";
 
@@ -137,16 +138,36 @@ export default async function TontonPage() {
 
   return (
     <div className="pb-28 text-white">
-      <div className="px-5 pt-4">
-        <h1 className="text-xl font-black tracking-tight">Tonton</h1>
-        <p className="mt-1 text-[11px] text-white/40">
-          Anime dan donghua — update terbaru dalam satu tempat.
-        </p>
+      <div className="flex items-end justify-between gap-3 px-5 pt-4">
+        <div>
+          <h1 className="text-xl font-black tracking-tight">Tonton</h1>
+          <p className="mt-1 text-[11px] text-white/40">
+            Anime dan donghua — update terbaru dalam satu tempat.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Link
+            prefetch={false}
+            href="/bookmark-tonton"
+            className="rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-white/80 transition hover:bg-white/[0.09] hover:text-white"
+          >
+            Watchlist
+          </Link>
+          <Link
+            prefetch={false}
+            href="/riwayat-tonton"
+            className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/60 transition hover:bg-white/[0.08] hover:text-white"
+          >
+            Riwayat
+          </Link>
+        </div>
       </div>
 
       <NobarCard className="mt-5" />
 
       <ContinueWatching />
+
+      <WatchBookmarkSection />
 
       {sections.map((section) => {
         const block = (

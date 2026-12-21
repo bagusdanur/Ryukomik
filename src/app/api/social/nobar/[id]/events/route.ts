@@ -66,7 +66,10 @@ export async function GET(request: Request, context: Ctx) {
       send("ready", { roomId: id, clients: roomListenerCount(id) + 1 });
 
       const unsubscribe = subscribe(id, (signal: NobarSignal) => {
-        send(signal.kind, signal.kind === "playback" ? signal.playback : signal.kind === "chat" ? signal.message : {});
+        if (signal.kind === "playback") send("playback", signal.playback);
+        else if (signal.kind === "chat") send("chat", signal.message);
+        else if (signal.kind === "closed") send("closed", { roomId: id });
+        else send(signal.kind, {});
       });
 
       const heartbeat = setInterval(() => send("ping", { t: Date.now() }), HEARTBEAT_MS);

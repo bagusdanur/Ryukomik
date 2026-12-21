@@ -16,4 +16,6 @@ export const NOBAR_MESSAGE_MAX = 300;
 /** Kalau laporan posisi host lebih basi dari ini (detik), jangan diekstrapolasi
  *  (host mungkin berhenti melapor / jaringan putus) — bekukan di posisi terakhir
  *  supaya penonton tidak melompat-lompat. */
-export const MAX_SYNC_STALE_S = 15;
+export const MAX_SYNC_STALE_S = 20;
+
+export type NobarSyncReason = "play" | "pause" | "seek" | "heartbeat" | "force" | "server";

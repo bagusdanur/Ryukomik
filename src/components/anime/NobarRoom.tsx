@@ -11,14 +11,28 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Send, Copy, Check, X, Users, MessageCircle, Radio, Share2 } from "lucide-react";
-import AnimePlayer, { type AnimePlayerSyncState } from "@/components/anime/AnimePlayer";
+import { Send, Copy, Check, X, Users, MessageCircle, Radio, Share2, RefreshCw } from "lucide-react";
+import AnimePlayer, {
+  type AnimePlayerSyncMetrics,
+  type AnimePlayerSyncState,
+} from "@/components/anime/AnimePlayer";
 import { socialFetch, socialRead } from "@/lib/social/client";
 import { relativeTime } from "@/lib/social/relativeTime";
-import { NOBAR_EMOJIS, MAX_SYNC_STALE_S } from "@/lib/social/nobarShared";
+import { NOBAR_EMOJIS, MAX_SYNC_STALE_S, type NobarSyncReason } from "@/lib/social/nobarShared";
 import { playerDisplayName } from "@/lib/anime/playerName";
 import { thumbUrl } from "@/lib/anime/thumb";
 import { getSession } from "@/lib/auth/getSession";
+
+function formatClock(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = m < 10 ? `0${m}` : `${m}`;
+  const ss = s < 10 ? `0${s}` : `${s}`;
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
 
 type Player = { name?: string; iframe?: string; streamUrl?: string };
 type Member = { userId: string; name: string; avatarUrl: string | null; isHost: boolean };
@@ -78,12 +92,25 @@ export default function NobarRoom({
   const [confirmClose, setConfirmClose] = useState(false);
   // Titik acuan sinkron: posisi video (detik) pada saat data diterima, plus jam
   // KLIEN saat itu. AnimePlayer menambah (Date.now() - atClientMs) sendiri.
-  const [syncPoint, setSyncPoint] = useState<{ basePosition: number; atClientMs: number } | null>(null);
+  const [syncPoint, setSyncPoint] = useState<{
+    basePosition: number;
+    atClientMs: number;
+    seq?: number;
+    reason?: NobarSyncReason;
+  } | null>(null);
+  const [syncMetrics, setSyncMetrics] = useState<AnimePlayerSyncMetrics | null>(null);
+  const [forceSyncTick, setForceSyncTick] = useState(0);
+  const [forceSyncedFlash, setForceSyncedFlash] = useState(false);
+  const [snapToLiveTick, setSnapToLiveTick] = useState(0);
+  const [liveClockSec, setLiveClockSec] = useState<number | null>(null);
   // Menandai host baru memilih server: AnimePlayer akan langsung memutar.
   const [hostAutoPlay, setHostAutoPlay] = useState(false);
 
   const cursorRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastPlaybackUpdatedMsRef = useRef<number>(0);
+  const lastAppliedRoomRef = useRef<{ isPlaying: boolean; playerUrl: string | null } | null>(null);
+  const lastHostPosRef = useRef<number>(0);
   const isHost = Boolean(room && viewerId && room.hostId === viewerId);
 
   const players = useMemo(
@@ -95,7 +122,7 @@ export default function NobarRoom({
     getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
   }, []);
 
-  const applyPoll = useCallback((data: Poll) => {
+  const applyPoll = useCallback((data: Poll, halfRttMs = 0) => {
     setRoom(data.room);
     setMembers(data.members);
     setReactions(data.reactions);
@@ -104,18 +131,38 @@ export default function NobarRoom({
     // Posisi host "saat respons server dibuat":
     //   base = positionSeconds + (serverNow - playbackUpdatedAt) bila diputar.
     // Keduanya jam SERVER, jadi selisihnya konsisten. Lalu dicatat pada jam
-    // KLIEN (receivedAtRef) supaya AnimePlayer bisa menambah waktu berjalan
-    // sendiri tanpa membandingkan dua jam yang berbeda.
+    // KLIEN dikurangi estimasi half-RTT supaya detik viewer benar-benar sejajar.
     //
-    // GUARD: kalau playbackUpdatedAt sudah basi (>15 dtk) berarti host berhenti
-    // melapor — jangan ekstrapolasi, karena selisihnya bisa membengkak dan
-    // membuat penonton melompat berulang. Bekukan di posisi terakhir.
+    // GUARD 1: kalau playbackUpdatedAt sudah basi (>20 dtk), bekukan di posisi terakhir.
+    // GUARD 2: jangan timpa syncPoint dari poll presence/reaksi jika timestamp
+    // playback server belum lebih baru dari event SSE terakhir (anti-jitter).
     const serverNowMs = new Date(data.serverNow).getTime();
     const updatedMs = new Date(data.room.playbackUpdatedAt).getTime();
-    if (Number.isFinite(serverNowMs) && Number.isFinite(updatedMs)) {
+    const prevRoom = lastAppliedRoomRef.current;
+    const stateChanged =
+      !prevRoom ||
+      prevRoom.isPlaying !== data.room.isPlaying ||
+      prevRoom.playerUrl !== data.room.playerUrl;
+    lastAppliedRoomRef.current = {
+      isPlaying: data.room.isPlaying,
+      playerUrl: data.room.playerUrl,
+    };
+
+    if (
+      Number.isFinite(serverNowMs) &&
+      Number.isFinite(updatedMs) &&
+      (stateChanged || updatedMs > lastPlaybackUpdatedMsRef.current || lastPlaybackUpdatedMsRef.current === 0)
+    ) {
+      lastPlaybackUpdatedMsRef.current = Math.max(lastPlaybackUpdatedMsRef.current, updatedMs);
       const raw = (serverNowMs - updatedMs) / 1000;
       const elapsed = data.room.isPlaying && raw <= MAX_SYNC_STALE_S ? Math.max(0, raw) : 0;
-      setSyncPoint({ basePosition: data.room.positionSeconds + elapsed, atClientMs: Date.now() });
+      const basePos = data.room.positionSeconds + elapsed;
+      if (Number.isFinite(basePos)) lastHostPosRef.current = basePos;
+      setSyncPoint({
+        basePosition: basePos,
+        atClientMs: Date.now() - halfRttMs,
+        seq: updatedMs,
+      });
     }
 
     if (data.messages.length) {
@@ -133,8 +180,11 @@ export default function NobarRoom({
   const poll = useCallback(async () => {
     try {
       const query = cursorRef.current ? `?since=${encodeURIComponent(cursorRef.current)}` : "";
+      const t0 = typeof performance !== "undefined" ? performance.now() : 0;
       const data = await socialRead<Poll>(`/api/social/nobar/${roomId}${query}`);
-      applyPoll(data);
+      const halfRttMs =
+        typeof performance !== "undefined" ? Math.min(800, Math.max(0, (performance.now() - t0) / 2)) : 0;
+      applyPoll(data, halfRttMs);
       setError("");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Gagal memuat ruang.");
@@ -168,18 +218,38 @@ export default function NobarRoom({
       playerUrl: string | null;
       playbackUpdatedAt: string;
       serverNow: string;
+      seq?: number;
+      reason?: NobarSyncReason;
     }) => {
-      setRoom((current) => (current ? { ...current, ...p } : current));
+      setRoom((current) =>
+        current
+          ? {
+              ...current,
+              isPlaying: p.isPlaying,
+              positionSeconds: p.positionSeconds,
+              playerLabel: p.playerLabel,
+              playerUrl: p.playerUrl,
+              playbackUpdatedAt: p.playbackUpdatedAt,
+            }
+          : current,
+      );
+      lastAppliedRoomRef.current = { isPlaying: p.isPlaying, playerUrl: p.playerUrl };
       // Elapsed dihitung dari DUA nilai jam SERVER (serverNow - playbackUpdatedAt),
-      // lalu dicatat pada jam KLIEN saat diterima — tidak pernah mencampur jam.
-      // Guard kebasian sama seperti jalur poll: kalau host lama tak melapor,
-      // jangan ekstrapolasi supaya tidak melompat berulang.
+      // lalu dikompensasi sedikit (~80ms transit SSE) agar detik viewer tepat sejajar.
       const serverMs = new Date(p.serverNow).getTime();
       const updatedMs = new Date(p.playbackUpdatedAt).getTime();
       if (Number.isFinite(serverMs) && Number.isFinite(updatedMs)) {
+        lastPlaybackUpdatedMsRef.current = Math.max(lastPlaybackUpdatedMsRef.current, updatedMs);
         const raw = (serverMs - updatedMs) / 1000;
         const elapsed = p.isPlaying && raw <= MAX_SYNC_STALE_S ? Math.max(0, raw) : 0;
-        setSyncPoint({ basePosition: p.positionSeconds + elapsed, atClientMs: Date.now() });
+        const basePos = p.positionSeconds + elapsed;
+        if (Number.isFinite(basePos)) lastHostPosRef.current = basePos;
+        setSyncPoint({
+          basePosition: basePos,
+          atClientMs: Date.now() - 80,
+          seq: p.seq ?? Date.now(),
+          reason: p.reason,
+        });
       }
     };
 
@@ -219,6 +289,13 @@ export default function NobarRoom({
       // Reaksi & kehadiran: cukup segarkan ringan (frekuensinya rendah).
       es.addEventListener("reaction", () => void poll());
       es.addEventListener("presence", () => void poll());
+      es.addEventListener("closed", () => {
+        setRoom((current) =>
+          current
+            ? { ...current, endedAt: current.endedAt || new Date().toISOString(), isPlaying: false }
+            : current,
+        );
+      });
 
       es.onerror = () => {
         // EventSource otomatis mencoba menyambung ulang; selama itu pakai
@@ -255,13 +332,32 @@ export default function NobarRoom({
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages.length, tab]);
 
-  // Titik acuan sinkron untuk AnimePlayer (sudah dihitung di applyPoll).
+  // Jam siaran langsung yang berdetak tiap 500ms supaya Host & Penonton melihat
+  // detik yang persis sama di info bar.
+  useEffect(() => {
+    if (!room || !syncPoint) {
+      setLiveClockSec(null);
+      return;
+    }
+    const compute = () => {
+      const elapsed = room.isPlaying ? Math.max(0, (Date.now() - syncPoint.atClientMs) / 1000) : 0;
+      setLiveClockSec(Math.max(0, syncPoint.basePosition + elapsed));
+    };
+    compute();
+    if (!room.isPlaying || room.endedAt) return;
+    const timer = setInterval(compute, 500);
+    return () => clearInterval(timer);
+  }, [room?.isPlaying, room?.endedAt, syncPoint]);
+
+  // Titik acuan sinkron untuk AnimePlayer (sudah dihitung di applyPoll / SSE).
   const syncState: AnimePlayerSyncState | null =
     room && syncPoint
       ? {
           isPlaying: room.isPlaying,
           basePosition: syncPoint.basePosition,
           atClientMs: syncPoint.atClientMs,
+          seq: syncPoint.seq,
+          reason: syncPoint.reason,
         }
       : null;
 
@@ -273,11 +369,34 @@ export default function NobarRoom({
   );
 
   const onHostState = useCallback(
-    (state: { isPlaying: boolean; positionSeconds: number }) => {
-      void patchRoom({ isPlaying: state.isPlaying, positionSeconds: state.positionSeconds }).catch(() => {});
+    (state: { isPlaying: boolean; positionSeconds: number; reason?: NobarSyncReason }) => {
+      lastHostPosRef.current = state.positionSeconds;
+      // Update state lokal host seketika agar jam & badge di info bar langsung akurat.
+      setRoom((current) =>
+        current
+          ? { ...current, isPlaying: state.isPlaying, positionSeconds: state.positionSeconds }
+          : current,
+      );
+      setSyncPoint({
+        basePosition: state.positionSeconds,
+        atClientMs: Date.now(),
+        seq: Date.now(),
+        reason: state.reason,
+      });
+      void patchRoom({
+        isPlaying: state.isPlaying,
+        positionSeconds: state.positionSeconds,
+        reason: state.reason,
+      }).catch(() => {});
     },
     [patchRoom],
   );
+
+  const triggerForceSync = useCallback(() => {
+    setForceSyncTick((v) => v + 1);
+    setForceSyncedFlash(true);
+    setTimeout(() => setForceSyncedFlash(false), 1800);
+  }, []);
 
   const sync = useMemo(
     () => ({
@@ -286,10 +405,13 @@ export default function NobarRoom({
       // Host auto-mulai setelah memilih server (ala "go live"), supaya tidak
       // perlu tekan play manual lagi.
       autoPlay: isHost && hostAutoPlay,
+      forceSyncTick,
+      snapToLiveTick,
       onHostState,
       onCapable: setSyncCapable,
+      onSyncMetrics: setSyncMetrics,
     }),
-    [isHost, syncState, onHostState, hostAutoPlay],
+    [isHost, syncState, onHostState, hostAutoPlay, forceSyncTick, snapToLiveTick],
   );
 
   async function send(event: FormEvent) {
@@ -327,9 +449,14 @@ export default function NobarRoom({
   async function pickPlayer(player: Player) {
     // Nama server diseragamkan dengan halaman episode ("Ryu-lokal 480p").
     const label = playerDisplayName(player);
-    // Host memilih server -> langsung putar (tanpa tekan play manual).
+    // Host memilih server -> langsung putar dan pertahankan posisi detik terakhir.
     setHostAutoPlay(true);
-    await patchRoom({ playerUrl: player.iframe || player.streamUrl || "", playerLabel: label }).catch(() => {});
+    await patchRoom({
+      playerUrl: player.iframe || player.streamUrl || "",
+      playerLabel: label,
+      positionSeconds: lastHostPosRef.current,
+      reason: "server",
+    }).catch(() => {});
     await poll();
   }
 
@@ -452,7 +579,7 @@ export default function NobarRoom({
           </div>
 
           {/* Info bar */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
             <div className="min-w-0">
               <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Host</p>
               <p className="truncate text-[12px] font-bold text-white/90">{room?.hostName || "-"}</p>
@@ -463,17 +590,104 @@ export default function NobarRoom({
                 <p className="truncate text-[12px] font-bold text-white/90">{room.playerLabel}</p>
               </div>
             )}
+            {syncCapable && liveClockSec !== null && !ended && (
+              <div className="min-w-0 border-l border-white/10 pl-4">
+                <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Waktu LIVE</p>
+                <p className="font-mono text-[12px] font-black tabular-nums text-white">
+                  {formatClock(liveClockSec)}
+                </p>
+              </div>
+            )}
             <div className="min-w-0 border-l border-white/10 pl-4">
               <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Sinkron</p>
-              <p className={`flex items-center gap-1.5 text-[12px] font-bold ${syncCapable ? "text-[var(--accent-2)]" : "text-amber-300"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${syncCapable ? "bg-[var(--accent-2)]" : "bg-amber-400"}`} />
-                {syncCapable ? (room?.isPlaying ? "Berjalan" : "Siap") : "Chat saja"}
-              </p>
-            </div>
-            {ended && (
-              <div className="min-w-0 border-l border-white/10 pl-4">
-                <p className="text-[9.5px] font-black uppercase tracking-[.14em] text-white/55">Status</p>
+              {ended ? (
                 <p className="text-[12px] font-bold text-rose-300">Ruang ditutup</p>
+              ) : !syncCapable ? (
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-amber-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  Chat saja
+                </p>
+              ) : isHost ? (
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-bold ${
+                    room?.isPlaying ? "text-rose-300" : "text-amber-300"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      room?.isPlaying ? "animate-pulse bg-rose-400" : "bg-amber-400"
+                    }`}
+                  />
+                  {room?.isPlaying ? "LIVE · Host" : "Jeda · Host"}
+                </p>
+              ) : (
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-bold ${
+                    syncMetrics?.status === "live"
+                      ? "text-emerald-300"
+                      : syncMetrics?.status === "catching"
+                        ? "text-[var(--accent-2)]"
+                        : "text-amber-300"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      syncMetrics?.status === "live"
+                        ? "animate-pulse bg-emerald-400"
+                        : syncMetrics?.status === "catching"
+                          ? "animate-pulse bg-[var(--accent-2)]"
+                          : "bg-amber-400"
+                    }`}
+                  />
+                  {syncMetrics?.status === "live"
+                    ? "LIVE · Sinkron"
+                    : syncMetrics?.status === "catching"
+                      ? "Menyelaraskan..."
+                      : syncMetrics?.status === "buffering"
+                        ? "Buffering..."
+                        : room?.isPlaying
+                          ? "Menghubungkan..."
+                          : "Host menjeda"}
+                </p>
+              )}
+            </div>
+
+            {syncCapable && !ended && (
+              <div className="ml-auto flex items-center gap-2">
+                {isHost ? (
+                  <button
+                    type="button"
+                    onClick={triggerForceSync}
+                    className="flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-bold text-white/85 transition hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/15 hover:text-white active:scale-95"
+                    title="Kirim detik presisi ke semua penonton sekarang"
+                  >
+                    {forceSyncedFlash ? (
+                      <>
+                        <Check size={12} className="text-emerald-300" />
+                        <span className="text-emerald-300">Tersinkron</span>
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw size={12} />
+                        <span>Sinkronkan</span>
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSnapToLiveTick((v) => v + 1)}
+                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-black transition active:scale-95 ${
+                      Math.abs(syncMetrics?.drift ?? 0) > 0.8 || syncMetrics?.status === "catching"
+                        ? "border-rose-400/50 bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
+                        : "border-white/12 bg-white/[0.05] text-white/75 hover:bg-white/[0.1] hover:text-white"
+                    }`}
+                    title="Lompat seketika ke detik LIVE host"
+                  >
+                    <RefreshCw size={12} />
+                    <span>Ke LIVE</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
