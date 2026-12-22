@@ -162,9 +162,9 @@ export default function RecruitBanner() {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-[13px] font-bold text-[var(--foreground)]">
+              <h2 className="truncate text-[13px] font-bold text-[var(--foreground)]">
                 {slide.title}
-              </h3>
+              </h2>
               {slide.tag && (
                 <span className="shrink-0 rounded border border-[var(--line-soft)] bg-[var(--surface-0)] px-1.5 py-px text-[9.5px] font-bold uppercase text-[var(--muted)]">
                   {slide.tag}
@@ -184,18 +184,22 @@ export default function RecruitBanner() {
         </div>
 
         {/* Bar kontrol bawah: titik indikator & panah rapi tanpa menimpa teks */}
-        <div className="flex items-center justify-between border-t border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-1.5">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between border-t border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 py-0.5">
+          <div className="flex items-center gap-0.5">
             {SLIDES.map((s, i) => (
               <button
                 key={s.title}
                 type="button"
                 aria-label={`Slide ${i + 1}: ${s.title}`}
                 onClick={() => goTo(i)}
-                className={`h-[3px] rounded-full transition-all ${
-                  i === cur ? "w-5 bg-[var(--accent)]" : "w-2.5 bg-[var(--surface-3)]"
-                }`}
-              />
+                className="flex h-6 min-w-[24px] items-center justify-center rounded-md"
+              >
+                <span
+                  className={`block h-[3px] rounded-full transition-all ${
+                    i === cur ? "w-5 bg-[var(--accent)]" : "w-2.5 bg-[var(--surface-3)]"
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

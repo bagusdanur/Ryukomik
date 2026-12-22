@@ -98,7 +98,7 @@ export default function PopularSection({
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
                 Popular Picks
               </p>
-              <h3 className="rk-section-title text-xl font-black capitalize">{type}</h3>
+              <h2 className="rk-section-title text-xl font-black capitalize">{type}</h2>
             </div>
           </div>
 

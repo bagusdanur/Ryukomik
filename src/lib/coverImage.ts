@@ -14,7 +14,8 @@ export function optimizedCoverUrl(url: string | null | undefined, width = 400): 
     if (
       parsed.protocol === "https:" &&
       isStorageHost(parsed.hostname) &&
-      parsed.pathname.startsWith("/covers/")
+      (parsed.pathname.startsWith("/covers/") ||
+        (parsed.pathname.startsWith("/scanlator/") && parsed.pathname.includes("/cover/")))
     ) {
       return `/api/cover?u=${encodeURIComponent(parsed.href)}&w=${width}`;
     }

@@ -25,7 +25,7 @@ import {
 // revalidasi singkat tidak membuat homepage kosong saat sumber sedang lambat.
 export const revalidate = 60;
 
-const HOME_STRIP_LIMIT = 14;
+const HOME_STRIP_LIMIT = 10;
 
 export default async function Home() {
   const [rawList, rawProjectUpdates, rawPopular, rawBanner, titleRushStatus] = await Promise.all([

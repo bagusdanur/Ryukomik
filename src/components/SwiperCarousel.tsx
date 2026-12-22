@@ -132,12 +132,11 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
                       sw.slideToLoop(idx);
                     }
                   }}
-                  aria-label={item.title || "Baca komik spotlight"}
                   className="rk-hero-card relative block aspect-[2/3] w-full overflow-hidden bg-[var(--surface-1)] ring-1 ring-white/12 select-none"
                 >
                   <Image
                     src={item.image}
-                    alt={item.title || "Spotlight"}
+                    alt=""
                     referrerPolicy="no-referrer"
                     priority={idx === 0}
                     fetchPriority={idx === 0 ? "high" : "low"}
@@ -150,14 +149,14 @@ export default function SwiperCarousel({ data }: { data: BannerItem[] }) {
 
                   {/* Top-left: Tipe ringkas */}
                   {rawType && (
-                    <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/68 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white/90">
+                    <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/68 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white/90">
                       {rawType}
                     </span>
                   )}
 
                   {/* Top-right: Chapter terbaru */}
                   {ch && (
-                    <span className="rk-hero-ch-badge pointer-events-none absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-tight">
+                    <span aria-hidden="true" className="rk-hero-ch-badge pointer-events-none absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-tight">
                       {ch}
                     </span>
                   )}

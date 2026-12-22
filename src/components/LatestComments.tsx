@@ -425,9 +425,7 @@ function CommentCard({
 
           {/* Waktu */}
           <span
-            className={`mb-2 flex items-center gap-1 text-[11px] ${
-              type !== "normal" ? "text-white/40" : "text-white/40"
-            }`}
+            className="mb-2 flex items-center gap-1 text-[11px] text-white/65"
           >
             <FiClock className="h-3 w-3 shrink-0" />
             {formatTime(comment.created_at)}

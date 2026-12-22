@@ -42,7 +42,10 @@ export async function GET(request: Request) {
   if (source.protocol !== "https:" || !isStorageHost(source.hostname)) {
     return new NextResponse("Host is not allowed", { status: 403 });
   }
-  if (!source.pathname.startsWith("/covers/")) {
+  const allowedPath =
+    source.pathname.startsWith("/covers/") ||
+    (source.pathname.startsWith("/scanlator/") && source.pathname.includes("/cover/"));
+  if (!allowedPath) {
     return new NextResponse("Path is not allowed", { status: 403 });
   }
 
@@ -75,7 +78,7 @@ export async function GET(request: Request) {
     const resized = await sharp(buffer)
       .rotate()
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 72, effort: 4 })
+      .webp({ quality: 68, effort: 4 })
       .toBuffer();
 
     await mkdir(CACHE_DIR, { recursive: true });

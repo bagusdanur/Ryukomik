@@ -80,13 +80,12 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
         <Link
           prefetch={false}
           href={`/komik/project/${center.slug}`}
-          aria-label={center.title || "Baca komik spotlight"}
           className="relative z-20 block aspect-[2/3] w-[161px] overflow-hidden rounded-xl bg-[var(--surface-1)] shadow-[0_16px_36px_rgba(0,0,0,0.65)] ring-1 ring-white/15 sm:w-[178px] md:w-[194px]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={center.image}
-            alt={center.title || "Spotlight"}
+            alt=""
             width={194}
             height={291}
             referrerPolicy="no-referrer"
@@ -96,12 +95,12 @@ function HeroStaticShell({ data }: { data: BannerItem[] }) {
             className="h-full w-full object-cover"
           />
           {center.type?.trim() && (
-            <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/68 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white/90">
+            <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/68 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-white/90">
               {center.type.trim()}
             </span>
           )}
           {centerCh && (
-            <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-tight text-white">
+            <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[9.5px] font-extrabold tracking-tight text-white">
               {centerCh}
             </span>
           )}

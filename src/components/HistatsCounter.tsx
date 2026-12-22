@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Script from "next/script";
 
 /**
@@ -16,6 +17,22 @@ const HISTATS_SITE_ID = "4724030";
 const HISTATS_CONFIG = "1,4724030,4,600,110,30,00010011";
 
 export default function HistatsCounter() {
+  useEffect(() => {
+    const container = document.getElementById("histats_counter");
+    if (!container) return;
+    const labelLinks = () => {
+      container.querySelectorAll("a").forEach((anchor) => {
+        if (!anchor.getAttribute("aria-label")) {
+          anchor.setAttribute("aria-label", "Statistik kunjungan Ryukomik");
+        }
+      });
+    };
+    labelLinks();
+    const observer = new MutationObserver(labelLinks);
+    observer.observe(container, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <div className="flex justify-center py-4">

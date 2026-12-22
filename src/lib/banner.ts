@@ -22,7 +22,7 @@ const getCachedBannerKomiku = unstable_cache(
     // Get latest chapter for each spotlight manga — RPC DISTINCT ON per manga_slug
     return mangaList.map((item) => ({
       title: item.title,
-      image: optimizedCoverUrl(item.cover_url, 420),
+      image: optimizedCoverUrl(item.cover_url, 360),
       genre: Array.isArray(item.genres) ? item.genres.join(", ") : "",
       type: item.type || "",
       status: item.status || "",
@@ -32,7 +32,7 @@ const getCachedBannerKomiku = unstable_cache(
       slug: item.slug,
     }));
   },
-  ["home-banner-v2"],
+  ["home-banner-v3"],
   {
     revalidate: BANNER_CACHE_SECONDS,
     tags: ["home-banner"],

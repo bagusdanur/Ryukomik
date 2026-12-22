@@ -62,7 +62,7 @@ export default function UpdateList({
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
             Fresh Chapter
           </p>
-          <h3 className="rk-section-title text-xl font-black">Update</h3>
+          <h2 className="rk-section-title text-xl font-black">Update</h2>
         </div>
         <button
           type="button"

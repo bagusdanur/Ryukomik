@@ -35,8 +35,8 @@ export const THEME_COLORS: ThemeColor[] = [
     surface3: "#222229",
     lineSoft: "rgba(255, 255, 255, 0.10)",
     lineStrong: "rgba(255, 255, 255, 0.22)",
-    muted: "rgba(248, 250, 252, 0.66)",
-    mutedSoft: "rgba(248, 250, 252, 0.45)",
+    muted: "rgba(248, 250, 252, 0.72)",
+    mutedSoft: "rgba(248, 250, 252, 0.64)",
     accent: "#e4e4e7",
     accentFg: "#09090b",
     accent2: "#38bdf8",
@@ -219,8 +219,8 @@ export function applyThemeColor(themeKey?: string | null) {
   root.style.setProperty("--surface-3", theme.surface3);
   root.style.setProperty("--line-soft", theme.lineSoft || "rgba(255, 255, 255, 0.08)");
   root.style.setProperty("--line-strong", theme.lineStrong || "rgba(165, 180, 252, 0.22)");
-  root.style.setProperty("--muted", theme.muted || "rgba(247, 247, 251, 0.62)");
-  root.style.setProperty("--muted-soft", theme.mutedSoft || "rgba(247, 247, 251, 0.42)");
+  root.style.setProperty("--muted", theme.muted || "rgba(247, 247, 251, 0.72)");
+  root.style.setProperty("--muted-soft", theme.mutedSoft || "rgba(247, 247, 251, 0.62)");
   const accentFg = theme.accentFg || "#ffffff";
   root.style.setProperty("--accent", theme.accent);
   root.style.setProperty("--accent-fg", accentFg);
