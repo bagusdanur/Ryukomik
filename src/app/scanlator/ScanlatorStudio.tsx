@@ -833,7 +833,7 @@ export default function ScanlatorStudio() {
   const quotaBlock = quota ? (
     <Panel className="p-4">
       <div className="flex items-center justify-between gap-2 text-[12px]">
-        <span className="font-bold text-[var(--foreground)]">Kuota storage R2</span>
+        <span className="font-bold text-[var(--foreground)]">Penyimpanan Scanlator</span>
         <span
           className={`font-semibold tabular-nums ${
             quota.percent >= 90 ? "text-rose-400" : quota.percent >= 70 ? "text-amber-400" : "text-[var(--foreground)]"
