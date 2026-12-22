@@ -20,15 +20,6 @@ const LazyScanlatorHome = dynamic(
   },
 );
 
-const LazyLatestComments = dynamic(() => import("@/components/LatestComments"), {
-  ssr: false,
-  loading: () => (
-    <div className="px-4 py-6">
-      <div className="h-48 animate-pulse rounded-xl border border-white/[0.06] bg-white/[0.03]" />
-    </div>
-  ),
-});
-
 function NearViewport({
   children,
   minHeight = 160,
@@ -88,15 +79,6 @@ export function DeferredScanlatorHome() {
   return (
     <NearViewport minHeight={140}>
       <LazyScanlatorHome />
-    </NearViewport>
-  );
-}
-
-/** Seksi Komentar Terbaru di bagian paling bawah homepage: lazy load saat scroll mendekat. */
-export function DeferredLatestComments() {
-  return (
-    <NearViewport minHeight={200}>
-      <LazyLatestComments />
     </NearViewport>
   );
 }

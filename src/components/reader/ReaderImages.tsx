@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useRouter } from "next/navigation";
 import { FiArrowDown, FiRefreshCw } from "react-icons/fi";
 import { getChapterImageCandidates } from "@/lib/imageProxy";
-import type { ImageScaling, PageSpacing, ReadingMode } from "@/store/readerStore";
+import type { ImageScaling, PageSpacing, PageWidth, ReadingMode } from "@/store/readerStore";
 import ScanlatorNoticeBanner from "@/components/ScanlatorNoticeBanner";
 import CommunityBanner from "@/components/CommunityBanner";
 import PremiumBanner from "./PremiumBanner";
@@ -35,7 +35,14 @@ function getImgStyle(imageScaling: ImageScaling): CSSProperties {
   return { ...base, width: "100%" };
 }
 
-function getContainerClass(readingMode: ReadingMode, pageSpacing: PageSpacing) {
+const WIDTH_MAP: Record<PageWidth, string> = {
+  full: "w-full",
+  wide: "w-full max-w-[960px] mx-auto",
+  comfortable: "w-full max-w-[760px] mx-auto",
+  compact: "w-full max-w-[600px] mx-auto",
+};
+
+function getContainerClass(readingMode: ReadingMode, pageSpacing: PageSpacing, pageWidth: PageWidth) {
   const spacing = SPACING_MAP[pageSpacing] ?? "gap-0";
   if (readingMode === "double") {
     return `grid grid-cols-2 items-start justify-center max-w-[900px] mx-auto ${spacing}`;
@@ -43,7 +50,8 @@ function getContainerClass(readingMode: ReadingMode, pageSpacing: PageSpacing) {
   if (readingMode === "single") {
     return `flex flex-col items-center max-w-[500px] mx-auto ${spacing}`;
   }
-  return `flex flex-col items-center w-full ${spacing}`;
+  const widthCls = WIDTH_MAP[pageWidth] ?? "w-full";
+  return `flex flex-col items-center ${widthCls} ${spacing}`;
 }
 
 function getImageOrigin(url: string) {
@@ -176,6 +184,7 @@ interface ReaderImagesProps {
   readingMode?: ReadingMode;
   imageScaling?: ImageScaling;
   pageSpacing?: PageSpacing;
+  pageWidth?: PageWidth;
   nextChapterSlug?: string;
 }
 
@@ -188,6 +197,7 @@ export default function ReaderImages({
   readingMode = "full",
   imageScaling = "fitwidth",
   pageSpacing = "none",
+  pageWidth = "full",
   nextChapterSlug,
 }: ReaderImagesProps) {
   const router = useRouter();
@@ -324,7 +334,7 @@ export default function ReaderImages({
     return () => controller.abort();
   }, [activePage, images.length, nextChapterSlug, source, router]);
 
-  const containerClass = getContainerClass(readingMode, pageSpacing);
+  const containerClass = getContainerClass(readingMode, pageSpacing, pageWidth);
   const imgStyle = getImgStyle(imageScaling);
   const preloadUrls = useMemo(
     () =>

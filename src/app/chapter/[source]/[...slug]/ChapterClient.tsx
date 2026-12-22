@@ -14,6 +14,7 @@ import { scheduleHistorySync } from "@/utils/historySync";
 import { isStorageHost } from "@/lib/storageHosts";
 import { useScrollBehavior } from "@/components/reader/hooks/useScrollBehavior";
 import { useTapScroll } from "@/components/reader/hooks/useTapScroll";
+import { useChapterScrollResume } from "@/components/reader/hooks/useChapterScrollResume";
 import { useXpRead, useXpQueueFlush } from "@/hooks/useXpRead";
 import { useProjectViewCounter } from "@/hooks/useProjectViewCounter";
 
@@ -134,6 +135,15 @@ export default function ChapterClient({ data, error, source, slugStr, imageAcces
     setShowUI,
   });
 
+  const { resumedPage, dismissResume, jumpToTop } = useChapterScrollResume({
+    source,
+    slugStr,
+    enabled: Boolean(settings.rememberScroll ?? true) && imageAccessReady,
+    totalImages: data?.images?.length ?? 0,
+  });
+
+  const dimmerOpacity = Math.min(0.65, Math.max(0, (100 - (settings.brightness ?? 100)) / 100));
+
   const scrollToComments = () => {
     document.getElementById("chapter-comments")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -211,6 +221,7 @@ export default function ChapterClient({ data, error, source, slugStr, imageAcces
         readingMode={settings.readingMode}
         imageScaling={settings.imageScaling}
         pageSpacing={settings.pageSpacing}
+        pageWidth={settings.pageWidth ?? "full"}
         nextChapterSlug={data.next}
       /> : (
         <div className="flex min-h-[45vh] items-center justify-center px-6 text-center text-sm text-white/60">
@@ -248,6 +259,40 @@ export default function ChapterClient({ data, error, source, slugStr, imageAcces
             onComment={scrollToComments}
           />
         </>
+      )}
+
+      {dimmerOpacity > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[15] bg-black transition-opacity duration-150"
+          style={{ opacity: dimmerOpacity }}
+        />
+      )}
+
+      {resumedPage !== null && (
+        <div
+          data-no-tap
+          onClick={(e) => e.stopPropagation()}
+          className="fixed left-1/2 top-16 z-30 flex -translate-x-1/2 items-center gap-2.5 rounded-xl border border-white/15 bg-black/90 px-3.5 py-2 text-xs font-bold text-white shadow-2xl backdrop-blur"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
+          <span className="whitespace-nowrap">Melanjutkan di Panel {resumedPage}</span>
+          <button
+            type="button"
+            onClick={jumpToTop}
+            className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10.5px] font-black text-[var(--accent-2)] transition hover:bg-white/20"
+          >
+            Dari awal
+          </button>
+          <button
+            type="button"
+            onClick={dismissResume}
+            aria-label="Tutup pemberitahuan"
+            className="text-white/50 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       {showSetting && (

@@ -1,7 +1,7 @@
 "use client";
 import { FiX, FiSettings } from "react-icons/fi";
 import type { ReactNode } from "react";
-import type { ImageScaling, PageSpacing, ReadingMode, ReaderSettingsState } from "@/store/readerStore";
+import type { ImageScaling, PageSpacing, PageWidth, ReadingMode, ReaderSettingsState } from "@/store/readerStore";
 import { useReaderStore } from "@/store/readerStore";
 import Button from "@/components/Button";
 
@@ -153,11 +153,14 @@ export default function ReaderSettingModal({ settings, onClose }: ReaderSettingM
     readingMode,     setReadingMode,
     imageScaling,    setImageScaling,
     pageSpacing,     setPageSpacing,
+    pageWidth,       setPageWidth,
+    brightness,      setBrightness,
+    rememberScroll,  setRememberScroll,
   } = settings;
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -235,6 +238,53 @@ export default function ReaderSettingModal({ settings, onClose }: ReaderSettingM
             ]}
           />
 
+          <OptionGroup<PageWidth>
+            label="Lebar Halaman"
+            value={pageWidth ?? "full"}
+            onChange={setPageWidth}
+            cols={4}
+            options={[
+              { label: "Penuh",   value: "full"        },
+              { label: "Lebar",   value: "wide"        },
+              { label: "Nyaman",  value: "comfortable" },
+              { label: "Ringkas", value: "compact"     },
+            ]}
+          />
+
+          <Divider />
+
+          <div>
+            <SliderRow
+              label="Kecerahan / Dimmer Malam"
+              value={brightness ?? 100}
+              min={40}
+              max={100}
+              step={5}
+              displayValue={`${brightness ?? 100}%`}
+              onChange={setBrightness}
+            />
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
+              {[100, 80, 65, 50].map((preset) => {
+                const active = (brightness ?? 100) === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setBrightness(preset)}
+                    className="cursor-pointer rounded-lg py-1 text-[11px] font-semibold transition"
+                    style={{
+                      border: active ? `1px solid ${ACCENT}` : "1px solid rgba(255,255,255,0.08)",
+                      background: active ? `${ACCENT}33` : "rgba(255,255,255,0.04)",
+                      color: active ? ACCENT : "rgba(255,255,255,0.55)",
+                    }}
+                  >
+                    {preset}%
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <Divider />
 
           <SliderRow
@@ -257,6 +307,12 @@ export default function ReaderSettingModal({ settings, onClose }: ReaderSettingM
           />
 
           <Divider />
+
+          <ToggleRow
+            label="Simpan Posisi Scroll per Chapter"
+            value={rememberScroll ?? true}
+            onChange={setRememberScroll}
+          />
 
           <ToggleRow
             label="Auto Next Chapter"

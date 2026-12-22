@@ -15,8 +15,8 @@ import ProjectUpdateList from "@/components/ProjectUpdateList";
 import { getProjectUpdates } from "@/lib/projectUpdates";
 import DomainMoveNotice from "@/components/DomainMoveNotice";
 import ShardsHomeBanner from "@/components/rewards/ShardsHomeBanner";
+import LatestComments from "@/components/LatestComments";
 import {
-  DeferredLatestComments,
   DeferredOnboarding,
   DeferredScanlatorHome,
 } from "@/components/HomeDeferredSections";
@@ -110,7 +110,9 @@ export default async function Home() {
           <PopularSection data={popular} />
         </div>
         <div className="rk-cv-auto">
-          <DeferredLatestComments />
+          <Suspense fallback={<div className="px-4 py-6"><div className="h-48 animate-pulse rounded-xl bg-white/[0.03]" /></div>}>
+            <LatestComments />
+          </Suspense>
         </div>
       </div>
     </main>
