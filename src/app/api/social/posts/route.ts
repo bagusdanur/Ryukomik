@@ -40,7 +40,8 @@ export async function GET(request: Request) {
       .replace(/[^a-zA-Z0-9_]/g, "")
       .slice(0, 40);
 
-    const contextType = url.searchParams.get("contextType") === "anime" ? "anime" : null;
+    const rawCtx = url.searchParams.get("contextType");
+    const contextType = rawCtx === "anime" || rawCtx === "donghua" ? rawCtx : null;
     const contextId = contextType ? url.searchParams.get("contextId") || null : null;
     if (contextType && !contextId) {
       return socialJson({ error: "Konteks tidak lengkap." }, { status: 400 });
@@ -203,7 +204,8 @@ export async function POST(request: Request) {
       is_sensitive?: boolean;
     };
 
-    const contextType = body.contextType === "anime" ? "anime" : null;
+    const contextType =
+      body.contextType === "anime" || body.contextType === "donghua" ? body.contextType : null;
     const contextId = contextType ? String(body.contextId || "").trim().slice(0, 200) || null : null;
     if (contextType && !contextId) {
       return socialJson({ error: "Konteks tidak lengkap." }, { status: 400 });
@@ -218,12 +220,12 @@ export async function POST(request: Request) {
 
     const visibility = contextType ? "public" : body.visibility === "followers" ? "followers" : "public";
 
-    let parent: { id: string; author_id: string; context_id?: string | null; username?: string } | undefined;
+    let parent: { id: string; author_id: string; context_type?: string | null; context_id?: string | null; username?: string } | undefined;
     let replyTarget: { id: string; author_id: string; parent_id: string | null; username?: string } | undefined;
 
     if (body.parent_id) {
-      const found = await socialQuery<{ id: string; author_id: string; context_id: string | null; username: string }>(
-        "select p.id, p.author_id, p.context_id, sp.username from social_posts p join social_profiles sp on sp.user_id = p.author_id where p.id = $1 and p.parent_id is null",
+      const found = await socialQuery<{ id: string; author_id: string; context_type: string | null; context_id: string | null; username: string }>(
+        "select p.id, p.author_id, p.context_type, p.context_id, sp.username from social_posts p join social_profiles sp on sp.user_id = p.author_id where p.id = $1 and p.parent_id is null",
         [body.parent_id],
       );
       parent = found.rows[0];
@@ -339,7 +341,9 @@ export async function POST(request: Request) {
             userId,
             name,
             parent?.id || notificationTarget.id,
-            parent?.context_id ? `anime:${parent.context_id}:${newPost.id}` : newPost.id,
+            parent?.context_id
+              ? `${parent.context_type === "donghua" ? "donghua" : "anime"}:${parent.context_id}:${newPost.id}`
+              : newPost.id,
           ],
         );
       }
@@ -374,7 +378,7 @@ export async function POST(request: Request) {
     if (!contextType && !parent && content.length >= 5) {
       void bumpDailyCounter(userId, "posts", 1);
       shardReward = await awardActivityShards(userId, "post", post.id);
-    } else if (content.length >= 10 && (parent || contextType === "anime")) {
+    } else if (content.length >= 10 && (parent || contextType === "anime" || contextType === "donghua")) {
       void bumpDailyCounter(userId, "comments", 1);
       shardReward = await awardActivityShards(userId, "comment", post.id);
     }

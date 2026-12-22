@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import WatchHistoryTracker from "@/components/anime/WatchHistoryTracker";
 import NobarButton from "@/components/anime/NobarButton";
+import AnimeComments from "@/components/anime/AnimeComments";
 
 type DonghuaPlayer = {
   label?: string;
@@ -326,6 +327,13 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
             <span className="text-[12px] font-black uppercase tracking-tight text-white leading-snug">{cleanTitle}</span>
           </div>
         </div>
+
+        {/* ── KOMENTAR EPISODE DONGHUA ── */}
+        {episodeSlug && (
+          <div className="mt-6">
+            <AnimeComments contextType="donghua" slug={episodeSlug} title={cleanTitle} />
+          </div>
+        )}
 
       </div>
     </div>

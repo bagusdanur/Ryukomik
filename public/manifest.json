@@ -1,13 +1,16 @@
 {
   "name": "Ryukomik",
   "short_name": "Ryukomik",
+  "description": "Baca manga, manhwa, manhua, serta tonton anime & donghua bahasa Indonesia terbaru gratis di Ryukomik.",
+  "lang": "id",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",
-  "theme_color": "#0f0f0f",
+  "theme_color": "#000000",
   "orientation": "portrait",
+  "categories": ["entertainment", "books", "comics"],
   "icons": [
     {
       "src": "/icon-v3-192.png",
@@ -16,10 +19,52 @@
       "purpose": "any"
     },
     {
+      "src": "/icon-v3-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/icon-v3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-v3-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Komik Terbaru",
+      "short_name": "Terbaru",
+      "description": "Lihat update chapter komik terbaru",
+      "url": "/terbaru",
+      "icons": [{ "src": "/icon-v3-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tonton Anime & Donghua",
+      "short_name": "Tonton",
+      "description": "Anime, Donghua & Nobar Live",
+      "url": "/tonton",
+      "icons": [{ "src": "/icon-v3-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Bookmark Saya",
+      "short_name": "Bookmark",
+      "description": "Buka daftar komik tersimpan",
+      "url": "/bookmark",
+      "icons": [{ "src": "/icon-v3-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Komunitas & Shards",
+      "short_name": "Komunitas",
+      "description": "Timeline komunitas & hadiah Shards",
+      "url": "/komunitas",
+      "icons": [{ "src": "/icon-v3-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

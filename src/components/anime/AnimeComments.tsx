@@ -46,7 +46,15 @@ function authorOf(comment: Comment): Author {
   return Array.isArray(comment.profiles) ? comment.profiles[0] || {} : comment.profiles || {};
 }
 
-export default function AnimeComments({ slug, title }: { slug: string; title?: string }) {
+export default function AnimeComments({
+  slug,
+  title,
+  contextType = "anime",
+}: {
+  slug: string;
+  title?: string;
+  contextType?: "anime" | "donghua";
+}) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,7 +96,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
       try {
         const query = new URLSearchParams({
           scope: "public",
-          contextType: "anime",
+          contextType,
           contextId: slug,
         });
         if (next) query.set("cursor", next);
@@ -104,7 +112,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
         setLoadingMore(false);
       }
     },
-    [slug],
+    [slug, contextType],
   );
 
   useEffect(() => {
@@ -123,7 +131,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
         body: JSON.stringify({
           content,
           parent_id: replyTo?.id,
-          contextType: "anime",
+          contextType,
           contextId: slug,
         }),
       });
@@ -194,7 +202,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
     if (replies[commentId]) return;
     try {
       const result = await socialRead<{ items: Comment[] }>(
-        `/api/social/posts?scope=public&contextType=anime&contextId=${encodeURIComponent(slug)}&parentId=${commentId}`,
+        `/api/social/posts?scope=public&contextType=${contextType}&contextId=${encodeURIComponent(slug)}&parentId=${commentId}`,
       );
       setReplies((current) => ({ ...current, [commentId]: result.items }));
     } catch {
@@ -214,7 +222,7 @@ export default function AnimeComments({ slug, title }: { slug: string; title?: s
         if (!list) {
           try {
             const result = await socialRead<{ items: Comment[] }>(
-              `/api/social/posts?scope=public&contextType=anime&contextId=${encodeURIComponent(slug)}&parentId=${parent.id}`,
+              `/api/social/posts?scope=public&contextType=${contextType}&contextId=${encodeURIComponent(slug)}&parentId=${parent.id}`,
             );
             list = result.items;
             if (cancelled) return;

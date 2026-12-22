@@ -8,16 +8,18 @@ import { Suspense } from "react";
 import RecruitBanner from "@/components/RecruitBanner";
 import ContinueReading from "@/components/ContinueReading";
 import RyukomikDiscordBanner from "@/components/RyukomikDiscordBanner";
-import LatestComments from "@/components/LatestComments";
 import TitleRushNotice from "@/components/TitleRushNotice";
 import LoginNotice from "@/components/LoginNotice";
 import { getTitleRushEventStatus } from "@/lib/titleRushEvent";
 import ProjectUpdateList from "@/components/ProjectUpdateList";
-import ScanlatorHomeSection from "@/components/scanlator/ScanlatorHomeSection";
 import { getProjectUpdates } from "@/lib/projectUpdates";
-import FirstRunOnboarding from "@/components/onboarding/FirstRunOnboarding";
 import DomainMoveNotice from "@/components/DomainMoveNotice";
 import ShardsHomeBanner from "@/components/rewards/ShardsHomeBanner";
+import {
+  DeferredLatestComments,
+  DeferredOnboarding,
+  DeferredScanlatorHome,
+} from "@/components/HomeDeferredSections";
 
 // Update Komiku harus tetap segar; backend memakai stale-while-refresh agar
 // revalidasi singkat tidak membuat homepage kosong saat sumber sedang lambat.
@@ -84,7 +86,7 @@ export default async function Home() {
 
   return (
     <main className="rk-page rk-app-surface text-white">
-      <FirstRunOnboarding />
+      <DeferredOnboarding />
       <LoginNotice />
       <div className="rk-shell min-h-screen pb-24 text-white md:px-6">
         <h1 className="sr-only">Ryukomik - Baca Manga, Manhwa, dan Manhua Bahasa Indonesia Terbaru</h1>
@@ -102,13 +104,13 @@ export default async function Home() {
           <ProjectUpdateList list={projectUpdates} />
         </div>
         <div className="rk-cv-auto">
-          <ScanlatorHomeSection />
+          <DeferredScanlatorHome />
         </div>
         <div className="rk-cv-auto">
           <PopularSection data={popular} />
         </div>
         <div className="rk-cv-auto">
-          <LatestComments />
+          <DeferredLatestComments />
         </div>
       </div>
     </main>

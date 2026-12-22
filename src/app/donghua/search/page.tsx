@@ -67,16 +67,29 @@ export default async function SearchPage({
 
   return (
     <div
-      className="min-h-screen bg-[var(--surface-1)] text-white pb-24"
+      className="min-h-screen bg-[var(--background)] text-white pb-24"
     >
       <div className="max-w-lg mx-auto">
         {/* ── HERO ── */}
         <div className="px-5 pt-6 pb-2">
-          <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#ff9f1c]" />
-            <span className="text-[9px] font-bold tracking-[.2em] uppercase text-[#ffb547]">
-              Pencarian
-            </span>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#ff9f1c]" />
+              <span className="text-[9.5px] font-bold tracking-[.2em] uppercase text-[#ffb547]">
+                Pencarian Tontonan
+              </span>
+            </div>
+            <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[10px] font-black uppercase">
+              <Link
+                href={query ? `/anime/search?q=${encodeURIComponent(query)}` : "/anime/search"}
+                className="rounded-md px-2 py-1 text-white/55 transition hover:text-white"
+              >
+                Anime
+              </Link>
+              <span className="rounded-md bg-[#ff9f1c]/20 px-2 py-1 text-[#ffb547]">
+                Donghua
+              </span>
+            </div>
           </div>
 
           <h1
@@ -88,8 +101,8 @@ export default async function SearchPage({
           </h1>
 
           {query && (
-            <p className="text-[11px] text-white/30 mt-1.5">
-              Hasil untuk &quot;{query}&quot;
+            <p className="text-[11px] text-white/55 mt-1.5">
+              Hasil untuk &ldquo;{query}&rdquo;
             </p>
           )}
         </div>
@@ -110,7 +123,7 @@ export default async function SearchPage({
                 {hasResults ? "Hasil Pencarian" : "Tidak Ditemukan"}
               </span>
               {hasResults && (
-                <span className="text-[10px] text-white/25 font-medium">
+                <span className="text-[10px] text-white/55 font-medium">
                   {result?.totalResults ?? donghuaList.length} donghua
                 </span>
               )}

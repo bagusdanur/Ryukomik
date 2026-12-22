@@ -1,8 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { FaCheckCircle, FaTimesCircle, FaSpinner } from "react-icons/fa";
+import { Search, X } from "lucide-react";
 import SeriesCard from "@/components/SeriesCard";
 import type { Dict } from "@/types/common";
 import type { SearchResultItem, SourceId } from "@/types/content";
@@ -149,8 +150,21 @@ export default function SearchClient({
   initialData?: SearchPageResultItem[];
   initialError?: boolean;
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const q = searchParams.get("q") || "";
+  const [inputQuery, setInputQuery] = useState(q);
+
+  useEffect(() => {
+    setInputQuery(q);
+  }, [q]);
+
+  const handleSearchSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = inputQuery.trim();
+    if (!trimmed) return;
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+  };
 
   const [data, setData] = useState<SearchPageResultItem[]>([]);
   const [loading, setLoading] = useState(Boolean(q));
@@ -319,16 +333,57 @@ export default function SearchClient({
     <div className="rk-page rk-app-surface px-4 pb-24 pt-20 text-white">
       <div className="rk-shell">
       <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
-          Search Result
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]/80">
+          Pencarian Multi-Source
         </p>
-        <h1 className="text-2xl font-black mb-3">
-          Hasil pencarian: <span className="text-cyan-200">{q}</span>
+        <h1 className="mb-3 mt-0.5 text-2xl font-black">
+          {q ? (
+            <>
+              Hasil pencarian: <span className="text-[var(--accent-2)]">{q}</span>
+            </>
+          ) : (
+            "Cari Komik"
+          )}
         </h1>
+
+        {/* Form pencarian inline (nyaman di mobile) */}
+        <form onSubmit={handleSearchSubmit} className="mb-4 flex gap-2 sm:max-w-lg">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40"
+            />
+            <input
+              type="search"
+              value={inputQuery}
+              onChange={(e) => setInputQuery(e.target.value)}
+              placeholder="Ketik judul manga, manhwa, atau manhua..."
+              aria-label="Cari judul komik"
+              className="w-full rounded-lg border border-white/12 bg-[var(--surface-1)] py-2.5 pl-9 pr-8 text-xs text-white outline-none placeholder:text-white/45 focus:border-[var(--accent)]/60 sm:text-sm"
+            />
+            {inputQuery && (
+              <button
+                type="button"
+                onClick={() => setInputQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/45 hover:text-white"
+                aria-label="Bersihkan kata kunci"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={!inputQuery.trim()}
+            className="shrink-0 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition hover:brightness-110 disabled:opacity-40"
+          >
+            Cari
+          </button>
+        </form>
 
         {/* Source Progress Indicator */}
         {q && Object.keys(sourceStatus).length > 0 && (
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-1.5">
             {COMIC_SOURCES.map(source => {
               const status = sourceStatus[source.id];
               if (!status) return null;
@@ -336,10 +391,10 @@ export default function SearchClient({
               return (
                 <div
                   key={source.id}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm transition-all duration-300 ${
-                    status === "loading" ? "bg-white/[0.08] text-white/70 animate-pulse" :
-                    status === "done" ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/20" :
-                    "bg-rose-500/15 text-rose-300 border border-rose-500/20"
+                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10.5px] font-bold transition-all duration-300 ${
+                    status === "loading" ? "border border-white/10 bg-white/[0.06] text-white/70 animate-pulse" :
+                    status === "done" ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25" :
+                    "bg-rose-500/15 text-rose-300 border border-rose-500/25"
                   }`}
                 >
                   {status === "loading" && <FaSpinner className="animate-spin text-white/50" />}
@@ -369,7 +424,7 @@ export default function SearchClient({
               type="button"
               onClick={searchAdultSources}
               disabled={adultLoading || adultUnlocked}
-              className="rounded-xl bg-rose-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/45"
+              className="rounded-lg bg-rose-500 px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition hover:bg-rose-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/45"
             >
               {adultLoading
                 ? `Memuat ${ADULT_LABELS}...`
@@ -397,7 +452,7 @@ export default function SearchClient({
             source={item.source}
             eyebrow={item.update || item.chapter_terbaru || item.latest_chapter}
             corner={
-              <span className="rk-cover-badge absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold text-[var(--accent-2)]">
+              <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-black text-[var(--accent-2)]">
                 {item.sourceLabel}
               </span>
             }
