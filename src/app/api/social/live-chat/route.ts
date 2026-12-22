@@ -193,7 +193,7 @@ export async function PATCH(request: Request) {
     const role = await getCachedRole(userId);
     const isMod = Boolean(role.isAdmin || role.isStaff);
     if (!isMod) {
-      return socialJson({ error: "Khusus Admin atau Moderator." }, { status: 403 });
+      return socialJson({ error: "Khusus Admin atau Staff." }, { status: 403 });
     }
 
     if (body.action === "pin") {

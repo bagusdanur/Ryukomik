@@ -871,7 +871,7 @@ export default function LiveChatPanel({
                           )}
                           {!isAdmin && isStaff && (
                             <span className="rounded-[3px] border border-emerald-500/35 bg-emerald-500/15 px-1 py-[1px] text-[8.5px] font-black uppercase leading-none tracking-wider text-emerald-400">
-                              MOD
+                              STAFF
                             </span>
                           )}
                           {msg.isPremium && (

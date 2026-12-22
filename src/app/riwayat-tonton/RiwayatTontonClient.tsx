@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Trash2 } from "lucide-react";
+import { Bookmark, Trash2, X } from "lucide-react";
 import { getWatchEpisodeHref, useWatchHistoryStore, type WatchType } from "@/store/watchHistoryStore";
 import { ADULT_ENABLED } from "@/config/siteMode";
 import { ADULT_PREF_EVENT, isAdultHidden } from "@/utils/adultFilter";
 import AdultCoverGuard from "@/components/adult/AdultCoverGuard";
+import WatchSyncBar from "@/components/anime/WatchSyncBar";
 
 const ACCENT: Record<string, string> = { anime: "#22d3ee", donghua: "#ff9f1c", hentai: "#f43f5e" };
 const LABEL: Record<string, string> = { anime: "ANIME", donghua: "DONGHUA", hentai: "18+" };
@@ -33,6 +34,7 @@ export default function RiwayatTontonClient() {
   const [mounted, setMounted] = useState(false);
   const [adultHidden, setAdultHidden] = useState(true);
   const [filter, setFilter] = useState<"all" | WatchType>("all");
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -85,7 +87,7 @@ export default function RiwayatTontonClient() {
             {mounted && history.length > 0 && (
               <button
                 type="button"
-                onClick={clear}
+                onClick={() => setConfirmClearAll(true)}
                 className="rounded-lg bg-rose-500 px-3.5 py-2 text-xs font-black hover:bg-rose-400"
               >
                 Hapus semua
@@ -95,6 +97,8 @@ export default function RiwayatTontonClient() {
         </div>
 
         <div className="mb-4 h-px bg-white/10" />
+
+        <WatchSyncBar />
 
         <div className="mb-4 flex gap-1 rounded-xl border border-white/10 bg-white/[.03] p-1 w-fit">
           {filters.map((entry) => (
@@ -180,6 +184,63 @@ export default function RiwayatTontonClient() {
           </div>
         )}
       </div>
+
+      {confirmClearAll && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            aria-label="Tutup modal"
+            onClick={() => setConfirmClearAll(false)}
+            className="absolute inset-0"
+          />
+          <div className="relative z-10 w-full max-w-sm rounded-xl border border-white/12 bg-[var(--surface-1)] p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-rose-400/30 bg-rose-500/15 text-rose-300">
+                  <Trash2 size={16} />
+                </span>
+                <div>
+                  <h2 className="text-sm font-black text-white">Hapus semua riwayat tonton?</h2>
+                  <p className="mt-0.5 text-[11px] text-white/50">
+                    Semua {history.length} riwayat tonton akan dihapus permanen.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmClearAll(false)}
+                className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-white/60 hover:text-white"
+                aria-label="Tutup"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmClearAll(false)}
+                className="rounded-lg border border-white/12 bg-white/[0.04] py-2.5 text-xs font-bold text-white/80 transition hover:bg-white/[0.09] hover:text-white"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  setConfirmClearAll(false);
+                }}
+                className="rounded-lg bg-rose-500 py-2.5 text-xs font-black text-white transition hover:bg-rose-400"
+              >
+                Ya, hapus semua
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Clock, Search, Trash2, X } from "lucide-react";
+import WatchSyncBar from "@/components/anime/WatchSyncBar";
 import {
   getWatchDetailHref,
   nextWatchBookmarkStatus,
@@ -113,6 +114,8 @@ export default function WatchBookmarkClient() {
         </div>
 
         <div className="mb-4 h-px bg-white/10" />
+
+        <WatchSyncBar />
 
         {/* Search + Filter */}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

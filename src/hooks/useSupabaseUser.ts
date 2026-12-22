@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { getSession } from "@/lib/auth/getSession";
 import { pullAndMergeHistory } from "@/utils/historySync";
 import { pullAndMergeBookmarks } from "@/utils/bookmarkSync";
+import { pullAndMergeWatchSync } from "@/utils/watchSync";
 import { setCurrentUserId } from "@/utils/currentUserId";
 
 const AUTH_LOCAL = process.env.NEXT_PUBLIC_AUTH_LOCAL === "1";
@@ -14,6 +15,7 @@ type Listener = (user: User | null) => void;
 let currentUser: User | null = null;
 const pulledHistoryFor = new Set<string>();
 const pulledBookmarksFor = new Set<string>();
+const pulledWatchFor = new Set<string>();
 let initialized = false;
 let initPromise: Promise<User | null> | null = null;
 const listeners = new Set<Listener>();
@@ -43,6 +45,10 @@ export function initSupabaseUser() {
         pulledBookmarksFor.add(user.id);
         void pullAndMergeBookmarks(user.id);
       }
+      if (user && !pulledWatchFor.has(user.id)) {
+        pulledWatchFor.add(user.id);
+        void pullAndMergeWatchSync();
+      }
 
       if (!initialized) {
         initialized = true;
@@ -58,6 +64,10 @@ export function initSupabaseUser() {
                 if (!pulledBookmarksFor.has(session.user.id)) {
                   pulledBookmarksFor.add(session.user.id);
                   void pullAndMergeBookmarks(session.user.id);
+                }
+                if (!pulledWatchFor.has(session.user.id)) {
+                  pulledWatchFor.add(session.user.id);
+                  void pullAndMergeWatchSync();
                 }
               } else void getSession().then(({ data: next }) => emit((next?.session?.user as User | undefined) || null));
             });
