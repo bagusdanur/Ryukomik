@@ -1,47 +1,29 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import SeriesCard from "@/components/SeriesCard";
 import Button from "@/components/Button";
-
-interface GenreResultItem {
-  title: string;
-  description: string;
-  link: string;
-  image: string;
-  typeGenre: string;
-  chapterStart: string;
-  chapterLast: string;
-}
-
-interface GenreResponse {
-  genre: string;
-  page: number | string;
-  total?: number;
-  results: GenreResultItem[];
-}
+import { DEFAULT_SOURCE, type SourceId } from "@/config/sources";
+import type { GenreListingResult } from "@/lib/genreBackend";
+import type { GenreSourceTab } from "../GenreIndexClient";
 
 interface GenreClientProps {
-  initialData: GenreResponse | null;
+  initialData: GenreListingResult;
   slug: string;
   title: string;
+  sources: GenreSourceTab[];
 }
 
-const STORAGE_KEY_PREFIX = "genre_page_";
-
-const getSlugFromLink = (url: string) => {
-  const parts = url.split("/").filter(Boolean);
-  return parts.at(-1) || parts.at(-2) || "";
-};
-
-const typeBadge = (typeGenre?: string) => {
-  const firstWord = typeGenre?.split(" ")[0];
-  if (firstWord === "Manhwa") return "KR";
-  if (firstWord === "Manhua") return "CN";
-  if (firstWord === "Manga") return "JP";
-  return firstWord?.slice(0, 3).toUpperCase() || "";
-};
+function typeBadge(type?: string) {
+  const t = (type || "").toLowerCase();
+  if (t.includes("manhwa")) return "KR";
+  if (t.includes("manhua")) return "CN";
+  if (t.includes("manga")) return "JP";
+  return "";
+}
 
 function typeFlag(type?: string): { src: string; label: string } | null {
   const t = (type || "").toLowerCase();
@@ -51,10 +33,10 @@ function typeFlag(type?: string): { src: string; label: string } | null {
   return null;
 }
 
-const formatChapter = (ch?: string) => {
-  if (!ch) return "";
-  return ch.replace(/Chapter/i, "Ch.");
-};
+function sourceChipText(src: GenreSourceTab): string {
+  if (src.id === "project") return "Project";
+  return `Source ${src.label}`;
+}
 
 function SkeletonCard() {
   return (
@@ -66,119 +48,141 @@ function SkeletonCard() {
   );
 }
 
-export default function GenreClient({ initialData, slug, title }: GenreClientProps) {
+export default function GenreClient({
+  initialData,
+  slug,
+  title,
+  sources,
+}: GenreClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const restoredRef = useRef(false);
 
-  const currentPage = Number(searchParams.get("page") ?? "1");
+  const urlSource = (searchParams.get("source") as SourceId | null) || initialData.source;
+  const activeSource: SourceId = sources.some((s) => s.id === urlSource)
+    ? urlSource
+    : initialData.source;
+  const currentPage = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
 
-  const [data, setData] = useState<GenreResponse | null>(initialData);
+  const [data, setData] = useState<GenreListingResult>(initialData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const [hasNextPage, setHasNextPage] = useState(true);
 
-  // Restore page from sessionStorage on first mount (no ?page= in URL)
+  const initialKeyRef = useRef(`${initialData.source}:${initialData.page}`);
+  const firstMountRef = useRef(true);
+
   useEffect(() => {
-    if (restoredRef.current) return;
-    restoredRef.current = true;
-
-    const urlPage = searchParams.get("page");
-    if (!urlPage) {
-      try {
-        const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}${slug}`);
-        if (saved) {
-          const savedPage = Number(saved);
-          if (savedPage > 1) {
-            router.replace(`?page=${savedPage}`);
-            return;
-          }
-        }
-      } catch {}
-    }
-  }, [slug, searchParams, router]);
-
-  // Save current page to sessionStorage
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(`${STORAGE_KEY_PREFIX}${slug}`, String(currentPage));
-    } catch {}
-  }, [currentPage, slug]);
-
-  // Fetch data when page changes
-  useEffect(() => {
-    if (currentPage === 1 && initialData) {
-      const frame = requestAnimationFrame(() => {
+    const key = `${activeSource}:${currentPage}`;
+    if (firstMountRef.current) {
+      firstMountRef.current = false;
+      if (key === initialKeyRef.current) {
         setData(initialData);
         setLoading(false);
         setError(false);
-        setHasNextPage(initialData.results.length > 0);
-      });
-      return () => cancelAnimationFrame(frame);
+        return;
+      }
     }
 
-    let active = true;
-    const frame = requestAnimationFrame(() => {
-      if (active) {
-        setLoading(true);
-        setError(false);
-      }
-    });
+    const controller = new AbortController();
+    setLoading(true);
+    setError(false);
 
-    fetch(`https://api.ryukomik.com/genre/${slug}?page=${currentPage}`)
+    fetch(
+      `/api/genres/${encodeURIComponent(slug)}?source=${encodeURIComponent(activeSource)}&page=${currentPage}`,
+      { signal: controller.signal },
+    )
       .then((res) => {
-        if (!res.ok) throw new Error("Gagal memuat data");
-        return res.json();
+        if (!res.ok) throw new Error("Gagal memuat data genre");
+        return res.json() as Promise<GenreListingResult>;
       })
-      .then((json: GenreResponse) => {
-        if (active) {
-          setData(json);
-          setHasNextPage(json.results.length > 0);
-          setLoading(false);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+      .then((json) => {
+        setData(json);
+        setLoading(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .catch((err) => {
-        console.error("Client fetch error:", err);
-        if (active) {
-          setError(true);
-          setLoading(false);
-        }
+        if ((err as { name?: string })?.name === "AbortError") return;
+        console.error("Genre client fetch error:", err);
+        setError(true);
+        setLoading(false);
       });
 
-    return () => {
-      active = false;
-      cancelAnimationFrame(frame);
-    };
-  }, [currentPage, slug, initialData]);
+    return () => controller.abort();
+  }, [activeSource, currentPage, slug, initialData]);
 
-  const results = data?.results || [];
-
-  const handlePageChange = useCallback(
-    (pageNum: number) => {
-      if (pageNum < 1) return;
-      router.push(`?page=${pageNum}`);
+  const navigate = useCallback(
+    (nextSource: SourceId, nextPage: number) => {
+      const qs = new URLSearchParams();
+      if (nextSource !== DEFAULT_SOURCE) qs.set("source", nextSource);
+      if (nextPage > 1) qs.set("page", String(nextPage));
+      const query = qs.toString();
+      router.push(`/genre/${encodeURIComponent(slug)}${query ? `?${query}` : ""}`);
     },
-    [router]
+    [router, slug],
   );
 
+  const results = data?.results || [];
+  const hasNextPage = Boolean(data?.hasMore);
   const isEndOfPages = !loading && !error && results.length === 0 && currentPage > 1;
+  const activeCfg = sources.find((s) => s.id === activeSource);
+  const displayTitle = data?.genre?.label || title;
 
   return (
     <div className="rk-page rk-app-surface px-4 pb-24 pt-20 text-white">
       <div className="rk-shell">
-        <div className="mb-6 flex flex-col gap-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200/60">
-            Genre
-          </p>
-          <h1 className="text-2xl font-black text-white">
-            Genre: <span className="text-cyan-200">{title}</span>
-          </h1>
-          {data && (
-            <p className="text-xs text-white/55">
+        {/* Header */}
+        <div className="mb-4">
+          <Link
+            href={`/genre?source=${encodeURIComponent(activeSource)}`}
+            className="mb-2 inline-flex items-center gap-1 text-[11px] font-bold text-white/50 transition hover:text-[var(--accent-2)]"
+          >
+            <ChevronLeft size={13} />
+            Semua Genre
+          </Link>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-2)]/75">
+                Genre · {activeCfg ? sourceChipText(activeCfg) : activeSource}
+              </p>
+              <h1 className="text-2xl font-black text-white">
+                {displayTitle}
+              </h1>
+            </div>
+            <span className="text-xs font-semibold text-white/50">
               Halaman {currentPage}
-            </p>
-          )}
+            </span>
+          </div>
+        </div>
+
+        {/* Multi-Source Switcher */}
+        <div className="mb-6 flex flex-wrap gap-1.5">
+          {sources.map((src) => {
+            const active = src.id === activeSource;
+            return (
+              <button
+                key={src.id}
+                type="button"
+                onClick={() => {
+                  if (src.id !== activeSource) navigate(src.id, 1);
+                }}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10.5px] font-black uppercase tracking-wider transition active:scale-95 ${
+                  active
+                    ? src.isAdult
+                      ? "border-rose-400/60 bg-rose-500/20 text-rose-200"
+                      : src.id === "project"
+                        ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                        : "border-[var(--accent)]/60 bg-[var(--accent)]/20 text-white"
+                    : "border-white/10 bg-[var(--surface-1)] text-white/60 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                <span>{sourceChipText(src)}</span>
+                {src.isAdult && (
+                  <span className="rounded bg-rose-500/30 px-1 py-0.5 text-[8px] font-black text-rose-200">
+                    18+
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
@@ -189,61 +193,58 @@ export default function GenreClient({ initialData, slug, title }: GenreClientPro
           </div>
         ) : error ? (
           <div className="rk-state rounded-xl px-4 py-8 text-center text-sm text-rose-300">
-            Terjadi kesalahan saat memuat data. Silakan coba lagi nanti.
+            Terjadi kesalahan saat memuat data dari {activeCfg ? sourceChipText(activeCfg) : activeSource}. Coba pilih source lain di atas atau muat ulang.
           </div>
         ) : isEndOfPages ? (
           <div className="rk-state rounded-xl px-5 py-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/5">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/30">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-              </svg>
-            </div>
-            <p className="text-sm leading-6 text-white/60">
-              Tidak ada komik lagi di halaman ini.
+            <p className="text-sm leading-6 text-white/65">
+              Tidak ada komik lagi di halaman {currentPage}.
             </p>
             <Button
-              onClick={() => handlePageChange(currentPage - 1)}
-              className="mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold cursor-pointer"
+              onClick={() => navigate(activeSource, currentPage - 1)}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer"
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M7.5 2L3.5 6L7.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              Kembali ke Halaman {currentPage - 1}
+              ← Kembali ke Halaman {currentPage - 1}
             </Button>
           </div>
         ) : results.length === 0 ? (
-          <div className="rk-state rounded-xl px-5 py-8 text-center">
-            <p className="text-sm leading-6 text-white/60">
-              Tidak ada komik yang ditemukan untuk genre ini.
+          <div className="rk-state rounded-xl px-5 py-10 text-center">
+            <p className="text-sm font-bold text-white/80">
+              {data?.notSupportedInSource
+                ? `Genre "${displayTitle}" belum tersedia di ${activeCfg ? sourceChipText(activeCfg) : activeSource}.`
+                : `Belum ada komik ditemukan untuk genre "${displayTitle}" di ${activeCfg ? sourceChipText(activeCfg) : activeSource}.`}
             </p>
-            <Button
-              onClick={() => router.push("/genre")}
-              className="mt-5 inline-flex rounded-full px-4 py-2 text-sm font-bold cursor-pointer"
-            >
-              Lihat Semua Genre
-            </Button>
+            <p className="mt-1.5 text-xs text-white/50">
+              Coba pindah ke source lain di tombol atas, atau lihat daftar genre lengkap source ini.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <Link
+                href={`/genre?source=${encodeURIComponent(activeSource)}`}
+                className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-black text-white transition hover:brightness-110"
+              >
+                Lihat Genre {activeCfg ? sourceChipText(activeCfg) : activeSource}
+              </Link>
+            </div>
           </div>
         ) : (
           <>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
               {results.map((item, idx) => {
-                const itemSlug = getSlugFromLink(item.link);
-                const flag = typeFlag(item.typeGenre);
-
+                const flag = typeFlag(item.type || item.typeGenre);
                 return (
                   <SeriesCard
-                    key={`${itemSlug}-${idx}`}
-                    href={`/komik/komiku/${itemSlug}`}
+                    key={`${item.source}-${item.slug}-${idx}`}
+                    href={item.href}
                     title={item.title}
                     image={item.image}
-                    badge={typeBadge(item.typeGenre)}
-                    eyebrow={formatChapter(item.chapterLast)}
-                    meta={formatChapter(item.chapterStart)}
+                    isAdult={item.isAdult === true}
+                    badge={typeBadge(item.type || item.typeGenre)}
+                    eyebrow={item.chapterLast}
+                    meta={item.info}
                     corner={
                       flag ? (
                         <span className="absolute left-2 top-2 flex h-4 w-6 items-center justify-center overflow-hidden rounded-sm bg-transparent">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={flag.src}
                             alt={flag.label}
@@ -260,51 +261,38 @@ export default function GenreClient({ initialData, slug, title }: GenreClientPro
             </div>
 
             {/* Pagination Controls */}
-            <div className="flex items-center justify-between mt-8 border-t border-white/5 pt-6">
-              {/* Prev */}
+            <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-6">
               {currentPage > 1 ? (
                 <button
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold tracking-widest uppercase border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 transition cursor-pointer"
+                  type="button"
+                  onClick={() => navigate(activeSource, currentPage - 1)}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white/80 transition hover:bg-white/10"
                 >
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M7.5 2L3.5 6L7.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                  Prev
+                  ← Prev
                 </button>
               ) : (
-                <span className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold tracking-widest uppercase border border-white/5 bg-white/[0.02] text-white/20 cursor-not-allowed">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M7.5 2L3.5 6L7.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                  Prev
+                <span className="flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.02] px-4 py-2 text-xs font-bold uppercase tracking-widest text-white/25">
+                  ← Prev
                 </span>
               )}
 
-              {/* Page indicator */}
               <span className="flex items-center gap-2 text-xs font-bold text-white/50">
                 <span className="flex h-7 min-w-[2rem] items-center justify-center rounded-lg bg-[var(--accent)] px-2.5 text-xs font-extrabold text-white">
                   {currentPage}
                 </span>
               </span>
 
-              {/* Next */}
               {hasNextPage ? (
                 <button
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold tracking-widest uppercase border border-white/10 bg-white/5 text-white/80 hover:bg-white/10 transition cursor-pointer"
+                  type="button"
+                  onClick={() => navigate(activeSource, currentPage + 1)}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white/80 transition hover:bg-white/10"
                 >
-                  Next
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M4.5 2L8.5 6L4.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
+                  Next →
                 </button>
               ) : (
-                <span className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold tracking-widest uppercase border border-white/5 bg-white/[0.02] text-white/20 cursor-not-allowed">
-                  Next
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M4.5 2L8.5 6L4.5 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
+                <span className="flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.02] px-4 py-2 text-xs font-bold uppercase tracking-widest text-white/25">
+                  Next →
                 </span>
               )}
             </div>

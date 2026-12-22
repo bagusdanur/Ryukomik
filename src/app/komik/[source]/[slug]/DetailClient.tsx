@@ -442,16 +442,23 @@ export default function DetailClient({ data, slug, source }: DetailClientProps) 
       )}
 
       <div className="rk-shell px-4 mt-4 flex gap-1.5 flex-wrap">
-        {data.genres?.map((g, i) => (
-          <Link
-            prefetch={false}
-            key={i}
-            href={`/genre/${g.toLowerCase().replace(/\s+/g, "-")}`}
-            className="rk-btn-ghost rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
-          >
-            {g}
-          </Link>
-        ))}
+        {data.genres?.map((g, i) => {
+          const genreSlug = g
+            .toLowerCase()
+            .replace(/['’"`]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+          return (
+            <Link
+              prefetch={false}
+              key={i}
+              href={`/genre/${encodeURIComponent(genreSlug)}?source=${encodeURIComponent(source)}`}
+              className="rk-btn-ghost rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
+            >
+              {g}
+            </Link>
+          );
+        })}
       </div>
 
       <ChapterList

@@ -1,86 +1,68 @@
-import { GENRES } from "@/data/genres";
-import GenreClient from "./GenreClient";
 import type { Metadata } from "next";
-import { buildCanonicalUrl } from "@/lib/canonicalUrl";
 import { permanentRedirect } from "next/navigation";
+import { buildCanonicalUrl } from "@/lib/canonicalUrl";
+import { adultContentHidden } from "@/lib/adultPrefServer";
+import { ADULT_ENABLED } from "@/config/siteMode";
+import { DEFAULT_SOURCE } from "@/config/sources";
+import {
+  fetchComicsByGenre,
+  formatGenreTitle,
+  getGenreSupportedSources,
+  normalizeGenreSource,
+} from "@/lib/genreBackend";
+import GenreClient from "./GenreClient";
 
-export const revalidate = 1800;
-export const dynamic = "force-static";
-
-export async function generateStaticParams() {
-  return GENRES.map((g) => ({
-    slug: g.toLowerCase().replace(/\s+/g, "-"),
-  }));
-}
-
-interface GenreResultItem {
-  title: string;
-  description: string;
-  link: string;
-  image: string;
-  typeGenre: string;
-  chapterStart: string;
-  chapterLast: string;
-}
-
-interface GenreResponse {
-  genre: string;
-  page: number | string;
-  total?: number;
-  results: GenreResultItem[];
-}
+export const dynamic = "force-dynamic";
 
 interface GenrePageProps {
-  params: Promise<{
-    slug: string;
-  }>;
-  searchParams: Promise<{ page?: string }>;
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string; source?: string }>;
 }
 
-export async function generateMetadata({ params, searchParams }: GenrePageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: GenrePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const page = Math.max(1, Number((await searchParams).page) || 1);
-  const title = slug
-    .split("-")
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.page) || 1);
+  const title = formatGenreTitle(slug);
 
   return {
-    title: { absolute: `Baca Komik Genre ${title} Bahasa Indonesia${page > 1 ? ` Halaman ${page}` : ""} | Ryukomik` },
-    description: `Daftar komik dengan genre ${title} bahasa Indonesia terpopuler dan terlengkap gratis di Ryukomik.`,
-    alternates: { canonical: buildCanonicalUrl(`/genre/${slug}`, { page: page > 1 ? page : undefined }) },
+    title: {
+      absolute: `Baca Komik Genre ${title} Bahasa Indonesia${page > 1 ? ` Halaman ${page}` : ""} | Ryukomik`,
+    },
+    description: `Daftar komik dengan genre ${title} bahasa Indonesia terlengkap dari berbagai source gratis di Ryukomik.`,
+    alternates: {
+      canonical: buildCanonicalUrl(`/genre/${slug}`, {
+        page: page > 1 ? page : undefined,
+      }),
+    },
   };
 }
 
 export default async function Page({ params, searchParams }: GenrePageProps) {
   const { slug } = await params;
-  const rawPage = (await searchParams).page;
-  const page = Math.max(1, Number(rawPage) || 1);
-  if (rawPage === "1") permanentRedirect(`/genre/${slug}`);
+  const sp = await searchParams;
+  const hideAdult = (await adultContentHidden()) || !ADULT_ENABLED;
+  const source = normalizeGenreSource(sp.source, !hideAdult);
+  const page = Math.max(1, Number(sp.page) || 1);
 
-  const title = slug
-    .split("-")
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-
-  let initialData: GenreResponse | null = null;
-
-  try {
-    const res = await fetch(`https://api.ryukomik.com/genre/${slug}?page=${page}`, {
-      next: { revalidate: 1800 },
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    if (res.ok) {
-      initialData = await res.json();
-    }
-  } catch (e) {
-    console.error("Fetch initial genre page error:", e);
+  if (sp.page === "1") {
+    const qs = source !== DEFAULT_SOURCE ? `?source=${encodeURIComponent(source)}` : "";
+    permanentRedirect(`/genre/${slug}${qs}`);
   }
 
-  return <GenreClient initialData={initialData} slug={slug} title={title} />;
+  const sources = getGenreSupportedSources(hideAdult);
+  const initialData = await fetchComicsByGenre({ source, slug, page, hideAdult });
+  const title = initialData.genre.label || formatGenreTitle(slug);
+
+  return (
+    <GenreClient
+      initialData={initialData}
+      slug={slug}
+      title={title}
+      sources={sources}
+    />
+  );
 }
