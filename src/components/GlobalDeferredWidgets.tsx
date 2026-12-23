@@ -7,6 +7,7 @@ const AutoBackup = dynamic(() => import("@/components/AutoBackup"), { ssr: false
 const InstallPWA = dynamic(() => import("@/components/InstallPWA"), { ssr: false });
 const NotificationPrompt = dynamic(() => import("@/components/NotificationPrompt"), { ssr: false });
 const YukiChatEmbed = dynamic(() => import("@/components/YukiChatEmbed"), { ssr: false });
+const QuestEdgeDrawer = dynamic(() => import("@/components/rewards/QuestEdgeDrawer"), { ssr: false });
 const AdultConsentProvider = dynamic(() => import("@/components/adult/AdultConsentProvider"), { ssr: false });
 const BanGate = dynamic(() => import("@/components/BanGate"), { ssr: false });
 const BanLoginNotice = dynamic(() => import("@/components/ban/BanLoginNotice"), { ssr: false });
@@ -51,6 +52,7 @@ export default function GlobalDeferredWidgets() {
       <InstallPWA />
       <NotificationPrompt />
       <YukiChatEmbed />
+      <QuestEdgeDrawer />
       <BanGate />
       <BanLoginNotice />
       <ShardsToastHost />

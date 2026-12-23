@@ -5,17 +5,14 @@ import { usePathname } from "next/navigation";
 import { FiMessageCircle, FiUsers, FiX } from "react-icons/fi";
 import { AuthContext } from "@/components/auth/AuthProvider";
 import LiveChatPanel, { LIVE_CHAT_SEEN_SEQ_KEY } from "@/components/LiveChatPanel";
-import QuestWindowPanel from "@/components/rewards/QuestWindowPanel";
-import ShardIcon from "@/components/rewards/ShardIcon";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
-import { getSession } from "@/lib/auth/getSession";
 import { socialRead } from "@/lib/social/client";
 
 const YUKI_EMBED_URL = "https://yuki.ryukomik.com/embed.html";
 const YUKI_ORIGIN = "https://yuki.ryukomik.com";
 const YUKI_CTX_MAX = 200;
 
-type ActiveTab = "quest" | "live" | "yuki";
+type ActiveTab = "live" | "yuki";
 
 type StorageAccessDocument = Document & {
   requestStorageAccessForOrigin?: (origin: string) => Promise<void>;
@@ -81,69 +78,9 @@ export default function YukiChatEmbed() {
   const [embedContext, setEmbedContext] = useState("");
   const [liveOnline, setLiveOnline] = useState<number>(0);
   const [unreadReplies, setUnreadReplies] = useState<number>(0);
-  const [questActionCount, setQuestActionCount] = useState<number>(0);
 
   const hasMobileCommunityComposer =
     pathname === "/feed" || pathname === "/komunitas" || pathname === "/files";
-
-  // Cek jumlah misi siap klaim + absen harian secara ringan saat panel Quest tertutup.
-  useEffect(() => {
-    if (!user?.id) {
-      setQuestActionCount(0);
-      return;
-    }
-    if (open && activeTab === "quest") return;
-    let active = true;
-
-    const checkQuestActions = async () => {
-      if (document.visibilityState === "hidden") return;
-      try {
-        const { data } = await getSession();
-        const token = data.session?.access_token;
-        if (!token || !active) return;
-        const res = await fetch("/api/rewards/summary?lite=1", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (!res.ok || !active) return;
-        const json = (await res.json()) as {
-          wallet?: { checked_in_today?: boolean };
-          claimableCount?: number;
-          quests?: Array<{ claimable?: boolean }>;
-          achievements?: Array<{ claimable?: boolean }>;
-        };
-        const checkinNeeded = json.wallet?.checked_in_today === false ? 1 : 0;
-        const claimable =
-          typeof json.claimableCount === "number"
-            ? json.claimableCount
-            : (json.quests?.filter((q) => q.claimable).length ?? 0) +
-              (json.achievements?.filter((a) => a.claimable).length ?? 0);
-        if (active) setQuestActionCount(checkinNeeded + claimable);
-      } catch {
-        /* non-fatal */
-      }
-    };
-
-    void checkQuestActions();
-    const onRewardsUpdated = () => void checkQuestActions();
-    window.addEventListener("rk-rewards-updated", onRewardsUpdated);
-    const timer = window.setInterval(() => void checkQuestActions(), 90_000);
-    return () => {
-      active = false;
-      window.removeEventListener("rk-rewards-updated", onRewardsUpdated);
-      window.clearInterval(timer);
-    };
-  }, [user?.id, open, activeTab]);
-
-  // Izinkan komponen lain membuka Jendela Quest lewat custom event.
-  useEffect(() => {
-    const onOpenQuest = () => {
-      setActiveTab("quest");
-      setOpen(true);
-    };
-    window.addEventListener("rk-open-quest-panel", onOpenQuest);
-    return () => window.removeEventListener("rk-open-quest-panel", onOpenQuest);
-  }, []);
 
   // Cek jumlah balasan Live Chat yang belum dibaca secara ringan saat panel tertutup.
   useEffect(() => {
@@ -201,7 +138,7 @@ export default function YukiChatEmbed() {
     setActiveTab(tab);
     if (tab === "live") {
       setUnreadReplies(0);
-    } else if (tab === "yuki") {
+    } else {
       setEmbedContext(resolveYukiContext(pathname));
       const storageDocument = document as StorageAccessDocument;
       storageDocument.requestStorageAccessForOrigin?.(YUKI_ORIGIN).catch(() => {});
@@ -235,13 +172,7 @@ export default function YukiChatEmbed() {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label={
-              activeTab === "quest"
-                ? "Jendela Misi dan Shards"
-                : activeTab === "live"
-                  ? "Live Chat Ryukomik"
-                  : "Chat dengan Yuki"
-            }
+            aria-label={activeTab === "live" ? "Live Chat Ryukomik" : "Chat dengan Yuki"}
             className="flex h-[84dvh] w-full flex-col overflow-hidden rounded-t-lg border-t border-[var(--line-soft)] bg-[var(--surface-0)] pb-[env(safe-area-inset-bottom)] shadow-[0_-16px_50px_rgba(0,0,0,0.55)] sm:h-[min(78vh,680px)] sm:w-[420px] sm:rounded-lg sm:border sm:pb-0 sm:shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
           >
             <div className="flex shrink-0 justify-center bg-[var(--surface-1)] pt-2 pb-1 sm:hidden">
@@ -252,35 +183,8 @@ export default function YukiChatEmbed() {
               <div className="flex flex-1 items-center gap-1 rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] p-1 sm:flex-initial">
                 <button
                   type="button"
-                  onClick={() => openPanel("quest")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2.5 py-2 text-xs font-bold transition sm:flex-initial sm:px-3 sm:py-1.5 ${
-                    activeTab === "quest"
-                      ? "bg-[var(--accent)] text-[var(--accent-fg,#ffffff)]"
-                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
-                  }`}
-                >
-                  <ShardIcon
-                    size={13}
-                    className={activeTab === "quest" ? "text-[var(--accent-fg,#ffffff)]" : "text-amber-500"}
-                  />
-                  <span>Quest</span>
-                  {questActionCount > 0 && (
-                    <span
-                      className={`rounded px-1.5 py-[1px] text-[10px] font-black ${
-                        activeTab === "quest"
-                          ? "bg-black/20 text-[var(--accent-fg,#ffffff)]"
-                          : "bg-rose-500 text-white"
-                      }`}
-                    >
-                      {questActionCount > 9 ? "9+" : questActionCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => openPanel("live")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2.5 py-2 text-xs font-bold transition sm:flex-initial sm:px-3 sm:py-1.5 ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
                     activeTab === "live"
                       ? "bg-[var(--accent)] text-[var(--accent-fg,#ffffff)]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]"
@@ -291,8 +195,7 @@ export default function YukiChatEmbed() {
                       activeTab === "live" ? "bg-emerald-500" : "bg-emerald-400"
                     }`}
                   />
-                  <span className="sm:hidden">Chat</span>
-                  <span className="hidden sm:inline">Live Chat</span>
+                  <span>Live Chat</span>
                   {liveOnline > 0 && (
                     <span
                       className={`rounded px-1.5 py-[1px] text-[10px] font-black ${
@@ -314,35 +217,28 @@ export default function YukiChatEmbed() {
                 <button
                   type="button"
                   onClick={() => openPanel("yuki")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-2.5 py-2 text-xs font-bold transition sm:flex-initial sm:px-3 sm:py-1.5 ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded px-3 py-2 text-xs font-bold transition sm:flex-initial sm:py-1.5 ${
                     activeTab === "yuki"
                       ? "bg-[var(--accent)] text-[var(--accent-fg,#ffffff)]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]"
                   }`}
                 >
                   <FiMessageCircle size={13} />
-                  <span>Yuki</span>
+                  <span>Yuki AI</span>
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Tutup jendela"
+                aria-label="Tutup panel chat"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:h-8 sm:w-8"
               >
                 <FiX size={17} />
               </button>
             </header>
 
-            {activeTab === "quest" ? (
-              <div className="min-h-0 flex-1">
-                <QuestWindowPanel
-                  onActionCountChange={setQuestActionCount}
-                  onClose={() => setOpen(false)}
-                />
-              </div>
-            ) : activeTab === "live" ? (
+            {activeTab === "live" ? (
               <div className="min-h-0 flex-1">
                 <LiveChatPanel
                   onOnlineChange={setLiveOnline}
@@ -380,33 +276,12 @@ export default function YukiChatEmbed() {
           : "bottom-[calc(5.1rem+env(safe-area-inset-bottom))]"
       }`}
     >
-      {/* Split Pill Ikon-Only: Quest, Live Chat & Yuki AI sangat ringkas untuk mobile & desktop */}
+      {/* Split Pill Ikon-Only: sangat ringkas untuk mobile & desktop */}
       <div
         role="group"
-        aria-label="Akses cepat Misi Shards, Live Chat, dan Yuki AI"
+        aria-label="Akses cepat Live Chat dan Yuki AI"
         className="flex h-10 items-stretch overflow-hidden rounded-lg border border-[var(--line-strong)] bg-[var(--surface-1)]/95 text-[var(--foreground)] shadow-lg backdrop-blur-md"
       >
-        <button
-          type="button"
-          onClick={() => openPanel("quest")}
-          aria-label="Buka Jendela Misi & Shards"
-          title={
-            questActionCount > 0
-              ? `Misi & Shards (${questActionCount} siap diklaim)`
-              : "Misi & Shards"
-          }
-          className="relative grid h-10 w-10 place-items-center transition hover:bg-[var(--surface-2)] active:scale-95"
-        >
-          <ShardIcon size={15} className="text-amber-500" />
-          {questActionCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded bg-rose-500 px-1 text-[9px] font-black leading-none text-white">
-              {questActionCount > 9 ? "9+" : questActionCount}
-            </span>
-          )}
-        </button>
-
-        <span aria-hidden="true" className="my-2 w-px bg-[var(--line-soft)]" />
-
         <button
           type="button"
           onClick={() => openPanel("live")}
