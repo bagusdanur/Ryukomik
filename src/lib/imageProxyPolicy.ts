@@ -7,7 +7,7 @@ const EXACT_IMAGE_HOSTS = new Set([
   'wibulep.xyz', 'cdnime.xyz', 'cdn.doujindesu.dev', 'cdnfgo.xyz',
 ]);
 const IMAGE_HOST_FAMILIES = [
-  'desu.pics', 'desu.photos', 'doujindesu.tv', 'doujindesu.com',
+  'desu.pics', 'desu.photos', 'desu.xxx', 'doujindesu.tv', 'doujindesu.com',
   'sektedoujin.com', 'kiryuu.org', 'kiryuu.to',
   // Sekte memecah gambar per shard: cdn.uqni.net, cdn-2.uqni.net, dst.
   'uqni.net',
@@ -44,7 +44,7 @@ export function getImageProxyReferer(url: URL) {
   if (host === 'sektedoujin.cc' || isHostnameOrSubdomain(host, 'sektedoujin.com') ||
       SEKTE_CDN_HOSTS.has(host) || isHostnameOrSubdomain(host, 'uqni.net')) return 'https://sektedoujin.cc/';
   if (host === 'pic.desu.xxx' || host === 'doujin.desu.xxx' || host === 'cdn.doujindesu.dev' ||
-      ['desu.pics', 'desu.photos', 'doujindesu.tv', 'doujindesu.com'].some(domain => isHostnameOrSubdomain(host, domain))) return 'https://doujin.desu.xxx/';
+      ['desu.pics', 'desu.photos', 'desu.xxx', 'doujindesu.tv', 'doujindesu.com'].some(domain => isHostnameOrSubdomain(host, domain))) return 'https://doujin.desu.xxx/';
   return url.origin;
 }
 
