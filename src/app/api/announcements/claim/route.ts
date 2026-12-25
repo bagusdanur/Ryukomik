@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     ) {
       return socialJson(
         { error: "Hadiah pengumuman ini tidak berlaku untuk tipe akun kamu." },
-        403,
+        { status: 403 },
       );
     }
 
