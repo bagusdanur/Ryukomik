@@ -511,8 +511,29 @@
     background:linear-gradient(180deg,#09090c 0%,#000000 32%) !important;
     border-top:1px solid rgba(255,255,255,.12) !important;
   }
-  .rk-arena-root .tutorial{top:calc(56dvh + 8px) !important}
-  .rk-arena-root .hud{padding:46px 10px 0 10px !important;gap:6px !important}
+  .rk-arena-root .tutorial{top:calc(56dvh + 6px) !important}
+  .rk-arena-root .training-bar{
+    top:calc(56dvh + 6px) !important;left:8px !important;right:8px !important;
+    padding:6px 8px !important;gap:5px !important;font-size:10px !important;
+    background:rgba(12,12,16,.96) !important;border:1px solid rgba(255,255,255,.14) !important;
+    backdrop-filter:none !important;
+  }
+  .rk-arena-root .training-bar .seg button{padding:3px 7px !important;font-size:10px !important}
+  .rk-arena-root .pvp-wait{
+    top:calc(56dvh + 8px) !important;left:50% !important;transform:translateX(-50%) !important;
+    padding:4px 12px !important;font-size:10.5px !important;border-radius:999px !important;
+    background:rgba(15,15,20,.95) !important;border:1px solid rgba(255,255,255,.18) !important;
+    white-space:nowrap !important;
+  }
+  .rk-arena-root .hud{padding:40px 8px 0 8px !important;gap:6px !important}
+  .rk-arena-root .hud-name{font-size:18px !important;min-height:22px !important}
+  .rk-arena-root .health-shell{height:14px !important;margin-top:4px !important}
+  .rk-arena-root .meter-row{margin-top:4px !important}
+  .rk-arena-root .timer{font-size:28px !important;padding:5px 8px 4px !important}
+  .rk-arena-root .pad-btn[data-action="light"] .glyph,
+  .rk-arena-root .pad-btn[data-action="heavy"] .glyph{display:none !important}
+  .rk-arena-root .pad-btn[data-action="light"] .lbl{font-size:14px !important;letter-spacing:.08em}
+  .rk-arena-root .pad-btn[data-action="heavy"] .lbl{font-size:12px !important;letter-spacing:.06em}
   .rk-arena-root .joy-zone{
     left:0 !important;top:0 !important;bottom:0 !important;
     width:min(44%, calc(100vw - (216px * var(--ctl-scale)) - 14px)) !important;height:100% !important;

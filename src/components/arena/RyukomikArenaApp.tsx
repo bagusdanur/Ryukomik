@@ -204,7 +204,7 @@ function buildLadderQueue(playerChar: ArenaCharId): ArenaCharId[] {
   return [others[0], others[1], playerChar];
 }
 
-const ARENA_ASSET_VERSION = "20261225-v23";
+const ARENA_ASSET_VERSION = "20261225-v24";
 
 function getWsUrl(): string {
   if (typeof window === "undefined") return "";
@@ -1003,7 +1003,7 @@ export default function RyukomikArenaApp() {
               <span>Ryukomik</span>
             </Link>
             <span className="rounded-md border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-zinc-300 backdrop-blur-md">
-              v2.3 · Native + PVP
+              v2.4 · 4 Fighters + PVP
             </span>
           </div>
 
@@ -1016,7 +1016,7 @@ export default function RyukomikArenaApp() {
               RYUKOMIK <span className="text-zinc-300">ARENA</span>
             </h1>
             <p className="mt-1.5 text-xs font-medium text-zinc-300/90">
-              Yuki · Caramel · Han — Arcade VS AI, Ladder 3 Stage &amp; PVP Online
+              Yuki · Caramel · Han · Ren — Arcade VS AI, Ladder 3 Stage &amp; PVP Online
             </p>
             <button
               type="button"
@@ -1334,8 +1334,8 @@ export default function RyukomikArenaApp() {
               </div>
             </div>
 
-            {/* 3 Baseline-Aligned Character Cards */}
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            {/* 4 Baseline-Aligned Character Cards (2x2 portrait, 4-col desktop) */}
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {ARENA_CHAR_ORDER.map((cid) => {
                 const c = ARENA_CHARS[cid];
                 const selected = settings.selectedChar === cid;
@@ -1353,7 +1353,7 @@ export default function RyukomikArenaApp() {
                         : "border-white/12 bg-zinc-950/85 hover:border-white/30"
                     }`}
                   >
-                    <div className="relative flex h-40 items-end justify-center overflow-hidden bg-gradient-to-b from-zinc-900/40 to-black">
+                    <div className="relative flex h-32 items-end justify-center overflow-hidden bg-gradient-to-b from-zinc-900/40 to-black sm:h-40">
                       <img
                         src={c.keyart}
                         alt={c.name}
@@ -1421,7 +1421,7 @@ export default function RyukomikArenaApp() {
               <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
                 Lawan {selectFlow === "training" ? "Dummy" : "AI (Quick 1v1)"}
               </p>
-              <div className="mt-2 grid grid-cols-4 gap-1.5">
+              <div className="mt-2 grid grid-cols-5 gap-1">
                 {(["acak", ...ARENA_CHAR_ORDER] as const).map((opt) => (
                   <button
                     key={opt}
@@ -1777,7 +1777,7 @@ export default function RyukomikArenaApp() {
                   <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
                     Pilih Fighter Kamu
                   </p>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
                     {ARENA_CHAR_ORDER.map((cid) => {
                       const mine = pvpRoom.players.find((x) => x.side === pvpRoom.localSide);
                       const active = (mine?.charId || settings.selectedChar) === cid;
@@ -2479,7 +2479,7 @@ export default function RyukomikArenaApp() {
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 border-b border-white/10 p-2.5">
+            <div className="grid grid-cols-4 gap-1.5 border-b border-white/10 p-2.5">
               {ARENA_CHAR_ORDER.map((cid) => (
                 <button
                   key={cid}

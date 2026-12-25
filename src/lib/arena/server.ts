@@ -2,7 +2,7 @@ import { socialQuery, socialTransaction } from "@/lib/social/db";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { ARENA_REWARDS, resolveArenaRank, type ArenaCharId } from "./constants";
 
-const VALID_CHARS = new Set<ArenaCharId>(["yuki", "caramel", "han"]);
+const VALID_CHARS = new Set<ArenaCharId>(["yuki", "caramel", "han", "ren"]);
 
 function wibDateToday(): string {
   const now = new Date(Date.now() + 7 * 3600_000);

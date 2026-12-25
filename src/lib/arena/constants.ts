@@ -1,4 +1,4 @@
-export type ArenaCharId = "yuki" | "caramel" | "han";
+export type ArenaCharId = "yuki" | "caramel" | "han" | "ren";
 export type ArenaDifficulty = "mudah" | "normal" | "sulit";
 export type ArenaFormat = "quick" | "ladder";
 export type ArenaQuality = "auto" | "tinggi" | "ringan";
@@ -34,7 +34,7 @@ export type ArenaCharDef = {
   combos: Array<{ name: string; route: string; dmg: string }>;
 };
 
-export const ARENA_CHAR_ORDER: ArenaCharId[] = ["yuki", "caramel", "han"];
+export const ARENA_CHAR_ORDER: ArenaCharId[] = ["yuki", "caramel", "han", "ren"];
 
 export const ARENA_CHARS: Record<ArenaCharId, ArenaCharDef> = {
   yuki: {
@@ -151,6 +151,44 @@ export const ARENA_CHARS: Record<ArenaCharId, ArenaCharDef> = {
       { name: "Final Blow", route: "Pukul ×2 → Tendang → Skill → Ultimate", dmg: "~365" },
     ],
   },
+  ren: {
+    id: "ren",
+    name: "Ren",
+    role: "Raw Cleaner",
+    hp: 980,
+    heightRatio: 1.07,
+    accentHex: "#ef4444",
+    accentClass: "text-rose-400",
+    styleTag: "Iai Counter",
+    passiveName: "Clean Cut",
+    passiveDesc: "Counter Hit / Punish memberi +18% bonus damage tebasan tinta merah.",
+    summary:
+      "Pembersih halaman raw scan dengan katana mata pena. Unggul di jarak menengah cepat, iai dash, dan hukuman counter presisi.",
+    ultName: "Margin Sever",
+    ultDesc: "Tebasan iaijutsu jarak luas yang memotong panel arena dengan damage kritis.",
+    stats: { power: 8, speed: 8, range: 8, technique: 10 },
+    selectBoxHeightPct: 103,
+    selectBottomOffsetPx: -4,
+    keyart: "/games/arena/assets/ren-keyart.webp",
+    splash: "/games/arena/assets/splash-ren.webp",
+    moves: [
+      { input: "J → J → J", name: "Iai Draw Chain", desc: "3 tebasan cepat berjangkauan katana bersih.", tag: "Chain" },
+      { input: "K", name: "Crescent Cut", desc: "Tebasan sabit ke atas peluncur lawan ke udara.", tag: "Launcher" },
+      { input: "↓ + K", name: "Low Bleed Sweep", desc: "Sabetan bawah cepat menjatuhkan lawan.", tag: "Low" },
+      { input: "U (Netral)", name: "Ink Margin Wave", desc: "Gelombang tebasan tinta merah menyusuri lantai.", tag: "1 Bar" },
+      { input: "→ + U", name: "Redraw Iai Dash", desc: "Serbuan iaijutsu super cepat menembus celah lawan.", tag: "1 Bar" },
+      { input: "↑/↓ + U", name: "Rising Nib", desc: "Tebasan vertikal anti-air presisi tinggi.", tag: "1 Bar" },
+      { input: "O", name: "Margin Sever", desc: "Ultimate iaijutsu mematikan berjangkauan luas (±205 damage).", tag: "3 Bar" },
+      { input: "J + K", name: "Hilt Break", desc: "Hantaman gagang katana & lemparan cepat.", tag: "Throw" },
+    ],
+    combos: [
+      { name: "Quick Clean", route: "Pukul ×3 → Tendang (Launcher)", dmg: "~195" },
+      { name: "Iai Gap Closer", route: "Skill Maju (Redraw Dash) → Pukul ×2", dmg: "~225" },
+      { name: "Counter Punish", route: "Whiff Punish → Pukul ×2 → Skill Atas (Rising Nib)", dmg: "~275" },
+      { name: "Crimson Juggle", route: "Tendang → Lompat Pukul → Tendang Udara", dmg: "~240" },
+      { name: "Final Page", route: "Pukul ×2 → Tendang → Skill → Ultimate", dmg: "~350" },
+    ],
+  },
 };
 
 export const ARENA_REWARDS = {
@@ -236,7 +274,10 @@ export function loadArenaSettings(): ArenaSettings {
       ctlSize: typeof parsed.ctlSize === "string" ? parsed.ctlSize : DEFAULT_ARENA_SETTINGS.ctlSize,
       ctlOpacity: typeof parsed.ctlOpacity === "string" ? parsed.ctlOpacity : DEFAULT_ARENA_SETTINGS.ctlOpacity,
       selectedChar:
-        parsed.selectedChar === "yuki" || parsed.selectedChar === "caramel" || parsed.selectedChar === "han"
+        parsed.selectedChar === "yuki" ||
+        parsed.selectedChar === "caramel" ||
+        parsed.selectedChar === "han" ||
+        parsed.selectedChar === "ren"
           ? parsed.selectedChar
           : DEFAULT_ARENA_SETTINGS.selectedChar,
       selectedDifficulty:
