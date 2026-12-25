@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { FiBell, FiCheckCircle, FiEye, FiLoader, FiPauseCircle, FiPlayCircle, FiSend, FiTrash2 } from "react-icons/fi";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FiBell, FiCheckCircle, FiEye, FiHome, FiImage, FiLoader, FiPauseCircle, FiPlayCircle, FiSend, FiTrash2, FiUpload, FiX } from "react-icons/fi";
 
 type Announcement = {
   id: string;
   title: string;
   message: string;
   link?: string | null;
+  image_url?: string | null;
+  show_home_banner?: boolean;
   audience: "all" | "free" | "premium";
   is_active: boolean;
   published_at: string;
@@ -22,15 +24,19 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
   const [items, setItems] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; isError?: boolean } | null>(null);
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [link, setLink] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [showHomeBanner, setShowHomeBanner] = useState(false);
   const [audience, setAudience] = useState<"all" | "free" | "premium">("all");
   const [expiresAt, setExpiresAt] = useState("");
   const [sendPush, setSendPush] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const adminFetch = useCallback(async (init?: RequestInit) => {
     const token = await getAdminToken();
@@ -57,6 +63,42 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
 
   useEffect(() => { void load(); }, [load]);
 
+  async function uploadImageFile(file: File, targetId?: string) {
+    setUploadingImage(true);
+    setNotice(null);
+    try {
+      const token = await getAdminToken();
+      if (!token) throw new Error("Sesi admin tidak tersedia.");
+      const form = new FormData();
+      form.append("image", file);
+      const res = await fetch("/api/images/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !json.url) throw new Error(json.error || "Gagal mengunggah gambar.");
+      if (targetId) {
+        const patchRes = await adminFetch({
+          method: "PATCH",
+          body: JSON.stringify({ id: targetId, imageUrl: json.url }),
+        });
+        const patchJson = await patchRes.json();
+        if (!patchRes.ok) throw new Error(patchJson.error || "Gagal memperbarui gambar pengumuman.");
+        setItems((current) =>
+          current.map((entry) => (entry.id === targetId ? { ...entry, image_url: json.url } : entry)),
+        );
+        setNotice({ text: "Gambar pengumuman berhasil diperbarui." });
+      } else {
+        setImageUrl(json.url);
+      }
+    } catch (error) {
+      setNotice({ text: error instanceof Error ? error.message : "Gagal mengunggah gambar.", isError: true });
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setSending(true);
@@ -68,6 +110,8 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
           title,
           message,
           link: link || null,
+          imageUrl: imageUrl.trim() || null,
+          showHomeBanner,
           audience,
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
           sendPush,
@@ -81,6 +125,8 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
       setTitle("");
       setMessage("");
       setLink("");
+      setImageUrl("");
+      setShowHomeBanner(false);
       setExpiresAt("");
       setAudience("all");
       setSendPush(false);
@@ -95,6 +141,27 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
       setNotice({ text: error instanceof Error ? error.message : "Gagal mengirim pengumuman.", isError: true });
     } finally {
       setSending(false);
+    }
+  }
+
+  async function toggleHome(item: Announcement) {
+    setBusyId(item.id);
+    setNotice(null);
+    try {
+      const next = !item.show_home_banner;
+      const response = await adminFetch({
+        method: "PATCH",
+        body: JSON.stringify({ id: item.id, showHomeBanner: next }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error || "Gagal mengubah tampilan beranda.");
+      setItems((current) =>
+        current.map((entry) => (entry.id === item.id ? { ...entry, show_home_banner: next } : entry)),
+      );
+    } catch (error) {
+      setNotice({ text: error instanceof Error ? error.message : "Gagal mengubah tampilan beranda.", isError: true });
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -224,6 +291,74 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
             />
           </label>
 
+          <div className="sm:col-span-2 space-y-2">
+            <span className="block text-xs font-bold text-[var(--muted)]">Gambar / Kartu Pengumuman (opsional)</span>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                maxLength={1000}
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                className="rk-input flex-1 rounded-xl px-4 py-3 text-sm"
+                placeholder="Tempel URL gambar (https://... atau /images/...) atau klik Upload"
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void uploadImageFile(f);
+                }}
+              />
+              <button
+                type="button"
+                disabled={uploadingImage}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-0)] px-4 py-3 text-xs font-bold text-[var(--foreground)] transition hover:border-[var(--accent)] disabled:opacity-50"
+              >
+                {uploadingImage ? <FiLoader className="animate-spin" size={14} /> : <FiUpload size={14} />}
+                {uploadingImage ? "Mengunggah…" : "Upload Gambar"}
+              </button>
+            </div>
+            {imageUrl.trim() && (
+              <div className="relative inline-block overflow-hidden rounded-xl border border-[var(--line-soft)] bg-black/70 p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl.trim()}
+                  alt="Preview gambar pengumuman"
+                  className="max-h-48 w-auto rounded-lg object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setImageUrl("")}
+                  aria-label="Hapus gambar"
+                  className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-black/80 text-white hover:bg-rose-600"
+                >
+                  <FiX size={13} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <label className="sm:col-span-2 flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5">
+            <input
+              type="checkbox"
+              checked={showHomeBanner}
+              onChange={(e) => setShowHomeBanner(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+            />
+            <span className="min-w-0">
+              <span className="block text-[12.5px] font-bold text-[var(--foreground)]">
+                Tampilkan juga sebagai Kartu Pengumuman di Beranda
+              </span>
+              <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                Cocok untuk ucapan spesial (Natal, Tahun Baru, Event). Muncul di bawah banner utama beranda untuk semua pengunjung.
+              </span>
+            </span>
+          </label>
+
           <label className="sm:col-span-2 flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3.5">
             <input
               type="checkbox"
@@ -288,10 +423,25 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
                     <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-0)] px-2 py-0.5 text-[9.5px] font-bold uppercase text-[var(--muted)]">
                       {item.audience}
                     </span>
+                    {item.show_home_banner && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[9.5px] font-bold uppercase text-emerald-300">
+                        <FiHome size={10} /> Beranda
+                      </span>
+                    )}
                     {item.expires_at && new Date(item.expires_at) <= new Date() && (
                       <span className="text-[9.5px] font-bold uppercase text-amber-400">kedaluwarsa</span>
                     )}
                   </div>
+                  {item.image_url && (
+                    <div className="mt-2.5 inline-block overflow-hidden rounded-lg border border-[var(--line-soft)] bg-black/70">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.image_url}
+                        alt={item.title}
+                        className="max-h-36 w-auto object-contain"
+                      />
+                    </div>
+                  )}
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--muted)]">
                     {item.message}
                   </p>
@@ -322,6 +472,32 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
                   {item.is_active ? <FiPauseCircle /> : <FiPlayCircle />}
                   {item.is_active ? "Nonaktifkan" : "Aktifkan"}
                 </button>
+
+                <button
+                  type="button"
+                  disabled={busyId === item.id}
+                  onClick={() => void toggleHome(item)}
+                  className="flex items-center gap-1.5 rounded-lg border border-[var(--line-soft)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+                >
+                  <FiHome />
+                  {item.show_home_banner ? "Tarik dari Beranda" : "Tampilkan di Beranda"}
+                </button>
+
+                <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--line-soft)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]">
+                  <FiImage />
+                  {item.image_url ? "Ganti Gambar" : "Tambah Gambar"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    disabled={uploadingImage}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) void uploadImageFile(f, item.id);
+                    }}
+                  />
+                </label>
 
                 {confirmDeleteId === item.id ? (
                   <div className="ml-auto flex items-center gap-1.5">

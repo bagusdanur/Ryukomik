@@ -15,6 +15,7 @@ import ProjectUpdateList from "@/components/ProjectUpdateList";
 import { getProjectUpdates } from "@/lib/projectUpdates";
 import DomainMoveNotice from "@/components/DomainMoveNotice";
 import ShardsHomeBanner from "@/components/rewards/ShardsHomeBanner";
+import HomeAnnouncementBanner from "@/components/HomeAnnouncementBanner";
 import LatestComments from "@/components/LatestComments";
 import {
   DeferredOnboarding,
@@ -93,6 +94,7 @@ export default async function Home() {
         <Suspense fallback={<div className="mt-14 h-[284px] w-full bg-[var(--background)] sm:h-[316px] md:mt-20 md:h-[352px]" />}>
           <Banner data={banner} />
         </Suspense>
+        <HomeAnnouncementBanner />
         <ContinueReading />
         <DomainMoveNotice />
         <ShardsHomeBanner />

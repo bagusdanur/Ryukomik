@@ -102,6 +102,7 @@ export interface NotificationItem {
   target_id?: string | null;
   notification_title?: string | null;
   notification_message?: string | null;
+  notification_image?: string | null;
   is_read?: boolean;
   created_at: string;
 }

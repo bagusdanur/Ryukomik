@@ -15,6 +15,17 @@ function normalizeLink(value: unknown) {
   return link;
 }
 
+function normalizeImageUrl(value: unknown) {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string") throw new Error("IMAGE_INVALID");
+  const url = value.trim();
+  if (!url) return null;
+  if (url.length > 1000) throw new Error("IMAGE_INVALID");
+  if (url.startsWith("/") && !url.startsWith("//")) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  throw new Error("IMAGE_INVALID");
+}
+
 function normalizeDate(value: unknown) {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) throw new Error("DATE_INVALID");
@@ -26,7 +37,7 @@ export async function GET(request: Request) {
   if ("error" in admin) return NextResponse.json({ error: admin.error }, { status: admin.status });
   try {
     const result = await socialQuery(
-      `select a.id,a.title,a.message,a.link,a.audience,a.is_active,a.published_at,a.expires_at,
+      `select a.id,a.title,a.message,a.link,a.image_url,a.show_home_banner,a.audience,a.is_active,a.published_at,a.expires_at,
               a.created_at,count(r.user_id)::int as read_count
        from social_announcements a
        left join social_announcement_reads r on r.announcement_id=a.id
@@ -47,6 +58,8 @@ export async function POST(request: Request) {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const audience: Audience = body.audience === "free" || body.audience === "premium" ? body.audience : "all";
     const link = normalizeLink(body.link);
+    const imageUrl = normalizeImageUrl(body.imageUrl);
+    const showHomeBanner = body.showHomeBanner === true;
     const expiresAt = normalizeDate(body.expiresAt);
     if (!title || title.length > 120 || !message || message.length > 500) {
       return NextResponse.json({ error: "Judul atau isi pengumuman tidak valid." }, { status: 400 });
@@ -54,10 +67,10 @@ export async function POST(request: Request) {
     if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
       return NextResponse.json({ error: "Waktu kedaluwarsa harus setelah waktu sekarang." }, { status: 400 });
     }
-    const result = await socialQuery<{ id: string; title: string; message: string; link: string | null; audience: Audience }>(
-      `insert into social_announcements(title,message,link,audience,expires_at,created_by)
-       values($1,$2,$3,$4,$5,$6) returning *`,
-      [title, message, link, audience, expiresAt, admin.userId],
+    const result = await socialQuery<{ id: string; title: string; message: string; link: string | null; image_url: string | null; show_home_banner: boolean; audience: Audience }>(
+      `insert into social_announcements(title,message,link,image_url,show_home_banner,audience,expires_at,created_by)
+       values($1,$2,$3,$4,$5,$6,$7,$8) returning *`,
+      [title, message, link, imageUrl, showHomeBanner, audience, expiresAt, admin.userId],
     );
     const created = result.rows[0];
     let push: { total: number; sent: number; gone: number; failed: number; skipped?: boolean } | null = null;
@@ -74,9 +87,11 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error && error.message === "LINK_INVALID"
       ? "Link harus berupa path internal, misalnya /premium."
-      : error instanceof Error && error.message === "DATE_INVALID"
-        ? "Format waktu kedaluwarsa tidak valid."
-        : "Gagal membuat pengumuman.";
+      : error instanceof Error && error.message === "IMAGE_INVALID"
+        ? "URL gambar tidak valid (harus https:// atau path internal /images/...)."
+        : error instanceof Error && error.message === "DATE_INVALID"
+          ? "Format waktu kedaluwarsa tidak valid."
+          : "Gagal membuat pengumuman.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }
@@ -85,18 +100,43 @@ export async function PATCH(request: Request) {
   const admin = await verifyAdminRequest(request);
   if ("error" in admin) return NextResponse.json({ error: admin.error }, { status: admin.status });
   try {
-    const body = await request.json() as { id?: string; isActive?: boolean };
-    if (!body.id || typeof body.isActive !== "boolean") {
+    const body = await request.json() as {
+      id?: string;
+      isActive?: boolean;
+      showHomeBanner?: boolean;
+      imageUrl?: string | null;
+    };
+    if (!body.id) {
+      return NextResponse.json({ error: "ID pengumuman diperlukan." }, { status: 400 });
+    }
+    const sets: string[] = [];
+    const params: unknown[] = [body.id];
+    if (typeof body.isActive === "boolean") {
+      params.push(body.isActive);
+      sets.push(`is_active=$${params.length}`);
+    }
+    if (typeof body.showHomeBanner === "boolean") {
+      params.push(body.showHomeBanner);
+      sets.push(`show_home_banner=$${params.length}`);
+    }
+    if (body.imageUrl !== undefined) {
+      params.push(normalizeImageUrl(body.imageUrl));
+      sets.push(`image_url=$${params.length}`);
+    }
+    if (!sets.length) {
       return NextResponse.json({ error: "Perubahan pengumuman tidak valid." }, { status: 400 });
     }
     const result = await socialQuery(
-      `update social_announcements set is_active=$2,updated_at=now() where id=$1 returning id,is_active`,
-      [body.id, body.isActive],
+      `update social_announcements set ${sets.join(",")},updated_at=now() where id=$1 returning id,is_active,show_home_banner,image_url`,
+      params,
     );
     if (!result.rowCount) return NextResponse.json({ error: "Pengumuman tidak ditemukan." }, { status: 404 });
     return NextResponse.json({ success: true, item: result.rows[0] });
-  } catch {
-    return NextResponse.json({ error: "Gagal mengubah pengumuman." }, { status: 500 });
+  } catch (error) {
+    const msg = error instanceof Error && error.message === "IMAGE_INVALID"
+      ? "URL gambar tidak valid."
+      : "Gagal mengubah pengumuman.";
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 }
 

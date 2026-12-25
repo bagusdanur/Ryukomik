@@ -70,7 +70,18 @@ export default function AnnouncementReaderModal({
           </button>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto px-4 py-4">
+        <div className="max-h-[68vh] overflow-y-auto px-4 py-4 space-y-3.5">
+          {item.notification_image && (
+            <div className="overflow-hidden rounded-xl border border-[var(--line-soft)] bg-black/70">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.notification_image}
+                alt={title}
+                loading="lazy"
+                className="mx-auto max-h-[58vh] w-auto max-w-full object-contain"
+              />
+            </div>
+          )}
           <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--foreground)]/90">
             {body}
           </p>

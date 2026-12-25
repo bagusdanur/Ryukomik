@@ -79,7 +79,22 @@ export default function NotificationItemCard({
                 <time className="text-[10.5px] text-[var(--muted-soft)]">{timeText}</time>
               </div>
               <h3 className="mt-1.5 text-[14px] font-bold text-[var(--foreground)]">{desc.title}</h3>
-              <p className="mt-1 whitespace-pre-wrap text-[12.5px] leading-relaxed text-[var(--muted)]">
+              {item.notification_image && (
+                <button
+                  type="button"
+                  onClick={() => onReadAnnouncement(item)}
+                  className="mt-2.5 block overflow-hidden rounded-lg border border-[var(--line-soft)] bg-black/60 transition hover:border-[var(--line-strong)]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.notification_image}
+                    alt={desc.title}
+                    loading="lazy"
+                    className="max-h-56 w-auto max-w-full object-contain"
+                  />
+                </button>
+              )}
+              <p className="mt-1.5 whitespace-pre-wrap text-[12.5px] leading-relaxed text-[var(--muted)]">
                 {desc.body}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -129,9 +144,20 @@ export default function NotificationItemCard({
             <p className="mt-1 line-clamp-1 text-[12px] font-bold text-[var(--foreground)]">{desc.title}</p>
             <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[var(--muted)]">{desc.body}</p>
             <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent-2)]">
-              Baca selengkapnya <FiArrowRight size={10} />
+              {item.notification_image ? "Lihat gambar & info" : "Baca selengkapnya"} <FiArrowRight size={10} />
             </span>
           </div>
+          {item.notification_image && (
+            <div className="mt-0.5 h-14 w-12 shrink-0 overflow-hidden rounded-lg border border-[var(--line-soft)] bg-black/70">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.notification_image}
+                alt={desc.title}
+                loading="lazy"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          )}
         </div>
       </button>
     );
