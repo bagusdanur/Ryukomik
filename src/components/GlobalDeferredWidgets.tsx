@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const AutoBackup = dynamic(() => import("@/components/AutoBackup"), { ssr: false });
@@ -18,6 +19,8 @@ const ShardsToastHost = dynamic(() => import("@/components/rewards/ShardsToastHo
  * membebani hydration awal (TBT & INP mobile).
  */
 export default function GlobalDeferredWidgets() {
+  const pathname = usePathname();
+  const isFullScreenGame = Boolean(pathname?.startsWith("/game/arena"));
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -48,9 +51,9 @@ export default function GlobalDeferredWidgets() {
     <>
       <AutoBackup />
       <AdultConsentProvider />
-      <InstallPWA />
-      <NotificationPrompt />
-      <YukiChatEmbed />
+      {!isFullScreenGame && <InstallPWA />}
+      {!isFullScreenGame && <NotificationPrompt />}
+      {!isFullScreenGame && <YukiChatEmbed />}
       <BanGate />
       <BanLoginNotice />
       <ShardsToastHost />

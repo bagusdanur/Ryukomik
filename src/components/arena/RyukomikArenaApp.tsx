@@ -204,6 +204,8 @@ function buildLadderQueue(playerChar: ArenaCharId): ArenaCharId[] {
   return [others[0], others[1], playerChar];
 }
 
+const ARENA_ASSET_VERSION = "20261225-v23";
+
 function getWsUrl(): string {
   if (typeof window === "undefined") return "";
   const custom = process.env.NEXT_PUBLIC_ARENA_WS_URL;
@@ -488,29 +490,36 @@ export default function RyukomikArenaApp() {
     let cancelled = false;
 
     const ensureStyle = () => {
-      if (document.getElementById("rk-arena-stage-css")) return;
+      const targetHref = `/games/arena/arena-stage.css?v=${ARENA_ASSET_VERSION}`;
+      const existing = document.getElementById("rk-arena-stage-css") as HTMLLinkElement | null;
+      if (existing) {
+        if (!existing.href.includes(ARENA_ASSET_VERSION)) existing.href = targetHref;
+        return;
+      }
       const link = document.createElement("link");
       link.id = "rk-arena-stage-css";
       link.rel = "stylesheet";
-      link.href = "/games/arena/arena-stage.css";
+      link.href = targetHref;
       document.head.appendChild(link);
     };
 
     const ensureScript = (): Promise<void> =>
       new Promise((resolve, reject) => {
-        if (window.createRyukomikArenaEngine) {
+        const targetSrc = `/games/arena/arena-core.js?v=${ARENA_ASSET_VERSION}`;
+        const existing = document.getElementById("rk-arena-core-js") as HTMLScriptElement | null;
+        if (window.createRyukomikArenaEngine && existing?.src.includes(ARENA_ASSET_VERSION)) {
           resolve();
           return;
         }
-        const existing = document.getElementById("rk-arena-core-js") as HTMLScriptElement | null;
-        if (existing) {
+        if (existing && existing.src.includes(ARENA_ASSET_VERSION)) {
           existing.addEventListener("load", () => resolve(), { once: true });
           existing.addEventListener("error", () => reject(new Error("Gagal memuat engine")), { once: true });
           return;
         }
+        if (existing) existing.remove();
         const script = document.createElement("script");
         script.id = "rk-arena-core-js";
-        script.src = "/games/arena/arena-core.js";
+        script.src = targetSrc;
         script.async = true;
         script.onload = () => resolve();
         script.onerror = () => reject(new Error("Gagal memuat arena-core.js"));
@@ -994,7 +1003,7 @@ export default function RyukomikArenaApp() {
               <span>Ryukomik</span>
             </Link>
             <span className="rounded-md border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-zinc-300 backdrop-blur-md">
-              v2.0 · Native + PVP
+              v2.3 · Native + PVP
             </span>
           </div>
 

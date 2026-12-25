@@ -95,6 +95,15 @@ const nextConfig = {
         ],
       },
       {
+        source: "/games/arena/:path*.(js|css)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=60, s-maxage=60, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/manifest.json",
         headers: [
           {
