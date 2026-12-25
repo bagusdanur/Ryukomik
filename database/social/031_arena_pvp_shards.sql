@@ -2,7 +2,7 @@
 -- Dijalankan idempotent di database ryukomik_social.
 
 create table if not exists arena_profiles (
-  user_id text primary key,
+  user_id uuid primary key references social_profiles(user_id) on delete cascade,
   elo integer not null default 1000,
   peak_elo integer not null default 1000,
   pvp_wins integer not null default 0,
@@ -26,8 +26,8 @@ create index if not exists idx_arena_profiles_elo
 create table if not exists arena_matches (
   id uuid primary key default gen_random_uuid(),
   mode text not null,
-  player1_id text not null,
-  player2_id text,
+  player1_id uuid not null references social_profiles(user_id) on delete cascade,
+  player2_id uuid references social_profiles(user_id) on delete set null,
   p1_char text not null,
   p2_char text not null,
   winner_side smallint not null default 0,
@@ -51,7 +51,7 @@ create index if not exists idx_arena_matches_p2
 
 create table if not exists arena_sessions (
   token uuid primary key default gen_random_uuid(),
-  user_id text not null,
+  user_id uuid not null references social_profiles(user_id) on delete cascade,
   mode text not null,
   difficulty text not null default 'normal',
   char_id text not null default 'yuki',
@@ -64,7 +64,7 @@ create index if not exists idx_arena_sessions_user
   on arena_sessions (user_id, created_at desc);
 
 create table if not exists arena_daily_rewards (
-  user_id text not null,
+  user_id uuid not null references social_profiles(user_id) on delete cascade,
   day_wib date not null,
   ai_shards integer not null default 0,
   pvp_shards integer not null default 0,
