@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FiBell, FiCheckCircle, FiEye, FiHome, FiImage, FiLoader, FiPauseCircle, FiPlayCircle, FiSend, FiTrash2, FiUpload, FiX } from "react-icons/fi";
+import { FiBell, FiCheckCircle, FiEye, FiGift, FiHome, FiImage, FiLoader, FiPauseCircle, FiPlayCircle, FiSend, FiTrash2, FiUpload, FiX } from "react-icons/fi";
 
 type Announcement = {
   id: string;
@@ -10,12 +10,14 @@ type Announcement = {
   link?: string | null;
   image_url?: string | null;
   show_home_banner?: boolean;
+  reward_shards?: number;
   audience: "all" | "free" | "premium";
   is_active: boolean;
   published_at: string;
   expires_at?: string | null;
   created_at: string;
   read_count: number;
+  claim_count?: number;
 };
 
 type Props = { getAdminToken: () => Promise<string | null> };
@@ -33,6 +35,7 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
   const [link, setLink] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [showHomeBanner, setShowHomeBanner] = useState(false);
+  const [rewardShards, setRewardShards] = useState("");
   const [audience, setAudience] = useState<"all" | "free" | "premium">("all");
   const [expiresAt, setExpiresAt] = useState("");
   const [sendPush, setSendPush] = useState(false);
@@ -112,6 +115,7 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
           link: link || null,
           imageUrl: imageUrl.trim() || null,
           showHomeBanner,
+          rewardShards: rewardShards ? Math.max(0, Math.min(5000, Math.floor(Number(rewardShards) || 0))) : 0,
           audience,
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
           sendPush,
@@ -127,6 +131,7 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
       setLink("");
       setImageUrl("");
       setShowHomeBanner(false);
+      setRewardShards("");
       setExpiresAt("");
       setAudience("all");
       setSendPush(false);
@@ -279,7 +284,7 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
             />
           </label>
 
-          <label className="sm:col-span-2">
+          <label>
             <span className="mb-1.5 block text-xs font-bold text-[var(--muted)]">Link internal (opsional)</span>
             <input
               maxLength={500}
@@ -287,7 +292,20 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
               onChange={(e) => setLink(e.target.value)}
               pattern="/.*"
               className="rk-input w-full rounded-xl px-4 py-3"
-              placeholder="/komunitas?tab=shards atau /premium"
+              placeholder="/komunitas?tab=shards atau /rewards"
+            />
+          </label>
+
+          <label>
+            <span className="mb-1.5 block text-xs font-bold text-[var(--muted)]">Hadiah Shards per akun (opsional)</span>
+            <input
+              type="number"
+              min={0}
+              max={5000}
+              value={rewardShards}
+              onChange={(e) => setRewardShards(e.target.value)}
+              className="rk-input w-full rounded-xl px-4 py-3"
+              placeholder="0 (misal 150 untuk Hadiah Natal)"
             />
           </label>
 
@@ -426,6 +444,11 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
                     {item.show_home_banner && (
                       <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[9.5px] font-bold uppercase text-emerald-300">
                         <FiHome size={10} /> Beranda
+                      </span>
+                    )}
+                    {Number(item.reward_shards || 0) > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[9.5px] font-bold text-amber-300">
+                        <FiGift size={10} /> +{item.reward_shards} Shards · {item.claim_count ?? 0} klaim
                       </span>
                     )}
                     {item.expires_at && new Date(item.expires_at) <= new Date() && (

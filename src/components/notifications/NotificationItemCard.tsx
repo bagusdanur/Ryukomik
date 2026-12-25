@@ -75,6 +75,11 @@ export default function NotificationItemCard({
                 <span className="rounded border border-[color:color-mix(in_srgb,var(--accent)_40%,transparent)] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[var(--accent-2)]">
                   Info Resmi
                 </span>
+                {Number(item.reward_shards || 0) > 0 && (
+                  <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-black text-amber-300">
+                    {item.reward_claimed ? "Hadiah Diklaim ✓" : `🎁 +${item.reward_shards} Shards`}
+                  </span>
+                )}
                 {!item.is_read && <span className="h-2 w-2 rounded-full bg-[var(--accent-2)]" />}
                 <time className="text-[10.5px] text-[var(--muted-soft)]">{timeText}</time>
               </div>
@@ -138,6 +143,11 @@ export default function NotificationItemCard({
               <span className="rounded border border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)] px-1 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-[var(--accent-2)]">
                 {desc.badge}
               </span>
+              {Number(item.reward_shards || 0) > 0 && (
+                <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1 py-0.5 text-[8.5px] font-black text-amber-300">
+                  {item.reward_claimed ? "Diklaim ✓" : `+${item.reward_shards} Shards`}
+                </span>
+              )}
               {!item.is_read && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />}
               <span className="ml-auto text-[9.5px] text-[var(--muted-soft)]">{timeText}</span>
             </div>

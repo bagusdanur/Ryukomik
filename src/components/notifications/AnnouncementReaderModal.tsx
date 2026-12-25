@@ -1,20 +1,39 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FiArrowRight, FiBell, FiX } from "react-icons/fi";
+import { FiArrowRight, FiBell, FiCheck, FiGift, FiLoader, FiX } from "react-icons/fi";
 import type { NotificationItem } from "@/types/content";
+import { getSession } from "@/lib/auth/getSession";
+import { useSupabaseUser } from "@/hooks/useSupabaseUser";
+import ShardIcon from "@/components/rewards/ShardIcon";
+import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
+import { announceShardGain } from "@/components/rewards/ShardsToastHost";
 
 /**
- * Modal baca penuh untuk Pengumuman / Info Admin agar pesan panjang tidak terpotong.
+ * Modal baca penuh untuk Pengumuman / Info Admin agar pesan panjang & gambar tidak terpotong,
+ * lengkap dengan tombol 1-klik Klaim Hadiah Shards bila tersedia.
  */
 export default function AnnouncementReaderModal({
   item,
   onClose,
+  onClaimed,
 }: {
   item: NotificationItem | null;
   onClose: () => void;
+  onClaimed?: (id: string) => void;
 }) {
+  const { user } = useSupabaseUser();
+  const [claimed, setClaimed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setClaimed(Boolean(item?.reward_claimed));
+    setClaiming(false);
+    setClaimError(null);
+  }, [item?.id, item?.reward_claimed]);
+
   useEffect(() => {
     if (!item) return;
     const onKey = (e: KeyboardEvent) => {
@@ -29,6 +48,58 @@ export default function AnnouncementReaderModal({
   const hasInternalLink = Boolean(item.slug && item.slug.startsWith("/") && !item.slug.startsWith("//"));
   const title = item.notification_title?.trim() || "Pengumuman Ryukomik";
   const body = item.notification_message?.trim() || "Tidak ada detail tambahan.";
+  const rewardShards = Number(item.reward_shards || 0);
+
+  async function handleClaim() {
+    if (!item || claiming || claimed || rewardShards <= 0) return;
+    if (!user?.id) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = `/api/auth/google/start?next=${next}`;
+      return;
+    }
+    setClaiming(true);
+    setClaimError(null);
+    try {
+      const { data } = await getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Sesi login tidak ditemukan. Silakan masuk ulang.");
+      const res = await fetch("/api/announcements/claim", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ announcementId: item.id }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        alreadyClaimed?: boolean;
+        awarded?: number;
+        balance?: number;
+        error?: string;
+      };
+      if (json.alreadyClaimed) {
+        setClaimed(true);
+        onClaimed?.(item.id);
+        return;
+      }
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || "Gagal mengklaim hadiah Shards.");
+      }
+      setClaimed(true);
+      onClaimed?.(item.id);
+      if (typeof json.balance === "number") notifyRewardsUpdated(json.balance);
+      announceShardGain({
+        shards: json.awarded || rewardShards,
+        kicker: "HADIAH SPESIAL",
+        title,
+      });
+    } catch (err) {
+      setClaimError(err instanceof Error ? err.message : "Gagal mengklaim hadiah.");
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   return (
     <div
@@ -70,7 +141,7 @@ export default function AnnouncementReaderModal({
           </button>
         </div>
 
-        <div className="max-h-[68vh] overflow-y-auto px-4 py-4 space-y-3.5">
+        <div className="max-h-[68vh] space-y-3.5 overflow-y-auto px-4 py-4">
           {item.notification_image && (
             <div className="overflow-hidden rounded-xl border border-[var(--line-soft)] bg-black/70">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,10 +149,43 @@ export default function AnnouncementReaderModal({
                 src={item.notification_image}
                 alt={title}
                 loading="lazy"
-                className="mx-auto max-h-[58vh] w-auto max-w-full object-contain"
+                className="mx-auto max-h-[54vh] w-auto max-w-full object-contain"
               />
             </div>
           )}
+
+          {rewardShards > 0 && (
+            <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.08] p-3">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-300">
+                    <FiGift size={12} /> Hadiah Spesial
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-sm font-black text-[var(--foreground)]">
+                    <ShardIcon size={14} className="text-amber-400" />
+                    +{rewardShards.toLocaleString("id-ID")} Shards Gratis
+                  </p>
+                </div>
+                {claimed ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                    <FiCheck size={13} /> Diklaim
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={claiming}
+                    onClick={() => void handleClaim()}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-black text-zinc-950 transition hover:bg-amber-300 disabled:opacity-60"
+                  >
+                    {claiming ? <FiLoader size={13} className="animate-spin" /> : <FiGift size={13} />}
+                    {user?.id ? "Klaim Shards" : "Login & Klaim"}
+                  </button>
+                )}
+              </div>
+              {claimError && <p className="mt-1.5 text-[11px] text-rose-300">{claimError}</p>}
+            </div>
+          )}
+
           <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--foreground)]/90">
             {body}
           </p>

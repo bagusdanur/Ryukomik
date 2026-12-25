@@ -17,6 +17,8 @@ type NotificationRow = {
   notification_title?: string | null;
   notification_message?: string | null;
   notification_image?: string | null;
+  reward_shards?: number | null;
+  reward_claimed?: boolean;
   is_read?: boolean;
   created_at: string;
 };
@@ -41,10 +43,11 @@ export async function GET(request: Request) {
       select a.id,'Ryukomik'::text as actor_name,'announcement'::text as type,a.link as slug,
              null::text as chapter,a.id::text as target_id,(r.user_id is not null) as is_read,
              a.published_at as created_at,a.title as notification_title,a.message as notification_message,
-             a.image_url as notification_image
+             a.image_url as notification_image,a.reward_shards,(c.user_id is not null) as reward_claimed
       from social_announcements a
       join social_profiles viewer on viewer.user_id=$1
       left join social_announcement_reads r on r.announcement_id=a.id and r.user_id=$1
+      left join social_announcement_claims c on c.announcement_id=a.id and c.user_id=$1
       where a.is_active and a.published_at<=now() and (a.expires_at is null or a.expires_at>now())
         and (a.audience='all' or (a.audience='premium' and viewer.is_premium)
              or (a.audience='free' and not viewer.is_premium))
@@ -71,7 +74,8 @@ export async function GET(request: Request) {
     // Ambil notifikasi pribadi (paginated)
     const personalResult = await socialQuery<NotificationRow>(
       `select n.id,n.actor_name,n.type,n.slug,n.chapter,n.target_id,n.is_read,n.created_at,
-              null::text as notification_title,null::text as notification_message,null::text as notification_image
+              null::text as notification_title,null::text as notification_message,null::text as notification_image,
+              0::int as reward_shards,false as reward_claimed
        from social_notifications n
        where n.user_id=$1
          and ($2::timestamptz is null or (n.created_at,n.id) < ($2::timestamptz,$3::uuid))

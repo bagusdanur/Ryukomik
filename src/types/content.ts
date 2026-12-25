@@ -103,6 +103,8 @@ export interface NotificationItem {
   notification_title?: string | null;
   notification_message?: string | null;
   notification_image?: string | null;
+  reward_shards?: number | null;
+  reward_claimed?: boolean;
   is_read?: boolean;
   created_at: string;
 }

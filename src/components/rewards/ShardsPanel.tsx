@@ -173,6 +173,8 @@ function reasonLabel(reason: string) {
       return "Ryukomik Arena (AI)";
     case "arena_pvp":
       return "Ryukomik Arena (PVP)";
+    case "announcement_gift":
+      return "Hadiah Pengumuman";
     case "tip_sent":
       return "Dukungan Scanlator";
     case "tip_received":
