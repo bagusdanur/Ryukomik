@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ADULT_ENABLED } from "@/config/siteMode";
 import ArenaClient from "./ArenaClient";
 
 export const metadata: Metadata = {
@@ -8,5 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function ArenaGamePage() {
+  if (ADULT_ENABLED) {
+    notFound();
+  }
   return <ArenaClient />;
 }

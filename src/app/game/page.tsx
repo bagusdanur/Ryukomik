@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import TitleRushWinnerBadge from "@/components/TitleRushWinnerBadge";
 import { getTitleRushEventStatus } from "@/lib/titleRushEvent";
+import { ADULT_ENABLED } from "@/config/siteMode";
 import { FaCrown, FaGamepad, FaMedal, FaTrophy } from "react-icons/fa";
 import { FiArrowRight, FiBarChart2, FiCheckSquare, FiClock, FiGrid, FiHome, FiImage, FiShuffle, FiZap } from "react-icons/fi";
+
+const ARENA_ENABLED = !ADULT_ENABLED;
 
 export const metadata: Metadata = {
   title: "Game - Ryukomik",
@@ -56,6 +59,7 @@ const rewards = [
 ];
 
 export default async function GamePage() {
+  const visibleGames = ARENA_ENABLED ? games : games.filter((g) => g.href !== "/game/arena");
   const eventStatus = await getTitleRushEventStatus();
   const eventEnabled = eventStatus.enabled;
   const featured = games[1];
@@ -78,7 +82,8 @@ export default async function GamePage() {
           </div>
         </div>
 
-        {/* Featured: Ryukomik Arena (Fighting 2D Playable) */}
+        {/* Featured: Ryukomik Arena (khusus testing di v1 / SFW dulu) */}
+        {ARENA_ENABLED && (
         <section className="rk-card mb-5 overflow-hidden rounded-lg">
           <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/[.08] bg-black sm:aspect-[21/9]">
             <img
@@ -123,6 +128,7 @@ export default async function GamePage() {
             </Link>
           </div>
         </section>
+        )}
 
         <section className="rk-card overflow-hidden rounded-lg">
           <div className="border-b border-white/[.08] bg-[var(--surface-2)] p-4 sm:p-5">
@@ -225,11 +231,11 @@ export default async function GamePage() {
         <section className="mt-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-black">Semua Game</h2>
-            <span className="text-xs text-white/45">{games.length} aktif</span>
+            <span className="text-xs text-white/45">{visibleGames.length} aktif</span>
           </div>
 
           <div className="grid gap-3">
-            {games.map((game) => {
+            {visibleGames.map((game) => {
               const Icon = game.icon;
               const isAvailable = game.alwaysEnabled || eventEnabled;
 
