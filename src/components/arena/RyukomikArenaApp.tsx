@@ -227,6 +227,11 @@ export default function RyukomikArenaApp() {
 
   const [engineReady, setEngineReady] = useState(false);
   const [screen, setScreen] = useState<Screen>("title");
+  const screenRef = useRef<Screen>("title");
+  screenRef.current = screen;
+  const lastRttRef = useRef<number>(50);
+  const txBufRef = useRef<ArrayBuffer>(new ArrayBuffer(7));
+  const txViewRef = useRef<DataView | null>(null);
   const [selectFlow, setSelectFlow] = useState<"arcade" | "training">("arcade");
   const [settingsReturn, setSettingsReturn] = useState<"lobby" | "pause">("lobby");
   const [settings, setSettings] = useState<ArenaSettings>(() => loadArenaSettings());
@@ -724,6 +729,7 @@ export default function RyukomikArenaApp() {
 
     return new Promise((resolve) => {
       const ws = new WebSocket(`${getWsUrl()}?token=${encodeURIComponent(token)}`);
+      ws.binaryType = "arraybuffer";
       wsRef.current = ws;
 
       const failTimer = window.setTimeout(() => {
@@ -741,9 +747,9 @@ export default function RyukomikArenaApp() {
         setPvpError(null);
         pingIntervalRef.current = window.setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: "ping", t: Date.now() }));
+            ws.send(JSON.stringify({ type: "ping", t: Date.now(), lastRtt: lastRttRef.current }));
           }
-        }, 2500);
+        }, 2000);
         ws.send(JSON.stringify({ type: "ping", t: Date.now() }));
         resolve(ws);
       };
@@ -769,12 +775,29 @@ export default function RyukomikArenaApp() {
       };
 
       ws.onmessage = (event) => {
+        // Ultra-fast binary 7-byte input frame [0x49, u32 frame, u16 mask] — zero JSON, zero React re-render
+        if (event.data instanceof ArrayBuffer) {
+          if (event.data.byteLength >= 7) {
+            const dv = new DataView(event.data);
+            if (dv.getUint8(0) === 0x49) {
+              engineRef.current?.receiveRemoteInput(dv.getUint32(1, true), dv.getUint16(5, true));
+            }
+          }
+          return;
+        }
         try {
           const msg = JSON.parse(String(event.data)) as Record<string, unknown>;
           if (msg.type === "pong" && typeof msg.t === "number") {
             const rtt = Math.max(1, Date.now() - msg.t);
-            setPvpPing(rtt);
+            lastRttRef.current = rtt;
             engineRef.current?.setPvpPing(rtt);
+            // Only update React state outside active fight to avoid 60Hz frame-drop re-renders
+            if (screenRef.current !== "fight") {
+              setPvpPing(rtt);
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: "rtt", ms: rtt }));
+              }
+            }
             return;
           }
           if (msg.type === "error") {
@@ -845,12 +868,20 @@ export default function RyukomikArenaApp() {
               p1Name: String(msg.p1Name || "Player 1"),
               p2Name: String(msg.p2Name || "Player 2"),
               seed: Number(msg.seed || 20261224),
-              delayFrames: Number(msg.delayFrames || 3),
+              delayFrames: Number(msg.delayFrames || 5),
               timerSeconds: Number(msg.timerSeconds || 60),
               matchId: String(msg.matchId || ""),
               onSendInput: (frame, mask) => {
                 if (ws.readyState === WebSocket.OPEN) {
-                  ws.send(JSON.stringify({ type: "input", f: frame, m: mask }));
+                  let dv = txViewRef.current;
+                  if (!dv) {
+                    dv = new DataView(txBufRef.current);
+                    txViewRef.current = dv;
+                  }
+                  dv.setUint8(0, 0x49);
+                  dv.setUint32(1, frame >>> 0, true);
+                  dv.setUint16(5, mask & 0xffff, true);
+                  ws.send(txBufRef.current);
                 }
               },
             });

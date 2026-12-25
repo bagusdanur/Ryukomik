@@ -92,8 +92,10 @@
     var pvp = {
       active: false,
       localSide: 0,
-      delay: 3,
+      delay: 5,
       simFrame: 0,
+      inputFrame: 0,
+      highestRemoteFrame: -1,
       waitFrames: 0,
       seed: 20261224,
       matchId: null,
@@ -2073,8 +2075,51 @@ function finishMatch() {
   }
 }
 
+function pumpPvpLocalInput() {
+  var cap = pvp.waitFrames > 0 ? (pvp.simFrame + pvp.delay + 2) : (pvp.simFrame + pvp.delay);
+  while (pvp.inputFrame <= cap) {
+    var localCmd = playerCommand();
+    pressedQueue = {};
+    var packed = packCmd(localCmd);
+    pvp.localBuf[pvp.inputFrame] = packed;
+    if (pvp.onSendInput) pvp.onSendInput(pvp.inputFrame, packed);
+    pvp.inputFrame++;
+  }
+}
+
 function stepSim() {
-  if (game.paused) return;
+  if (game.paused) return false;
+
+  // In PVP fight mode (outside hitstop), gate lockstep BEFORE mutating f.px or game.frame
+  // so transient network waits never cause visual freeze-jump jitter or game.frame desync.
+  var pvpCmdP = null, pvpCmdA = null;
+  if (pvp.active && game.mode === "fight" && game.hitstop <= 0) {
+    pumpPvpLocalInput();
+    var curF = pvp.simFrame;
+    var lMask = pvp.localBuf[curF];
+    var rMask = pvp.remoteBuf[curF];
+    if (lMask === undefined || rMask === undefined) {
+      pvp.waitFrames++;
+      if (pvp.waitFrames > 18) {
+        var wEl = $("pvpWait");
+        if (wEl) wEl.classList.add("show");
+      }
+      return false;
+    }
+    if (pvp.waitFrames > 0) {
+      pvp.waitFrames = 0;
+      var wEl2 = $("pvpWait");
+      if (wEl2) wEl2.classList.remove("show");
+    }
+    var lCmd = unpackCmd(lMask);
+    var rCmd = unpackCmd(rMask);
+    pvpCmdP = pvp.localSide === 0 ? lCmd : rCmd;
+    pvpCmdA = pvp.localSide === 0 ? rCmd : lCmd;
+    delete pvp.localBuf[curF - 120];
+    delete pvp.remoteBuf[curF - 120];
+    pvp.simFrame++;
+  }
+
   fighters.forEach(function (f) { f.px = f.x; f.py = f.y; });
   game.frame++;
   if (game.promptT > 0) {
@@ -2092,7 +2137,7 @@ function stepSim() {
   if (game.hitstop > 0 && (game.mode === "fight" || game.mode === "roundEnd")) {
     game.hitstop--;
     updateParticles();
-    return;
+    return true;
   }
 
   var p = fighters[0], a = fighters[1];
@@ -2104,7 +2149,7 @@ function stepSim() {
     separateBodies(p, a);
     updateParticles();
     pressedQueue = {};
-    return;
+    return true;
   }
   if (game.mode === "versus") {
     game.phaseT++;
@@ -2113,7 +2158,7 @@ function stepSim() {
     updateParticles();
     if (game.phaseT >= 82) startRound();
     pressedQueue = {};
-    return;
+    return true;
   }
   if (game.mode === "intro") {
     game.phaseT++;
@@ -2124,7 +2169,7 @@ function stepSim() {
     if (game.phaseT === 64) { showBanner("FIGHT", "", false, 42); sfx("fight"); }
     if (game.phaseT >= 88) game.mode = "fight";
     pressedQueue = {};
-    return;
+    return true;
   }
   if (game.mode === "roundEnd") {
     game.phaseT++;
@@ -2141,48 +2186,14 @@ function stepSim() {
       }
     }
     pressedQueue = {};
-    return;
+    return true;
   }
 
   // fight
   var cmdP, cmdA;
   if (pvp.active) {
-    var localCmd = playerCommand();
-    pressedQueue = {};
-    var targetF = pvp.simFrame + pvp.delay;
-    if (pvp.localBuf[targetF] === undefined) {
-      var packed = packCmd(localCmd);
-      pvp.localBuf[targetF] = packed;
-      if (pvp.onSendInput) pvp.onSendInput(targetF, packed);
-    }
-    var curF = pvp.simFrame;
-    if (curF < pvp.delay) {
-      cmdP = emptyCommand();
-      cmdA = emptyCommand();
-    } else {
-      var lMask = pvp.localBuf[curF];
-      var rMask = pvp.remoteBuf[curF];
-      if (lMask === undefined || rMask === undefined) {
-        pvp.waitFrames++;
-        if (pvp.waitFrames > 14) {
-          var wEl = $("pvpWait");
-          if (wEl) wEl.classList.add("show");
-        }
-        return; // lockstep wait until opponent frame arrives
-      }
-      if (pvp.waitFrames > 0) {
-        pvp.waitFrames = 0;
-        var wEl2 = $("pvpWait");
-        if (wEl2) wEl2.classList.remove("show");
-      }
-      var lCmd = unpackCmd(lMask);
-      var rCmd = unpackCmd(rMask);
-      cmdP = pvp.localSide === 0 ? lCmd : rCmd;
-      cmdA = pvp.localSide === 0 ? rCmd : lCmd;
-      delete pvp.localBuf[curF - 60];
-      delete pvp.remoteBuf[curF - 60];
-    }
-    pvp.simFrame++;
+    cmdP = pvpCmdP || empty;
+    cmdA = pvpCmdA || empty;
   } else {
     cmdP = game.testCmd ? game.testCmd() : playerCommand();
     cmdA = game.training ? dummyCommand(a, p) : aiCommand(a, p);
@@ -4138,9 +4149,24 @@ function frame(now) {
   }
   var simStart = performance.now();
   accumulator += dt;
+  // PVP Clock Phase Sync & Smooth Catch-Up: keeps both clients locked at 60Hz without stalling
+  if (pvp.active && game.mode === "fight" && !game.paused && game.hitstop <= 0) {
+    var ahead = pvp.highestRemoteFrame - pvp.simFrame;
+    if (ahead >= pvp.delay + 2 && accumulator < STEP * 2) {
+      accumulator += STEP;
+    } else if (ahead >= pvp.delay + 1 && accumulator < STEP * 1.35) {
+      accumulator += STEP * 0.25;
+    } else if (pvp.waitFrames === 0 && ahead <= 0 && pvp.simFrame > pvp.delay + 10) {
+      accumulator -= Math.min(accumulator * 0.04, 0.7);
+    }
+  }
   var steps = 0;
   while (accumulator >= STEP && steps < 4) {
-    stepSim();
+    var stepped = stepSim();
+    if (stepped === false) {
+      accumulator = 0;
+      break;
+    }
     accumulator -= STEP;
     steps++;
   }
@@ -4298,6 +4324,8 @@ function scaleReport() {
     function resetPvpState() {
       pvp.active = false;
       pvp.simFrame = 0;
+      pvp.inputFrame = 0;
+      pvp.highestRemoteFrame = -1;
       pvp.waitFrames = 0;
       pvp.localBuf = {};
       pvp.remoteBuf = {};
@@ -4352,10 +4380,17 @@ function scaleReport() {
         initAudio();
         pvp.active = true;
         pvp.localSide = cfg.localSide === 1 ? 1 : 0;
-        pvp.delay = typeof cfg.delayFrames === "number" ? cfg.delayFrames : 3;
+        pvp.delay = clamp(typeof cfg.delayFrames === "number" ? cfg.delayFrames : 5, 3, 12);
         pvp.seed = (cfg.seed || 20261224) >>> 0;
         pvp.matchId = cfg.matchId || null;
         pvp.onSendInput = cfg.onSendInput || null;
+        // Pre-seed & pre-send neutral buffer 0..delay-1 during the 1.46s Round 1 intro
+        // so the pipeline is 100% full before frame 0 executes!
+        for (var pf = 0; pf < pvp.delay; pf++) {
+          pvp.localBuf[pf] = 0;
+          if (pvp.onSendInput) pvp.onSendInput(pf, 0);
+        }
+        pvp.inputFrame = pvp.delay;
         rng = mulberry32(pvp.seed);
         game.playerChar = cfg.p1Char || "yuki";
         game.aiChar = cfg.p2Char || "han";
@@ -4378,11 +4413,12 @@ function scaleReport() {
       receiveRemoteInput: function (frameNum, mask) {
         if (!pvp.active) return;
         pvp.remoteBuf[frameNum] = mask;
+        if (frameNum > pvp.highestRemoteFrame) pvp.highestRemoteFrame = frameNum;
       },
       setPvpPing: function (ms) {
         var el = $("pvpPing");
         if (!el) return;
-        el.textContent = Math.round(ms) + " ms";
+        el.textContent = Math.round(ms) + " ms" + (pvp.active ? " · D" + pvp.delay : "");
         el.classList.toggle("warn", ms >= 80 && ms < 150);
         el.classList.toggle("bad", ms >= 150);
       },
