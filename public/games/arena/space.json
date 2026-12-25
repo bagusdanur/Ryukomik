@@ -1,0 +1,8 @@
+{
+  "description": "A playable browser fighting game prototype for Ryukomik where the user fights an AI opponent, intended as the foundation for later player-versus-player matches.",
+  "entry": "index.html",
+  "name": "Prototipe Fighting vs AI",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "prototipe-fighting-vs-ai"
+}

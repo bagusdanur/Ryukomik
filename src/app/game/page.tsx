@@ -14,6 +14,20 @@ export const revalidate = 300;
 
 const games = [
   {
+    title: "Ryukomik Arena",
+    href: "/game/arena",
+    category: "Fighting 2D",
+    rounds: "Best of 3",
+    choices: "3 Fighter",
+    batch: "VS AI",
+    description:
+      "Game fighting 2D orisinal Ryukomik (Yuki, Caramel, Han) — Arcade 1v1, Ladder 3 Stage, Training, Perfect Guard, dan combo ala Tekken Mobile.",
+    icon: FaGamepad,
+    accent: "bg-purple-600",
+    status: "Mainkan Arena",
+    alwaysEnabled: true,
+  },
+  {
     title: "Ryukomik Title Rush",
     href: "/game/tebak-judul",
     category: "Weekly",
@@ -25,6 +39,7 @@ const games = [
     icon: FiImage,
     accent: "bg-[var(--accent)]",
     status: "Main event",
+    alwaysEnabled: false,
   },
 ];
 
@@ -43,7 +58,7 @@ const rewards = [
 export default async function GamePage() {
   const eventStatus = await getTitleRushEventStatus();
   const eventEnabled = eventStatus.enabled;
-  const featured = games[0];
+  const featured = games[1];
   const FeaturedIcon = featured.icon;
 
   return (
@@ -62,6 +77,52 @@ export default async function GamePage() {
             Ryukomik Games
           </div>
         </div>
+
+        {/* Featured: Ryukomik Arena (Fighting 2D Playable) */}
+        <section className="rk-card mb-5 overflow-hidden rounded-lg">
+          <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/[.08] bg-black sm:aspect-[21/9]">
+            <img
+              src="/games/arena/assets/title-art-wide.webp"
+              alt="Ryukomik Arena — Yuki, Caramel, dan Han"
+              className="h-full w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded bg-purple-600/90 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                  Fighting 2D · VS AI
+                </span>
+                <span className="rounded border border-white/15 bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white/80">
+                  Portrait &amp; Desktop
+                </span>
+              </div>
+              <h2 className="mt-2 text-2xl font-black leading-tight text-white sm:text-3xl">
+                Ryukomik Arena
+              </h2>
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <p className="text-sm leading-6 text-white/65">
+              Bertarung pakai <b>Yuki</b>, <b>Caramel</b>, atau <b>Han</b> dengan joystick 8 arah,
+              combo launcher, Perfect Guard, Guard Cancel, Burst, mode <b>Ladder 3 Stage</b>, dan{" "}
+              <b>Training</b>. Pengaturan &amp; rekor win streak tersimpan otomatis.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold text-white/75">
+              <span className="rounded border border-white/10 bg-white/[.04] px-2.5 py-1">Yuki · Rushdown</span>
+              <span className="rounded border border-white/10 bg-white/[.04] px-2.5 py-1">Caramel · Mid-Range</span>
+              <span className="rounded border border-white/10 bg-white/[.04] px-2.5 py-1">Han · Powerhouse</span>
+            </div>
+            <Link
+              href="/game/arena"
+              className="rk-btn-primary mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-black"
+            >
+              <FaGamepad />
+              Mainkan Ryukomik Arena
+              <FiArrowRight />
+            </Link>
+          </div>
+        </section>
 
         <section className="rk-card overflow-hidden rounded-lg">
           <div className="border-b border-white/[.08] bg-[var(--surface-2)] p-4 sm:p-5">
@@ -170,18 +231,19 @@ export default async function GamePage() {
           <div className="grid gap-3">
             {games.map((game) => {
               const Icon = game.icon;
+              const isAvailable = game.alwaysEnabled || eventEnabled;
 
               return (
                 <Link
                   key={game.href}
-                  href={eventEnabled ? game.href : "/game"}
-                  aria-disabled={!eventEnabled}
+                  href={isAvailable ? game.href : "/game"}
+                  aria-disabled={!isAvailable}
                   className={`rk-card-soft flex items-center gap-3 rounded-lg p-3 active:scale-[0.99] ${
-                    eventEnabled ? "" : "pointer-events-none opacity-60"
+                    isAvailable ? "" : "pointer-events-none opacity-60"
                   }`}
                 >
                   <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${game.accent} text-xl`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${game.accent} text-xl text-white`}
                   >
                     <Icon />
                   </div>
@@ -198,7 +260,7 @@ export default async function GamePage() {
                       {game.description}
                     </p>
                   </div>
-                  {eventEnabled ? (
+                  {isAvailable ? (
                     <FiArrowRight className="shrink-0 text-white/45" />
                   ) : (
                     <span className="shrink-0 rounded bg-white/10 px-2 py-1 text-[10px] font-bold text-white/45">

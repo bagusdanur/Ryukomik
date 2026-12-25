@@ -216,6 +216,7 @@ export default function YukiChatEmbed() {
   if (
     pathname.startsWith("/chapter") ||
     pathname.startsWith("/novel/chapter") ||
+    pathname.startsWith("/game/arena") ||
     pathname.startsWith("/scanlator") ||
     pathname.startsWith("/aturan")
   ) {
