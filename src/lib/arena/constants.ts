@@ -19,10 +19,15 @@ export type ArenaCharDef = {
   accentHex: string;
   accentClass: string;
   styleTag: string;
+  passiveName: string;
+  passiveDesc: string;
   summary: string;
   ultName: string;
   ultDesc: string;
   stats: { power: number; speed: number; range: number; technique: number };
+  /** Exact normalized keyart box height % & bottom offset (measured from opaque pixel bbox) */
+  selectBoxHeightPct: number;
+  selectBottomOffsetPx: number;
   keyart: string;
   splash: string;
   moves: ArenaMoveInfo[];
@@ -41,11 +46,15 @@ export const ARENA_CHARS: Record<ArenaCharId, ArenaCharDef> = {
     accentHex: "#38bdf8",
     accentClass: "text-sky-400",
     styleTag: "Rushdown",
+    passiveName: "Frost Momentum",
+    passiveDesc: "Combo ≥ 3 hit memberi +22% meter ekstra & cooldown dash lebih cepat (22f).",
     summary:
       "Tercepat di arena. Menang lewat tekanan palm strike beruntun, tendangan es, dan juggle udara lincah.",
     ultName: "Blizzard Chapter",
     ultDesc: "Melepaskan badai proyektil es beruntun ke seluruh jalur depan.",
     stats: { power: 6, speed: 10, range: 6, technique: 9 },
+    selectBoxHeightPct: 110,
+    selectBottomOffsetPx: -2,
     keyart: "/games/arena/assets/yuki-keyart.webp",
     splash: "/games/arena/assets/splash-yuki.webp",
     moves: [
@@ -75,11 +84,15 @@ export const ARENA_CHARS: Record<ArenaCharId, ArenaCharDef> = {
     accentHex: "#f59e0b",
     accentClass: "text-amber-400",
     styleTag: "Mid-Range",
+    passiveName: "Ink Counter",
+    passiveDesc: "Counter Hit & Punish menghasilkan +12% damage ekstra untuk menghukum whiff lawan.",
     summary:
       "Elegan dan seimbang di semua jarak. Mengendalikan ruang dengan sapuan kuas tinta, halaman berputar, dan teleport strike.",
     ultName: "Chapter Storm",
     ultDesc: "Menghujani arena dengan badai halaman tinta bertekanan tinggi.",
     stats: { power: 7, speed: 7, range: 9, technique: 8 },
+    selectBoxHeightPct: 111,
+    selectBottomOffsetPx: -4,
     keyart: "/games/arena/assets/caramel-keyart.webp",
     splash: "/games/arena/assets/splash-caramel.webp",
     moves: [
@@ -109,11 +122,15 @@ export const ARENA_CHARS: Record<ArenaCharId, ArenaCharDef> = {
     accentHex: "#a78bfa",
     accentClass: "text-violet-400",
     styleTag: "Powerhouse",
+    passiveName: "Iron Press",
+    passiveDesc: "Perfect Guard melepaskan gelombang kejut (-20 HP & dorong lawan menjauh).",
     summary:
       "HP dan damage terbesar. Mengandalkan palu glyph dan armored rush untuk menghukum setiap kesalahan lawan.",
     ultName: "Final Typeset",
     ultDesc: "Hantaman palu hitam raksasa jarak dekat dengan damage terbesar.",
     stats: { power: 10, speed: 5, range: 8, technique: 6 },
+    selectBoxHeightPct: 98,
+    selectBottomOffsetPx: -5,
     keyart: "/games/arena/assets/han-keyart.webp",
     splash: "/games/arena/assets/splash-han.webp",
     moves: [

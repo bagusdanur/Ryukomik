@@ -79,7 +79,7 @@
   global.createRyukomikArenaEngine = function createRyukomikArenaEngine(rootEl, hooks) {
     hooks = hooks || {};
     var ASSET_BASE = hooks.assetBase || "/games/arena/assets/";
-    rootEl.classList.add("rk-arena-root");
+    rootEl.classList.add("rk-arena-root", "overlay-open");
     rootEl.innerHTML = STAGE_HTML;
 
     var winListeners = [];
@@ -223,7 +223,7 @@ var CHARS = {
     id:"yuki", name:"YUKI", role:"Frost Palm",
     style:"Rushdown tercepat: palm strike beruntun, tendangan es, dan juggle lincah. HP paling kecil, jadi menang dengan tekanan dan kecepatan.",
     desc:"Gadis anime rambut navy lurus berponi rata, mata teal, hoodie hitam longgar. Dingin, presisi, dan tidak memberi lawan ruang bernapas.",
-    hp:950, speed:5.6, backSpeed:4.6, jump:-16.8, dashSpeed:13.4, height:350, width:0.92, selectScale:.98,
+    hp:950, speed:5.7, backSpeed:4.7, jump:-16.8, dashSpeed:13.6, height:368, width:0.92, selectScale:.98,
     dmgMul:.96, startupAdj:-1, rangeAdj:0,
     skillNStartup:13, skillNDmg:30, projN:"shard", skillFStartup:11, skillFDmg:96, skillFTravel:12.2,
     skillUDmg:92, ultDmg:42, ultRange:0, projUlt:"blizzard", throwDmg:105,
@@ -235,7 +235,7 @@ var CHARS = {
     id:"caramel", name:"CARAMEL", role:"Ink Translator",
     style:"Mid-range elegan: kuas tinta, halaman berputar, teleport strike. Seimbang di semua jarak, mengontrol ruang lalu menghukum.",
     desc:"Perempuan anime dewasa berambut karamel panjang bergelombang, coat hitam-krem berlapis, talisman halaman di pinggang, kuas tinta besar di tangan.",
-    hp:1000, speed:4.9, backSpeed:4.1, jump:-16.1, dashSpeed:12, height:361, width:0.98, selectScale:.92,
+    hp:1000, speed:5.0, backSpeed:4.2, jump:-16.2, dashSpeed:12.2, height:378, width:0.98, selectScale:.92,
     dmgMul:1, startupAdj:0, rangeAdj:8,
     skillNStartup:14, skillNDmg:100, projN:"page", skillFStartup:16, skillFDmg:98, skillFTravel:0, skillFInvuln:[4,15],
     skillUDmg:94, ultDmg:35, ultRange:0, projUlt:"storm", throwDmg:110,
@@ -247,7 +247,7 @@ var CHARS = {
     id:"han", name:"HAN", role:"Final Typesetter",
     style:"Powerhouse: HP dan damage terbesar, palu hitam, armored rush. Startup dan recovery paling lama, jadi whiff-nya mudah dihukum.",
     desc:"Pria anime tinggi atletis, rambut ungu gelap diikat, coat hitam-putih typesetter berlapis, palu hitam besar berglyph putih.",
-    hp:1100, speed:4.2, backSpeed:3.5, jump:-15.2, dashSpeed:10.6, height:392, width:1.13, selectScale:.97,
+    hp:1100, speed:4.35, backSpeed:3.65, jump:-15.4, dashSpeed:10.8, height:404, width:1.13, selectScale:.97,
     dmgMul:1.08, startupAdj:2, rangeAdj:10,
     skillNStartup:16, skillNDmg:108, projN:"wave", skillFStartup:14, skillFDmg:110, skillFTravel:8.8, skillFArmor:true,
     skillUDmg:106, ultDmg:215, ultRange:208, projUlt:null, throwDmg:120,
@@ -408,7 +408,8 @@ var joy = { id:null, cx:0, cy:0, dirX:0, dirY:0, lastFlickDir:0, lastFlickT:0, f
     joy.dirX = dx; joy.dirY = dy;
     var me = fighters[pvp.active ? pvp.localSide : 0], foe = fighters[pvp.active ? (1 - pvp.localSide) : 1];
     var away = dx !== 0 && dx !== sign(foe.x - me.x);
-    dirLabel.textContent = dy > 0 ? "Crouch" : dy < 0 ? "Lompat" : away ? "Block" : dx !== 0 ? "Jalan" : "";
+    base.classList.toggle("guard", away);
+    dirLabel.textContent = dy > 0 ? (away ? "Block↓" : "Crouch") : dy < 0 ? "Lompat" : away ? "Block" : dx !== 0 ? "Jalan" : "";
   }
   function clearHeld() {
     held.left = held.right = held.down = held.jump = false;
@@ -928,6 +929,13 @@ function applyHit(attacker, defender, rawDmg, opts) {
     if (isPerfectGuard) {
       defender.perfectGuards = (defender.perfectGuards || 0) + 1;
       gainMeter(defender, 24); gainMeter(attacker, 4);
+      cameraZoomPunch = Math.max(cameraZoomPunch, 0.045);
+      if (defender.charId === "han") {
+        attacker.hp = Math.max(1, attacker.hp - 20);
+        attacker.vx -= dir * 9.5;
+        ring(defender.x - dir * 20, defender.y - 148, "#a78bfa", 26);
+        addDmgNumber(attacker.x, attacker.y - attacker.cfg.height - 16, "IRON PRESS -20", "#c4b5fd", false);
+      }
       slashBurst(defender.x - dir * 38, defender.y - 150, -dir, "#67e8f9", true);
       ring(defender.x - dir * 24, defender.y - 148, "#67e8f9", 18);
       addDmgNumber(defender.x, defender.y - defender.cfg.height - 20, "PERFECT GUARD", "#67e8f9", true);
@@ -970,7 +978,8 @@ function applyHit(attacker, defender, rawDmg, opts) {
   // scaling baru mulai hit ke-4; juggle dibatasi agar tidak infinite
   var scaling = combo.hits < 3 ? 1 : Math.max(.35, 1 - (combo.hits - 2) * .09);
   if (airborne) scaling *= Math.max(.6, 1 - combo.juggle * .05);
-  var multiplier = counter ? 1.25 : punish ? 1.1 : 1;
+  var caramelBonus = attacker.charId === "caramel" && (counter || punish) ? 1.12 : 1;
+  var multiplier = (counter ? 1.25 : punish ? 1.1 : 1) * caramelBonus;
   var dmg = Math.max(5, Math.round(rawDmg * scaling * multiplier));
   defender.hp = Math.max(0, defender.hp - dmg);
   attacker.damageDealt += dmg;
@@ -979,7 +988,10 @@ function applyHit(attacker, defender, rawDmg, opts) {
   if (combo.damage > attacker.maxComboDamage) attacker.maxComboDamage = combo.damage;
   if (counter) attacker.counterHits++;
   if (punish) attacker.punishes++;
-  gainMeter(attacker, opts.meterGain !== undefined ? opts.meterGain : 11);
+  var baseGain = opts.meterGain !== undefined ? opts.meterGain : 11;
+  if (attacker.charId === "yuki" && combo.hits >= 3) baseGain = Math.round(baseGain * 1.22);
+  gainMeter(attacker, baseGain);
+  if (counter || (opts.launch && opts.launch < -10)) cameraZoomPunch = Math.max(cameraZoomPunch, 0.048);
   gainMeter(defender, dmg * .09);
   defender.flash = 6; defender.hurtFlash = 8;
   defender.attack = null; defender.throwData = null; defender.thrownBy = null;
@@ -1309,7 +1321,7 @@ function updateFighter(f, foe, cmd) {
         setState(f, "dash");
         f.vx = f.dashDir * f.cfg.dashSpeed;
         if (!f.grounded) { f.vy = Math.min(f.vy, 0); f.airDashUsed = true; }
-        f.dashCd = 28;
+        f.dashCd = f.charId === "yuki" ? 22 : 28;
         addGhost(f);
         dust(f.x, f.y, 6, 24);
         sfx("dash");
@@ -2420,8 +2432,13 @@ function clipFor(f) {
       if (f.attack) {
         var m = f.attack.move;
         name = ANIM_CLIPS[m.id] ? m.id : "light1";
-        var total = Math.max(1, m.startup + m.active + m.recovery);
-        ff = clamp(f.attack.t / total, 0, .999) * ANIM_CLIPS[name].frames;
+        var framesN = ANIM_CLIPS[name].frames;
+        var st = Math.max(1, m.startup), ac = Math.max(1, m.active), rec = Math.max(1, m.recovery);
+        var t = f.attack.t, normP = 0;
+        if (t < st) normP = easeOut(t / st) * 0.32;
+        else if (t < st + ac) normP = 0.34 + ((t - st) / ac) * 0.34;
+        else normP = 0.68 + clamp((t - st - ac) / rec, 0, 1) * 0.319;
+        ff = clamp(normP, 0, .999) * framesN;
       }
       break;
     }
@@ -3067,15 +3084,18 @@ var cameraSnap = true; // snap kamera setelah resize/ganti kualitas
    lerp kamera menampilkan karakter membesar/mengecil sesaat. Sekarang
    DPR hanya mengubah resolusi renderer; ukuran karakter di layar
    tidak berubah, dan resize men-snap kamera tanpa transisi skala. */
+var cameraZoomPunch = 0;
 function updateCamera(cw, ch, dtMs) {
   var p = fighters[0], a = fighters[1];
   var portrait = cw < ch;
   var px = interpX(p), ax = interpX(a);
   var dist = Math.abs(ax - px);
-  var neededW = clamp(dist + 360, 640, 1280);
+  var neededW = clamp(dist + 350, 620, 1280);
   var scaleByWidth = cw / neededW;
-  var scaleByHeight = ch * (portrait ? .55 : .62) / 392;
-  var targetScale = clamp(Math.min(scaleByWidth, scaleByHeight), .2, 1.65);
+  var scaleByHeight = ch * (portrait ? .60 : .62) / 392;
+  cameraZoomPunch *= Math.exp(-dtMs / 170);
+  if (cameraZoomPunch < 0.001) cameraZoomPunch = 0;
+  var targetScale = clamp(Math.min(scaleByWidth, scaleByHeight) * (1 + cameraZoomPunch), .2, 1.72);
   var mid = (px + ax) / 2;
   var halfView = cw / targetScale / 2;
   var targetX = halfView >= 760 ? 640 : clamp(mid, halfView - 130, W - halfView + 130);
@@ -3613,10 +3633,41 @@ function setFighterSprite(sprite, f, clipName, ff) {
   var x = interpX(f), y = interpY(f);
   if (fr) {
     var sc = spriteScaleFor(f, fr.pose, fr.h) / ATLAS_SCALE;
+    var sxMul = 1, syMul = 1, dxOff = 0, dyOff = 0, rotOff = 0;
+    if (f.state === "idle") {
+      syMul = 1 + Math.sin((f.animT || 0) * 0.085) * 0.008;
+      sxMul = 1 / Math.sqrt(syMul);
+    } else if (f.state === "walk") {
+      dyOff = -Math.abs(Math.sin(f.walkPhase || 0)) * 3.2;
+      rotOff = ((f.vx || 0) * f.facing >= 0 ? 0.018 : -0.016);
+    } else if (f.state === "jump") {
+      if (f.vy < -8) { syMul = 1.045; sxMul = 0.965; }
+      else if (f.vy > 7) { syMul = 1.025; sxMul = 0.98; }
+    } else if (f.state === "land") {
+      var lp = 1 - clamp((f.stateT || 0) / 9, 0, 1);
+      syMul = 1 - lp * 0.065; sxMul = 1 + lp * 0.05;
+    } else if (f.state === "attack" && f.attack) {
+      var am = f.attack.move, at = f.attack.t;
+      if (at < am.startup) {
+        var wp = at / Math.max(1, am.startup);
+        dxOff = -wp * 5; rotOff = -wp * 0.022;
+      } else if (at <= am.startup + am.active + 2) {
+        var isBig = am.skill || am.ult || am.id === "heavy" || am.id === "light3";
+        dxOff = isBig ? 10 : 6;
+        sxMul = isBig ? 1.035 : 1.02;
+        syMul = isBig ? 0.975 : 0.985;
+        rotOff = isBig ? 0.025 : 0.014;
+      }
+    } else if (f.state === "hitstun" || f.state === "blockstun") {
+      var hp2 = 1 - clamp((f.stateT || 0) / 10, 0, 1);
+      dxOff = -hp2 * (f.state === "hitstun" ? 8 : 5);
+      rotOff = -hp2 * (f.state === "hitstun" ? 0.042 : 0.022);
+    }
     sprite.tex = fr.tex;
     sprite.ax = fr.ax / fr.w; sprite.ay = fr.ay / fr.h;
-    sprite.sx = f.facing * sc; sprite.sy = sc;
-    sprite.x = x; sprite.y = y; sprite.rot = 0;
+    sprite.sx = f.facing * sc * sxMul; sprite.sy = sc * syMul;
+    sprite.x = x + f.facing * dxOff; sprite.y = y + dyOff;
+    sprite.rot = f.facing * rotOff;
     f.lastDrawnFrame = clipName + "-" + i0;
     f.lastDrawnSrc = ASSET_BASE + "atlas/" + f.charId + "-*.webp";
     return true;
@@ -3980,9 +4031,20 @@ function updateHud() {
   updateComboHud("P", p);
   updateComboHud("A", a);
   var lp = fighters[pvp.active ? pvp.localSide : 0];
+  var canGC = game.mode === "fight" && lp.state === "blockstun" && lp.meter >= GUARD_CANCEL_COST;
+  var canBurst = game.mode === "fight" && lp.meter >= BURST_COST &&
+    (lp.state === "hitstun" || lp.state === "airborneHit" || lp.state === "wallSplat");
   if (padButtons.skill) {
     toggleIf(padButtons.skill, "padSkill", "ready", lp.meter >= SKILL_COST);
     toggleIf(padButtons.skill, "padSkill", "dim", lp.meter < SKILL_COST);
+    toggleIf(padButtons.skill, "padSkillGC", "gc-ready", canGC);
+    var skLbl = padButtons.skill.querySelector(".lbl");
+    if (skLbl) setTextIf(skLbl, "skLbl", canGC ? "G.Cancel" : "Skill");
+  }
+  if (padButtons.block) {
+    toggleIf(padButtons.block, "padBlockBurst", "burst-ready", canBurst);
+    var blLbl = padButtons.block.querySelector(".lbl");
+    if (blLbl) setTextIf(blLbl, "blLbl", canBurst ? "Burst!" : "Block");
   }
   var cancelReady = game.mode === "fight" && isAttacking(lp) && lp.attack.hasHit &&
     lp.attack.t >= lp.attack.move.cancelStart && lp.attack.t <= lp.attack.move.cancelEnd;
@@ -4260,6 +4322,7 @@ function scaleReport() {
         customP1Role = cfg.playerName || "Kamu";
         customP2Role = (cfg.stageLabel ? cfg.stageLabel + " · " : "") + "AI " + DIFFS[game.difficulty].label;
         overlayOpen = false;
+        rootEl.classList.remove("overlay-open");
         $("trainingBar").classList.remove("show");
         resizeStage();
         startMatch();
@@ -4278,6 +4341,7 @@ function scaleReport() {
         customP1Role = cfg.playerName || "Kamu";
         customP2Role = "Dummy · Training";
         overlayOpen = false;
+        rootEl.classList.remove("overlay-open");
         $("trainingBar").classList.add("show");
         resizeStage();
         startMatch();
@@ -4302,6 +4366,7 @@ function scaleReport() {
         customP1Role = (cfg.p1Name || "Player 1") + (pvp.localSide === 0 ? " (Kamu)" : "");
         customP2Role = (cfg.p2Name || "Player 2") + (pvp.localSide === 1 ? " (Kamu)" : "");
         overlayOpen = false;
+        rootEl.classList.remove("overlay-open");
         $("trainingBar").classList.remove("show");
         var pingEl = $("pvpPing"); if (pingEl) pingEl.classList.add("show");
         resizeStage();
@@ -4333,12 +4398,14 @@ function scaleReport() {
         game.paused = false;
         game.training = false;
         overlayOpen = true;
+        rootEl.classList.add("overlay-open");
         $("trainingBar").classList.remove("show");
         $("banner").classList.remove("show");
         projectiles = []; particles = []; dmgNumbers = []; ghosts = [];
       },
       setOverlayOpen: function (isOpen) {
         overlayOpen = !!isOpen;
+        rootEl.classList.toggle("overlay-open", overlayOpen);
         if (!overlayOpen) resizeStage();
       },
       setPaused: function (isPaused) {

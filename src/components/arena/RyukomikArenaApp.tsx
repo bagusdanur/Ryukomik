@@ -1313,12 +1313,15 @@ export default function RyukomikArenaApp() {
                         : "border-white/12 bg-zinc-950/85 hover:border-white/30"
                     }`}
                   >
-                    <div className="relative flex h-36 items-end justify-center overflow-hidden bg-gradient-to-b from-zinc-900/40 to-black pt-2">
+                    <div className="relative flex h-40 items-end justify-center overflow-hidden bg-gradient-to-b from-zinc-900/40 to-black">
                       <img
                         src={c.keyart}
                         alt={c.name}
-                        style={{ height: `${Math.round(84 * (c.heightRatio / 1.12))}%` }}
-                        className="w-auto object-contain object-bottom transition-transform duration-200 group-hover:scale-105"
+                        style={{
+                          height: `${c.selectBoxHeightPct}%`,
+                          marginBottom: `${c.selectBottomOffsetPx}px`,
+                        }}
+                        className="w-auto max-w-none object-contain object-bottom transition-transform duration-200 group-hover:scale-105"
                       />
                     </div>
                     <div className="border-t border-white/10 p-2">
@@ -1345,6 +1348,12 @@ export default function RyukomikArenaApp() {
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-zinc-400">{activeCharDef.summary}</p>
+              <div className="mt-2 rounded-md border border-white/10 bg-black/80 px-2.5 py-1.5 text-[11px]">
+                <span className={`font-black ${activeCharDef.accentClass}`}>
+                  Pasif · {activeCharDef.passiveName}:
+                </span>{" "}
+                <span className="text-zinc-300">{activeCharDef.passiveDesc}</span>
+              </div>
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
                 {(
                   [

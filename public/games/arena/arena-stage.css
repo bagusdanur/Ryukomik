@@ -17,17 +17,11 @@
     --cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
     --cut-sm:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  .rk-arena-root,.rk-arena-root .rk-arena-root,.rk-arena-root *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   
-  body{
-    font-family:"Barlow",system-ui,sans-serif;
-    color:var(--bone);
-    min-height:100dvh;
-    overflow-x:hidden;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  button{font-family:inherit;cursor:pointer;color:inherit}
-  button:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+  
+  .rk-arena-root button{font-family:inherit;cursor:pointer}
+  .rk-arena-root .rk-arena-root button:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
   .app{position:fixed;inset:0;height:100dvh;width:100vw;background:#000;overflow:hidden}
   :root{--ctl-scale:1;--ctl-opacity:.94}
 
@@ -449,3 +443,129 @@
   pointer-events:none;
 }
 .rk-arena-root .pvp-wait.show{display:block}
+
+/* === v2.1 UI Isolation & Ergonomic Mobile Portrait Controls === */
+.rk-arena-root .topbar{z-index:15 !important}
+.rk-arena-root.overlay-open .topbar,
+.rk-arena-root.overlay-open .hud,
+.rk-arena-root.overlay-open .deck{display:none !important}
+.rk-arena-root .joy-base.guard{
+  border-color:#67e8f9;
+  box-shadow:0 0 0 6px rgba(103,232,249,.16),inset 0 0 26px rgba(103,232,249,.32);
+}
+.rk-arena-root .joy-hint{
+  background:radial-gradient(circle,rgba(255,255,255,.06),rgba(0,0,0,.45) 72%);
+  border-color:rgba(244,244,245,.26);
+}
+.rk-arena-root .joy-hint::before{
+  content:"▲   ▼";
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;padding:8px 0;
+  font-size:9px;letter-spacing:0;color:rgba(244,244,245,.32);pointer-events:none;
+}
+.rk-arena-root .joy-hint::after{
+  background:rgba(16,16,22,.82);border:2px solid rgba(244,244,245,.38);
+}
+.rk-arena-root .pad-btn{
+  background:radial-gradient(circle at 38% 28%,rgba(39,39,46,.88),rgba(9,9,11,.94) 76%);
+  border:2px solid rgba(244,244,245,.32);
+  color:#f4f4f5;
+  box-shadow:0 6px 18px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform 45ms ease,border-color 70ms ease,box-shadow 70ms ease,background 70ms ease;
+}
+.rk-arena-root .pad-btn.pressed{
+  background:radial-gradient(circle at 38% 28%,rgba(255,255,255,.95),rgba(212,212,216,.9) 78%);
+  border-color:#ffffff;color:#09090b;transform:scale(.90);
+}
+.rk-arena-root .pad-btn.pressed .glyph,
+.rk-arena-root .pad-btn.pressed .lbl,
+.rk-arena-root .pad-btn.pressed .cost{color:#09090b;text-shadow:none}
+.rk-arena-root .pad-btn[data-action="light"]{
+  border-color:rgba(255,255,255,.62);
+}
+.rk-arena-root .pad-btn[data-action="skill"].ready{
+  border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.48),inset 0 0 12px rgba(56,189,248,.22);
+}
+.rk-arena-root .pad-btn[data-action="skill"].gc-ready{
+  border-color:#67e8f9;background:radial-gradient(circle at 38% 28%,rgba(8,145,178,.92),rgba(14,58,74,.95) 78%);
+  box-shadow:0 0 22px rgba(103,232,249,.75);
+}
+.rk-arena-root .pad-btn[data-action="block"].burst-ready{
+  border-color:#fb7185;background:radial-gradient(circle at 38% 28%,rgba(225,29,72,.92),rgba(76,5,25,.95) 78%);
+  box-shadow:0 0 22px rgba(251,113,133,.78);
+}
+.rk-arena-root .pad-btn[data-action="ult"].ready{
+  background:radial-gradient(circle at 38% 28%,#ffffff,#e4e4e7 76%);
+  color:#09090b;border-color:#ffffff;box-shadow:0 0 24px rgba(255,255,255,.55);
+}
+.rk-arena-root .pad-btn[data-action="ult"].ready .glyph,
+.rk-arena-root .pad-btn[data-action="ult"].ready .lbl,
+.rk-arena-root .pad-btn[data-action="ult"].ready .cost{color:#09090b;text-shadow:none}
+
+/* Mobile Portrait Ergonomic Layout (zero overlap even on 360px screens!) */
+@media (orientation:portrait){
+  .rk-arena-root{--ctl-scale:1}
+  .rk-arena-root .stage-box{height:56dvh !important}
+  .rk-arena-root .deck{
+    top:56dvh !important;bottom:0 !important;
+    background:linear-gradient(180deg,#09090c 0%,#000000 32%) !important;
+    border-top:1px solid rgba(255,255,255,.12) !important;
+  }
+  .rk-arena-root .tutorial{top:calc(56dvh + 8px) !important}
+  .rk-arena-root .hud{padding:46px 10px 0 10px !important;gap:6px !important}
+  .rk-arena-root .joy-zone{
+    left:0 !important;top:0 !important;bottom:0 !important;
+    width:min(44%, calc(100vw - (216px * var(--ctl-scale)) - 14px)) !important;height:100% !important;
+  }
+  .rk-arena-root .joy-hint{
+    left:14px !important;
+    bottom:calc(36px + env(safe-area-inset-bottom,0px)) !important;
+    width:calc(108px * var(--ctl-scale)) !important;
+    height:calc(108px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .cluster{
+    right:calc(8px + env(safe-area-inset-right,0px)) !important;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+    width:calc(210px * var(--ctl-scale)) !important;
+    height:calc(216px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="light"]{
+    width:calc(80px * var(--ctl-scale)) !important;height:calc(80px * var(--ctl-scale)) !important;
+    right:calc(68px * var(--ctl-scale)) !important;bottom:calc(8px * var(--ctl-scale)) !important;
+    font-size:calc(12px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="light"] .glyph{font-size:calc(26px * var(--ctl-scale)) !important}
+  .rk-arena-root .pad-btn[data-action="heavy"]{
+    width:calc(68px * var(--ctl-scale)) !important;height:calc(68px * var(--ctl-scale)) !important;
+    right:0 !important;bottom:calc(54px * var(--ctl-scale)) !important;
+    font-size:calc(11px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="heavy"] .glyph{font-size:calc(22px * var(--ctl-scale)) !important}
+  .rk-arena-root .pad-btn[data-action="skill"]{
+    width:calc(64px * var(--ctl-scale)) !important;height:calc(64px * var(--ctl-scale)) !important;
+    right:calc(74px * var(--ctl-scale)) !important;bottom:calc(98px * var(--ctl-scale)) !important;
+    font-size:calc(11px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="skill"] .glyph{font-size:calc(20px * var(--ctl-scale)) !important}
+  .rk-arena-root .pad-btn[data-action="ult"]{
+    width:calc(58px * var(--ctl-scale)) !important;height:calc(58px * var(--ctl-scale)) !important;
+    right:calc(8px * var(--ctl-scale)) !important;bottom:calc(136px * var(--ctl-scale)) !important;
+    font-size:calc(10px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="ult"] .glyph{font-size:calc(18px * var(--ctl-scale)) !important}
+  .rk-arena-root .pad-btn[data-action="block"]{
+    width:calc(58px * var(--ctl-scale)) !important;height:calc(58px * var(--ctl-scale)) !important;
+    right:calc(146px * var(--ctl-scale)) !important;bottom:calc(72px * var(--ctl-scale)) !important;
+    font-size:calc(10px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="block"] .glyph{font-size:calc(17px * var(--ctl-scale)) !important}
+  .rk-arena-root .pad-btn[data-action="dash"]{
+    width:calc(54px * var(--ctl-scale)) !important;height:calc(54px * var(--ctl-scale)) !important;
+    right:calc(152px * var(--ctl-scale)) !important;bottom:calc(6px * var(--ctl-scale)) !important;
+    font-size:calc(10px * var(--ctl-scale)) !important;
+  }
+  .rk-arena-root .pad-btn[data-action="dash"] .glyph{font-size:calc(17px * var(--ctl-scale)) !important}
+}
+@media (orientation:portrait) and (max-width:375px){
+  .rk-arena-root{--ctl-scale:.9}
+}
