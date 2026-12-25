@@ -169,6 +169,10 @@ function reasonLabel(reason: string) {
       return "Tukar VIP Trial";
     case "marathon_reward":
       return "Hadiah Marathon";
+    case "arena_arcade":
+      return "Ryukomik Arena (AI)";
+    case "arena_pvp":
+      return "Ryukomik Arena (PVP)";
     case "tip_sent":
       return "Dukungan Scanlator";
     case "tip_received":
