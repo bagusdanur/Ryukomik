@@ -809,7 +809,11 @@ export default function BorderGallery({
       {/* Panel 40 Lencana Pencapaian (Hex Crest) */}
       {cat === "emblems" && (
         <AchievementEmblemsPanel
-          onCountLoaded={(unlocked, total) => setEmblemCounts({ unlocked, total })}
+          onCountLoaded={(unlocked, total) =>
+            setEmblemCounts((prev) =>
+              prev && prev.unlocked === unlocked && prev.total === total ? prev : { unlocked, total },
+            )
+          }
           onEquippedChange={(equipped) => onEquippedChange?.({ equipped_emblems: equipped })}
         />
       )}

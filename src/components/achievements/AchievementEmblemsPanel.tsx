@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiCheck, FiLock, FiRefreshCw, FiX } from "react-icons/fi";
 import { getSession } from "@/lib/auth/getSession";
 import {
@@ -49,6 +49,10 @@ export default function AchievementEmblemsPanel({
   const [tier, setTier] = useState<"all" | AchievementTier>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "unlocked" | "locked">("all");
   const [toast, setToast] = useState<string | null>(null);
+  const onCountLoadedRef = useRef(onCountLoaded);
+  const onEquippedChangeRef = useRef(onEquippedChange);
+  onCountLoadedRef.current = onCountLoaded;
+  onEquippedChangeRef.current = onEquippedChange;
 
   const loadAchievements = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -70,8 +74,8 @@ export default function AchievementEmblemsPanel({
       if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
 
       setData(json);
-      onCountLoaded?.(json.unlockedCount, json.totalCount);
-      onEquippedChange?.(json.equipped);
+      onCountLoadedRef.current?.(json.unlockedCount, json.totalCount);
+      onEquippedChangeRef.current?.(json.equipped);
       if (Array.isArray(json.newlyUnlocked) && json.newlyUnlocked.length > 0) {
         setToast(`${json.newlyUnlocked.length} lencana pencapaian baru terbuka!`);
       }
@@ -80,7 +84,7 @@ export default function AchievementEmblemsPanel({
     } finally {
       setLoading(false);
     }
-  }, [onCountLoaded, onEquippedChange]);
+  }, []);
 
   useEffect(() => {
     void loadAchievements(false);
@@ -132,7 +136,7 @@ export default function AchievementEmblemsPanel({
             }
           : cur,
       );
-      onEquippedChange?.(confirmed);
+      onEquippedChangeRef.current?.(confirmed);
       setToast("Lencana terpasang berhasil disimpan.");
     } catch (err) {
       const prevSet = new Set(prev);
