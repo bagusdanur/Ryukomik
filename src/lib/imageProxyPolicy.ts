@@ -9,7 +9,7 @@ const EXACT_IMAGE_HOSTS = new Set([
 const IMAGE_HOST_FAMILIES = [
   'desu.pics', 'desu.photos', 'desu.xxx', 'doujindesu.tv', 'doujindesu.com',
   'sektedoujin.com', 'kiryuu.org', 'kiryuu.to',
-  'komiku.to', 'mangaku.top', 'komikstation.org', 'klikcdn.com',
+  'komiku.to', 'mangaku.top', 'komikstation.org', 'klikcdn.com', 'rosyscans.com', 'rosyscans.id',
   // Sekte memecah gambar per shard: cdn.uqni.net, cdn-2.uqni.net, dst.
   'uqni.net',
 ];
@@ -44,6 +44,7 @@ export function getImageProxyReferer(url: URL) {
   if (isHostnameOrSubdomain(host, 'kiryuu.org') || isHostnameOrSubdomain(host, 'kiryuu.to')) return '';
   if (isHostnameOrSubdomain(host, 'komiku.to') || isHostnameOrSubdomain(host, 'mangaku.top')) return 'https://komiku.to/';
   if (isHostnameOrSubdomain(host, 'komikstation.org') || isHostnameOrSubdomain(host, 'klikcdn.com')) return 'https://komikstation.org/';
+  if (isHostnameOrSubdomain(host, 'rosyscans.com') || isHostnameOrSubdomain(host, 'rosyscans.id')) return 'https://rosyscans.com/';
   if (host === 'sektedoujin.cc' || isHostnameOrSubdomain(host, 'sektedoujin.com') ||
       SEKTE_CDN_HOSTS.has(host) || isHostnameOrSubdomain(host, 'uqni.net')) return 'https://sektedoujin.cc/';
   if (host === 'pic.desu.xxx' || host === 'doujin.desu.xxx' || host === 'cdn.doujindesu.dev' ||

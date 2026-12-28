@@ -69,7 +69,8 @@ function buildSourceUrl(source: SourceId, endpoint: string, params?: URLSearchPa
 function normalizeStoredSource(value: string | null, fallback: SourceId): SourceId {
   // Migrasikan pilihan aktif lama; rute konten lama tetap dapat dibuka secara langsung.
   if (value === "ikiru") return "josei";
-  if (value === "luvyaa") return "komikstation";
+  if (value === "luvyaa") return "rosyscans";
+  if (value === "vt") return "komikstation";
   return VALID_SOURCES.has(value as SourceId) ? (value as SourceId) : fallback;
 }
 
@@ -601,6 +602,9 @@ export default function TerbaruPage({
           // pustaka-filter tidak membawa chapter_terbaru (hanya field WP REST),
           // jadi tanpa filter pakai pustaka yang punya info chapter di kartu.
           url = buildSourceUrl("kiryuu", filterActive ? "pustaka-filter" : "pustaka", params);
+          break;
+        case "rosyscans":
+          url = buildSourceUrl("rosyscans", filterActive ? "pustaka-filter" : "pustaka", params);
           break;
         case "komikstation":
           url = buildSourceUrl("komikstation", filterActive ? "pustaka-filter" : "pustaka", params);

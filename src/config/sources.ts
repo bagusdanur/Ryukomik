@@ -19,10 +19,12 @@ export const SOURCES: readonly SourceConfig[] = [
   // Komiku (komiku.to SvelteKit) aktif kembali di slot 4.
   { id: "komiku",       label: "4",       group: "manga",     order: 4, activeColor: "accent",   hasFilter: true },
   { id: "josei",        label: "2",       group: "manga",     order: 2, activeColor: "accent-2", hasFilter: true },
-  // KomikStation (komikstation.org) menggantikan Luvyaa di slot 3.
-  { id: "komikstation", label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
+  // Rosyscans (rosyscans.com) menggantikan Luvyaa di slot 3 (fokus Romance/Josei/Manhwa Indo).
+  { id: "rosyscans",    label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
   // Komikid aktif di slot 5.
   { id: "komikid",      label: "5",       group: "manga",     order: 5, activeColor: "accent",   hasFilter: true },
+  // KomikStation (komikstation.org) mengisi slot 6 (bekas VoraToon).
+  { id: "komikstation", label: "6",       group: "manga",     order: 6, activeColor: "accent",   hasFilter: true },
   // Kiryuu di slot 1.
   { id: "kiryuu",       label: "1",       group: "manga",     order: 1, activeColor: "accent",   hasFilter: true },
   { id: "sekte",        label: "7",       group: "adult",     order: 7, activeColor: "accent-3", gate: "age+login", hasFilter: true },
@@ -31,12 +33,8 @@ export const SOURCES: readonly SourceConfig[] = [
   // dengan Cloudflare 403, API 403 ACCESS_DENIED, dan gambar chapter ter-scramble.
   // Grup "legacy" menyembunyikannya dari UI namun ID tetap dikenali agar riwayat/URL lama aman.
   { id: "luvyaa",       label: "Luvyaa Legacy", group: "legacy", order: 98, activeColor: "accent-2" },
-  // VoraToon (slot 6) DIMATIKAN SEMENTARA: upstream menyajikan halaman login,
-  // jadi chapter selalu kosong (server 200 tapi image_urls = []). Grup "legacy"
-  // menyembunyikannya dari pemilih sumber & pencarian, tapi ID-nya tetap valid
-  // supaya URL lama tidak jadi 404 mendadak. Kembalikan ke "manga" kalau login
-  // upstream sudah bisa ditembus.
-  { id: "vt",         label: "6",       group: "legacy",    order: 6, activeColor: "accent",   hasFilter: true },
+  // VoraToon DIMATIKAN SEMENTARA: upstream menyajikan halaman login.
+  { id: "vt",           label: "VT Legacy",     group: "legacy", order: 97, activeColor: "accent" },
   // MeioNovels DIMATIKAN SEMENTARA: upstream merombak situs & memblokir scraping
   // detail/chapter (konten kosong). Grup "legacy" menyembunyikannya dari pemilih
   // sumber & pencarian, sementara ID tetap dikenali agar link/riwayat lama aman.
