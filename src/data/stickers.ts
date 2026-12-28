@@ -15,6 +15,26 @@ export const stickers = [
   "https://i.pinimg.com/736x/ed/9e/42/ed9e427eaddf202b9166acf3c92fa234.jpg",
   "https://i.pinimg.com/736x/8c/ed/f3/8cedf3dbcca29e0ea440e9d1705c7274.jpg",
   "https://i.pinimg.com/736x/62/d0/5b/62d05b109c72c7aa19d832dce40fd322.jpg",
-  "https://i.pinimg.com/736x/61/fa/21/61fa21bb53407ea7b3fcc6c2bd00ea21.jpg"
+  "https://i.pinimg.com/736x/61/fa/21/61fa21bb53407ea7b3fcc6c2bd00ea21.jpg",
+    // tambahan batch 2 (reaksi chat umum)
+    "https://i.pinimg.com/736x/03/31/4b/03314b6897c498ee00cfcc3e69b3b426.jpg",
+    "https://i.pinimg.com/736x/2e/7b/2d/2e7b2d857a83c9f05c002eee3ed8bd21.jpg",
+    "https://i.pinimg.com/736x/91/e1/3a/91e13a80e99d829891f0382f279bd98e.jpg",
+    "https://i.pinimg.com/736x/96/99/4d/96994d2ae9c0cdc5b5fb0e3aa2f52b77.jpg",
+    "https://i.pinimg.com/736x/98/cc/68/98cc68ff2c8b02bb1871ff816adb6cc6.jpg",
+    "https://i.pinimg.com/736x/b2/c2/69/b2c269f239d5cd8e36f72bd3ac372ccd.jpg",
+    "https://i.pinimg.com/736x/c3/58/28/c3582880f7d847b192948a7b5a6dbec9.jpg",
+    "https://i.pinimg.com/736x/33/70/3f/33703fdc4e4a7be6ff9aeed9a3f1ee27.jpg",
+    "https://i.pinimg.com/736x/80/68/31/806831ad8912661231ee43f97cb5769e.jpg",
+    "https://i.pinimg.com/736x/8b/d5/f5/8bd5f59b4648db3030c63fd04ba8e73a.jpg",
+    "https://i.pinimg.com/736x/0b/a2/48/0ba248d558a8b1ea00884487df2a45b1.jpg",
+    "https://i.pinimg.com/736x/2b/5b/b0/2b5bb0492fffef80124885a7f8bebc34.jpg",
+    "https://i.pinimg.com/736x/2b/c3/a5/2bc3a5b8bc1c76c39502f55641caa4b1.jpg",
+    "https://i.pinimg.com/736x/56/41/d9/5641d9f4132015a93099d9189aae46fe.jpg",
+    "https://i.pinimg.com/736x/5f/b9/fd/5fb9fdfb13db005829db5ccdb77e0ed6.jpg",
+    "https://i.pinimg.com/736x/9e/a6/ca/9ea6ca433b52bb9752caff6dd3661467.jpg",
+    "https://i.pinimg.com/736x/a2/e4/b2/a2e4b2ec46f5876f05babbee0db6ef57.jpg",
+    "https://i.pinimg.com/736x/ad/99/70/ad9970e458562cf05a1cdf247b5b710a.jpg",
+    "https://i.pinimg.com/736x/b3/fe/76/b3fe76dac012313a16840a8e0ff97ed3.jpg"
 ];
 
