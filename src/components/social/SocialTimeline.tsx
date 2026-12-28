@@ -45,6 +45,7 @@ import { stickers } from "@/data/stickers";
 import CosmeticCardSurface from "@/components/rewards/CosmeticCardSurface";
 import { resolveNameColor } from "@/lib/cosmetics";
 import UserBadges from "@/components/UserBadges";
+import { AchievementEmblemRow } from "@/components/achievements/AchievementEmblem";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
 
@@ -57,6 +58,7 @@ type Author = {
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
+  equipped_emblems?: string[] | null;
   level?: number;
   role?: string | null;
   is_premium?: boolean | null;
@@ -752,7 +754,8 @@ function PostCard({
                 </Link>
                 <UserBadges user={author} />
               </div>
-              <span className="text-[11px] text-white/50">
+              <AchievementEmblemRow emblems={author.equipped_emblems} size={20} className="mt-1" />
+              <span className="block text-[11px] text-white/50">
                 Lv.{author.level || 1} ·{" "}
                 {post.pending ? "Mengirim..." : relativeTime(post.created_at)}
                 {post.edited_at ? " · diedit" : ""}

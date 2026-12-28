@@ -13,6 +13,7 @@ import { RiImageAddLine, RiCloseLine } from "react-icons/ri";
 import { uploadImageToImgbb } from "@/utils/uploadImage";
 import LoginModal from "@/components/LoginModal";
 import UserBadges from "@/components/UserBadges";
+import { AchievementEmblemRow } from "@/components/achievements/AchievementEmblem";
 import LinkifiedText from "@/components/social/LinkifiedText";
 import ProfilePopover from "@/components/profile/ProfilePopover";
 import Button from "@/components/Button";
@@ -44,6 +45,7 @@ type Profile = {
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
+  equipped_emblems?: string[] | null;
 };
 
 type CommentRow = {
@@ -561,6 +563,8 @@ const CommentItem = memo(({
                 </div>
               </div>
             </div>
+
+            <AchievementEmblemRow emblems={profile?.equipped_emblems} size={20} className="mb-0.5 mt-0.5" />
 
             <span className="block text-[10.5px] font-medium text-white/40">
               {formatTime(data.created_at)}

@@ -26,6 +26,7 @@ export type SocialProfileLite = {
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
+  equipped_emblems?: string[] | null;
 };
 
 export async function getSocialProfiles(
@@ -40,6 +41,7 @@ export async function getSocialProfiles(
               coalesce(p.total_reads, 0) as total_reads, p.avatar_border,
               p.banner_url, p.banner_preset,
               p.name_color, p.comment_bubble, p.profile_title,
+              coalesce(p.equipped_emblems, '{}'::text[]) as equipped_emblems,
               exists (
                 select 1 from scanlator_profiles s
                  where s.user_id = p.user_id and s.status <> 'revoked'

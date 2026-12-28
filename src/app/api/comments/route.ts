@@ -155,6 +155,7 @@ async function fetchComments(
         name_color: person?.name_color ?? null,
         comment_bubble: person?.comment_bubble ?? null,
         profile_title: person?.profile_title ?? null,
+        equipped_emblems: person?.equipped_emblems ?? [],
       },
     };
   });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiImage, FiLock, FiShoppingBag } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 import UserAvatar from "@/components/UserAvatar";
+import AchievementEmblemsPanel from "@/components/achievements/AchievementEmblemsPanel";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import ShardIcon from "@/components/rewards/ShardIcon";
@@ -28,7 +29,7 @@ import {
 } from "@/lib/cosmetics";
 import { getSession } from "@/lib/auth/getSession";
 
-export type InventoryCategory = "all" | CosmeticKind;
+export type InventoryCategory = "all" | CosmeticKind | "emblems";
 
 type ShopCosmeticItem = {
   slug: string;
@@ -50,10 +51,12 @@ export type EquippedCosmeticsSnapshot = {
   comment_bubble?: string | null;
   banner_preset?: string | null;
   profile_title?: string | null;
+  equipped_emblems?: string[];
 };
 
 const CATEGORIES: Array<{ key: InventoryCategory; label: string }> = [
   { key: "all", label: "Semua" },
+  { key: "emblems", label: "Lencana" },
   { key: "border", label: "Frame" },
   { key: "name_color", label: "Warna Nama" },
   { key: "comment_bubble", label: "Gelembung" },
@@ -64,6 +67,7 @@ const CATEGORIES: Array<{ key: InventoryCategory; label: string }> = [
 function isValidCategory(value: string | null): value is InventoryCategory {
   return (
     value === "all" ||
+    value === "emblems" ||
     value === "border" ||
     value === "name_color" ||
     value === "comment_bubble" ||
@@ -97,6 +101,7 @@ export default function BorderGallery({
   const [activeBannerUrl, setActiveBannerUrl] = useState<string | null>(null);
   const [shopItems, setShopItems] = useState<ShopCosmeticItem[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [emblemCounts, setEmblemCounts] = useState<{ unlocked: number; total: number } | null>(null);
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // Baca kategori terakhir dari URL bila standalone (/border?cat=...)
@@ -255,6 +260,9 @@ export default function BorderGallery({
 
   const countForCategory = useCallback(
     (key: InventoryCategory) => {
+      if (key === "emblems") {
+        return emblemCounts ? `${emblemCounts.unlocked}/${emblemCounts.total}` : 40;
+      }
       if (key === "all") {
         return ownedShopItems.length + accessibleSpecialBorders.length + accessibleExclusiveBanners.length;
       }
@@ -266,7 +274,7 @@ export default function BorderGallery({
       }
       return ownedShopItems.filter((i) => i.kind === key).length;
     },
-    [ownedShopItems, accessibleSpecialBorders, accessibleExclusiveBanners],
+    [ownedShopItems, accessibleSpecialBorders, accessibleExclusiveBanners, emblemCounts],
   );
 
   const visibleOwnedItems = useMemo(() => {
@@ -798,7 +806,16 @@ export default function BorderGallery({
         </div>
       )}
 
+      {/* Panel 40 Lencana Pencapaian (Hex Crest) */}
+      {cat === "emblems" && (
+        <AchievementEmblemsPanel
+          onCountLoaded={(unlocked, total) => setEmblemCounts({ unlocked, total })}
+          onEquippedChange={(equipped) => onEquippedChange?.({ equipped_emblems: equipped })}
+        />
+      )}
+
       {/* Kosmetik milik user dari Toko Shards */}
+      {cat !== "emblems" && (
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-soft)]">
@@ -905,6 +922,7 @@ export default function BorderGallery({
           </div>
         )}
       </div>
+      )}
 
       {/* Info Frame Eksklusif VIP untuk member non-VIP di kategori Frame */}
       {cat === "border" && lockedPremiumBorders.length > 0 && (

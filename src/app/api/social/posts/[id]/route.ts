@@ -46,6 +46,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
                 'name_color', s.name_color,
                 'comment_bubble', s.comment_bubble,
                 'profile_title', s.profile_title,
+                'equipped_emblems', coalesce(s.equipped_emblems, '{}'::text[]),
                 'level', s.level,
                 'role', s.role,
                 'is_premium', s.is_premium,

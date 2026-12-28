@@ -23,6 +23,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { socialFetch } from "@/lib/social/client";
 import ExclusiveCommentWallpaper from "@/components/ExclusiveCommentWallpaper";
 import UserBadges from "@/components/UserBadges";
+import { AchievementEmblemRow } from "@/components/achievements/AchievementEmblem";
 import ScanlatorGroupCard from "@/components/social/ScanlatorGroupCard";
 import UserAvatar from "@/components/UserAvatar";
 import { getSession } from "@/lib/auth/getSession";
@@ -43,6 +44,8 @@ type SocialProfile = {
   name_color?: string | null;
   comment_bubble?: string | null;
   profile_title?: string | null;
+  equipped_emblems?: string[] | null;
+  achievements_unlocked?: number | null;
   bio?: string | null;
   level?: number;
   xp?: number | null;
@@ -380,6 +383,17 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
         <p className="mt-0.5 break-all text-xs text-white/40">
           @{profile.username.toLowerCase().replace(/\s+/g, "_")}
         </p>
+
+        {Array.isArray(profile.equipped_emblems) && profile.equipped_emblems.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <AchievementEmblemRow emblems={profile.equipped_emblems} size={22} />
+            {typeof profile.achievements_unlocked === "number" && profile.achievements_unlocked > 0 && (
+              <span className="text-[11px] font-semibold text-white/40">
+                {profile.achievements_unlocked}/40 lencana
+              </span>
+            )}
+          </div>
+        )}
 
         {profile.bio ? (
           <p className="mt-2.5 whitespace-pre-line break-words text-[13.5px] leading-relaxed text-white/85">

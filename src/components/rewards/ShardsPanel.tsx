@@ -706,12 +706,18 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/help#shards"
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-2.5 text-[11.5px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
             >
               <FiHelpCircle size={12} /> Panduan
+            </Link>
+            <Link
+              href="/border?cat=emblems"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-purple-400/35 bg-purple-500/10 px-3 text-[11.5px] font-bold text-purple-300 transition-colors hover:border-purple-400/60 hover:bg-purple-500/20"
+            >
+              Lencana (40)
             </Link>
             <Link
               href="/border"

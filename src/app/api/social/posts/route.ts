@@ -116,6 +116,7 @@ export async function GET(request: Request) {
                 'name_color', sp.name_color,
                 'comment_bubble', sp.comment_bubble,
                 'profile_title', sp.profile_title,
+                'equipped_emblems', coalesce(sp.equipped_emblems, '{}'::text[]),
                 'level', sp.level,
                 'role', sp.role,
                 'is_premium', sp.is_premium,
