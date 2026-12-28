@@ -167,7 +167,7 @@ export default function Navbar() {
       return { source: DEFAULT_SOURCE, slug: "" };
     }
 
-    const map: SourceKey[] = ["josei", "kiryuu", "komikid", "komiku", "ikiru", "luvyaa", "sekte", "doujindesu"];
+    const map: SourceKey[] = ["josei", "kiryuu", "komikstation", "komikid", "komiku", "ikiru", "luvyaa", "sekte", "doujindesu"];
 
     for (const s of map) {
       const prefix = `${s}-`;

@@ -6,7 +6,7 @@ export const PUBLIC_COMIC_SOURCES = [
   "komiku",
   "komikid",
   "josei",
-  "luvyaa",
+  "komikstation",
   "kiryuu",
   "project",
 ] as const;

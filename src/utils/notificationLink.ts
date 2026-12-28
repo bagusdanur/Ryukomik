@@ -3,6 +3,7 @@ import type { NotificationItem } from "@/types/content";
 const SOURCES = [
   "project",
   "kiryuu",
+  "komikstation",
   "komikid",
   "komiku",
   "josei",

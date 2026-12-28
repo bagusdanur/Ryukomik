@@ -16,16 +16,21 @@ export interface SourceConfig {
 export const DEFAULT_SOURCE = "kiryuu";
 
 export const SOURCES: readonly SourceConfig[] = [
-  // Komiku (komiku.org) diblokir Cloudflare → slot 4.
-  { id: "komiku",     label: "4",       group: "manga",     order: 4, activeColor: "accent",   hasFilter: true },
-  { id: "josei",      label: "2",       group: "manga",     order: 2, activeColor: "accent-2", hasFilter: true },
-  { id: "luvyaa",     label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
-  // Komikid ikut kena blokir → pindah ke slot 5 (bekas Kiryuu).
-  { id: "komikid",    label: "5",       group: "manga",     order: 5, activeColor: "accent",   hasFilter: true },
-  // Kiryuu naik ke slot 1: satu-satunya sumber besar yang masih bisa di-scrape.
-  { id: "kiryuu",     label: "1",       group: "manga",     order: 1, activeColor: "accent",   hasFilter: true },
-  { id: "sekte",      label: "7",       group: "adult",     order: 7, activeColor: "accent-3", gate: "age+login", hasFilter: true },
-  { id: "doujindesu", label: "8",       group: "adult",     order: 8, activeColor: "accent-3", gate: "age+login", hasFilter: true },
+  // Komiku (komiku.to SvelteKit) aktif kembali di slot 4.
+  { id: "komiku",       label: "4",       group: "manga",     order: 4, activeColor: "accent",   hasFilter: true },
+  { id: "josei",        label: "2",       group: "manga",     order: 2, activeColor: "accent-2", hasFilter: true },
+  // KomikStation (komikstation.org) menggantikan Luvyaa di slot 3.
+  { id: "komikstation", label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
+  // Komikid aktif di slot 5.
+  { id: "komikid",      label: "5",       group: "manga",     order: 5, activeColor: "accent",   hasFilter: true },
+  // Kiryuu di slot 1.
+  { id: "kiryuu",       label: "1",       group: "manga",     order: 1, activeColor: "accent",   hasFilter: true },
+  { id: "sekte",        label: "7",       group: "adult",     order: 7, activeColor: "accent-3", gate: "age+login", hasFilter: true },
+  { id: "doujindesu",   label: "8",       group: "adult",     order: 8, activeColor: "accent-3", gate: "age+login", hasFilter: true },
+  // Luvyaa (v7.luvyaa.co) DIMATIKAN SEMENTARA: upstream memblokir scraping
+  // dengan Cloudflare 403, API 403 ACCESS_DENIED, dan gambar chapter ter-scramble.
+  // Grup "legacy" menyembunyikannya dari UI namun ID tetap dikenali agar riwayat/URL lama aman.
+  { id: "luvyaa",       label: "Luvyaa Legacy", group: "legacy", order: 98, activeColor: "accent-2" },
   // VoraToon (slot 6) DIMATIKAN SEMENTARA: upstream menyajikan halaman login,
   // jadi chapter selalu kosong (server 200 tapi image_urls = []). Grup "legacy"
   // menyembunyikannya dari pemilih sumber & pencarian, tapi ID-nya tetap valid
