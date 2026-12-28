@@ -69,8 +69,7 @@ function buildSourceUrl(source: SourceId, endpoint: string, params?: URLSearchPa
 function normalizeStoredSource(value: string | null, fallback: SourceId): SourceId {
   // Migrasikan pilihan aktif lama; rute konten lama tetap dapat dibuka secara langsung.
   if (value === "ikiru") return "josei";
-  if (value === "luvyaa") return "rosyscans";
-  if (value === "vt") return "komikstation";
+  if (value === "luvyaa" || value === "rosyscans" || value === "vt") return "komikstation";
   return VALID_SOURCES.has(value as SourceId) ? (value as SourceId) : fallback;
 }
 

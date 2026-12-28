@@ -19,12 +19,10 @@ export const SOURCES: readonly SourceConfig[] = [
   // Komiku (komiku.to SvelteKit) aktif kembali di slot 4.
   { id: "komiku",       label: "4",       group: "manga",     order: 4, activeColor: "accent",   hasFilter: true },
   { id: "josei",        label: "2",       group: "manga",     order: 2, activeColor: "accent-2", hasFilter: true },
-  // Rosyscans (rosyscans.com) menggantikan Luvyaa di slot 3 (fokus Romance/Josei/Manhwa Indo).
-  { id: "rosyscans",    label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
+  // KomikStation (komikstation.org) menggantikan Luvyaa di slot 3 (bersih tanpa watermark anti-scraper).
+  { id: "komikstation", label: "3",       group: "manga",     order: 3, activeColor: "accent-2", hasFilter: true },
   // Komikid aktif di slot 5.
   { id: "komikid",      label: "5",       group: "manga",     order: 5, activeColor: "accent",   hasFilter: true },
-  // KomikStation (komikstation.org) mengisi slot 6 (bekas VoraToon).
-  { id: "komikstation", label: "6",       group: "manga",     order: 6, activeColor: "accent",   hasFilter: true },
   // Kiryuu di slot 1.
   { id: "kiryuu",       label: "1",       group: "manga",     order: 1, activeColor: "accent",   hasFilter: true },
   { id: "sekte",        label: "7",       group: "adult",     order: 7, activeColor: "accent-3", gate: "age+login", hasFilter: true },
@@ -35,6 +33,8 @@ export const SOURCES: readonly SourceConfig[] = [
   { id: "luvyaa",       label: "Luvyaa Legacy", group: "legacy", order: 98, activeColor: "accent-2" },
   // VoraToon DIMATIKAN SEMENTARA: upstream menyajikan halaman login.
   { id: "vt",           label: "VT Legacy",     group: "legacy", order: 97, activeColor: "accent" },
+  // Rosyscans sama dengan Source 2 (josei); simpan di legacy agar URL lama tidak 404.
+  { id: "rosyscans",    label: "Rosy Legacy",   group: "legacy", order: 96, activeColor: "accent-2" },
   // MeioNovels DIMATIKAN SEMENTARA: upstream merombak situs & memblokir scraping
   // detail/chapter (konten kosong). Grup "legacy" menyembunyikannya dari pemilih
   // sumber & pencarian, sementara ID tetap dikenali agar link/riwayat lama aman.
