@@ -86,6 +86,7 @@ type Post = {
   viewer_can_moderate?: boolean;
   is_pinned?: boolean;
   is_community_pinned?: boolean;
+  context_type?: string | null;
   profiles?: Author | Author[] | null;
   pending?: boolean;
 };
