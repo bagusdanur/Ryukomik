@@ -70,6 +70,17 @@ export async function GET(request: Request) {
     const asc = Boolean(parentId);
     const direction = asc ? ">" : "<";
     const order = asc ? "asc" : "desc";
+    const isCommunityFeed =
+      !parentId &&
+      !contextType &&
+      !searchQuery &&
+      !hashtag &&
+      (scope === "community" || scope === "public" || scope === "explore");
+    const orderBySql = isCommunityFeed && !cursor
+      ? `coalesce(p.is_community_pinned, false) desc, p.community_pinned_at desc nulls last, p.created_at ${order}, p.id ${order}`
+      : `p.created_at ${order}, p.id ${order}`;
+    const excludePinnedOnNextPageSql =
+      isCommunityFeed && cursor ? "and not coalesce(p.is_community_pinned, false)" : "";
     const searchPattern = searchQuery ? `%${searchQuery}%` : null;
     const tagPattern = hashtag ? `%#${hashtag}%` : null;
 
@@ -95,6 +106,7 @@ export async function GET(request: Request) {
               p.context_type,
               p.context_id,
               (sp.pinned_post_id = p.id) as is_pinned,
+              coalesce(p.is_community_pinned, false) as is_community_pinned,
               json_build_object(
                 'username', sp.username,
                 'avatar_url', sp.avatar_url,
@@ -147,7 +159,8 @@ export async function GET(request: Request) {
           and not exists(select 1 from social_mutes m where m.user_id = $1 and m.muted_id = p.author_id)
           and not exists(select 1 from social_blocks b where (b.blocker_id = $1 and b.blocked_id = p.author_id) or (b.blocker_id = p.author_id and b.blocked_id = $1))
           and ($5::timestamptz is null or (p.created_at, p.id) ${direction} ($5::timestamptz, $6::uuid))
-        order by p.created_at ${order}, p.id ${order}
+          ${excludePinnedOnNextPageSql}
+        order by ${orderBySql}
         limit 21`,
       [
         viewerId,
@@ -166,12 +179,16 @@ export async function GET(request: Request) {
     );
 
     const items = result.rows.slice(0, 20);
+    const cursorAnchor =
+      (isCommunityFeed
+        ? [...items].reverse().find((row) => !row.is_community_pinned)
+        : null) || items.at(-1);
     return socialJson(
       {
         items,
         nextCursor:
-          result.rows.length > 20
-            ? encodeSocialCursor(items.at(-1)?.created_at as string, items.at(-1)?.id as string)
+          result.rows.length > 20 && cursorAnchor
+            ? encodeSocialCursor(cursorAnchor.created_at as string, cursorAnchor.id as string)
             : null,
       },
       { headers: { "Cache-Control": "private, no-store, max-age=0", Vary: "Authorization" } },

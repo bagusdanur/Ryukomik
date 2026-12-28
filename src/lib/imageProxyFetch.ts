@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import { getImageProxyReferer, parseProxyImageUrl } from './imageProxyPolicy';
 
 export class ImageProxyBlockedError extends Error {}
-const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_BYTES = 25 * 1024 * 1024;
 const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
 
 // Sebagian CDN (mis. cdn.uqni.net) mengirim gambar dengan

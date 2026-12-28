@@ -85,6 +85,7 @@ type Post = {
   viewer_owns: boolean;
   viewer_can_moderate?: boolean;
   is_pinned?: boolean;
+  is_community_pinned?: boolean;
   profiles?: Author | Author[] | null;
   pending?: boolean;
 };
@@ -617,12 +618,31 @@ function PostCard({
     try {
       await socialFetch("/api/social/posts/pin", {
         method: post.is_pinned ? "DELETE" : "POST",
-        body: post.is_pinned ? undefined : JSON.stringify({ postId: post.id }),
+        body: post.is_pinned ? undefined : JSON.stringify({ postId: post.id, scope: "profile" }),
       });
       onNotify(post.is_pinned ? "Sematan profil dilepas." : "Postingan disematkan di profilmu.");
       onChanged();
     } catch (err: unknown) {
       onNotify(err instanceof Error ? err.message : "Gagal menyematkan post.", true);
+    }
+  }
+
+  async function toggleCommunityPin() {
+    setMenuOpen(false);
+    if (!requireAuthAction()) return;
+    try {
+      await socialFetch("/api/social/posts/pin", {
+        method: post.is_community_pinned ? "DELETE" : "POST",
+        body: JSON.stringify({ postId: post.id, scope: "community" }),
+      });
+      onNotify(
+        post.is_community_pinned
+          ? "Sematan timeline komunitas dilepas."
+          : "Postingan disematkan di atas timeline komunitas.",
+      );
+      onChanged();
+    } catch (err: unknown) {
+      onNotify(err instanceof Error ? err.message : "Gagal menyematkan di komunitas.", true);
     }
   }
 
@@ -709,11 +729,15 @@ function PostCard({
           />
         </Link>
         <div className="min-w-0 flex-1">
-          {post.is_pinned && (
+          {post.is_community_pinned ? (
+            <p className="mb-1 flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-400">
+              <BsPinAngle size={11} /> Disematkan di Komunitas
+            </p>
+          ) : post.is_pinned ? (
             <p className="mb-1 flex items-center gap-1 text-[10px] font-bold text-[var(--accent-2)]">
               <BsPinAngle size={11} /> Disematkan
             </p>
-          )}
+          ) : null}
 
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -801,6 +825,19 @@ function PostCard({
                           className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-semibold text-white/85 hover:bg-white/[0.05]"
                         >
                           <FiEdit2 size={15} className="text-[var(--accent-2)]" /> Edit postingan
+                        </button>
+                      )}
+
+                      {post.viewer_can_moderate && !post.parent_id && !post.context_type && (
+                        <button
+                          type="button"
+                          onClick={toggleCommunityPin}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold text-amber-300 hover:bg-amber-500/10"
+                        >
+                          <BsPinAngle size={15} />{" "}
+                          {post.is_community_pinned
+                            ? "Lepas sematan Komunitas (Admin)"
+                            : "Sematkan di Komunitas (Admin)"}
                         </button>
                       )}
 

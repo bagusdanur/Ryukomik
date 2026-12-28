@@ -19,9 +19,11 @@ const SPACING_MAP: Record<PageSpacing, string> = {
 };
 
 function getImgStyle(imageScaling: ImageScaling): CSSProperties {
+  // Jangan gunakan contentVisibility: "auto" pada <img> chapter — di Chrome Android,
+  // panel manhwa panjang yang di-offscreen saat pindah tab ("Bebas iklan 10 menit")
+  // akan menyusut kembali ke containIntrinsicSize dan menjepit scrollY langsung ke
+  // bagian komentar paling bawah.
   const base: CSSProperties = {
-    contentVisibility: "auto",
-    containIntrinsicSize: "520px 760px",
     opacity: 0,
     transition: "opacity 0.12s",
   };
@@ -120,7 +122,7 @@ function ReaderImage({ src, source, slugStr, index, imgStyle, imageScaling, read
     <div
       className="relative flex w-full justify-center overflow-hidden bg-[var(--background)]"
       style={{
-        minHeight: loaded ? undefined : index < EAGER_IMAGE_COUNT ? 320 : 120,
+        minHeight: loaded ? undefined : index < EAGER_IMAGE_COUNT ? 320 : 380,
       }}
     >
       {!loaded && !failed && index < EAGER_IMAGE_COUNT && (

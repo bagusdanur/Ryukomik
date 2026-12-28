@@ -66,6 +66,13 @@ export default function AdGate() {
   }, [loading, isPremium, skip]);
 
   const grantFreeWindow = useCallback(() => {
+    // Kunci posisi baca chapter saat ini sebelum browser berpindah ke tab sponsor
+    // supaya saat pembaca menekan Kembali, posisi baca tidak melompat ke komentar.
+    try {
+      window.dispatchEvent(new CustomEvent("rk-reader-preserve-scroll"));
+    } catch {
+      /* ignore */
+    }
     // window.open di dalam handler klik tidak diblokir popup blocker.
     window.open(AD_LINK, "_blank", "noopener,noreferrer");
     try {

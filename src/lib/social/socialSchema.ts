@@ -14,7 +14,7 @@ declare global {
 export async function ensureSocialExtras(): Promise<void> {
   if (!globalThis.__ryukomikSocialExtrasReady) {
     globalThis.__ryukomikSocialExtrasReady = (async () => {
-      const check = await socialQuery<{ has_reposts: boolean; has_pinned: boolean }>(
+      const check = await socialQuery<{ has_reposts: boolean; has_pinned: boolean; has_comm_pin: boolean }>(
         `select
            exists(
              select 1 from information_schema.columns
@@ -23,7 +23,11 @@ export async function ensureSocialExtras(): Promise<void> {
            exists(
              select 1 from information_schema.columns
               where table_name = 'social_profiles' and column_name = 'pinned_post_id'
-           ) as has_pinned`,
+           ) as has_pinned,
+           exists(
+             select 1 from information_schema.columns
+              where table_name = 'social_posts' and column_name = 'is_community_pinned'
+           ) as has_comm_pin`,
       );
       if (!check.rows[0]?.has_reposts) {
         await socialQuery(
@@ -33,6 +37,14 @@ export async function ensureSocialExtras(): Promise<void> {
       if (!check.rows[0]?.has_pinned) {
         await socialQuery(
           `alter table social_profiles add column if not exists pinned_post_id uuid`,
+        ).catch(() => undefined);
+      }
+      if (!check.rows[0]?.has_comm_pin) {
+        await socialQuery(
+          `alter table social_posts
+             add column if not exists is_community_pinned boolean not null default false,
+             add column if not exists community_pinned_at timestamptz,
+             add column if not exists community_pinned_by uuid`,
         ).catch(() => undefined);
       }
       await socialQuery(`
