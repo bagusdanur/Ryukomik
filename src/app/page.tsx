@@ -69,9 +69,11 @@ export default async function Home() {
     status: item.status,
   }));
 
-  const trimPopular = <T extends { link: string; image?: string; title?: string; type?: string; genre?: string; chapter_terbaru?: string }>(items?: T[]) =>
+  const trimPopular = <T extends { link: string; slug?: string; source?: string; image?: string; title?: string; type?: string; genre?: string; chapter_terbaru?: string }>(items?: T[]) =>
     (items || []).slice(0, HOME_STRIP_LIMIT).map((item) => ({
       link: item.link,
+      slug: item.slug,
+      source: item.source,
       image: item.image,
       title: item.title,
       type: item.type,

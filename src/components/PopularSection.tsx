@@ -7,6 +7,8 @@ const SOURCE_API_BASE_URL = "https://api.ryukomik.com";
 
 type PopularItem = {
   link: string;
+  slug?: string;
+  source?: string;
   image?: string;
   title?: string;
   type?: string;
@@ -29,8 +31,8 @@ type PopularResponse = {
 };
 
 const getSlugFromLink = (url: string) => {
-  const parts = url.split("/");
-  return parts[parts.length - 2];
+  const parts = url.split("/").filter(Boolean);
+  return parts[parts.length - 1] || "";
 };
 
 const typeBadge = (type?: string) => {
@@ -58,15 +60,31 @@ export default function PopularSection({
       if (hasInitialData) return;
 
       try {
-        const res = await fetch(`${SOURCE_API_BASE_URL}/komiku/home`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`Popular API returned ${res.status}`);
-        const json = (await res.json()) as PopularResponse;
-
-        setData({
-          manga: json?.data?.populer_manga || [],
-          manhwa: json?.data?.populer_manhwa || [],
-          manhua: json?.data?.populer_manhua || [],
-        });
+        const fetchType = async (tipe: "manga" | "manhwa" | "manhua"): Promise<PopularItem[]> => {
+          const res = await fetch(`${SOURCE_API_BASE_URL}/kiryuu/pustaka-filter?tipe=${tipe}&page=1`, { cache: "no-store" });
+          if (!res.ok) return [];
+          const json = (await res.json()) as { data?: Array<Record<string, unknown>> };
+          const label = tipe === "manhwa" ? "Manhwa" : tipe === "manhua" ? "Manhua" : "Manga";
+          return (json?.data || []).slice(0, 10).map((row) => {
+            const slug = String(row.slug ?? "").trim();
+            return {
+              link: `/manga/${slug}/`,
+              slug,
+              source: "kiryuu",
+              title: typeof row.title === "string" ? row.title : undefined,
+              image: typeof row.image === "string" ? row.image : undefined,
+              type: label,
+              chapter_terbaru: typeof row.chapter_terbaru === "string" ? row.chapter_terbaru : undefined,
+              genre: typeof row.info === "string" ? row.info : label,
+            };
+          }).filter((item) => Boolean(item.slug));
+        };
+        const [manga, manhwa, manhua] = await Promise.all([
+          fetchType("manga"),
+          fetchType("manhwa"),
+          fetchType("manhua"),
+        ]);
+        setData({ manga, manhwa, manhua });
       } catch (e) {
         console.error("Popular fetch error:", e);
       } finally {
@@ -110,12 +128,14 @@ export default function PopularSection({
             <div className="overflow-x-auto pb-3 no-scrollbar">
               <div className="grid auto-cols-[118px] grid-flow-col gap-3 sm:auto-cols-[138px] md:auto-cols-[150px]">
                 {list.map((item, idx) => {
-                  const slug = getSlugFromLink(item.link);
+                  const slug = item.slug || getSlugFromLink(item.link);
+                  const src = item.source || "kiryuu";
 
                   return (
                     <SeriesCard
-                      key={`${slug}-${idx}`}
-                      href={`/komik/komiku/${slug}`}
+                      key={`${src}-${slug}-${idx}`}
+                      href={`/komik/${src}/${slug}`}
+                      source={src}
                       title={item.title}
                       image={item.image}
                       badge={typeBadge(item.type)}

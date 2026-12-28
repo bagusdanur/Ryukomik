@@ -128,19 +128,83 @@ export async function getTerbaru(): Promise<KomikuListItem[]> {
   }
 }
 
+async function fetchFilteredType(
+  source: "kiryuu" | "komikid",
+  tipe: "manga" | "manhwa" | "manhua",
+): Promise<KomikuListItem[]> {
+  const json = await fetchContentJson<{ data?: Array<Record<string, unknown>> }>(
+    `${CONTENT_API_URL}/${source}/pustaka-filter?tipe=${tipe}&page=1`,
+    { revalidate: 300, timeoutMs: 20_000 },
+  );
+  const rows = Array.isArray(json?.data) ? json.data : [];
+  const label = tipe === "manhwa" ? "Manhwa" : tipe === "manhua" ? "Manhua" : "Manga";
+  return rows
+    .map((row) => {
+      const slug = String(row.slug ?? "").trim();
+      if (!slug) return null;
+      return {
+        link: `/manga/${slug}/`,
+        slug,
+        source,
+        title: typeof row.title === "string" ? row.title : undefined,
+        image: typeof row.image === "string" ? row.image : undefined,
+        type: label,
+        chapter_terbaru:
+          typeof row.chapter_terbaru === "string" && row.chapter_terbaru.trim()
+            ? row.chapter_terbaru
+            : undefined,
+        genre:
+          typeof row.info === "string" && row.info.trim()
+            ? row.info
+            : label,
+      } satisfies KomikuListItem;
+    })
+    .filter((item) => item !== null) as KomikuListItem[];
+}
+
+async function getHomeFromSource(source: "kiryuu" | "komikid"): Promise<KomikuHomeData> {
+  const [manga, manhwa, manhua] = await Promise.all([
+    fetchFilteredType(source, "manga").catch(() => []),
+    fetchFilteredType(source, "manhwa").catch(() => []),
+    fetchFilteredType(source, "manhua").catch(() => []),
+  ]);
+  return { manga, manhwa, manhua };
+}
+
 export async function getHomeKomiku(): Promise<KomikuHomeData> {
+  // Utama: Kiryuu (Slot 1) — cepat, lengkap, dan detail/chapter sehat.
+  try {
+    const kiryuu = await getHomeFromSource("kiryuu");
+    if (kiryuu.manga.length || kiryuu.manhwa.length || kiryuu.manhua.length) {
+      return kiryuu;
+    }
+  } catch (e) {
+    console.error("getHomeKomiku kiryuu error:", e);
+  }
+
+  // Cadangan 1: Komikid (Slot 5).
+  try {
+    const komikid = await getHomeFromSource("komikid");
+    if (komikid.manga.length || komikid.manhwa.length || komikid.manhua.length) {
+      return komikid;
+    }
+  } catch (e) {
+    console.error("getHomeKomiku komikid error:", e);
+  }
+
+  // Cadangan terakhir: Komiku (bila suatu saat upstream kembali normal).
   try {
     const json = await fetchContentJson<unknown>(
       `${CONTENT_API_URL}/komiku/home`,
-      { revalidate: 300, timeoutMs: 27_000 },
+      { revalidate: 300, timeoutMs: 20_000 },
     );
 
     const d = ((json as Dict).data || {}) as Dict;
 
     const result = {
-      manga: fixKomikuCoverUrl(toKomikuList(d.populer_manga)),
-      manhwa: fixKomikuCoverUrl(toKomikuList(d.populer_manhwa)),
-      manhua: fixKomikuCoverUrl(toKomikuList(d.populer_manhua)),
+      manga: fixKomikuCoverUrl(toKomikuList(d.populer_manga)).map((i) => ({ ...i, source: "komiku" })),
+      manhwa: fixKomikuCoverUrl(toKomikuList(d.populer_manhwa)).map((i) => ({ ...i, source: "komiku" })),
+      manhua: fixKomikuCoverUrl(toKomikuList(d.populer_manhua)).map((i) => ({ ...i, source: "komiku" })),
     };
     if (!result.manga.length && !result.manhwa.length && !result.manhua.length) {
       throw new Error("Content API returned empty popular lists");
