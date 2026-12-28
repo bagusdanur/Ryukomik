@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowDown, FiArrowUp, FiBookOpen, FiSearch, FiX } from "react-icons/fi";
+import { FiArrowDown, FiArrowUp, FiBookOpen, FiCheck, FiSearch, FiX } from "react-icons/fi";
+import { useHistoryStore } from "@/store/historyStore";
 
 export type ReaderChapterItem = { slug: string; title: string };
 
@@ -39,6 +40,21 @@ export default function ReaderChapterListModal({
   const [query, setQuery] = useState("");
   const [desc, setDesc] = useState(true);
   const activeItemRef = useRef<HTMLLIElement | null>(null);
+  const historyList = useHistoryStore((state) => state.history);
+
+  const { readSlugs, currentNum } = useMemo(() => {
+    const set = new Set<string>();
+    const entry = mangaId
+      ? historyList.find((h) => h.comicSlug === mangaId && (!h.source || h.source === source))
+      : undefined;
+    if (entry?.lastChapterSlug) set.add(entry.lastChapterSlug);
+    if (Array.isArray(entry?.readChapters)) {
+      for (const s of entry.readChapters) set.add(s);
+    }
+    const cur = chapterNum(currentSlug);
+    const last = entry ? chapterNum(entry.lastChapter || entry.lastChapterSlug) : 0;
+    return { readSlugs: set, currentNum: Math.max(cur, last) };
+  }, [historyList, mangaId, source, currentSlug]);
 
   useEffect(() => {
     if (!open) return;
@@ -173,6 +189,8 @@ export default function ReaderChapterListModal({
             <ul className="flex flex-col gap-1">
               {filtered.map((chapter) => {
                 const active = chapter.slug === currentSlug;
+                const cNum = chapterNum(chapter.title) || chapterNum(chapter.slug);
+                const isRead = !active && (readSlugs.has(chapter.slug) || (currentNum > 0 && cNum > 0 && cNum < currentNum));
                 return (
                   <li key={chapter.slug} ref={active ? activeItemRef : null}>
                     <Link
@@ -181,18 +199,22 @@ export default function ReaderChapterListModal({
                       className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs font-bold transition ${
                         active
                           ? "border-[var(--accent)]/45 bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--foreground)]"
-                          : "border-transparent bg-[var(--surface-1)]/60 text-[var(--muted)] hover:border-[var(--line-soft)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+                          : isRead
+                            ? "border-transparent bg-[var(--surface-0)]/50 text-[var(--muted-soft)] opacity-55 hover:opacity-85 hover:border-[var(--line-soft)]"
+                            : "border-transparent bg-[var(--surface-1)]/80 text-[var(--foreground)] hover:border-[var(--line-soft)] hover:bg-[var(--surface-2)]"
                       }`}
                     >
                       <span className="min-w-0 truncate">{chapter.title}</span>
-                      {active && (
+                      {active ? (
                         <span
                           className="shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white"
                           style={{ background: "var(--accent)" }}
                         >
                           Sekarang
                         </span>
-                      )}
+                      ) : isRead ? (
+                        <FiCheck size={13} className="shrink-0 text-[var(--muted-soft)]" />
+                      ) : null}
                     </Link>
                   </li>
                 );

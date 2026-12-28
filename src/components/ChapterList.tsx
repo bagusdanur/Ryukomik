@@ -4,13 +4,20 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import DownloadButton from "./DownloadButton";
 import BatchDownloadButton from "./BatchDownloadButton";
-import { FiCheckSquare, FiSquare, FiX, FiSearch, FiEye, FiLock, FiMessageCircle } from "react-icons/fi";
+import { FiCheck, FiCheckSquare, FiSquare, FiX, FiSearch, FiEye, FiLock, FiMessageCircle } from "react-icons/fi";
 import { FiDownload } from "react-icons/fi";
 import { RiSortAsc, RiSortDesc } from "react-icons/ri";
 import { HiOutlineBookOpen } from "react-icons/hi2";
 import PremiumModal from "./PremModal";
 import Button from "./Button";
+import { useHistoryStore } from "@/store/historyStore";
 import type { User } from "@supabase/supabase-js";
+
+function parseChapterNumber(value?: string | null): number | null {
+  if (!value) return null;
+  const match = String(value).match(/(\d+(?:\.\d+)?)(?!.*\d)/);
+  return match ? Number(match[1]) : null;
+}
 
 type ChapterItem = {
   slug?: string;
@@ -148,6 +155,41 @@ export default function ChapterList({
 
   // lastRead hanya valid di client
   const clientLastRead = mounted ? lastRead : null;
+  const historyList = useHistoryStore((state) => state.history);
+
+  // Kumpulkan semua chapter yang sudah pernah dibaca (baik dari daftar slug yang
+  // pernah dibuka maupun seluruh chapter <= nomor chapter TERAKHIR dibaca).
+  const { readSlugSet, lastReadNumber } = useMemo(() => {
+    const slugs = new Set<string>();
+    let lastNum: number | null = null;
+    if (!mounted) return { readSlugSet: slugs, lastReadNumber: lastNum };
+
+    const sameSource = !clientLastRead?.source || clientLastRead.source === source;
+    if (sameSource && clientLastRead?.lastChapterSlug) {
+      slugs.add(clientLastRead.lastChapterSlug);
+      lastNum =
+        parseChapterNumber(clientLastRead.displayChapter) ??
+        parseChapterNumber(clientLastRead.lastChapterSlug);
+    }
+
+    if (mangaSlug) {
+      const entry = historyList.find(
+        (h) => h.comicSlug === mangaSlug && (!h.source || h.source === source),
+      );
+      if (entry) {
+        if (entry.lastChapterSlug) slugs.add(entry.lastChapterSlug);
+        if (Array.isArray(entry.readChapters)) {
+          for (const s of entry.readChapters) slugs.add(s);
+        }
+        if (lastNum === null) {
+          lastNum =
+            parseChapterNumber(entry.lastChapter) ??
+            parseChapterNumber(entry.lastChapterSlug);
+        }
+      }
+    }
+    return { readSlugSet: slugs, lastReadNumber: lastNum };
+  }, [mounted, clientLastRead, source, mangaSlug, historyList]);
 
   return (
     <div className="rk-shell px-4 mt-10">
@@ -293,6 +335,12 @@ export default function ChapterList({
             chap.slug === clientLastRead?.lastChapterSlug &&
             (!clientLastRead?.source || clientLastRead.source === source);
           const chapterSlug = chap.slug ?? "";
+          const chapNum = parseChapterNumber(chap.title) ?? parseChapterNumber(chap.slug);
+          const isRead =
+            mounted &&
+            !isLastRead &&
+            (readSlugSet.has(chapterSlug) ||
+              (lastReadNumber !== null && chapNum !== null && chapNum < lastReadNumber));
           const isSelected = selected.has(chapterSlug);
           const isDisabled = batchMode && !isSelected && selected.size >= MAX;
 
@@ -333,7 +381,9 @@ export default function ChapterList({
                     ? "bg-[color:color-mix(in_srgb,var(--accent)_14%,transparent)] border-[var(--accent)]"
                     : isLastRead
                       ? "bg-[color:color-mix(in_srgb,var(--accent)_10%,transparent)] border-[color:color-mix(in_srgb,var(--accent)_35%,transparent)]"
-                      : "rk-card-soft hover:bg-white/[0.06] hover:border-[var(--line-strong)]"
+                      : isRead
+                        ? "bg-[var(--surface-0)]/55 border-[var(--line-soft)]/50 opacity-55 hover:opacity-85 hover:border-[var(--line-strong)]"
+                        : "rk-card-soft hover:bg-white/[0.06] hover:border-[var(--line-strong)]"
                   }
     `}
               >
@@ -346,8 +396,10 @@ export default function ChapterList({
             ${isSelected
                           ? "text-[var(--accent-2)]"
                           : isLastRead
-                            ? "text-white/80"
-                            : "text-white/95"
+                            ? "text-[var(--foreground)]/90"
+                            : isRead
+                              ? "text-[var(--muted-soft)] font-medium"
+                              : "text-[var(--foreground)]"
                         }
           `}
                     >
@@ -362,7 +414,7 @@ export default function ChapterList({
                   </div>
 
                   {(chap.date || source === "project") && (
-                    <span className="mt-0.5 flex items-center gap-2 text-[11px] text-white/55">
+                    <span className={`mt-0.5 flex items-center gap-2 text-[11px] ${isRead ? "text-[var(--muted-soft)]/70" : "text-white/55"}`}>
                       {chap.date && <span>{chap.date}</span>}
                       {source === "project" && (
                         <span className="inline-flex items-center gap-1 text-sky-300/80">
@@ -392,21 +444,27 @@ export default function ChapterList({
 
                 {/* Icon Read */}
                 <div
-                  className="
+                  className={`
         shrink-0 ml-3
         w-8 h-8 rounded-lg
-        bg-white/[0.04]
         flex items-center justify-center
-        border border-white/[0.08]
-        transition-colors group-hover:border-white/15
-      "
+        border transition-colors
+        ${isRead
+                      ? "bg-white/[0.02] border-white/[0.05] group-hover:border-white/15"
+                      : "bg-white/[0.04] border-white/[0.08] group-hover:border-white/15"
+                    }
+      `}
                 >
-                  <HiOutlineBookOpen size={15} className="text-white/55 transition-colors group-hover:text-[var(--accent-2)]" />
+                  {isRead ? (
+                    <FiCheck size={14} className="text-[var(--muted-soft)]" />
+                  ) : (
+                    <HiOutlineBookOpen size={15} className="text-white/55 transition-colors group-hover:text-[var(--accent-2)]" />
+                  )}
                 </div>
               </Link>
 
               {!batchMode && (
-                <div className="shrink-0 self-stretch w-10">
+                <div className={`shrink-0 self-stretch w-10 transition-opacity ${isRead ? "opacity-55 group-hover:opacity-90" : ""}`}>
                   <DownloadButton
                     slug={chapterSlug}
                     source={source}

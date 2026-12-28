@@ -22,6 +22,8 @@ export interface ReadHistoryItem {
   comicSlug: string;
   lastChapterSlug: string;
   lastChapter?: string;
+  /** Daftar slug chapter yang sudah pernah dibuka (untuk menggelapkan kartu di daftar chapter). */
+  readChapters?: string[];
   title?: string;
   source?: string;
   updatedAt: number;

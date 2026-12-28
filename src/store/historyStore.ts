@@ -93,6 +93,23 @@ if (typeof window !== "undefined") {
   }
 }
 
+const MAX_READ_CHAPTERS_PER_COMIC = 600;
+
+function mergeReadChapters(existing?: string[], incoming?: string[], ...extraSlugs: Array<string | undefined>): string[] {
+  const seen = new Set<string>();
+  const add = (slug?: string) => {
+    const clean = typeof slug === "string" ? slug.trim() : "";
+    if (clean) seen.add(clean);
+  };
+  if (Array.isArray(existing)) existing.forEach(add);
+  if (Array.isArray(incoming)) incoming.forEach(add);
+  extraSlugs.forEach(add);
+  const list = Array.from(seen);
+  return list.length > MAX_READ_CHAPTERS_PER_COMIC
+    ? list.slice(list.length - MAX_READ_CHAPTERS_PER_COMIC)
+    : list;
+}
+
 export const useHistoryStore = create<HistoryState>()(
   persist(
     (set) => ({
@@ -101,11 +118,23 @@ export const useHistoryStore = create<HistoryState>()(
       deletedAllAt: 0,
       addHistory: (item) =>
         set((state) => {
+          const prev = state.history.find((h) => h.comicSlug === item.comicSlug);
+          const mergedItem: ReadHistoryItem = {
+            ...item,
+            thumbnail: item.thumbnail || prev?.thumbnail,
+            title: betterTitle(prev?.title, item.title),
+            readChapters: mergeReadChapters(
+              prev?.readChapters,
+              item.readChapters,
+              prev?.lastChapterSlug,
+              item.lastChapterSlug,
+            ),
+          };
           // Hapus history lama jika comicSlug sama, lalu taruh di depan
           const filtered = state.history.filter(
             (h) => h.comicSlug !== item.comicSlug
           );
-          filtered.unshift(item);
+          filtered.unshift(mergedItem);
           const deleted = { ...state.deleted };
           delete deleted[item.comicSlug];
           return { history: filtered.slice(0, currentHistoryLimit()), deleted };
@@ -126,12 +155,19 @@ export const useHistoryStore = create<HistoryState>()(
             if (deleted[item.comicSlug]) continue;
             if (state.deletedAllAt && item.updatedAt <= state.deletedAllAt) continue;
             const existing = map.get(item.comicSlug);
+            const mergedReadChapters = mergeReadChapters(
+              existing?.readChapters,
+              item.readChapters,
+              existing?.lastChapterSlug,
+              item.lastChapterSlug,
+            );
             if (!existing || item.updatedAt > existing.updatedAt) {
-              // Thumbnail lokal dipertahankan kalau versi server tidak punya.
+              // Thumbnail lokal & daftar chapter terbaca dipertahankan kalau versi server tidak punya.
               map.set(item.comicSlug, {
                 ...item,
                 thumbnail: item.thumbnail || existing?.thumbnail,
                 title: betterTitle(existing?.title, item.title),
+                readChapters: mergedReadChapters,
               });
             } else if (existing) {
               // Judul lokal rusak ("Chapter 1") tetap diganti judul server yang benar.
@@ -141,7 +177,9 @@ export const useHistoryStore = create<HistoryState>()(
               if (item.source === "project" && item.title && item.title.trim() && item.title !== existing.title) {
                 healed = item.title;
               }
-              if (healed !== existing.title) map.set(item.comicSlug, { ...existing, title: healed });
+              if (healed !== existing.title || mergedReadChapters.length !== (existing.readChapters?.length ?? 0)) {
+                map.set(item.comicSlug, { ...existing, title: healed, readChapters: mergedReadChapters });
+              }
             }
           }
           const merged = [...map.values()].sort((a, b) => b.updatedAt - a.updatedAt);
