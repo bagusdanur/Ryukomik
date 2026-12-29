@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getSession } from "@/lib/auth/getSession";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import ShardIcon from "./ShardIcon";
 import { announceShardGain, wasShardGainRecentlyAnnounced } from "./ShardsToastHost";
+import {
+  computeRewardsActionCount,
+  fetchRewardsSummary,
+  invalidateRewardsSummaryCache,
+} from "@/utils/rewardsSummaryClient";
 
 type CachedRewards = {
   userId: string;
@@ -14,10 +18,24 @@ type CachedRewards = {
   fetchedAt: number;
 };
 
+export type RewardsUpdatedDetail = {
+  mutated?: boolean;
+  balance?: number;
+  hasAction?: boolean;
+};
+
 let cache: CachedRewards | null = null;
 const CACHE_TTL_MS = 60_000;
 
-export function notifyRewardsUpdated(nextBalance?: number, hasAction?: boolean) {
+export function notifyRewardsUpdated(
+  nextBalance?: number,
+  hasAction?: boolean,
+  options?: { silentSync?: boolean },
+) {
+  const mutated = !options?.silentSync;
+  if (mutated) {
+    invalidateRewardsSummaryCache();
+  }
   if (cache && typeof nextBalance === "number") {
     cache = {
       ...cache,
@@ -25,11 +43,15 @@ export function notifyRewardsUpdated(nextBalance?: number, hasAction?: boolean) 
       hasAction: typeof hasAction === "boolean" ? hasAction : cache.hasAction,
       fetchedAt: Date.now(),
     };
-  } else {
+  } else if (mutated) {
     cache = null;
   }
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("rk-rewards-updated"));
+    window.dispatchEvent(
+      new CustomEvent<RewardsUpdatedDetail>("rk-rewards-updated", {
+        detail: { mutated, balance: nextBalance, hasAction },
+      }),
+    );
   }
 }
 
@@ -66,24 +88,10 @@ export default function ShardsBadge({
         return;
       }
       try {
-        const { data } = await getSession();
-        const token = data.session?.access_token;
-        if (!token) return;
-        const res = await fetch("/api/rewards/summary", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (!res.ok || !alive) return;
-        const json = (await res.json()) as {
-          wallet?: { balance?: number; checked_in_today?: boolean };
-          quests?: Array<{ claimable?: boolean }>;
-          achievements?: Array<{ claimable?: boolean }>;
-        };
+        const { data: json } = await fetchRewardsSummary(userId, { lite: true, force });
+        if (!json || !alive) return;
         const bal = Number(json.wallet?.balance ?? 0);
-        const action =
-          json.wallet?.checked_in_today === false ||
-          Boolean(json.quests?.some((q) => q.claimable)) ||
-          Boolean(json.achievements?.some((a) => a.claimable));
+        const action = computeRewardsActionCount(json) > 0;
         const prevBalance = cache && cache.userId === userId ? cache.balance : null;
         if (prevBalance !== null && bal > prevBalance && !wasShardGainRecentlyAnnounced()) {
           announceShardGain({
@@ -101,8 +109,20 @@ export default function ShardsBadge({
     };
 
     void load(false);
-    const onUpdate = () => {
-      if (cache && cache.userId === userId) {
+    const onUpdate = (ev: Event) => {
+      const detail = (ev as CustomEvent<RewardsUpdatedDetail>).detail;
+      if (typeof detail?.balance === "number") {
+        setBalance(detail.balance);
+        if (typeof detail.hasAction === "boolean") setHasAction(detail.hasAction);
+        cache = {
+          userId,
+          balance: detail.balance,
+          hasAction: typeof detail.hasAction === "boolean" ? detail.hasAction : (cache?.hasAction ?? false),
+          fetchedAt: Date.now(),
+        };
+        return;
+      }
+      if (cache && cache.userId === userId && detail?.mutated === false) {
         setBalance(cache.balance);
         setHasAction(cache.hasAction);
       } else {

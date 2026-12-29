@@ -7,8 +7,9 @@ import { FaFire } from "react-icons/fa";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { getSession } from "@/lib/auth/getSession";
 import ShardIcon from "./ShardIcon";
-import { notifyRewardsUpdated } from "./ShardsBadge";
+import { notifyRewardsUpdated, type RewardsUpdatedDetail } from "./ShardsBadge";
 import { announceShardGain } from "./ShardsToastHost";
+import { fetchRewardsSummary, invalidateRewardsSummaryCache } from "@/utils/rewardsSummaryClient";
 
 type HomeShardsSummary = {
   balance: number;
@@ -31,34 +32,14 @@ export default function ShardsHomeBanner() {
   const [data, setData] = useState<HomeShardsSummary | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const loadSummary = useCallback(async () => {
+  const loadSummary = useCallback(async (force = false) => {
     if (!user?.id) {
       setData(null);
       return;
     }
     try {
-      const { data: sessionData } = await getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) return;
-      const res = await fetch("/api/rewards/summary?lite=1", {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (!res.ok) return;
-      const json = (await res.json()) as {
-        profile?: { is_vip?: boolean };
-        wallet?: {
-          balance?: number;
-          streak_days?: number;
-          checked_in_today?: boolean;
-          checkin_reward_shards?: number;
-          checkin_reward_xp?: number;
-          next_milestone?: { day: number; bonus: number };
-        };
-        claimableCount?: number;
-        quests?: Array<{ claimable?: boolean }>;
-        achievements?: Array<{ claimable?: boolean }>;
-      };
+      const { data: json } = await fetchRewardsSummary(user.id, { lite: true, force });
+      if (!json) return;
       const claimable =
         typeof json.claimableCount === "number"
           ? json.claimableCount
@@ -81,8 +62,17 @@ export default function ShardsHomeBanner() {
   }, [user?.id]);
 
   useEffect(() => {
-    void loadSummary();
-    const onUpdated = () => void loadSummary();
+    void loadSummary(false);
+    const onUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<RewardsUpdatedDetail>).detail;
+      if (detail?.mutated === false) {
+        if (typeof detail.balance === "number") {
+          setData((prev) => (prev ? { ...prev, balance: detail.balance! } : prev));
+        }
+        return;
+      }
+      void loadSummary(true);
+    };
     window.addEventListener("rk-rewards-updated", onUpdated);
     return () => window.removeEventListener("rk-rewards-updated", onUpdated);
   }, [loadSummary]);
@@ -118,10 +108,11 @@ export default function ShardsHomeBanner() {
         });
       }
 
+      if (user?.id) invalidateRewardsSummaryCache(user.id);
       if (typeof json.balance === "number") {
         notifyRewardsUpdated(json.balance, data.claimableCount > 0);
       }
-      await loadSummary();
+      await loadSummary(true);
     } finally {
       setBusy(false);
     }

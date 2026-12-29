@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FiBookOpen, FiChevronLeft, FiChevronRight, FiMessageCircle } from "react-icons/fi";
+import { FiBookOpen, FiChevronLeft, FiChevronRight, FiGift, FiMessageCircle } from "react-icons/fi";
 import CommentsSupabase from "@/components/CommentsSupabase";
 import ProjectUpvoteButton from "@/components/ProjectUpvoteButton";
+import ShareButton from "@/components/ShareButton";
+import ShardIcon from "@/components/rewards/ShardIcon";
 import { displayChapterNumber } from "@/utils/chapterNumber";
 
 type ProjectReactionData = {
@@ -15,6 +17,7 @@ type ProjectReactionData = {
 type Props = {
   source: string;
   slugStr: string;
+  title?: string;
   mangaSlug?: string;
   previousSlug?: string;
   nextSlug?: string;
@@ -32,6 +35,7 @@ function chapterHref(source: string, slug?: string) {
 export default function ReaderEndSection({
   source,
   slugStr,
+  title,
   mangaSlug,
   previousSlug,
   nextSlug,
@@ -114,6 +118,46 @@ export default function ReaderEndSection({
               </Link>
             ) : <span className="rounded-lg border border-white/8 bg-white/[0.02] px-2 py-2.5 text-center text-xs font-semibold text-white/45">Terbaru</span>}
           </nav>
+
+          {/* Strip Share Auto-Referral */}
+          <div className="mt-3.5 flex flex-col gap-2.5 rounded-lg border border-amber-400/20 bg-amber-500/[0.06] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-amber-400/30 bg-amber-500/15 text-amber-300">
+                <FiGift size={15} />
+              </span>
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold text-white">
+                  <span>Bagikan komik ini</span>
+                  <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-black text-amber-300">
+                    <ShardIcon size={10} /> +100 Shards
+                  </span>
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-white/60">
+                  Link otomatis berisi kode undanganmu — dapat bonus saat teman daftar &amp; baca 1 chapter.
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <ShareButton
+                title={title ? `${title} - Ryukomik` : "Baca Komik Bahasa Indonesia - Ryukomik"}
+                text={
+                  title
+                    ? `Lagi baca ${title} di Ryukomik! Yuk baca bareng:`
+                    : "Yuk baca komik bahasa Indonesia di Ryukomik!"
+                }
+                path={mangaSlug ? `/komik/${encodeURIComponent(source)}/${encodeURIComponent(mangaSlug)}` : `/chapter/${encodeURIComponent(source)}/${slugStr}`}
+                variant="pill"
+                label="Bagikan"
+                className="!rounded-lg !px-3 !py-1.5 !text-xs"
+              />
+              <Link
+                href="/komunitas?tab=shards"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/70 transition hover:bg-white/10 hover:text-white"
+              >
+                Info
+              </Link>
+            </div>
+          </div>
         </div>
 
         {activated ? (

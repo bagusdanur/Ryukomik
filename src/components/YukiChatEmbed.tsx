@@ -8,6 +8,8 @@ import LiveChatPanel, { LIVE_CHAT_SEEN_SEQ_KEY } from "@/components/LiveChatPane
 import QuestWindowPanel from "@/components/rewards/QuestWindowPanel";
 import ShardIcon from "@/components/rewards/ShardIcon";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
+import { computeRewardsActionCount, fetchRewardsSummary } from "@/utils/rewardsSummaryClient";
+import type { RewardsUpdatedDetail } from "@/components/rewards/ShardsBadge";
 import { getSession } from "@/lib/auth/getSession";
 import { socialRead } from "@/lib/social/client";
 
@@ -95,39 +97,25 @@ export default function YukiChatEmbed() {
     if (open && activeTab === "quest") return;
     let active = true;
 
-    const checkQuestActions = async () => {
+    const checkQuestActions = async (force = false) => {
       if (document.visibilityState === "hidden") return;
       try {
-        const { data } = await getSession();
-        const token = data.session?.access_token;
-        if (!token || !active) return;
-        const res = await fetch("/api/rewards/summary?lite=1", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (!res.ok || !active) return;
-        const json = (await res.json()) as {
-          wallet?: { checked_in_today?: boolean };
-          claimableCount?: number;
-          quests?: Array<{ claimable?: boolean }>;
-          achievements?: Array<{ claimable?: boolean }>;
-        };
-        const checkinNeeded = json.wallet?.checked_in_today === false ? 1 : 0;
-        const claimable =
-          typeof json.claimableCount === "number"
-            ? json.claimableCount
-            : (json.quests?.filter((q) => q.claimable).length ?? 0) +
-              (json.achievements?.filter((a) => a.claimable).length ?? 0);
-        if (active) setQuestActionCount(checkinNeeded + claimable);
+        const { data: json } = await fetchRewardsSummary(user.id, { lite: true, force });
+        if (!json || !active) return;
+        setQuestActionCount(computeRewardsActionCount(json));
       } catch {
         /* non-fatal */
       }
     };
 
-    void checkQuestActions();
-    const onRewardsUpdated = () => void checkQuestActions();
+    void checkQuestActions(false);
+    const onRewardsUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<RewardsUpdatedDetail>).detail;
+      if (detail?.mutated === false) return;
+      void checkQuestActions(true);
+    };
     window.addEventListener("rk-rewards-updated", onRewardsUpdated);
-    const timer = window.setInterval(() => void checkQuestActions(), 90_000);
+    const timer = window.setInterval(() => void checkQuestActions(true), 180_000);
     return () => {
       active = false;
       window.removeEventListener("rk-rewards-updated", onRewardsUpdated);

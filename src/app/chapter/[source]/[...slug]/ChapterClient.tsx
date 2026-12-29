@@ -235,6 +235,7 @@ export default function ChapterClient({ data, error, source, slugStr, imageAcces
       <ReaderEndSection
         source={source}
         slugStr={slugStr}
+        title={data.title}
         mangaSlug={data.mangaId}
         previousSlug={data.prev}
         nextSlug={data.next}

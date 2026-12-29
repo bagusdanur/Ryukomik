@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { FaBell, FaBookmark, FaRegBookmark, FaTimes } from "react-icons/fa";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
-import { getExistingSubscription, subscribePush } from "@/utils/pushSubscription";
+import { getExistingSubscription, isPushSupported, subscribePush } from "@/utils/pushSubscription";
+import { isPushPromoInCooldown, setPushPromoCooldown } from "@/components/PushOptInBanner";
 import { scheduleBookmarkSync, syncBookmarks, pullAndMergeBookmarks, removeBookmarkLocal } from "@/utils/bookmarkSync";
 import { getProfile, isActivePremiumProfile, loadCachedProfile } from "@/utils/profileCache";
 import { bookmarkLimitForPremium } from "@/lib/bookmarkLimits";
@@ -115,25 +116,38 @@ export default function BookmarkButton({
     window.dispatchEvent(new Event("bookmark-updated"));
     syncToServer();
 
-    // Tampilkan promo notifikasi jika belum berlangganan push notification
+    // Tampilkan promo notifikasi jika browser mendukung & belum berlangganan push notification
     try {
+      if (!isPushSupported()) return;
+      if (typeof Notification !== "undefined" && Notification.permission === "denied") return;
+
       if (!user) {
-        // Jika tidak login, cek sessionStorage untuk sesi ini (Bug 2)
         const isDismissedSession = sessionStorage.getItem("dismissed_push_promo") === "true";
         if (!isDismissedSession) {
-          setShowPromo(true); // Bug 1: abaikan cek sub browser jika tidak login
+          setShowPromo(true);
         }
       } else {
-        // Jika login, cek sub asli & localStorage
-        const isDismissedLocal = localStorage.getItem("dismissed_push_promo") === "true";
         const sub = await getExistingSubscription();
-        if (!sub && !isDismissedLocal) {
+        if (sub) {
+          setIsPushActive(true);
+          return;
+        }
+        // Jika izin browser sudah diberikan sebelumnya, langsung aktifkan diam-diam tanpa mengganggu!
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          const ok = await subscribePush(user.id).catch(() => false);
+          if (ok) {
+            setIsPushActive(true);
+            await syncBookmarks(user.id).catch(() => {});
+            return;
+          }
+        }
+        // Hormati cooldown 7 hari (bukan blokir selamanya agar user lama masih berkesempatan aktifkan).
+        if (!isPushPromoInCooldown()) {
           setShowPromo(true);
         }
       }
     } catch (err) {
       console.error("Gagal mengecek status notif:", err);
-      setShowPromo(true);
     }
   };
 
@@ -176,7 +190,7 @@ export default function BookmarkButton({
 
   const dismissPromo = () => {
     if (user) {
-      localStorage.setItem("dismissed_push_promo", "true");
+      setPushPromoCooldown(7);
     } else {
       sessionStorage.setItem("dismissed_push_promo", "true");
     }

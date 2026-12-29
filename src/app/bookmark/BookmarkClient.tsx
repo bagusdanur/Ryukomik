@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import HistoryThumb from "@/components/history/HistoryThumb";
+import PushOptInBanner from "@/components/PushOptInBanner";
 import {
   BOOKMARK_STATUS_META,
   BOOKMARK_STATUS_ORDER,
@@ -117,6 +118,9 @@ export default function BookmarkPage() {
         </div>
 
         <div className="my-4 h-px bg-white/10" />
+
+        {/* Ajakan 1-klik aktifkan Web Push Notification untuk update chapter bookmark */}
+        {bookmarks.length > 0 && <PushOptInBanner className="mb-4" />}
 
         {/* Filter Status Baca */}
         {bookmarks.length > 0 && (

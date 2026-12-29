@@ -16,8 +16,9 @@ import { FaFire } from "react-icons/fa";
 import { getSession } from "@/lib/auth/getSession";
 import { QUEST_DEFS } from "@/lib/rewards/quests";
 import ShardIcon from "./ShardIcon";
-import { notifyRewardsUpdated } from "./ShardsBadge";
+import { notifyRewardsUpdated, type RewardsUpdatedDetail } from "./ShardsBadge";
 import { announceShardGain } from "./ShardsToastHost";
+import { fetchRewardsSummary } from "@/utils/rewardsSummaryClient";
 
 type QuestTab = "daily" | "weekly" | "once";
 
@@ -121,29 +122,31 @@ export default function QuestWindowPanel({
       try {
         const { data } = await getSession();
         const token = data.session?.access_token;
-        if (!token) {
+        const userId = data.session?.user?.id;
+        if (!token || !userId) {
           setNeedLogin(true);
           setSummary(null);
           onActionCountChange?.(0);
           return;
         }
-        const res = await fetch("/api/rewards/summary", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
+        const { data: fetched, unauthorized } = await fetchRewardsSummary(userId, {
+          lite: false,
+          force: silent,
+          token,
         });
-        if (res.status === 401) {
+        if (unauthorized) {
           setNeedLogin(true);
           setSummary(null);
           onActionCountChange?.(0);
           return;
         }
-        if (!res.ok) return;
-        const json = (await res.json()) as QuestSummary;
+        if (!fetched) return;
+        const json = fetched as unknown as QuestSummary;
         setNeedLogin(false);
         setSummary(json);
         const count = computeActionCount(json);
         onActionCountChange?.(count);
-        notifyRewardsUpdated(json.wallet.balance, count > 0);
+        notifyRewardsUpdated(json.wallet.balance, count > 0, { silentSync: true });
       } catch {
         /* non-fatal */
       } finally {
@@ -155,7 +158,11 @@ export default function QuestWindowPanel({
 
   useEffect(() => {
     void loadSummary(false);
-    const onUpdated = () => void loadSummary(true);
+    const onUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<RewardsUpdatedDetail>).detail;
+      if (detail?.mutated === false) return;
+      void loadSummary(true);
+    };
     window.addEventListener("rk-rewards-updated", onUpdated);
     return () => window.removeEventListener("rk-rewards-updated", onUpdated);
   }, [loadSummary]);

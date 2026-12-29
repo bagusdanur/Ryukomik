@@ -25,6 +25,7 @@ import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
 import { notifyRewardsUpdated } from "@/components/rewards/ShardsBadge";
 import { announceShardGain } from "@/components/rewards/ShardsToastHost";
+import { fetchRewardsSummary } from "@/utils/rewardsSummaryClient";
 import {
   BANNER_PRESETS,
   COMMENT_BUBBLES,
@@ -279,26 +280,32 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
   const loadAll = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const token = await getToken();
+      const { data: sessionData } = await getSession();
+      const token = sessionData.session?.access_token || "";
+      const userId = sessionData.session?.user?.id || "";
       const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
 
       const shopRes = await fetch("/api/rewards/shop", { headers, cache: "no-store" });
       if (shopRes.ok) setShop((await shopRes.json()) as ShopData);
 
-      if (!token) {
+      if (!token || !userId) {
         setNeedLogin(true);
         setSummary(null);
         return;
       }
 
-      const sumRes = await fetch("/api/rewards/summary", { headers, cache: "no-store" });
-      if (sumRes.status === 401) {
+      const { data: fetched, unauthorized } = await fetchRewardsSummary(userId, {
+        lite: false,
+        force: silent,
+        token,
+      });
+      if (unauthorized) {
         setNeedLogin(true);
         setSummary(null);
         return;
       }
-      if (sumRes.ok) {
-        const data = (await sumRes.json()) as SummaryData;
+      if (fetched) {
+        const data = fetched as unknown as SummaryData;
         setSummary(data);
         setNeedLogin(false);
         if (!silent && data.achievements.some((a) => a.claimable)) {
@@ -308,7 +315,7 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
           !data.wallet.checked_in_today ||
           data.quests.some((q) => q.claimable) ||
           data.achievements.some((a) => a.claimable);
-        notifyRewardsUpdated(data.wallet.balance, hasAction);
+        notifyRewardsUpdated(data.wallet.balance, hasAction, { silentSync: true });
       }
     } catch {
       if (!silent) showToast("Gagal memuat data Shards.", true);

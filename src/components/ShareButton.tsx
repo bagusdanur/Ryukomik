@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { FiCheck, FiCopy, FiShare2 } from "react-icons/fi";
+import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { buildCanonicalUrl, shareOrCopy } from "@/utils/shareLink";
+import {
+  appendReferralParam,
+  getCachedReferralCode,
+  prefetchMyReferralCode,
+} from "@/utils/referralCodeClient";
 
 type ShareButtonProps = {
   title: string;
@@ -12,6 +18,8 @@ type ShareButtonProps = {
   variant?: "pill" | "icon";
   label?: string;
   className?: string;
+  /** Otomatis menyisipkan `?ref=KODE` milik user yang login pada URL internal. Default: true. */
+  includeReferral?: boolean;
 };
 
 export default function ShareButton({
@@ -21,9 +29,34 @@ export default function ShareButton({
   variant = "pill",
   label = "Bagikan",
   className = "",
+  includeReferral = true,
 }: ShareButtonProps) {
+  const { user } = useSupabaseUser();
+  const [refCode, setRefCode] = useState<string | null>(() =>
+    includeReferral ? getCachedReferralCode(user?.id) : null,
+  );
   const [status, setStatus] = useState<"idle" | "shared" | "copied" | "error">("idle");
+  const [usedRef, setUsedRef] = useState(false);
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!includeReferral || !user?.id) {
+      setRefCode(null);
+      return;
+    }
+    const cached = getCachedReferralCode(user.id);
+    if (cached) {
+      setRefCode(cached);
+      return;
+    }
+    let alive = true;
+    void prefetchMyReferralCode(user.id).then((code) => {
+      if (alive && code) setRefCode(code);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [includeReferral, user?.id]);
 
   useEffect(() => {
     return () => {
@@ -35,7 +68,7 @@ export default function ShareButton({
     event.preventDefault();
     event.stopPropagation();
 
-    const targetUrl = path
+    const baseUrl = path
       ? path.startsWith("http")
         ? path
         : buildCanonicalUrl(path)
@@ -43,20 +76,29 @@ export default function ShareButton({
         ? window.location.href
         : "https://ryukomik.com";
 
+    const activeCode = includeReferral ? refCode || getCachedReferralCode(user?.id) : null;
+    const targetUrl = activeCode ? appendReferralParam(baseUrl, activeCode) : baseUrl;
+    const attachedRef = targetUrl !== baseUrl;
+
     const result = await shareOrCopy({ title, text, url: targetUrl });
     if (result === "cancelled") return;
 
+    setUsedRef(attachedRef);
     setStatus(result);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setStatus("idle"), 1800);
+    timerRef.current = window.setTimeout(() => setStatus("idle"), 2000);
   }
 
   const isDone = status === "shared" || status === "copied";
   const displayLabel =
     status === "shared"
-      ? "Dibagikan"
+      ? usedRef
+        ? "Dibagikan + Ref"
+        : "Dibagikan"
       : status === "copied"
-        ? "Link Disalin"
+        ? usedRef
+          ? "Link + Ref Disalin"
+          : "Link Disalin"
         : status === "error"
           ? "Gagal Salin"
           : label;
