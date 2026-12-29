@@ -12,6 +12,7 @@ const AdultConsentProvider = dynamic(() => import("@/components/adult/AdultConse
 const BanGate = dynamic(() => import("@/components/BanGate"), { ssr: false });
 const BanLoginNotice = dynamic(() => import("@/components/ban/BanLoginNotice"), { ssr: false });
 const ShardsToastHost = dynamic(() => import("@/components/rewards/ShardsToastHost"), { ssr: false });
+const ReferralCapture = dynamic(() => import("@/components/rewards/ReferralCapture"), { ssr: false });
 
 /**
  * Widget global non-kritis (chat, PWA prompt, notif prompt, auto-backup, ban gate,
@@ -57,6 +58,7 @@ export default function GlobalDeferredWidgets() {
       <BanGate />
       <BanLoginNotice />
       <ShardsToastHost />
+      <ReferralCapture />
     </>
   );
 }

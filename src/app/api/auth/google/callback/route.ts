@@ -11,6 +11,7 @@ import {
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { upsertAuthUserFromGoogle } from "@/lib/auth/userStore";
 import { socialQuery } from "@/lib/social/db";
+import { applyReferralCode } from "@/lib/rewards/referral";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,14 @@ export async function GET(request: Request) {
 
   const redirectTarget = resolveOAuthRedirectTarget(pending.nextUrl, base);
   const response = NextResponse.redirect(redirectTarget);
+
+  // Jika user datang dari link undangan (?ref=CODE → cookie rk_ref), tempelkan pengundang
+  const cookieHeader = request.headers.get("cookie") || "";
+  const refMatch = cookieHeader.match(/(?:^|;\s*)rk_ref=([A-Za-z0-9]{4,16})/);
+  if (refMatch?.[1]) {
+    void applyReferralCode(user.id, refMatch[1]).catch(() => {});
+    response.cookies.set("rk_ref", "", { path: "/", maxAge: 0 });
+  }
 
   // Hanya refresh token yang disimpan di cookie — httpOnly, tidak bisa dibaca
   // JavaScript, jadi XSS tidak bisa mencurinya. Access token diminta klien ke

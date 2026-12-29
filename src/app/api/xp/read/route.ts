@@ -3,6 +3,7 @@ import { requireUserId } from "@/lib/social/auth";
 import { recordMarathonReads } from "@/lib/marathon/repository";
 import { recordReads } from "@/lib/social/xp";
 import { awardActivityShards, bumpDailyCounter } from "@/lib/rewards/ledger";
+import { completeReferralIfEligible } from "@/lib/rewards/referral";
 import { checkReadRate, filterSeenSlugs, filterValidSlugs } from "@/lib/social/readGuard";
 import { authErrorResponse } from "@/lib/social/authResponse";
 export const runtime = "nodejs";
@@ -55,6 +56,8 @@ export async function POST(request: Request) {
         [...chapterSlugs].sort().join(","),
         recorded,
       );
+      // Cairkan hadiah referral (teman + pengundang) otomatis saat baca chapter pertama
+      void completeReferralIfEligible(userId).catch(() => {});
     }
 
     return NextResponse.json({

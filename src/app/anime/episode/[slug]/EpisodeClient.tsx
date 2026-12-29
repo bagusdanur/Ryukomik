@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AnimePlayer from "@/components/anime/AnimePlayer";
 import WatchHistoryTracker from "@/components/anime/WatchHistoryTracker";
@@ -11,6 +11,8 @@ type AnimePlayerType = {
   name?: string;
   iframe?: string;
   streamUrl?: string;
+  quality?: string;
+  provider?: string;
 };
 
 type AnimeDownload = {
@@ -40,28 +42,131 @@ type EpisodeClientProps = {
   seriesTitle?: string | null;
 };
 
-/** Server tanpa iklan ("ryu-lokal"): filedon & mega di-resolve jadi <video>
- *  lokal; Blogger bersih dari sananya jadi iframe-nya dipakai langsung.
- *  Definisi aslinya di @/lib/anime/playerName supaya sama dengan nobar. */
+const PREF_RES_KEY = "rk_anime_pref_res";
+
+function parseResolutionValue(q: string): number {
+  const m = q.match(/(\d{3,4})p/i);
+  return m ? Number.parseInt(m[1], 10) : 0;
+}
+
+function normalizeResolutionKey(player: AnimePlayerType): string {
+  const raw = player.quality || playerQuality(player);
+  const m = String(raw || "").match(/(\d{3,4})\s*p/i);
+  return m ? `${m[1]}p` : "AUTO";
+}
 
 export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, seriesTitle }: EpisodeClientProps) {
   const cleanTitle = data?.title?.replace(" Sub Indo", "") || "";
-  // Server "Ryu-lokal" (filedon/mega/blogger = tanpa iklan) selalu diurutkan
-  // paling atas dan namanya diseragamkan: "Ryu-lokal 360p", "Ryu-lokal 480p", ...
+
+  // Normalisasi semua server: pisahkan resolusi (1080p, 720p, 480p, 360p, AUTO),
+  // urutkan server "Ryu-lokal" (tanpa iklan) di paling depan tiap resolusi.
   const activePlayers = useMemo(() => {
     const list = data?.players?.filter((p) => p.iframe) || [];
-    return list
-      .map((p, order) => ({ p, order, clean: isCleanPlayer(p) }))
-      .sort((a, b) => Number(b.clean) - Number(a.clean) || a.order - b.order)
-      .map(({ p, clean }) => {
-        // Kualitas dipisah jadi field sendiri supaya tidak ikut terpotong
-        // truncate di layar sempit (mobile) — selalu tampil sebagai badge.
-        const quality = playerQuality(p).toUpperCase();
+    const seen = new Set<string>();
+    const deduped = list.filter((p) => {
+      const key = `${normalizeResolutionKey(p)}|${p.iframe}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    return deduped
+      .map((p, order) => ({
+        p,
+        order,
+        clean: isCleanPlayer(p),
+        resKey: normalizeResolutionKey(p),
+        resNum: parseResolutionValue(normalizeResolutionKey(p)),
+      }))
+      .sort(
+        (a, b) =>
+          b.resNum - a.resNum ||
+          Number(b.clean) - Number(a.clean) ||
+          a.order - b.order,
+      )
+      .map(({ p, clean, resKey, resNum }) => {
+        const quality = resKey === "AUTO" ? "" : resKey.toUpperCase();
         const label = clean ? "Ryu-lokal" : playerBaseName(p);
-        return { p, clean, quality, label, display: playerDisplayName(p) };
+        const providerHint = clean ? (p.provider || (p.name || "").replace(/\d{3,4}\s*p/i, "").trim()) : "";
+        return {
+          p,
+          clean,
+          resKey,
+          resNum,
+          quality,
+          label,
+          providerHint,
+          display: playerDisplayName(p),
+        };
       });
   }, [data]);
+
+  // Kelompokkan resolusi yang tersedia (urut dari tertinggi: 1080p → 720p → 480p → 360p → AUTO)
+  const resolutionGroups = useMemo(() => {
+    const map = new Map<string, { key: string; num: number; hasClean: boolean; indices: number[] }>();
+    activePlayers.forEach((item, idx) => {
+      const existing = map.get(item.resKey);
+      if (existing) {
+        existing.indices.push(idx);
+        if (item.clean) existing.hasClean = true;
+      } else {
+        map.set(item.resKey, {
+          key: item.resKey,
+          num: item.resNum,
+          hasClean: item.clean,
+          indices: [idx],
+        });
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => b.num - a.num);
+  }, [activePlayers]);
+
   const [activePlayer, setActivePlayer] = useState(0);
+
+  // Pilih otomatis resolusi favorit user (default: resolusi tertinggi yg punya Ryu-lokal, mis. 720p/1080p)
+  useEffect(() => {
+    if (activePlayers.length === 0) return;
+    let pref = "";
+    try {
+      pref = localStorage.getItem(PREF_RES_KEY) || "";
+    } catch {
+      /* ignore */
+    }
+
+    if (pref) {
+      const matchGroup = resolutionGroups.find((g) => g.key.toLowerCase() === pref.toLowerCase());
+      if (matchGroup && matchGroup.indices.length > 0) {
+        setActivePlayer(matchGroup.indices[0]);
+        return;
+      }
+    }
+
+    // Default: pilih resolusi tertinggi yang punya server bersih (Ryu-lokal), atau server #0
+    const bestCleanGroup = resolutionGroups.find((g) => g.hasClean);
+    if (bestCleanGroup && bestCleanGroup.indices.length > 0) {
+      setActivePlayer(bestCleanGroup.indices[0]);
+    } else {
+      setActivePlayer(0);
+    }
+  }, [slug, activePlayers.length, resolutionGroups]);
+
+  const currentItem = activePlayers[activePlayer] || activePlayers[0];
+  const currentResKey = currentItem?.resKey || resolutionGroups[0]?.key || "AUTO";
+  const serversInCurrentRes = useMemo(() => {
+    const group = resolutionGroups.find((g) => g.key === currentResKey);
+    return group ? group.indices : activePlayers.map((_, idx) => idx);
+  }, [resolutionGroups, currentResKey, activePlayers]);
+
+  const selectResolution = (resKey: string) => {
+    const group = resolutionGroups.find((g) => g.key === resKey);
+    if (!group || group.indices.length === 0) return;
+    setActivePlayer(group.indices[0]);
+    try {
+      localStorage.setItem(PREF_RES_KEY, resKey);
+    } catch {
+      /* ignore */
+    }
+  };
 
   if (!data) return <div>Error</div>;
 
@@ -75,15 +180,12 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
         episodeSlug={slug}
         episodeLabel={cleanTitle.match(/(?:episode|ep)\s*([\d.]+)/i)?.[1] ? `EP ${cleanTitle.match(/(?:episode|ep)\s*([\d.]+)/i)?.[1]}` : null}
       />
-        
+
       {/* ── PLAYER ── */}
-      {/* AnimePlayer = "ryu-lokal": server yang didukung resolver (filedon) akan
-          diputar memakai <video> sendiri sehingga iklan hilang; server lain
-          otomatis fallback ke <iframe>. */}
       <div className="w-full bg-black relative">
         <AnimePlayer
-          key={activePlayers[activePlayer]?.p.iframe || "none"}
-          src={activePlayers[activePlayer]?.p.iframe}
+          key={currentItem?.p.iframe || "none"}
+          src={currentItem?.p.iframe}
         />
       </div>
 
@@ -92,12 +194,19 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
         {/* ── TITLE ── */}
         <div className="mt-5 mb-4">
           <h1 className="text-[14px] font-black text-white uppercase tracking-tight leading-snug">{cleanTitle}</h1>
-          <div className="flex items-center gap-2 mt-1.5">
+          <div className="flex flex-wrap items-center gap-2 mt-1.5">
             <span className="text-[11px] font-semibold text-white/55">
               {data.date?.formatted || data.date?.raw || ""}
             </span>
             <div className="w-1 h-1 rounded-full bg-white/20" />
-            <span className="text-[9.5px] font-black text-[var(--accent-2)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-md px-1.5 py-0.5 uppercase tracking-wider">Sub Indo</span>
+            <span className="text-[9.5px] font-black text-[var(--accent-2)] bg-[var(--accent)]/12 border border-[var(--accent)]/30 rounded-md px-1.5 py-0.5 uppercase tracking-wider">
+              Sub Indo
+            </span>
+            {currentItem?.quality && (
+              <span className="text-[9.5px] font-black text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 rounded-md px-1.5 py-0.5 uppercase tracking-wider">
+                {currentItem.clean ? "⚡ " : ""}{currentItem.quality}
+              </span>
+            )}
           </div>
         </div>
 
@@ -122,7 +231,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
           </Link>
 
           {data.next ? (
-            <Link  prefetch={false} href={`/anime/episode/${data.next}`}
+            <Link prefetch={false} href={`/anime/episode/${data.next}`}
               className="rk-btn-primary flex items-center justify-center gap-1.5 py-2.5 rounded-lg active:scale-95">
               <span className="text-[11px] font-black uppercase tracking-wider text-white">Next</span>
               <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
@@ -134,7 +243,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
           )}
         </div>
 
-        {/* ── NOBAR (tepat di bawah navigasi, biar kelihatan) ── */}
+        {/* ── NOBAR ── */}
         <div className="mb-5">
           <NobarButton
             slug={slug}
@@ -142,36 +251,110 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
             animeSlug={data.allEpisode}
             animeTitle={cleanTitle}
             thumbnail={thumbnail || undefined}
-            playerLabel={activePlayers[activePlayer]?.display}
-            playerUrl={activePlayers[activePlayer]?.p.iframe}
+            playerLabel={currentItem?.display}
+            playerUrl={currentItem?.p.iframe}
           />
         </div>
 
-        {/* ── DIVIDER ── */}
         <div className="h-px bg-white/[0.04] mb-5" />
 
-        {/* ── SERVER ── */}
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" />
-          <span className="text-[9px] font-black text-[var(--accent-2)] uppercase tracking-[.18em]">Pilih Server</span>
+        {/* ── PILIH RESOLUSI LENGKAP (1080p / 720p / 480p / 360p) ── */}
+        {resolutionGroups.length > 0 && (
+          <div className="mb-4">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" />
+                <span className="text-[9.5px] font-black text-[var(--accent-2)] uppercase tracking-[.18em]">
+                  Pilih Resolusi
+                </span>
+              </div>
+              <span className="text-[10px] font-semibold text-white/45">
+                {resolutionGroups.length} kualitas · {activePlayers.length} server
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {resolutionGroups.map((group) => {
+                const isSelected = group.key === currentResKey;
+                const isHd = group.num >= 720;
+                return (
+                  <button
+                    key={group.key}
+                    type="button"
+                    onClick={() => selectResolution(group.key)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-black uppercase tracking-wide transition active:scale-95 ${
+                      isSelected
+                        ? "border-[var(--accent)] bg-[var(--accent)]/20 text-white shadow-[0_0_16px_rgba(var(--accent-rgb,225,29,72),0.22)]"
+                        : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/65 hover:border-[var(--accent)]/40 hover:text-white"
+                    }`}
+                  >
+                    <span>{group.key.toUpperCase()}</span>
+                    {isHd && (
+                      <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-[8.5px] font-black text-emerald-300">
+                        HD
+                      </span>
+                    )}
+                    {group.hasClean && (
+                      <span title="Tersedia server Ryu-lokal tanpa iklan" className="text-[10px] text-amber-300">
+                        ⚡
+                      </span>
+                    )}
+                    <span className="text-[10px] font-bold text-white/40 tabular-nums">
+                      ({group.indices.length})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── SERVER DI RESOLUSI TERPILIH ── */}
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-white/40" />
+            <span className="text-[9px] font-black text-white/60 uppercase tracking-[.18em]">
+              Server {currentResKey.toUpperCase()}
+            </span>
+          </div>
+          <span className="text-[10px] text-white/40">⚡ = tanpa iklan (Ryu-lokal)</span>
         </div>
+
         <div className="grid grid-cols-2 gap-2 mb-5">
-          {activePlayers.map((item, idx) => {
+          {serversInCurrentRes.map((idx, localOrder) => {
+            const item = activePlayers[idx];
+            if (!item) return null;
             const isClean = item.clean;
+            const isActive = activePlayer === idx;
+            const displayServerName =
+              item.clean && item.providerHint
+                ? `Ryu-lokal · ${item.providerHint}`
+                : item.clean
+                  ? `Ryu-lokal #${localOrder + 1}`
+                  : item.label;
+
             return (
-              <button key={idx} onClick={() => setActivePlayer(idx)}
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActivePlayer(idx)}
                 className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl border text-left active:scale-95 transition-colors duration-200 ${
-                  activePlayer === idx
+                  isActive
                     ? "bg-[var(--accent)]/15 border-[var(--accent)]/55"
                     : "bg-[var(--surface-1)] border-[var(--line-soft)] hover:border-[var(--accent)]/30 hover:bg-[var(--accent)]/5"
-                }`}>
-                <div className={`w-2 h-2 rounded-full flex-shrink-0 border ${
-                  activePlayer === idx ? "bg-[var(--accent-2)] border-[var(--accent-2)]" : "bg-transparent border-white/20"
-                }`} />
-                <span className={`min-w-0 flex-1 text-[11px] font-black uppercase tracking-tight truncate ${
-                  activePlayer === idx ? "text-white" : "text-white/65"
-                }`}>
-                  {item.label}
+                }`}
+              >
+                <div
+                  className={`w-2 h-2 rounded-full flex-shrink-0 border ${
+                    isActive ? "bg-[var(--accent-2)] border-[var(--accent-2)]" : "bg-transparent border-white/20"
+                  }`}
+                />
+                <span
+                  className={`min-w-0 flex-1 text-[11px] font-black uppercase tracking-tight truncate ${
+                    isActive ? "text-white" : "text-white/65"
+                  }`}
+                >
+                  {displayServerName}
                 </span>
                 {item.quality && (
                   <span
@@ -191,7 +374,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
         </div>
 
         {/* ── DOWNLOAD ── */}
-        {data.downloads?.length > 0 && (
+        {data.downloads && data.downloads.length > 0 && (
           <>
             <div className="h-px bg-white/[0.04] mb-5" />
             <div className="flex items-center gap-2 mb-3">
@@ -225,7 +408,7 @@ export default function EpisodeClient({ data, slug, thumbnail, seriesSlug, serie
           </div>
         </div>
 
-        {/* ── KOMENTAR ANIME (PostgreSQL VPS, bukan Supabase) ── */}
+        {/* ── KOMENTAR ANIME ── */}
         <AnimeComments slug={slug} />
 
       </div>

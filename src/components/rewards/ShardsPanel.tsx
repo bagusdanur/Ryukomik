@@ -19,6 +19,7 @@ import {
 import { FaCrown, FaFire, FaGem } from "react-icons/fa";
 import { getSession } from "@/lib/auth/getSession";
 import UserAvatar from "@/components/UserAvatar";
+import ReferralCard from "@/components/rewards/ReferralCard";
 import ShardIcon from "@/components/rewards/ShardIcon";
 import ProfileTitleBadge from "@/components/rewards/ProfileTitleBadge";
 import CommentBubbleDecor from "@/components/rewards/CommentBubbleDecor";
@@ -175,6 +176,14 @@ function reasonLabel(reason: string) {
       return "Ryukomik Arena (PVP)";
     case "announcement_gift":
       return "Hadiah Pengumuman";
+    case "referral_inviter":
+      return "Bonus Undang Teman";
+    case "referral_invitee":
+      return "Bonus Undangan Baru";
+    case "gacha_spin":
+      return "Gacha Kosmetik";
+    case "gacha_duplicate_refund":
+      return "Refund Duplikat Gacha";
     case "tip_sent":
       return "Dukungan Scanlator";
     case "tip_received":
@@ -714,6 +723,12 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
               <FiHelpCircle size={12} /> Panduan
             </Link>
             <Link
+              href="/gacha"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-amber-400/45 bg-amber-500/15 px-3 text-[11.5px] font-bold text-amber-300 transition-colors hover:border-amber-400/75 hover:bg-amber-500/25"
+            >
+              Gacha
+            </Link>
+            <Link
               href="/border?cat=emblems"
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-purple-400/35 bg-purple-500/10 px-3 text-[11.5px] font-bold text-purple-300 transition-colors hover:border-purple-400/60 hover:bg-purple-500/20"
             >
@@ -966,6 +981,9 @@ export default function ShardsPanel({ initialMode = "misi" }: { initialMode?: Pa
       {/* MODE 1: MISI & PENCAPAIAN */}
       {mode === "misi" && summary && (
         <div className="space-y-3.5">
+          {/* Undang Teman (Referral) */}
+          <ReferralCard onRewarded={() => void loadAll(true)} />
+
           {(["daily", "weekly"] as const).map((period) => {
             const list = summary.quests.filter((q) => q.period === period);
             return (
