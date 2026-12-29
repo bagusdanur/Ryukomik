@@ -208,10 +208,7 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
                   <span className="text-xs font-semibold text-white/55">{data.releasedOn}</span>
                 )}
                 <div className="h-1 w-1 rounded-full bg-white/20" />
-                <span
-                  className="rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
-                  style={{ color: "#ff9f1c", background: "rgba(255,159,28,0.12)", border: "1px solid rgba(255,159,28,0.25)" }}
-                >
+                <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-1)] px-2 py-0.5 text-[10px] font-semibold text-white/80">
                   {data.subDub || "Sub Indo"}
                 </span>
                 {data.type && (
@@ -247,19 +244,16 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
                 <Link
                   prefetch={false}
                   href={`/donghua/detail/${nav.allEpisode}`}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border py-2.5 transition hover:brightness-110 active:scale-95"
-                  style={{ background: "rgba(255,159,28,0.1)", borderColor: "rgba(255,159,28,0.3)" }}
+                  className="rk-btn-ghost flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-semibold"
                 >
-                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} style={{ color: "#ff9f1c" }}>
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
-                  <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: "#ff9f1c" }}>
-                    Semua
-                  </span>
+                  <span>Semua</span>
                 </Link>
               ) : (
-                <div className="flex cursor-not-allowed items-center justify-center rounded-xl border border-white/5 bg-[var(--surface-1)]/40 py-2.5 opacity-35">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Semua</span>
+                <div className="flex cursor-not-allowed items-center justify-center rounded-lg border border-white/5 bg-[var(--surface-1)]/40 py-2.5 opacity-35">
+                  <span className="text-xs font-semibold text-white/45">Semua</span>
                 </div>
               )}
 
@@ -267,17 +261,16 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
                 <Link
                   prefetch={false}
                   href={`/donghua/episode/${nav.next}`}
-                  className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 transition hover:brightness-110 active:scale-95"
-                  style={{ background: "#ff9f1c", color: "#1a0900" }}
+                  className="rk-btn-primary flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold"
                 >
-                  <span className="text-[11px] font-black uppercase tracking-wider">Next</span>
-                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <span>Next</span>
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
                 </Link>
               ) : (
-                <div className="flex cursor-not-allowed items-center justify-center rounded-xl border border-white/5 bg-[var(--surface-1)]/40 py-2.5 opacity-35">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-white/45">Next</span>
+                <div className="flex cursor-not-allowed items-center justify-center rounded-lg border border-white/5 bg-[var(--surface-1)]/40 py-2.5 opacity-35">
+                  <span className="text-xs font-semibold text-white/45">Next</span>
                 </div>
               )}
             </div>
@@ -303,44 +296,31 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
             )}
 
             {/* ── SERVER PANEL ── */}
-            <div className="mb-6 rounded-xl border border-white/[0.07] bg-[var(--surface-1)]/70 p-4 md:p-5">
+            <div className="rk-card mb-6 rounded-xl p-4 md:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-1.5 rounded-full" style={{ background: "#ff9f1c" }} />
-                  <span className="text-[10px] font-black uppercase tracking-[.18em]" style={{ color: "#ff9f1c" }}>
-                    Pilih Server
-                  </span>
-                </div>
-                <span className="text-[10.5px] font-semibold text-white/45">{activePlayers.length} server</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-white/75">
+                  Pilih Server
+                </span>
+                <span className="text-[11px] text-white/45">{activePlayers.length} server</span>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {activePlayers.map((player, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActivePlayer(idx)}
-                    className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition active:scale-95"
-                    style={
-                      activePlayer === idx
-                        ? { background: "rgba(255,159,28,0.14)", borderColor: "rgba(255,159,28,0.55)" }
-                        : { background: "var(--surface-0)", borderColor: "rgba(255,255,255,0.08)" }
-                    }
-                  >
-                    <div
-                      className="h-2 w-2 flex-shrink-0 rounded-full border"
-                      style={
-                        activePlayer === idx
-                          ? { background: "#ff9f1c", borderColor: "#ff9f1c" }
-                          : { background: "transparent", borderColor: "rgba(255,255,255,0.2)" }
-                      }
-                    />
-                    <span
-                      className="truncate text-[11px] font-black uppercase tracking-tight"
-                      style={{ color: activePlayer === idx ? "#ffcf77" : "rgba(255,255,255,0.7)" }}
+                {activePlayers.map((player, idx) => {
+                  const active = activePlayer === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActivePlayer(idx)}
+                      className={`truncate rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
+                        active
+                          ? "border-transparent bg-[var(--accent)] font-bold text-[var(--accent-fg)]"
+                          : "border-[var(--line-soft)] bg-[var(--surface-0)] text-white/70 hover:border-[var(--line-strong)] hover:text-white"
+                      }`}
                     >
                       {player.label}
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

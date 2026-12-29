@@ -211,7 +211,7 @@ export default function DracinEpisodeClient({
         <p className="text-base font-black">Episode tidak ditemukan</p>
         <Link
           href={dracinHref(`/dracin/detail/${id}`, source)}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+          className="rk-btn-primary mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold"
         >
           <FiArrowLeft size={14} /> Kembali ke Detail Drama AI
         </Link>
@@ -234,7 +234,7 @@ export default function DracinEpisodeClient({
           <span className="max-w-[200px] truncate sm:max-w-sm">{data.title}</span>
         </Link>
 
-        <span className="rounded-lg border border-[#10b981]/35 bg-[#10b981]/15 px-2.5 py-1 text-[11px] font-black text-[#6ee7b7]">
+        <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-1 text-[11px] font-semibold text-white/80">
           Episode {currentEp.n} / {data.episodes.length}
         </span>
       </div>
@@ -284,7 +284,7 @@ export default function DracinEpisodeClient({
                   setVideoError(false);
                   setRetryTick((t) => t + 1);
                 }}
-                className="mt-4 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+                className="rk-btn-primary mt-4 rounded-lg px-4 py-2 text-xs font-bold"
               >
                 Muat Ulang Video
               </button>
@@ -294,22 +294,22 @@ export default function DracinEpisodeClient({
           {/* Auto-Next Countdown Overlay */}
           {countdown !== null && nextEp && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 px-4 text-center backdrop-blur-sm">
-              <p className="text-[11px] font-black uppercase tracking-[.18em] text-[#6ee7b7]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">
                 Episode Berikutnya
               </p>
-              <p className="mt-1 text-base font-black text-white">
+              <p className="mt-1 text-base font-bold text-white">
                 Episode {nextEp.n}: {nextEp.title}
               </p>
               <p className="mt-1 text-xs text-white/60">
-                Memutar otomatis dalam <strong className="text-[#6ee7b7]">{countdown}</strong> detik...
+                Memutar otomatis dalam <strong className="text-white">{countdown}</strong> detik...
               </p>
               <div className="mt-4 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => router.push(dracinHref(`/dracin/episode/${data.id}/${nextEp.n}`, source))}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+                  className="rk-btn-primary inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold"
                 >
-                  <FiPlay size={13} className="fill-black" /> Putar Sekarang
+                  <FiPlay size={13} className="fill-current" /> Putar Sekarang
                 </button>
                 <button
                   type="button"
@@ -335,7 +335,7 @@ export default function DracinEpisodeClient({
                   {data.title} — Episode {currentEp.n}
                 </h1>
                 {currentEp.title && currentEp.title !== `Episode ${currentEp.n}` && (
-                  <p className="mt-0.5 text-xs font-semibold text-[#6ee7b7]">{currentEp.title}</p>
+                  <p className="mt-0.5 text-xs text-white/60">{currentEp.title}</p>
                 )}
               </div>
 
@@ -367,7 +367,7 @@ export default function DracinEpisodeClient({
               {nextEp ? (
                 <Link
                   href={dracinHref(`/dracin/episode/${data.id}/${nextEp.n}`, source)}
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#10b981] text-xs font-black text-black transition hover:brightness-110"
+                  className="rk-btn-primary flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-bold"
                 >
                   EP {nextEp.n} <FiChevronRight size={15} />
                 </Link>
@@ -379,29 +379,29 @@ export default function DracinEpisodeClient({
             </div>
 
             {/* Controls: Auto-next, Speed, Subtitle CC */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line-soft)] pt-3">
               <button
                 type="button"
                 onClick={() => setAutoNext((v) => !v)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition ${
                   autoNext
-                    ? "border-[#10b981]/50 bg-[#10b981]/15 text-[#6ee7b7]"
-                    : "border-white/10 bg-white/[0.04] text-white/55"
+                    ? "border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+                    : "border-[var(--line-soft)] bg-transparent text-white/60"
                 }`}
               >
                 <FiSkipForward size={12} />
                 Auto-Next {autoNext ? "ON" : "OFF"}
               </button>
 
-              <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+              <div className="flex items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-0.5">
                 {SPEEDS.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSpeed(s)}
-                    className={`rounded-md px-2 py-1 text-[10.5px] font-bold transition ${
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-semibold transition ${
                       speed === s
-                        ? "bg-[#10b981] text-black"
+                        ? "bg-[var(--accent)] text-[var(--accent-fg)]"
                         : "text-white/60 hover:text-white"
                     }`}
                   >
@@ -412,7 +412,7 @@ export default function DracinEpisodeClient({
 
               {currentEp.subtitles.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10.5px] font-bold text-white/45">CC:</span>
+                  <span className="text-[10.5px] font-semibold text-white/45">CC:</span>
                   {currentEp.subtitles.map((sub) => {
                     const isSelected =
                       selectedSub === sub.srclang ||
@@ -425,10 +425,10 @@ export default function DracinEpisodeClient({
                         key={sub.srclang}
                         type="button"
                         onClick={() => setSelectedSub(sub.srclang)}
-                        className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold transition ${
+                        className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold transition ${
                           isSelected
-                            ? "border-[#10b981]/50 bg-[#10b981]/20 text-[#6ee7b7]"
-                            : "border-white/10 bg-white/[0.04] text-white/60 hover:text-white"
+                            ? "border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+                            : "border-[var(--line-soft)] bg-transparent text-white/60 hover:text-white"
                         }`}
                       >
                         {sub.label}
@@ -438,10 +438,10 @@ export default function DracinEpisodeClient({
                   <button
                     type="button"
                     onClick={() => setSelectedSub("off")}
-                    className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold transition ${
+                    className={`rounded-md border px-2 py-1 text-[10.5px] font-semibold transition ${
                       selectedSub === "off"
-                        ? "border-rose-400/50 bg-rose-500/20 text-rose-300"
-                        : "border-white/10 bg-white/[0.04] text-white/50 hover:text-white"
+                        ? "border-white/30 bg-white/15 text-white"
+                        : "border-[var(--line-soft)] bg-transparent text-white/50 hover:text-white"
                     }`}
                   >
                     Mati
@@ -471,14 +471,14 @@ export default function DracinEpisodeClient({
           <div className="rk-card rounded-2xl p-4 md:sticky md:top-20">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FiFilm size={14} className="text-[#10b981]" />
-                <h2 className="text-xs font-black uppercase tracking-wider text-white">
+                <FiFilm size={14} className="text-white/60" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-white">
                   Pilih Episode ({data.episodes.length})
                 </h2>
               </div>
               <Link
                 href={dracinHref(`/dracin/detail/${data.id}`, source)}
-                className="text-[11px] font-bold text-[#6ee7b7] hover:underline"
+                className="text-[11px] font-semibold text-white/65 hover:text-white"
               >
                 Detail
               </Link>
@@ -491,10 +491,10 @@ export default function DracinEpisodeClient({
                   <Link
                     key={ep.n}
                     href={dracinHref(`/dracin/episode/${data.id}/${ep.n}`, source)}
-                    className={`flex h-10 items-center justify-center rounded-xl border text-xs font-black tabular-nums transition ${
+                    className={`flex h-9 items-center justify-center rounded-lg border text-xs font-bold tabular-nums transition ${
                       isCurrent
-                        ? "border-[#10b981] bg-[#10b981] text-black"
-                        : "border-white/10 bg-white/[0.03] text-white/75 hover:border-[#10b981]/45 hover:text-white"
+                        ? "border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+                        : "border-[var(--line-soft)] bg-[var(--surface-0)] text-white/75 hover:border-[var(--line-strong)] hover:text-white"
                     }`}
                   >
                     {ep.n}

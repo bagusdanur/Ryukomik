@@ -115,23 +115,17 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
     <div className="rk-page relative pb-28 text-white">
       <div className="relative z-10 mx-auto w-full max-w-[1180px]">
         {/* ── HERO ── */}
-        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-[#ff5078]" />
-            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#ffb3c6]">
-              Update Terbaru · 18+
-            </span>
+        <div className="mb-4 flex items-end justify-between gap-3 px-4 pt-5 md:px-6 md:pt-7">
+          <div>
+            <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Dewasa Terbaru
+              <span className="rounded border border-rose-500/30 px-1.5 py-0.5 text-[10px] font-bold text-rose-400">
+                18+
+              </span>
+            </h1>
+            <p className="mt-0.5 text-xs text-white/55">Sub indo · update harian</p>
           </div>
-          <h1 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
-            Hentai <span className="text-[#ff5078]">Terbaru</span>
-          </h1>
-          <p className="mb-5 text-xs font-light text-white/45">Sub indo · update harian</p>
-        </div>
-
-        {/* ── LABEL ── */}
-        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
-          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA UPDATE</span>
-          <span className="text-xs text-white/40">{result.total ?? list.length} episode</span>
+          <span className="text-xs text-white/45">{result.total ?? list.length} episode</span>
         </div>
 
         {/* ── GRID ── */}
@@ -141,62 +135,35 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
               prefetch={false}
               href={`/hentai/episode/${item.slug}`}
               key={item.slug || i}
-              className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#ff5078]/45"
+              className="rk-cover-card group"
             >
-              <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
+              <div className="rk-cover-frame" style={{ aspectRatio: "2/3" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={nekoImg(item.thumbnail)}
                   alt={item.title}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />
 
-                {/* tag badge */}
                 {item.tag && (
-                  <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
-                    <div
-                      className="flex items-center gap-1 rounded-md px-1.5 py-0.5 shadow-sm sm:px-2"
-                      style={{
-                        background:
-                          item.tag === "UNCENSORED"
-                            ? "#f59e0b"
-                            : item.tag === "4K"
-                              ? "#3b82f6"
-                              : item.tag === "3D" || item.tag === "L2D"
-                                ? "#8b5cf6"
-                                : "#ff5078",
-                      }}
-                    >
-                      <span className="text-[7px] font-black leading-none tracking-wide text-white sm:text-[8.5px]">
-                        {item.tag === "NEW Release" ? "NEW" : item.tag}
-                      </span>
-                    </div>
-                  </div>
+                  <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[8.5px] font-bold leading-none sm:left-2 sm:top-2 sm:text-[9.5px]">
+                    {item.tag === "NEW Release" ? "NEW" : item.tag}
+                  </span>
                 )}
 
-                {/* ep badge */}
                 {item.latestEpisode !== null && item.latestEpisode !== undefined && (
-                  <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2">
-                    <div className="rounded-md bg-black/65 px-1.5 py-0.5 backdrop-blur-sm">
-                      <span className="text-[7px] font-black leading-none tracking-wide text-white/90 sm:text-[8.5px]">
-                        EP {item.latestEpisode}
-                      </span>
-                    </div>
-                  </div>
+                  <span className="rk-cover-badge absolute right-1.5 top-1.5 rounded px-1.5 py-0.5 text-[8.5px] font-bold leading-none sm:right-2 sm:top-2 sm:text-[9.5px]">
+                    EP {item.latestEpisode}
+                  </span>
                 )}
 
-                {/* bottom info */}
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
-                  <div className="mb-0.5 flex items-center gap-1">
-                    <div className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5" style={{ background: "#ff5078" }} />
-                    <span className="text-[7px] font-semibold uppercase tracking-widest text-white/50 sm:text-[8.5px]">
-                      Terbaru
-                    </span>
-                  </div>
-                  <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
+                  <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                     {item.title}
                   </p>
+                  <p className="mt-0.5 truncate text-[9.5px] text-white/55">Sub Indo</p>
                 </div>
               </div>
             </Link>
@@ -204,35 +171,35 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
         </div>
 
         {/* ── PAGINATION ── */}
-        <div className="mt-8 flex items-center justify-center gap-3 px-4 md:px-6">
+        <div className="mt-7 flex items-center justify-center gap-2 px-4 md:px-6">
           {pagination.hasPrev ? (
             <Link
               href={`/hentai/terbaru?page=${pagination.prevPage}`}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/45 hover:text-white"
+              className="rk-btn-ghost inline-flex h-9 items-center rounded-lg px-3.5 text-xs font-semibold"
             >
-              ← Prev
+              ← Sebelumnya
             </Link>
           ) : (
-            <div className="cursor-not-allowed rounded-xl border border-white/5 px-4 py-2 text-xs font-bold text-white/20">
-              ← Prev
-            </div>
+            <span className="inline-flex h-9 cursor-not-allowed items-center rounded-lg border border-white/5 px-3.5 text-xs font-semibold text-white/25">
+              ← Sebelumnya
+            </span>
           )}
 
-          <span className="text-xs text-white/40">
+          <span className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-2 text-xs font-bold tabular-nums text-white/80">
             {pagination.currentPage} / {pagination.totalPages}
           </span>
 
           {pagination.hasNext ? (
             <Link
               href={`/hentai/terbaru?page=${pagination.nextPage}`}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/45 hover:text-white"
+              className="rk-btn-ghost inline-flex h-9 items-center rounded-lg px-3.5 text-xs font-semibold"
             >
-              Next →
+              Berikutnya →
             </Link>
           ) : (
-            <div className="cursor-not-allowed rounded-xl border border-white/5 px-4 py-2 text-xs font-bold text-white/20">
-              Next →
-            </div>
+            <span className="inline-flex h-9 cursor-not-allowed items-center rounded-lg border border-white/5 px-3.5 text-xs font-semibold text-white/25">
+              Berikutnya →
+            </span>
           )}
         </div>
       </div>

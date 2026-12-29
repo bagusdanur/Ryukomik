@@ -59,25 +59,16 @@ export default async function OngoingPage() {
   return (
     <div className="rk-page relative pb-28 text-white">
       <div className="relative z-10 mx-auto w-full max-w-[1180px]">
-        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
-            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--accent-2)]">
-              Sedang Tayang
-            </span>
+        <div className="mb-4 flex items-end justify-between gap-3 px-4 pt-5 md:px-6 md:pt-7">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Anime Ongoing
+            </h1>
+            <p className="mt-0.5 text-xs text-white/55">
+              Sedang tayang · update setiap minggu
+            </p>
           </div>
-
-          <h1 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
-            Anime <span className="text-[var(--accent-2)]">Ongoing</span>
-          </h1>
-          <p className="mb-5 text-xs font-light text-white/40">
-            Update terbaru setiap minggu
-          </p>
-        </div>
-
-        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
-          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA SERIES</span>
-          <span className="text-xs text-white/40">{total} tayang</span>
+          <span className="text-xs text-white/45">{total} judul</span>
         </div>
 
         {animeList.length > 0 ? (

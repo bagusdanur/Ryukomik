@@ -112,16 +112,15 @@ export default function NobarCard({
       {/* Header */}
       <div className={`mb-2.5 flex items-center justify-between ${padX}`}>
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-2 w-2 rounded-full bg-rose-500" />
-          <span className="text-[10px] font-black uppercase tracking-[.18em] text-rose-200 sm:text-xs">Sedang nobar</span>
-          <span className="rounded-full bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-white/45 sm:text-[10px]">
+          <span className="text-[13px] font-bold text-white sm:text-sm">Sedang Nobar</span>
+          <span className="rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-semibold text-white/70">
             {rooms.length}
           </span>
         </div>
         {showAll && (
           <Link
             href="/anime/nobar"
-            className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-rose-200/80 transition hover:text-rose-100 active:opacity-60 sm:text-[11px]"
+            className="flex items-center gap-1 text-xs font-semibold text-white/60 transition hover:text-white"
           >
             Lihat semua <ArrowRight size={12} />
           </Link>
@@ -161,33 +160,21 @@ export default function NobarCard({
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/25 to-transparent" />
                 {/* LIVE */}
-                <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-md bg-rose-500 px-1.5 py-0.5 sm:left-2 sm:top-2">
-                  <span className="h-1 w-1 animate-pulse rounded-full bg-white" />
-                  <span className="text-[8px] font-black leading-none tracking-wide text-white sm:text-[9px]">LIVE</span>
+                <span className="absolute left-1.5 top-1.5 rounded bg-rose-600 px-1.5 py-0.5 text-[8.5px] font-bold leading-none tracking-wide text-white sm:left-2 sm:top-2 sm:text-[9px]">
+                  LIVE
                 </span>
                 {/* Penonton */}
-                <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[8px] font-bold leading-none text-white/90 backdrop-blur sm:right-2 sm:top-2 sm:text-[9px]">
+                <span className="rk-cover-badge absolute right-1.5 top-1.5 flex items-center gap-1 rounded px-1.5 py-0.5 text-[8.5px] font-semibold leading-none text-white sm:right-2 sm:top-2 sm:text-[9px]">
                   <Users size={9} />
                   {memberCount}
                 </span>
                 {/* Judul di gradient bawah */}
                 <span className="absolute inset-x-0 bottom-0 px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
-                  <span className="mb-1 flex items-center gap-1">
-                    <span
-                      className={`h-1 w-1 rounded-full ${
-                        isDonghua ? "bg-amber-400" : room.isPlaying ? "bg-rose-400" : "bg-white/40"
-                      }`}
-                    />
-                    <span
-                      className={`text-[7px] font-black uppercase tracking-widest sm:text-[8.5px] ${
-                        isDonghua ? "text-amber-300" : "text-white/55"
-                      }`}
-                    >
-                      {isDonghua ? "Donghua" : room.isPlaying ? "Diputar" : "Nobar"}
-                    </span>
-                  </span>
-                  <span className="block line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+                  <span className="block line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                     {stripSuffix(room.animeTitle) || stripSuffix(room.episodeTitle) || "Nobar"}
+                  </span>
+                  <span className="mt-0.5 block text-[9.5px] text-white/55">
+                    {isDonghua ? "Donghua" : room.isPlaying ? "Sedang diputar" : "Nobar"}
                   </span>
                 </span>
               </span>

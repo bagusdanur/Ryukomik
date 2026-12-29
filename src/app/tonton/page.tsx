@@ -33,7 +33,6 @@ type SectionConfig = {
   caption: string;
   href: string;
   episodeBase: string;
-  badgeBg: string;
   items: WatchItem[];
 };
 
@@ -58,7 +57,7 @@ function episodeBadge(item: WatchItem): string {
 function CardGrid({ section }: { section: SectionConfig }) {
   if (section.items.length === 0) {
     return (
-      <p className="mx-4 rounded-xl border border-white/10 bg-white/[.03] p-4 text-xs text-white/40 md:mx-6">
+      <p className="mx-4 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] p-4 text-xs text-white/50 md:mx-6">
         Belum ada update. Coba lagi beberapa saat.
       </p>
     );
@@ -73,49 +72,35 @@ function CardGrid({ section }: { section: SectionConfig }) {
             prefetch={false}
             href={`${section.episodeBase}/${item.slug}`}
             key={`${section.key}-${item.slug}`}
-            className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/25"
+            className="rk-cover-card group"
           >
-            <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
+            <div className="rk-cover-frame" style={{ aspectRatio: "2/3" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={thumb}
                 alt={item.title || section.label}
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
               />
 
-              <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
-                <div
-                  className="flex items-center gap-1 rounded-md px-1.5 py-0.5 shadow-sm sm:px-2"
-                  style={{ background: section.badgeBg }}
-                >
-                  <span className="text-[8px] font-black leading-none tracking-wide text-black sm:text-[9px]">
-                    {episodeBadge(item)}
-                  </span>
-                </div>
-              </div>
+              <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none sm:left-2 sm:top-2 sm:text-[10px]">
+                {episodeBadge(item)}
+              </span>
 
-              {item.status === "Completed" ? (
-                <div className="absolute right-1.5 top-1.5 rounded-md border border-white/10 bg-black/65 px-1.5 py-0.5 backdrop-blur-sm sm:right-2 sm:top-2">
-                  <span className="text-[7px] font-bold leading-none tracking-wide text-white/75 sm:text-[8px]">
-                    END
-                  </span>
-                </div>
-              ) : null}
+              {item.status === "Completed" && (
+                <span className="rk-cover-badge absolute right-1.5 top-1.5 rounded px-1.5 py-0.5 text-[8.5px] font-bold leading-none text-white/75 sm:right-2 sm:top-2">
+                  END
+                </span>
+              )}
 
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
-                <div className="mb-0.5 flex items-center gap-1">
-                  <div
-                    className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5"
-                    style={{ background: item.status === "Completed" ? "#888" : "#4ade80" }}
-                  />
-                  <span className="text-[7px] font-semibold uppercase tracking-widest text-white/45 sm:text-[8.5px]">
-                    {item.subDub || "Sub Indo"}
-                  </span>
-                </div>
-                <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
+                <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                   {item.title}
+                </p>
+                <p className="mt-0.5 truncate text-[9.5px] text-white/55">
+                  {item.subDub || "Sub Indo"}
                 </p>
               </div>
             </div>
@@ -139,9 +124,7 @@ export default async function TontonPage() {
       label: "Anime Terbaru",
       caption: "Anime Jepang sub indo terbaru",
       href: "/anime/terbaru",
-      // animeid/terbaru mengembalikan slug SERI (bukan episode).
       episodeBase: "/anime/detail",
-      badgeBg: "#22d3ee",
       items: anime,
     },
     {
@@ -150,57 +133,48 @@ export default async function TontonPage() {
       caption: "Animasi China sub indo terbaru",
       href: "/donghua/terbaru",
       episodeBase: "/donghua/episode",
-      badgeBg: "#ff9f1c",
       items: donghua,
     },
     {
       key: "dracin",
       label: "Drama AI Terbaru",
-      caption: "Drama pendek AI sub indo gratis langsung di browser",
+      caption: "Drama pendek AI sub indo gratis di browser",
       href: "/dracin/terbaru",
       episodeBase: "/dracin/detail",
-      badgeBg: "#10b981",
       items: dracin,
     },
   ];
 
   return (
     <div className="mx-auto w-full max-w-[1180px] pb-28 text-white">
-      {/* Hero Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-5 md:px-6 md:pt-8">
+      {/* Clean Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-5 md:px-6 md:pt-7">
         <div>
-          <div className="mb-1.5 hidden items-center gap-2 md:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-            <span className="text-[10px] font-bold uppercase tracking-[.2em] text-violet-300">
-              Pusat Streaming Ryukomik
-            </span>
-          </div>
-          <h1 className="text-xl font-black tracking-tight sm:text-2xl md:text-3xl">Tonton</h1>
-          <p className="mt-1 text-[11px] text-white/45 sm:text-xs">
-            Anime, donghua, dan Drama AI sub indo — update terbaru dalam satu tempat.
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Tonton</h1>
+          <p className="mt-0.5 text-xs text-white/55">
+            Anime, donghua, dan Drama AI sub indo terbaru.
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <Link
             prefetch={false}
             href="/anime/nobar"
-            className="hidden items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-2 text-[11px] font-black uppercase tracking-wider text-rose-200 transition hover:bg-rose-500/25 sm:inline-flex"
+            className="rk-btn-ghost hidden rounded-lg px-3 py-1.5 text-xs font-semibold sm:inline-flex"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />
-            Nobar Live
+            Nobar
           </Link>
           <Link
             prefetch={false}
             href="/bookmark-tonton"
-            className="rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white/80 transition hover:bg-white/[0.09] hover:text-white sm:text-[11px]"
+            className="rk-btn-ghost rounded-lg px-3 py-1.5 text-xs font-semibold"
           >
             Watchlist
           </Link>
           <Link
             prefetch={false}
             href="/riwayat-tonton"
-            className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-white/60 transition hover:bg-white/[0.08] hover:text-white sm:text-[11px]"
+            className="rk-btn-ghost rounded-lg px-3 py-1.5 text-xs font-semibold"
           >
             Riwayat
           </Link>
@@ -215,26 +189,22 @@ export default async function TontonPage() {
 
       {sections.map((section) => {
         const block = (
-          <section key={section.key} id={section.key} className="mt-8 scroll-mt-28 md:mt-10">
-            <div className="mb-3.5 flex items-end justify-between gap-3 px-4 md:px-6">
+          <section key={section.key} id={section.key} className="mt-8 scroll-mt-28">
+            <div className="mb-3 flex items-end justify-between gap-3 px-4 md:px-6">
               <div>
-                <h2 className="flex items-center gap-2 text-sm font-black sm:text-base md:text-lg">
-                  <span
-                    className="h-4 w-1 rounded-full"
-                    style={{ background: section.badgeBg }}
-                  />
+                <h2 className="rk-section-title flex items-center gap-2 text-[15px] font-bold sm:text-base">
                   {section.label}
-                  {section.key === "dewasa" ? (
-                    <span className="rounded-md bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-black text-rose-300">
+                  {section.key === "dewasa" && (
+                    <span className="rounded border border-rose-500/30 px-1.5 py-0.5 text-[9px] font-bold text-rose-400">
                       18+
                     </span>
-                  ) : null}
+                  )}
                 </h2>
-                <p className="mt-0.5 text-[10px] text-white/40 sm:text-xs">{section.caption}</p>
+                <p className="mt-0.5 text-[11px] text-white/45">{section.caption}</p>
               </div>
               <Link
                 href={section.href}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white sm:text-[11px]"
+                className="text-xs font-semibold text-white/60 transition hover:text-white"
               >
                 Lihat semua →
               </Link>

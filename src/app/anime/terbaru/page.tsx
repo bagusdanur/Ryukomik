@@ -111,31 +111,22 @@ export default async function TerbaruPage() {
         <h1 className="sr-only">Anime Terbaru Sub Indo</h1>
 
         {/* HERO */}
-        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
-            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--accent-2)]">
-              Update Terbaru
-            </span>
+        <div className="px-4 pt-5 md:px-6 md:pt-7">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                Anime Terbaru
+              </h2>
+              <p className="mt-0.5 text-xs text-white/55">
+                Anime Jepang sub indo · update harian
+              </p>
+            </div>
+            <span className="text-xs text-white/45">{result.total ?? animeList.length} judul</span>
           </div>
-
-          <h2 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
-            Episode <span className="text-[var(--accent-2)]">Terbaru</span>
-          </h2>
-
-          <p className="mb-5 text-xs font-light text-white/45">
-            Anime Jepang sub indo · update harian kualitas HD
-          </p>
         </div>
 
         {/* ── NOBAR AKTIF (di atas list anime) ── */}
         <NobarCard />
-
-        {/* SECTION */}
-        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
-          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA UPDATE</span>
-          <span className="text-xs text-white/40">{result.total ?? animeList.length} episode</span>
-        </div>
 
         {/* GRID */}
         <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
@@ -144,38 +135,29 @@ export default async function TerbaruPage() {
               prefetch={false}
               href={`/anime/detail/${anime.slug}`}
               key={anime.slug || i}
-              className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40"
+              className="rk-cover-card group"
             >
-              <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
+              <div className="rk-cover-frame" style={{ aspectRatio: "2/3" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={anime.thumbnail}
                   alt={`${anime.title} Sub Indo`}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />
 
                 {anime.latestEpisode !== null && anime.latestEpisode !== undefined && (
-                  <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
-                    <div className="flex items-center gap-1 rounded-md bg-[#22d3ee] px-1.5 py-0.5 shadow-sm sm:px-2">
-                      <span className="text-[8px] font-black leading-none tracking-wide text-black sm:text-[9px]">
-                        EP {anime.latestEpisode}
-                      </span>
-                    </div>
-                  </div>
+                  <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none sm:left-2 sm:top-2 sm:text-[10px]">
+                    EP {anime.latestEpisode}
+                  </span>
                 )}
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
-                  <div className="mb-0.5 flex items-center gap-1">
-                    <div className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5" style={{ background: "var(--accent-2)" }} />
-                    <span className="text-[7px] font-semibold uppercase tracking-widest text-white/50 sm:text-[8.5px]">
-                      Terbaru
-                    </span>
-                  </div>
-
-                  <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
+                  <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                     {anime.title}
                   </p>
+                  <p className="mt-0.5 truncate text-[9.5px] text-white/55">Sub Indo</p>
                 </div>
               </div>
             </Link>

@@ -11,14 +11,9 @@ import {
   type WatchBookmarkStatus,
 } from "@/store/watchBookmarkStore";
 
-const TYPE_ACCENT: Record<"anime" | "donghua", string> = {
-  anime: "#22d3ee",
-  donghua: "#ff9f1c",
-};
-
 const TYPE_LABEL: Record<"anime" | "donghua", string> = {
-  anime: "ANIME",
-  donghua: "DONGHUA",
+  anime: "Anime",
+  donghua: "Donghua",
 };
 
 /**
@@ -48,19 +43,19 @@ export default function WatchBookmarkSection() {
     <section className="mt-7 scroll-mt-28 md:mt-9">
       <div className="mb-2.5 flex items-end justify-between gap-3 px-4 md:px-6">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-black sm:text-base md:text-lg">
-            <Bookmark size={16} className="text-[var(--accent-2)]" />
+          <h2 className="rk-section-title flex items-center gap-2 text-[15px] font-bold sm:text-base">
+            <Bookmark size={15} className="text-white/70" />
             Watchlist Saya
-            <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[9px] font-black text-white/65 sm:text-[10px]">
+            <span className="rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-semibold text-white/65">
               {bookmarks.length}
             </span>
           </h2>
-          <p className="mt-0.5 text-[10px] text-white/40 sm:text-xs">Anime &amp; donghua tersimpan di perangkat ini</p>
+          <p className="mt-0.5 text-[11px] text-white/45">Anime &amp; donghua tersimpan di perangkat ini</p>
         </div>
         <Link
           prefetch={false}
           href="/bookmark-tonton"
-          className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white sm:text-[11px]"
+          className="text-xs font-semibold text-white/60 transition hover:text-white"
         >
           Kelola →
         </Link>
@@ -71,10 +66,10 @@ export default function WatchBookmarkSection() {
         <button
           type="button"
           onClick={() => setStatusFilter("all")}
-          className={`rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
+          className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
             statusFilter === "all"
-              ? "border-[var(--accent)]/55 bg-[var(--accent)]/15 text-white"
-              : "border-white/10 bg-white/[0.03] text-white/55 hover:text-white/85"
+              ? "border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+              : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/60 hover:text-white"
           }`}
         >
           Semua ({bookmarks.length})
@@ -89,18 +84,12 @@ export default function WatchBookmarkSection() {
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className="flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 sm:text-[11px]"
-              style={
+              className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
                 active
-                  ? { background: meta.bg, borderColor: meta.border, color: meta.text }
-                  : {
-                      background: "rgba(255,255,255,0.03)",
-                      borderColor: "rgba(255,255,255,0.1)",
-                      color: "rgba(255,255,255,0.55)",
-                    }
-              }
+                  ? "border-transparent bg-[var(--accent)] text-[var(--accent-fg)]"
+                  : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/60 hover:text-white"
+              }`}
             >
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.dot }} />
               {meta.short} ({count})
             </button>
           );
@@ -139,32 +128,16 @@ export default function WatchBookmarkSection() {
                     </div>
                   )}
 
-                  <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
-                    <div
-                      className="rounded-md px-1.5 py-0.5 sm:px-2"
-                      style={{ background: TYPE_ACCENT[item.type] }}
-                    >
-                      <span className="text-[8px] font-black leading-none tracking-wide text-black sm:text-[9px]">
-                        {TYPE_LABEL[item.type]}
-                      </span>
-                    </div>
-                  </div>
+                  <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none sm:left-2 sm:top-2 sm:text-[10px]">
+                    {TYPE_LABEL[item.type]}
+                  </span>
 
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5 sm:pt-12">
-                    <div className="mb-0.5 flex items-center gap-1">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: meta.dot }}
-                      />
-                      <span
-                        className="text-[7.5px] font-black uppercase tracking-wider sm:text-[8.5px]"
-                        style={{ color: meta.text }}
-                      >
-                        {meta.short}
-                      </span>
-                    </div>
-                    <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
+                    <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                       {item.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-[9.5px] text-white/55">
+                      {meta.short}
                     </p>
                   </div>
                 </div>

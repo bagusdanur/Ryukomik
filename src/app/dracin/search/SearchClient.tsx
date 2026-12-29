@@ -90,12 +90,8 @@ export default function DramaAiSearchClient({
       )}
 
       <div className="max-w-2xl">
-        <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#6ee7b7]">
-          Pencarian Drama AI
-        </p>
-        <h1 className="mt-1 text-xl font-black sm:text-2xl">Cari Drama AI Sub Indo</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Cari Drama AI</h1>
 
-        {/* Source tabs */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {visibleTabs.map((tab) => {
             const active = tab.key === source;
@@ -108,17 +104,19 @@ export default function DramaAiSearchClient({
                   setSource(tab.key);
                   if (query.trim()) void runSearch(query, tab.key);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
                   active
-                    ? isAdult
-                      ? "border-[#ff5078] bg-[#ff5078]/20 text-[#ffb3c6]"
-                      : "border-[#10b981] bg-[#10b981]/20 text-[#6ee7b7]"
-                    : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
+                    ? "border-transparent bg-[var(--accent)] font-bold text-[var(--accent-fg)]"
+                    : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/65 hover:border-[var(--line-strong)] hover:text-white"
                 }`}
               >
                 <span>{tab.label}</span>
                 {isAdult && (
-                  <span className="rounded bg-[#ff5078]/25 px-1 py-0.5 text-[8.5px] font-black leading-none text-[#ff8aa5]">
+                  <span
+                    className={`text-[10px] font-bold ${
+                      active ? "text-rose-600" : "text-rose-400"
+                    }`}
+                  >
                     18+
                   </span>
                 )}
@@ -138,20 +136,20 @@ export default function DramaAiSearchClient({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ketik judul, mis. Raja Serigala, CEO, Dewi..."
-              className="h-11 w-full rounded-xl border border-white/10 bg-[var(--surface-1)] pl-10 pr-4 text-sm text-white placeholder-white/40 outline-none transition focus:border-[#10b981]/60"
+              className="rk-input h-10 w-full rounded-lg pl-10 pr-4 text-sm placeholder-white/40"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="h-11 shrink-0 rounded-xl bg-[#10b981] px-5 text-xs font-black text-black transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+            className="rk-btn-primary h-10 shrink-0 rounded-lg px-5 text-xs font-bold disabled:opacity-50"
           >
             {loading ? "Mencari..." : "Cari"}
           </button>
         </form>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-white/40">Populer:</span>
+          <span className="text-[11px] text-white/45">Populer:</span>
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
@@ -160,7 +158,7 @@ export default function DramaAiSearchClient({
                 setInput(s);
                 void runSearch(s, source);
               }}
-              className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/70 transition hover:border-[#10b981]/40 hover:text-[#6ee7b7]"
+              className="rk-chip rounded-md px-2.5 py-1 text-[11px] font-medium"
             >
               {s}
             </button>
@@ -173,7 +171,7 @@ export default function DramaAiSearchClient({
           {Array.from({ length: 12 }).map((_, i) => (
             <div
               key={i}
-              className="animate-pulse rounded-xl border border-white/5 bg-white/[0.04]"
+              className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)]"
               style={{ aspectRatio: "2/3" }}
             />
           ))}
@@ -181,11 +179,10 @@ export default function DramaAiSearchClient({
       ) : searched ? (
         <div className="mt-6">
           <p className="mb-3 text-xs text-white/55">
-            Menampilkan <strong className="text-white">{items.length}</strong> hasil untuk{" "}
-            <strong className="text-[#6ee7b7]">&ldquo;{query}&rdquo;</strong>
+            {items.length} hasil untuk &ldquo;{query}&rdquo;
           </p>
           {items.length === 0 ? (
-            <div className="rk-card rounded-2xl p-8 text-center text-xs text-white/55">
+            <div className="rk-card rounded-xl p-8 text-center text-xs text-white/55">
               Tidak ditemukan Drama AI dengan kata kunci tersebut. Coba kata kunci lain atau ganti Source.
             </div>
           ) : (
@@ -195,9 +192,9 @@ export default function DramaAiSearchClient({
                   key={item.id}
                   prefetch={false}
                   href={dracinHref(`/dracin/detail/${item.id}`, source)}
-                  className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#10b981]/45"
+                  className="rk-cover-card group"
                 >
-                  <div className="relative overflow-hidden bg-black/40" style={{ aspectRatio: "2/3" }}>
+                  <div className="rk-cover-frame" style={{ aspectRatio: "2/3" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.thumbnail}
@@ -205,33 +202,23 @@ export default function DramaAiSearchClient({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                     />
-                    <div
-                      className="absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[8px] font-black sm:left-2 sm:top-2 sm:text-[9px]"
-                      style={{
-                        background: isAdultActive ? "#ff5078" : "#10b981",
-                        color: isAdultActive ? "#fff" : "#000",
-                      }}
-                    >
-                      {item.episode ? `${item.episode} EP` : "DRAMA AI"}
-                    </div>
+                    <span className="rk-cover-badge absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none sm:left-2 sm:top-2 sm:text-[10px]">
+                      {item.episode ? `${item.episode} EP` : "Drama AI"}
+                    </span>
                     {item.rating && (
-                      <div className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[8px] font-black text-amber-300 sm:right-2 sm:top-2 sm:text-[9px]">
+                      <span className="rk-cover-badge absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-bold leading-none text-amber-300 sm:right-2 sm:top-2">
                         <FiStar size={8} className="fill-amber-400 text-amber-400" />
                         {item.rating}
-                      </div>
-                    )}
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/88 to-transparent px-2 pb-2 pt-10">
-                      <span
-                        className={`block truncate text-[7.5px] font-extrabold uppercase tracking-wider ${
-                          item.hasSubIndo ? "text-[#6ee7b7]" : "text-white/45"
-                        }`}
-                      >
-                        {item.hasSubIndo ? "Sub Indo" : item.subDub || "Mandarin"}
                       </span>
-                      <p className="mt-0.5 line-clamp-2 text-[10.5px] font-bold leading-snug text-white sm:text-xs">
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-2 pb-2 pt-8">
+                      <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs">
                         {item.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[9.5px] text-white/55">
+                        {item.hasSubIndo ? "Sub Indo" : item.subDub || "Mandarin"}
                       </p>
                     </div>
                   </div>
