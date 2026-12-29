@@ -260,9 +260,9 @@ export async function executeGachaSpin(
     );
 
     await client.query(
-      `insert into reward_ledger (user_id, delta, balance_after, reason, ref_type, ref_id, idempotency_key)
-       values ($1, $2, $3, 'gacha_spin', 'gacha', $4, $5)`,
-      [userId, -cost, balance, spinBatchId, `gacha:spin:${spinBatchId}`],
+      `insert into reward_ledger (user_id, delta, reason, ref_type, ref_id, idempotency_key)
+       values ($1, $2, 'gacha_spin', 'gacha', $3, $4)`,
+      [userId, -cost, spinBatchId, `gacha:spin:${spinBatchId}`],
     );
 
     const results: GachaSpinResultItem[] = [];
@@ -292,7 +292,7 @@ export async function executeGachaSpin(
         await client.query(
           `insert into user_cosmetics (user_id, kind, item_slug, equipped)
            values ($1, $2, $3, false)
-           on conflict (user_id, item_slug) do nothing`,
+           on conflict (user_id, kind, item_slug) do nothing`,
           [userId, picked.kind, picked.slug],
         );
       }
@@ -339,9 +339,9 @@ export async function executeGachaSpin(
         [userId, balance, pity],
       );
       await client.query(
-        `insert into reward_ledger (user_id, delta, balance_after, reason, ref_type, ref_id, idempotency_key)
-         values ($1, $2, $3, 'gacha_duplicate_refund', 'gacha', $4, $5)`,
-        [userId, totalRefund, balance, spinBatchId, `gacha:refund:${spinBatchId}`],
+        `insert into reward_ledger (user_id, delta, reason, ref_type, ref_id, idempotency_key)
+         values ($1, $2, 'gacha_duplicate_refund', 'gacha', $3, $4)`,
+        [userId, totalRefund, spinBatchId, `gacha:refund:${spinBatchId}`],
       );
     } else {
       await client.query(

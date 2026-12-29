@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { FiArrowLeft, FiCheck, FiClock, FiPackage, FiRefreshCw, FiStar } from "react-icons/fi";
+import {
+  FiArrowLeft,
+  FiCheck,
+  FiClock,
+  FiPackage,
+  FiRefreshCw,
+  FiStar,
+  FiVolume2,
+  FiVolumeX,
+} from "react-icons/fi";
 import { getSession } from "@/lib/auth/getSession";
 import ShardIcon from "@/components/rewards/ShardIcon";
 import UserAvatar from "@/components/UserAvatar";
@@ -75,39 +84,47 @@ type GachaStateResponse = {
 
 const RARITY_STYLE: Record<
   CosmeticRarity,
-  { border: string; glow: string; badge: string; text: string; bg: string }
+  { border: string; glow: string; badge: string; text: string; bg: string; hex: string }
 > = {
   uncommon: {
     border: "border-emerald-400/45",
-    glow: "shadow-[0_0_24px_rgba(52,211,153,0.18)]",
+    glow: "shadow-[0_0_26px_rgba(52,211,153,0.28)]",
     badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
     text: "text-emerald-300",
-    bg: "from-emerald-950/70 to-[#0e0e12]",
+    bg: "from-emerald-950/75 to-[#0e0e12]",
+    hex: "#34d399",
   },
   rare: {
     border: "border-sky-400/55",
-    glow: "shadow-[0_0_28px_rgba(56,189,248,0.24)]",
+    glow: "shadow-[0_0_32px_rgba(56,189,248,0.34)]",
     badge: "bg-sky-500/20 text-sky-300 border-sky-400/40",
     text: "text-sky-300",
-    bg: "from-sky-950/75 to-[#0e0e12]",
+    bg: "from-sky-950/80 to-[#0e0e12]",
+    hex: "#38bdf8",
   },
   epic: {
-    border: "border-purple-400/65",
-    glow: "shadow-[0_0_32px_rgba(192,132,252,0.32)]",
+    border: "border-purple-400/70",
+    glow: "shadow-[0_0_40px_rgba(192,132,252,0.45)]",
     badge: "bg-purple-500/25 text-purple-300 border-purple-400/50",
     text: "text-purple-300",
-    bg: "from-purple-950/80 to-[#0e0e12]",
+    bg: "from-purple-950/85 to-[#0e0e12]",
+    hex: "#c084fc",
   },
   prestige: {
-    border: "border-amber-400/80",
-    glow: "shadow-[0_0_40px_rgba(251,191,36,0.42)]",
+    border: "border-amber-400/85",
+    glow: "shadow-[0_0_52px_rgba(251,191,36,0.55)]",
     badge: "bg-amber-500/25 text-amber-300 border-amber-400/60",
     text: "text-amber-300",
-    bg: "from-amber-950/80 to-[#0e0e12]",
+    bg: "from-amber-950/85 to-[#0e0e12]",
+    hex: "#fbbf24",
   },
 };
 
-function CosmeticMiniPreview({ item }: { item: Pick<GachaPoolItem, "slug" | "kind" | "label" | "payload"> }) {
+function CosmeticMiniPreview({
+  item,
+}: {
+  item: Pick<GachaPoolItem, "slug" | "kind" | "label" | "payload">;
+}) {
   if (item.kind === "border") {
     const borderId = String(item.payload?.borderId || item.slug.replace(/^border:/, ""));
     return <UserAvatar src={null} name="RK" size={44} border={borderId} />;
@@ -141,7 +158,10 @@ function CosmeticMiniPreview({ item }: { item: Pick<GachaPoolItem, "slug" | "kin
     const colorId = String(item.payload?.colorId || item.slug.replace(/^name:/, ""));
     const color = resolveNameColor(colorId) || "#ffffff";
     return (
-      <span className="rounded-lg border border-white/10 bg-black/50 px-2.5 py-1 text-xs font-black" style={{ color }}>
+      <span
+        className="rounded-lg border border-white/10 bg-black/50 px-2.5 py-1 text-xs font-black"
+        style={{ color }}
+      >
         Ryukomik
       </span>
     );
@@ -153,16 +173,86 @@ function CosmeticMiniPreview({ item }: { item: Pick<GachaPoolItem, "slug" | "kin
   );
 }
 
+/** Efek suara sintetis ringan tanpa file audio eksternal (Web Audio API). */
+function createGachaSoundEngine() {
+  let ctx: AudioContext | null = null;
+  const getCtx = () => {
+    if (typeof window === "undefined") return null;
+    if (!ctx) {
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    return ctx;
+  };
+
+  return {
+    tick(pitch = 680) {
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(pitch, c.currentTime);
+        gain.gain.setValueAtTime(0.06, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start();
+        osc.stop(c.currentTime + 0.05);
+      } catch {
+        /* ignore */
+      }
+    },
+    win(rarity: CosmeticRarity) {
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const notes =
+          rarity === "prestige"
+            ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+            : rarity === "epic"
+              ? [440, 554.37, 659.25, 880]
+              : rarity === "rare"
+                ? [440, 554.37, 659.25]
+                : [392, 523.25];
+        notes.forEach((freq, i) => {
+          const t = c.currentTime + i * 0.085;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = rarity === "prestige" || rarity === "epic" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        });
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+}
+
 const CARD_WIDTH = 132;
-const CARD_GAP = 8;
+const CARD_GAP = 10;
 const CARD_STEP = CARD_WIDTH + CARD_GAP;
-const WIN_INDEX = 28;
-const REEL_LENGTH = 36;
+const WIN_INDEX = 40;
+const REEL_LENGTH = 50;
+const SPIN_DURATION_MS = 3500;
 
 export default function GachaClient() {
   const [loading, setLoading] = useState(true);
   const [state, setState] = useState<GachaStateResponse | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [landedWin, setLandedWin] = useState<CosmeticRarity | null>(null);
   const [reelItems, setReelItems] = useState<GachaPoolItem[]>([]);
   const [reelOffset, setReelOffset] = useState(0);
   const [reelAnimated, setReelAnimated] = useState(false);
@@ -171,8 +261,23 @@ export default function GachaClient() {
   const [poolRarity, setPoolRarity] = useState<"all" | CosmeticRarity>("all");
   const [equippingSlug, setEquippingSlug] = useState<string | null>(null);
   const [equippedSlugs, setEquippedSlugs] = useState<Set<string>>(new Set());
+  const [soundOn, setSoundOn] = useState(true);
+  const [inlineError, setInlineError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; isError?: boolean } | null>(null);
+
   const reelWrapRef = useRef<HTMLDivElement>(null);
+  const reelTrackRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
+  const reelInitializedRef = useRef(false);
+  const soundRef = useRef<ReturnType<typeof createGachaSoundEngine> | null>(null);
+  const tickTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    soundRef.current = createGachaSoundEngine();
+    return () => {
+      tickTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   const showToast = useCallback((text: string, isError = false) => {
     setToast({ text, isError });
@@ -180,61 +285,89 @@ export default function GachaClient() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
+    const t = setTimeout(() => setToast(null), 3600);
     return () => clearTimeout(t);
   }, [toast]);
 
-  const loadState = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const { data: sessionData } = await getSession();
-      const token = sessionData.session?.access_token;
-      const res = await fetch("/api/rewards/gacha", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as GachaStateResponse;
-      setState(json);
-      if (json.pool.length > 0 && reelItems.length === 0) {
-        const previewStrip: GachaPoolItem[] = [];
-        for (let i = 0; i < 16; i++) {
-          previewStrip.push(json.pool[i % json.pool.length]);
+  const loadState = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const { data: sessionData } = await getSession();
+        const token = sessionData.session?.access_token;
+        const res = await fetch("/api/rewards/gacha", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as GachaStateResponse;
+        setState(json);
+        if (json.pool.length > 0 && !reelInitializedRef.current) {
+          reelInitializedRef.current = true;
+          const previewStrip: GachaPoolItem[] = [];
+          for (let i = 0; i < 18; i++) {
+            previewStrip.push(json.pool[i % json.pool.length]);
+          }
+          setReelItems(previewStrip);
         }
-        setReelItems(previewStrip);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Gagal memuat Gacha.", true);
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Gagal memuat Gacha.", true);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [reelItems.length, showToast]);
+    },
+    [showToast],
+  );
 
   useEffect(() => {
     void loadState(false);
   }, [loadState]);
 
+  const scheduleTickSounds = (durationMs: number) => {
+    tickTimersRef.current.forEach((id) => window.clearTimeout(id));
+    tickTimersRef.current = [];
+    if (!soundOn) return;
+
+    // 26 bunyi klik yang melambat mengikuti kurva decelerasi roulette
+    const totalTicks = 26;
+    for (let i = 0; i < totalTicks; i++) {
+      const progress = i / totalTicks;
+      const delayMs = Math.round(Math.pow(progress, 2.25) * (durationMs - 140));
+      const pitch = 520 + Math.round((1 - progress) * 280);
+      const id = window.setTimeout(() => {
+        soundRef.current?.tick(pitch);
+      }, delayMs);
+      tickTimersRef.current.push(id);
+    }
+  };
+
   const handleSpin = async (count: 1 | 5) => {
     if (!state || spinning) return;
+    setInlineError(null);
     const cost = count === 5 ? state.config.multiCost : state.config.singleCost;
 
     if (!state.authenticated) {
-      showToast("Masuk terlebih dahulu untuk memutar Gacha Shards.", true);
+      const msg = "Masuk terlebih dahulu untuk memutar Gacha Shards.";
+      setInlineError(msg);
+      showToast(msg, true);
       return;
     }
     if (state.balance < cost) {
-      showToast(`Shards tidak cukup. Butuh ${cost.toLocaleString("id-ID")} Shards.`, true);
+      const msg = `Shards tidak cukup. Butuh ${cost.toLocaleString("id-ID")} Shards (saldo kamu ${state.balance.toLocaleString("id-ID")}).`;
+      setInlineError(msg);
+      showToast(msg, true);
       return;
     }
 
     setSpinning(true);
+    setLandedWin(null);
     setResults(null);
     setLastSummary(null);
 
     try {
       const { data: sessionData } = await getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("Sesi login berakhir.");
+      if (!token) throw new Error("Sesi login berakhir. Silakan login ulang.");
 
       const res = await fetch("/api/rewards/gacha/spin", {
         method: "POST",
@@ -254,7 +387,7 @@ export default function GachaClient() {
         results?: GachaSpinResultItem[];
       };
       if (!res.ok || !json.ok || !Array.isArray(json.results) || json.results.length === 0) {
-        throw new Error(json.error || "Gagal memutar gacha.");
+        throw new Error(json.error || `Gagal memutar gacha (HTTP ${res.status}).`);
       }
 
       // Pilih hadiah tertinggi dari batch ini sebagai pusat henti roulette
@@ -268,7 +401,7 @@ export default function GachaClient() {
         (a, b) => rankWeight[b.rarity] - rankWeight[a.rarity],
       )[0];
 
-      // Susun 36 kartu roulette acak dengan item pemenang di indeks WIN_INDEX
+      // Susun 50 kartu roulette acak dengan item pemenang tepat di WIN_INDEX
       const strip: GachaPoolItem[] = [];
       for (let i = 0; i < REEL_LENGTH; i++) {
         if (i === WIN_INDEX) {
@@ -278,23 +411,33 @@ export default function GachaClient() {
         }
       }
 
+      // Step 1: reset posisi ke 0 tanpa transisi
       setReelAnimated(false);
       setReelOffset(0);
       setReelItems(strip);
 
-      // Mulai animasi meluncur halus setelah 1 frame paint
-      requestAnimationFrame(() => {
+      // Step 2: tunggu paint + paksa reflow agar animasi CSS DIJAMIN selalu berputar mulus
+      await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
-          const wrapWidth = reelWrapRef.current?.clientWidth || 640;
-          const jitter = Math.floor((Math.random() - 0.5) * 44);
-          const targetOffset = WIN_INDEX * CARD_STEP + CARD_WIDTH / 2 - wrapWidth / 2 + jitter;
-          setReelAnimated(true);
-          setReelOffset(Math.max(0, targetOffset));
+          void reelTrackRef.current?.offsetWidth;
+          requestAnimationFrame(() => {
+            const wrapWidth = reelWrapRef.current?.clientWidth || 640;
+            // Padding kiri track = 12px (px-3)
+            const cardCenter = 12 + WIN_INDEX * CARD_STEP + CARD_WIDTH / 2;
+            const jitter = Math.floor((Math.random() - 0.5) * 32);
+            const targetOffset = Math.max(0, cardCenter - wrapWidth / 2 + jitter);
+            setReelAnimated(true);
+            setReelOffset(targetOffset);
+            scheduleTickSounds(SPIN_DURATION_MS);
+            resolve();
+          });
         });
       });
 
-      const spinMs = count === 5 ? 2500 : 3200;
-      await new Promise((r) => setTimeout(r, spinMs));
+      await new Promise((r) => setTimeout(r, SPIN_DURATION_MS + 120));
+
+      setLandedWin(highlight.rarity);
+      if (soundOn) soundRef.current?.win(highlight.rarity);
 
       setResults(json.results);
       setLastSummary({ cost: json.cost || cost, totalRefund: json.totalRefund || 0 });
@@ -308,8 +451,15 @@ export default function GachaClient() {
           : prev,
       );
       void loadState(true);
+
+      // Scroll halus ke panel hasil
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 150);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Gagal memutar Gacha.", true);
+      const msg = err instanceof Error ? err.message : "Gagal memutar Gacha.";
+      setInlineError(msg);
+      showToast(msg, true);
     } finally {
       setSpinning(false);
     }
@@ -331,8 +481,8 @@ export default function GachaClient() {
         },
         body: JSON.stringify({ slug: item.slug, equip: true }),
       });
-      const json = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      const json = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
+      if (!res.ok) throw new Error(json.error || json.message || `HTTP ${res.status}`);
 
       setEquippedSlugs((prev) => new Set(prev).add(item.slug));
       showToast(`${item.label} langsung terpasang di profilmu!`);
@@ -352,6 +502,8 @@ export default function GachaClient() {
   const pityPct = state
     ? Math.min(100, Math.round((state.pity / Math.max(1, state.config.pityThreshold)) * 100))
     : 0;
+
+  const winStyle = landedWin ? RARITY_STYLE[landedWin] : null;
 
   return (
     <main className="rk-page mx-auto max-w-4xl px-4 pb-28 pt-5 text-white">
@@ -376,7 +528,16 @@ export default function GachaClient() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 text-xs font-black text-amber-400 tabular-nums">
+          <button
+            type="button"
+            onClick={() => setSoundOn((v) => !v)}
+            className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] text-white/70 transition hover:border-[var(--line-strong)] hover:text-white"
+            title={soundOn ? "Matikan efek suara" : "Nyalakan efek suara"}
+            aria-label={soundOn ? "Matikan efek suara" : "Nyalakan efek suara"}
+          >
+            {soundOn ? <FiVolume2 size={15} /> : <FiVolumeX size={15} />}
+          </button>
+          <div className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 text-xs font-black tabular-nums text-amber-400">
             <ShardIcon size={13} />
             {state ? state.balance.toLocaleString("id-ID") : "—"} Shards
           </div>
@@ -396,7 +557,15 @@ export default function GachaClient() {
       ) : (
         <div className="space-y-5">
           {/* ── STAGE MESIN ROULETTE ── */}
-          <section className="overflow-hidden rounded-2xl border border-white/[0.10] bg-gradient-to-b from-[#161420] via-[#101015] to-[#0b0b0f] p-4 sm:p-5 space-y-4">
+          <section
+            className={`space-y-4 overflow-hidden rounded-2xl border bg-gradient-to-b from-[#161420] via-[#101015] to-[#0b0b0f] p-4 transition-all duration-500 sm:p-5 ${
+              spinning
+                ? "border-amber-400/55 shadow-[0_0_45px_rgba(251,191,36,0.18)]"
+                : winStyle
+                  ? `${winStyle.border} ${winStyle.glow}`
+                  : "border-white/[0.10]"
+            }`}
+          >
             {/* Pity & Koleksi Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
@@ -404,11 +573,12 @@ export default function GachaClient() {
                   <FiStar size={11} /> Pity {state.pity}/{state.config.pityThreshold}
                 </span>
                 <span className="text-[11px] text-white/55">
-                  Pull ke-{state.config.pityThreshold} dijamin <strong className="text-purple-300">Epic</strong> atau{" "}
+                  Pull ke-{state.config.pityThreshold} dijamin{" "}
+                  <strong className="text-purple-300">Epic</strong> atau{" "}
                   <strong className="text-amber-300">Prestige</strong>!
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-white/55 tabular-nums">
+              <span className="text-[11px] font-bold tabular-nums text-white/55">
                 Terkoleksi {state.ownedCount}/{state.poolCount}
               </span>
             </div>
@@ -423,44 +593,83 @@ export default function GachaClient() {
             {/* Viewport Roulette */}
             <div
               ref={reelWrapRef}
-              className="relative overflow-hidden rounded-xl border border-white/[0.10] bg-[#08080b] py-5"
+              className={`relative overflow-hidden rounded-xl border bg-[#08080b] py-5 transition-colors duration-300 ${
+                spinning ? "border-amber-400/45" : "border-white/[0.10]"
+              }`}
             >
+              {/* Aura pendaran saat berputar / menang */}
+              {spinning && (
+                <div className="pointer-events-none absolute inset-0 z-10 animate-pulse bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.14),transparent_65%)]" />
+              )}
+              {!spinning && winStyle && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-10"
+                  style={{
+                    background: `radial-gradient(circle at center, ${winStyle.hex}26, transparent 62%)`,
+                  }}
+                />
+              )}
+
               {/* Jarum Penunjuk Tengah */}
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[2px] -translate-x-1/2 bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)]" />
-              <div className="pointer-events-none absolute top-0 left-1/2 z-20 -translate-x-1/2 border-x-[7px] border-t-[9px] border-x-transparent border-t-amber-400" />
-              <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2 border-x-[7px] border-b-[9px] border-x-transparent border-b-amber-400" />
+              <div
+                className={`pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[2.5px] -translate-x-1/2 bg-amber-400 shadow-[0_0_16px_rgba(251,191,36,0.95)] ${
+                  spinning ? "animate-pulse" : ""
+                }`}
+              />
+              <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 border-x-[8px] border-t-[10px] border-x-transparent border-t-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.8)]" />
+              <div className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2 border-x-[8px] border-b-[10px] border-x-transparent border-b-amber-400 drop-shadow-[0_-2px_6px_rgba(251,191,36,0.8)]" />
+
               {/* Vignette kiri & kanan */}
               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#08080b] to-transparent" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#08080b] to-transparent" />
 
               <div
-                className="flex items-center px-3"
+                ref={reelTrackRef}
+                className="flex items-center px-3 will-change-transform"
                 style={{
                   gap: `${CARD_GAP}px`,
                   transform: `translate3d(-${reelOffset}px, 0, 0)`,
-                  transition: reelAnimated ? "transform 3000ms cubic-bezier(0.12, 0.86, 0.18, 1)" : "none",
+                  transition: reelAnimated
+                    ? `transform ${SPIN_DURATION_MS}ms cubic-bezier(0.08, 0.85, 0.14, 1)`
+                    : "none",
                 }}
               >
                 {reelItems.map((item, idx) => {
                   const style = RARITY_STYLE[item.rarity] || RARITY_STYLE.uncommon;
+                  const isLandedWinner = !spinning && landedWin !== null && idx === WIN_INDEX;
                   return (
                     <div
                       key={`${item.slug}-${idx}`}
                       style={{ width: `${CARD_WIDTH}px` }}
-                      className={`flex h-[136px] shrink-0 flex-col items-center justify-between rounded-xl border bg-gradient-to-b p-2.5 text-center ${style.border} ${style.bg}`}
+                      className={`flex h-[142px] shrink-0 flex-col items-center justify-between rounded-xl border bg-gradient-to-b p-2.5 text-center transition-transform duration-300 ${
+                        style.border
+                      } ${style.bg} ${
+                        isLandedWinner ? `scale-[1.06] ring-2 ring-amber-300/90 ${style.glow}` : ""
+                      }`}
                     >
-                      <span className={`rounded border px-1.5 py-0.5 text-[9px] font-black uppercase ${style.badge}`}>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[9px] font-black uppercase ${style.badge}`}
+                      >
                         {RARITY_META[item.rarity]?.label || item.rarity}
                       </span>
                       <div className="flex h-12 items-center justify-center">
                         <CosmeticMiniPreview item={item} />
                       </div>
-                      <p className="w-full truncate text-[11px] font-bold text-white/90">{item.label}</p>
+                      <p className="w-full truncate text-[11px] font-bold text-white/95">
+                        {item.label}
+                      </p>
                     </div>
                   );
                 })}
               </div>
             </div>
+
+            {/* Inline Error Banner (selalu terlihat jelas) */}
+            {inlineError && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/12 px-3.5 py-2.5 text-xs font-bold text-rose-200">
+                {inlineError}
+              </div>
+            )}
 
             {/* Tombol Putar 1x & 5x */}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -468,10 +677,11 @@ export default function GachaClient() {
                 type="button"
                 disabled={spinning}
                 onClick={() => void handleSpin(1)}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-black text-white transition hover:border-white/35 hover:bg-white/[0.10] active:scale-[0.98] disabled:opacity-45"
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-black text-white transition hover:border-white/35 hover:bg-white/[0.11] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
+                {spinning && <FiRefreshCw className="animate-spin text-amber-300" size={14} />}
                 <span>{spinning ? "Memutar…" : "Putar 1×"}</span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-black/40 px-2 py-0.5 text-xs text-amber-400 tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-black/45 px-2 py-0.5 text-xs tabular-nums text-amber-400">
                   <ShardIcon size={12} /> {state.config.singleCost}
                 </span>
               </button>
@@ -480,10 +690,11 @@ export default function GachaClient() {
                 type="button"
                 disabled={spinning}
                 onClick={() => void handleSpin(5)}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-amber-400/55 bg-gradient-to-r from-amber-500/25 via-purple-500/25 to-amber-500/25 px-4 py-2.5 text-sm font-black text-white transition hover:brightness-110 active:scale-[0.98] disabled:opacity-45"
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-amber-400/55 bg-gradient-to-r from-amber-500/25 via-purple-500/25 to-amber-500/25 px-4 py-2.5 text-sm font-black text-white transition hover:brightness-115 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
+                {spinning && <FiRefreshCw className="animate-spin text-amber-300" size={14} />}
                 <span>{spinning ? "Memutar…" : "Putar 5× (Hemat 100)"}</span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-black/50 px-2 py-0.5 text-xs text-amber-300 tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-black/50 px-2 py-0.5 text-xs tabular-nums text-amber-300">
                   <ShardIcon size={12} /> {state.config.multiCost}
                 </span>
               </button>
@@ -511,7 +722,10 @@ export default function GachaClient() {
 
           {/* ── HASIL SPIN ── */}
           {results && results.length > 0 && (
-            <section className="rounded-2xl border border-amber-400/35 bg-[var(--surface-1)] p-4 space-y-3">
+            <section
+              ref={resultsRef}
+              className="space-y-3 rounded-2xl border border-amber-400/40 bg-[var(--surface-1)] p-4 shadow-[0_0_32px_rgba(251,191,36,0.12)]"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-black text-white">
                   Hasil Gacha ({results.length}×)
@@ -523,7 +737,13 @@ export default function GachaClient() {
                 )}
               </div>
 
-              <div className={`grid gap-2.5 ${results.length === 1 ? "grid-cols-1 max-w-sm mx-auto" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}>
+              <div
+                className={`grid gap-2.5 ${
+                  results.length === 1
+                    ? "mx-auto max-w-sm grid-cols-1"
+                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                }`}
+              >
                 {results.map((item, i) => {
                   const style = RARITY_STYLE[item.rarity] || RARITY_STYLE.uncommon;
                   const isEquipped = equippedSlugs.has(item.slug);
@@ -533,7 +753,9 @@ export default function GachaClient() {
                       className={`flex flex-col items-center justify-between gap-2.5 rounded-xl border bg-gradient-to-b p-3.5 text-center ${style.border} ${style.glow} ${style.bg}`}
                     >
                       <div className="flex w-full items-center justify-between gap-1">
-                        <span className={`rounded border px-1.5 py-0.5 text-[9.5px] font-black uppercase ${style.badge}`}>
+                        <span
+                          className={`rounded border px-1.5 py-0.5 text-[9.5px] font-black uppercase ${style.badge}`}
+                        >
                           {RARITY_META[item.rarity]?.label || item.rarity}
                         </span>
                         {item.wasPity ? (
@@ -558,7 +780,8 @@ export default function GachaClient() {
                       <div>
                         <p className="text-xs font-black text-white">{item.label}</p>
                         <p className="text-[10.5px] text-white/55">
-                          {KIND_LABELS[item.kind] || item.kind} · Nilai {item.price.toLocaleString("id-ID")} Shards
+                          {KIND_LABELS[item.kind] || item.kind} · Nilai{" "}
+                          {item.price.toLocaleString("id-ID")} Shards
                         </p>
                       </div>
 
@@ -573,7 +796,11 @@ export default function GachaClient() {
                               : "border border-white/15 bg-white/10 text-white hover:bg-white/20"
                           }`}
                         >
-                          {isEquipped ? "✓ Terpasang" : equippingSlug === item.slug ? "Memasang…" : "Pasang Sekarang"}
+                          {isEquipped
+                            ? "✓ Terpasang"
+                            : equippingSlug === item.slug
+                              ? "Memasang…"
+                              : "Pasang Sekarang"}
                         </button>
                       )}
                     </div>
@@ -597,7 +824,7 @@ export default function GachaClient() {
                     onClick={() => setPoolRarity(r)}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                       poolRarity === r
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                        ? "border-amber-400/60 bg-amber-400/20 text-amber-200"
                         : "border-[var(--line-soft)] bg-[var(--surface-1)] text-white/65 hover:text-white"
                     }`}
                   >
@@ -616,7 +843,9 @@ export default function GachaClient() {
                     className={`flex flex-col items-center justify-between gap-2 rounded-xl border bg-gradient-to-b p-3 text-center ${style.border} ${style.bg}`}
                   >
                     <div className="flex w-full items-center justify-between gap-1">
-                      <span className={`rounded border px-1.5 py-0.5 text-[9px] font-black uppercase ${style.badge}`}>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[9px] font-black uppercase ${style.badge}`}
+                      >
                         {RARITY_META[item.rarity]?.label || item.rarity}
                       </span>
                       {item.owned && (
@@ -642,7 +871,7 @@ export default function GachaClient() {
 
           {/* ── RIWAYAT PULL ── */}
           {state.history.length > 0 && (
-            <section className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4 space-y-2.5">
+            <section className="space-y-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
               <div className="flex items-center gap-2 text-xs font-black text-white">
                 <FiClock size={13} className="text-white/55" /> Riwayat Gacha Terakhir
               </div>
