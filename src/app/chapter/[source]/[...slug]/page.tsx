@@ -18,7 +18,10 @@ import {
 } from "@/lib/canonicalUrl";
 import { jsonLdScript } from "@/lib/jsonLd";
 
-const CHAPTER_JSON_TTL = 60 * 60 * 24 * 7;
+// Dulu 7 hari: URL gambar yang ditandatangani (exp/sig) ikut ter-cache selama
+// itu, jadi perbaikan sisi gambar (mis. pembersih watermark) tidak pernah
+// sampai ke pembaca. 5 menit cukup — API sumber sudah di-cache di belakang.
+const CHAPTER_JSON_TTL = 300;
 
 export const revalidate = 604800;
 export const dynamic = "force-dynamic";
