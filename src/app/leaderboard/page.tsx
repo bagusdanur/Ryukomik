@@ -8,7 +8,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { resolveNameColor, resolveMurimRank } from "@/lib/cosmetics";
 import { getSession } from "@/lib/auth/getSession";
 import { RiFlashlightFill, RiTrophyFill } from "react-icons/ri";
-import { FiArrowRight, FiBookOpen, FiHelpCircle, FiMessageCircle, FiZap } from "react-icons/fi";
+import { FiArrowRight, FiBookOpen, FiHelpCircle, FiMessageCircle, FiUserPlus, FiZap } from "react-icons/fi";
 import { FaCrown } from "react-icons/fa";
 
 type LeaderboardUser = {
@@ -25,6 +25,8 @@ type LeaderboardUser = {
   level?: number | null;
   total_reads?: number | null;
   total_comments?: number | null;
+  total_referrals?: number | null;
+  total_signups?: number | null;
   title_rush_rank?: number | null;
   rank?: number | null;
 };
@@ -33,18 +35,20 @@ type LeaderboardData = {
   xp: LeaderboardUser[];
   reads: LeaderboardUser[];
   comments?: LeaderboardUser[];
+  referrals?: LeaderboardUser[];
 };
 
 type MyLeaderboardStanding = LeaderboardUser & {
-  ranks: { xp: number; reads: number; comments: number };
+  ranks: { xp: number; reads: number; comments: number; referrals?: number | null };
 };
 
-type Kategori = "xp" | "reads" | "comments";
+type Kategori = "xp" | "reads" | "comments" | "referrals";
 
 const KATEGORI: { key: Kategori; label: string; satuan: string }[] = [
   { key: "xp", label: "Total XP", satuan: "XP" },
   { key: "reads", label: "Chapter", satuan: "ch" },
   { key: "comments", label: "Komentar", satuan: "kom" },
+  { key: "referrals", label: "Invite", satuan: "teman" },
 ];
 
 const MEDAL_STYLE = [
@@ -56,6 +60,7 @@ const MEDAL_STYLE = [
 function nilaiMetrik(user: LeaderboardUser, kategori: Kategori) {
   if (kategori === "reads") return Math.max(0, Number(user.total_reads) || 0);
   if (kategori === "comments") return Math.max(0, Number(user.total_comments) || 0);
+  if (kategori === "referrals") return Math.max(0, Number(user.total_referrals) || 0);
   return Math.max(0, Number(user.xp) || 0);
 }
 
@@ -298,6 +303,14 @@ export default function LeaderboardPage() {
   const currentUserId = user?.id || null;
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab === "referrals" || tab === "invite") {
+        setKategori("referrals");
+      } else if (tab === "reads" || tab === "comments" || tab === "xp") {
+        setKategori(tab);
+      }
+    }
     fetch("/api/leaderboard")
       .then((r) => r.json())
       .then((d: LeaderboardData) => {
@@ -349,7 +362,7 @@ export default function LeaderboardPage() {
           </p>
           <h1 className="mt-2 text-xl font-black text-[var(--foreground)]">Leaderboard Ryukomik</h1>
           <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-[var(--muted)]">
-            Pembaca paling aktif berdasarkan total XP, jumlah chapter dibaca, dan komentar.
+            Pembaca paling aktif berdasarkan total XP, chapter dibaca, komentar, dan undang teman.
           </p>
           <div className="mt-3 flex justify-center">
             <Link
@@ -381,7 +394,7 @@ export default function LeaderboardPage() {
         </Link>
 
         {/* Pilihan kategori */}
-        <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-1 sm:gap-1.5">
           {KATEGORI.map((k) => {
             const aktif = k.key === kategori;
             return (
@@ -389,9 +402,9 @@ export default function LeaderboardPage() {
                 key={k.key}
                 type="button"
                 onClick={() => setKategori(k.key)}
-                className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold uppercase tracking-[0.05em] transition-colors sm:text-[11.5px] ${
+                className={`flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 text-[10px] font-bold uppercase tracking-[0.04em] transition-colors sm:gap-1.5 sm:text-[11.5px] ${
                   aktif
-                    ? "bg-[var(--accent)] text-white"
+                    ? "bg-[var(--accent)] text-zinc-950"
                     : "text-[var(--muted)] hover:bg-[var(--surface-0)] hover:text-[var(--foreground)]"
                 }`}
               >
@@ -399,14 +412,38 @@ export default function LeaderboardPage() {
                   <FiZap size={12} />
                 ) : k.key === "reads" ? (
                   <FiBookOpen size={12} />
-                ) : (
+                ) : k.key === "comments" ? (
                   <FiMessageCircle size={12} />
+                ) : (
+                  <FiUserPlus size={12} />
                 )}
                 {k.label}
               </button>
             );
           })}
         </div>
+
+        {kategori === "referrals" && (
+          <Link
+            href="/komunitas?tab=shards"
+            className="rk-card flex items-center gap-3 rounded-xl border-l-[3px] border-l-emerald-400 px-3.5 py-3 transition hover:border-[var(--line-strong)]"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
+              <FiUserPlus size={16} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-bold text-[var(--foreground)]">
+                Undang Teman &amp; Dapatkan +100 Shards
+              </span>
+              <span className="block truncate text-[11px] text-[var(--muted)]">
+                Bagikan link undanganmu — teman daftar &amp; baca 1 chapter, keduanya dapat bonus Shards!
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-bold text-emerald-400">
+              Link Saya <FiArrowRight size={12} />
+            </span>
+          </Link>
+        )}
 
         {loading ? (
           <div className="space-y-2">
@@ -420,8 +457,26 @@ export default function LeaderboardPage() {
             ))}
           </div>
         ) : users.length === 0 ? (
-          <div className="rk-card rounded-xl py-12 text-center text-[12.5px] text-[var(--muted-soft)]">
-            Belum ada data leaderboard.
+          <div className="rk-card rounded-xl px-4 py-12 text-center text-[12.5px] text-[var(--muted-soft)]">
+            {kategori === "referrals" ? (
+              <div className="space-y-2">
+                <p className="font-bold text-[var(--foreground)]">
+                  Belum ada pengundang di papan peringkat!
+                </p>
+                <p className="mx-auto max-w-sm text-xs text-[var(--muted)]">
+                  Jadilah #1 di Leaderboard Invite — bagikan link undanganmu di halaman Shards dan
+                  dapatkan +100 Shards setiap teman membaca 1 chapter.
+                </p>
+                <Link
+                  href="/komunitas?tab=shards"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-black text-zinc-950 transition hover:bg-emerald-400"
+                >
+                  Ambil Link Undangan <FiArrowRight size={12} />
+                </Link>
+              </div>
+            ) : (
+              "Belum ada data leaderboard."
+            )}
           </div>
         ) : (
           <>

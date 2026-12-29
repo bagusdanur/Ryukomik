@@ -1,9 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FiCheck, FiCopy, FiGift, FiShare2, FiUserPlus } from "react-icons/fi";
+import Link from "next/link";
+import { FiArrowRight, FiCheck, FiCopy, FiGift, FiShare2, FiUserPlus } from "react-icons/fi";
+import { RiTrophyFill } from "react-icons/ri";
 import { getSession } from "@/lib/auth/getSession";
+import UserAvatar from "@/components/UserAvatar";
 import ShardIcon from "./ShardIcon";
+
+type ReferralLeaderRow = {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  avatar_border: string | null;
+  total_referrals: number;
+  total_signups: number;
+  total_shards: number;
+  rank: number;
+};
 
 type ReferralInvitee = {
   id: string;
@@ -36,6 +50,7 @@ type ReferralSummary = {
 export default function ReferralCard({ onRewarded }: { onRewarded?: () => void }) {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ReferralSummary | null>(null);
+  const [leaders, setLeaders] = useState<ReferralLeaderRow[]>([]);
   const [copied, setCopied] = useState(false);
   const [inputCode, setInputCode] = useState("");
   const [applying, setApplying] = useState(false);
@@ -51,16 +66,24 @@ export default function ReferralCard({ onRewarded }: { onRewarded?: () => void }
         setLoading(false);
         return;
       }
-      const res = await fetch("/api/referral", {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        setLoading(false);
-        return;
+      const [res, lbRes] = await Promise.all([
+        fetch("/api/referral", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }),
+        fetch("/api/referral/leaderboard?limit=5", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }).catch(() => null),
+      ]);
+      if (res.ok) {
+        const json = (await res.json()) as ReferralSummary;
+        setData(json);
       }
-      const json = (await res.json()) as ReferralSummary;
-      setData(json);
+      if (lbRes && lbRes.ok) {
+        const lbJson = (await lbRes.json()) as { items?: ReferralLeaderRow[] };
+        setLeaders(Array.isArray(lbJson.items) ? lbJson.items : []);
+      }
     } catch {
       /* non-fatal */
     } finally {
@@ -271,6 +294,70 @@ export default function ReferralCard({ onRewarded }: { onRewarded?: () => void }
           </div>
         </div>
       )}
+      {/* Mini Leaderboard Top Pengundang */}
+      <div className="space-y-2 border-t border-[var(--line-soft)] pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-400">
+            <RiTrophyFill size={12} /> Top Pengundang
+          </span>
+          <Link
+            href="/leaderboard?tab=referrals"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--accent-2)] transition hover:underline"
+          >
+            Lihat Leaderboard <FiArrowRight size={11} />
+          </Link>
+        </div>
+
+        {leaders.length === 0 ? (
+          <p className="rounded-lg border border-[var(--line-soft)]/70 bg-[var(--surface-0)]/60 px-3 py-2 text-[11px] text-[var(--muted-soft)]">
+            Belum ada di papan peringkat — jadilah pengundang #1 pertama dengan membagikan link di atas!
+          </p>
+        ) : (
+          <div className="space-y-1">
+            {leaders.map((row) => {
+              const medalColor =
+                row.rank === 1
+                  ? "bg-amber-400 text-zinc-950"
+                  : row.rank === 2
+                    ? "bg-slate-300 text-zinc-950"
+                    : row.rank === 3
+                      ? "bg-orange-400 text-zinc-950"
+                      : "bg-white/[0.08] text-white/70";
+              return (
+                <div
+                  key={row.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--line-soft)]/70 bg-[var(--surface-0)]/70 px-2.5 py-1.5 text-[11.5px]"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-md text-[10px] font-black ${medalColor}`}
+                    >
+                      {row.rank}
+                    </span>
+                    <UserAvatar
+                      src={row.avatar_url}
+                      name={row.username}
+                      size={22}
+                      border={row.avatar_border}
+                    />
+                    <span className="truncate font-bold text-[var(--foreground)]">
+                      {row.username}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 text-[10.5px]">
+                    <span className="font-black text-emerald-400 tabular-nums">
+                      {row.total_referrals} teman
+                    </span>
+                    <span className="hidden items-center gap-0.5 font-bold text-amber-400 tabular-nums sm:inline-flex">
+                      <ShardIcon size={10} /> {row.total_shards.toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

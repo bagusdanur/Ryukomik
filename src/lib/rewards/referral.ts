@@ -335,3 +335,150 @@ export async function getReferralSummary(userId: string) {
     invitees,
   };
 }
+
+export type ReferralLeaderboardEntry = {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  avatar_border: string | null;
+  name_color: string | null;
+  profile_title: string | null;
+  xp: number;
+  level: number;
+  role: string | null;
+  is_premium: boolean;
+  is_scanlator: boolean;
+  total_referrals: number;
+  total_signups: number;
+  total_shards: number;
+  rank: number;
+};
+
+export async function getReferralLeaderboard(viewerUserId: string | null = null, limit = 20) {
+  const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+
+  const listRes = await socialQuery<Omit<ReferralLeaderboardEntry, "rank">>(
+    `with ref_agg as (
+       select referred_by as user_id,
+              count(*) filter (where referral_rewarded_at is not null)::int as total_referrals,
+              count(*)::int as total_signups
+         from social_profiles
+        where referred_by is not null
+          and referred_by <> user_id
+        group by referred_by
+     ),
+     shard_agg as (
+       select user_id, coalesce(sum(delta), 0)::int as total_shards
+         from reward_ledger
+        where reason = 'referral_inviter'
+          and delta > 0
+        group by user_id
+     )
+     select p.user_id as id,
+            coalesce(nullif(p.username, ''), 'User_' || left(p.user_id::text, 4)) as username,
+            p.avatar_url,
+            p.avatar_border,
+            p.name_color,
+            p.profile_title,
+            coalesce(p.xp, 0)::int as xp,
+            coalesce(p.level, 1)::int as level,
+            p.role,
+            coalesce(p.is_premium, false) as is_premium,
+            exists(
+              select 1 from scanlator_profiles sp
+               where sp.user_id = p.user_id and sp.status <> 'revoked'
+            ) as is_scanlator,
+            ra.total_referrals,
+            ra.total_signups,
+            coalesce(sa.total_shards, ra.total_referrals * $2)::int as total_shards
+       from ref_agg ra
+       join social_profiles p on p.user_id = ra.user_id
+       left join shard_agg sa on sa.user_id = ra.user_id
+      where ra.total_referrals > 0 or ra.total_signups > 0
+      order by ra.total_referrals desc, ra.total_signups desc, coalesce(p.xp, 0) desc
+      limit $1`,
+    [safeLimit, REFERRAL_CONFIG.inviterShards],
+  );
+
+  const items: ReferralLeaderboardEntry[] = listRes.rows.map((row, idx) => ({
+    ...row,
+    total_referrals: Number(row.total_referrals || 0),
+    total_signups: Number(row.total_signups || 0),
+    total_shards: Number(row.total_shards || 0),
+    rank: idx + 1,
+  }));
+
+  let me: (ReferralLeaderboardEntry & { rank: number | null }) | null = null;
+  if (viewerUserId) {
+    const existing = items.find((item) => item.id === viewerUserId);
+    if (existing) {
+      me = existing;
+    } else {
+      const myRes = await socialQuery<Omit<ReferralLeaderboardEntry, "rank"> & { rank: number | null }>(
+        `with ref_agg as (
+           select referred_by as user_id,
+                  count(*) filter (where referral_rewarded_at is not null)::int as total_referrals,
+                  count(*)::int as total_signups
+             from social_profiles
+            where referred_by is not null
+              and referred_by <> user_id
+            group by referred_by
+         ),
+         ranked as (
+           select ra.user_id,
+                  ra.total_referrals,
+                  ra.total_signups,
+                  row_number() over (
+                    order by ra.total_referrals desc, ra.total_signups desc, coalesce(p.xp, 0) desc
+                  )::int as rnk
+             from ref_agg ra
+             join social_profiles p on p.user_id = ra.user_id
+            where ra.total_referrals > 0 or ra.total_signups > 0
+         )
+         select p.user_id as id,
+                coalesce(nullif(p.username, ''), 'User_' || left(p.user_id::text, 4)) as username,
+                p.avatar_url,
+                p.avatar_border,
+                p.name_color,
+                p.profile_title,
+                coalesce(p.xp, 0)::int as xp,
+                coalesce(p.level, 1)::int as level,
+                p.role,
+                coalesce(p.is_premium, false) as is_premium,
+                exists(
+                  select 1 from scanlator_profiles sp
+                   where sp.user_id = p.user_id and sp.status <> 'revoked'
+                ) as is_scanlator,
+                coalesce(rk.total_referrals, 0)::int as total_referrals,
+                coalesce(rk.total_signups, 0)::int as total_signups,
+                coalesce(
+                  (select sum(delta)::int from reward_ledger rl where rl.user_id = p.user_id and rl.reason = 'referral_inviter' and rl.delta > 0),
+                  0
+                )::int as total_shards,
+                rk.rnk as rank
+           from social_profiles p
+           left join ranked rk on rk.user_id = p.user_id
+          where p.user_id = $1
+          limit 1`,
+        [viewerUserId],
+      );
+      const r = myRes.rows[0];
+      if (r) {
+        me = {
+          ...r,
+          total_referrals: Number(r.total_referrals || 0),
+          total_signups: Number(r.total_signups || 0),
+          total_shards: Number(r.total_shards || 0),
+          rank: r.rank !== null && r.rank !== undefined ? Number(r.rank) : null,
+        };
+      }
+    }
+  }
+
+  return {
+    items,
+    me,
+    inviterShards: REFERRAL_CONFIG.inviterShards,
+    inviteeShards: REFERRAL_CONFIG.inviteeShards,
+  };
+}
