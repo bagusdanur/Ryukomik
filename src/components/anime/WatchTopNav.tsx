@@ -59,6 +59,18 @@ const CATEGORY_TABS: Array<{
   { key: "hentai", label: "18+", href: "/hentai/terbaru", prefix: "/hentai", adult: true },
 ];
 
+const MOBILE_CATEGORY_BUTTONS: Array<{
+  key: WatchSectionKey;
+  label: string;
+  href: string;
+  prefix: string;
+  adult?: boolean;
+}> = [
+  { key: "anime", label: "Anime", href: "/anime/terbaru", prefix: "/anime" },
+  { key: "donghua", label: "Donghua", href: "/donghua/terbaru", prefix: "/donghua" },
+  { key: "dracin", label: "Drama AI", href: "/dracin/terbaru", prefix: "/dracin" },
+  { key: "hentai", label: "Dewasa", href: "/hentai/terbaru", prefix: "/hentai", adult: true },
+];
 const ANIME_SUB_LINKS = [
   { label: "Terbaru", href: "/anime/terbaru" },
   { label: "Ongoing", href: "/anime/ongoing" },
@@ -79,6 +91,9 @@ export default function WatchTopNav({ section }: { section: WatchSectionKey }) {
 
   const meta = SECTION_META[section];
   const tabs = CATEGORY_TABS.filter((t) => !t.adult || (ADULT_ENABLED && !hideAdult));
+  const mobileButtons = MOBILE_CATEGORY_BUTTONS.filter(
+    (t) => !t.adult || (ADULT_ENABLED && !hideAdult),
+  );
 
   const isTabActive = (tab: (typeof CATEGORY_TABS)[number]) => {
     if (tab.key === "tonton") return pathname === "/tonton";
@@ -202,73 +217,48 @@ export default function WatchTopNav({ section }: { section: WatchSectionKey }) {
         </div>
       </div>
 
-      {/* Row 2 (Mobile): Single-line scrollable editorial tab strip — never wraps or squishes */}
+      {/* Row 2 (Mobile): 4 tombol kategori tetap dalam grid (tanpa slide ke kanan, 1 baris rapi, flat monokrom) */}
       <nav
-        aria-label="Navigasi kategori tonton"
-        className="border-t border-white/[0.06] md:hidden"
+        aria-label="Pilih kategori tonton"
+        className="mx-auto w-full max-w-lg px-3 pb-2.5 pt-0.5 md:hidden"
       >
-        <div className="mx-auto flex h-10 w-full max-w-[1180px] items-center gap-1 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {tabs.map((tab) => {
-            const active = isTabActive(tab);
+        <div
+          className={`grid gap-1.5 ${
+            mobileButtons.length >= 4 ? "grid-cols-4" : "grid-cols-3"
+          }`}
+        >
+          {mobileButtons.map((btn) => {
+            const active = isTabActive(btn);
             return (
               <Link
-                key={tab.key}
-                href={tab.href}
-                className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-2.5 text-[12.5px] transition-colors ${
+                key={btn.key}
+                href={btn.href}
+                className={`flex h-9 items-center justify-center whitespace-nowrap rounded-lg border px-1 text-[11.5px] transition active:scale-95 ${
                   active
-                    ? "font-bold text-white"
-                    : tab.adult
-                      ? "font-medium text-rose-400/80"
-                      : "font-medium text-white/55"
+                    ? "border-transparent bg-[var(--accent)] font-bold text-[var(--accent-fg)]"
+                    : btn.adult
+                      ? "border-[var(--line-soft)] bg-[var(--surface-1)] font-semibold text-rose-400 hover:border-[var(--line-strong)] hover:text-rose-300"
+                      : "border-[var(--line-soft)] bg-[var(--surface-1)] font-semibold text-white/75 hover:border-[var(--line-strong)] hover:text-white"
                 }`}
               >
-                {tab.label}
-                {active && (
-                  <span className="absolute inset-x-1.5 bottom-0 h-[2px] bg-white" />
-                )}
+                {btn.label}
               </Link>
             );
           })}
-
-          <Link
-            href="/anime/nobar"
-            className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-2.5 text-[12.5px] transition-colors ${
-              isNobarActive ? "font-bold text-white" : "font-medium text-white/55"
-            }`}
-          >
-            Nobar
-            {isNobarActive && (
-              <span className="absolute inset-x-1.5 bottom-0 h-[2px] bg-white" />
-            )}
-          </Link>
-
-          <Link
-            href="/anime/jadwal"
-            className={`relative flex h-full shrink-0 items-center whitespace-nowrap px-2.5 text-[12.5px] transition-colors ${
-              pathname.startsWith("/anime/jadwal")
-                ? "font-bold text-white"
-                : "font-medium text-white/55"
-            }`}
-          >
-            Jadwal
-            {pathname.startsWith("/anime/jadwal") && (
-              <span className="absolute inset-x-1.5 bottom-0 h-[2px] bg-white" />
-            )}
-          </Link>
         </div>
       </nav>
 
-      {/* Sub-nav ringan khusus Anime (Terbaru / Ongoing / Jadwal / Nobar) */}
+      {/* Sub-nav ringan khusus Anime (Terbaru / Ongoing / Jadwal / Nobar) — 4 tombol tetap tanpa slide */}
       {showAnimeSubbar && (
         <div className="border-t border-white/[0.06] bg-[var(--surface-0)]">
-          <div className="mx-auto flex h-9 w-full max-w-[1180px] items-center gap-1 overflow-x-auto px-3 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mx-auto grid h-9 w-full max-w-[1180px] grid-cols-4 items-center gap-1 px-3 md:flex md:px-6">
             {ANIME_SUB_LINKS.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[11.5px] transition-colors ${
+                  className={`flex items-center justify-center whitespace-nowrap rounded-md px-2 py-1 text-[11.5px] transition-colors ${
                     active
                       ? "bg-white/[0.1] font-bold text-white"
                       : "font-medium text-white/55 hover:text-white"
