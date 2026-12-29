@@ -5,6 +5,7 @@ import { assertSameOrigin, requireUserId } from "@/lib/social/auth";
 import { socialError, socialJson, socialLimit } from "@/lib/social/http";
 import { allowsSocialNotification } from "@/lib/social/notifications";
 import { authErrorResponse } from "@/lib/social/authResponse";
+import { evaluateBan } from "@/lib/banPolicy";
 
 export async function POST(request: Request) {
   try {
@@ -15,9 +16,13 @@ export async function POST(request: Request) {
     if (!targetUserId || targetUserId === userId) return socialJson({ error: "Target tidak valid." }, { status: 400 });
 
     await Promise.all([ensureSocialProfile(userId), ensureSocialProfile(targetUserId)]);
-    const targetResult = await socialQuery<{ username: string }>("select username from social_profiles where user_id=$1", [targetUserId]);
+    const targetResult = await socialQuery<{ username: string; is_banned: boolean | null; banned_until: string | null }>(
+      "select username, is_banned, banned_until from social_profiles where user_id=$1",
+      [targetUserId],
+    );
     const target = targetResult.rows[0];
     if (!target) return socialJson({ error: "User tidak ditemukan." }, { status: 404 });
+    if (evaluateBan(target).banned) return socialJson({ error: "Akun ini sedang ditangguhkan." }, { status: 403 });
     const blocked = await socialQuery("select 1 from social_blocks where (blocker_id=$1 and blocked_id=$2) or (blocker_id=$2 and blocked_id=$1) limit 1", [userId, targetUserId]);
     if (blocked.rowCount) return socialJson({ error: "Interaksi tidak tersedia." }, { status: 403 });
     const notifyFollow = await allowsSocialNotification(targetUserId, "follows");

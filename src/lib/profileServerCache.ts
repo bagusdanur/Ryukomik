@@ -12,6 +12,10 @@ export type PublicProfileRow = {
   role?: string | null;
   is_scanlator?: boolean | null;
   is_premium?: boolean | null;
+  is_banned?: boolean | null;
+  banned_until?: string | null;
+  ban_reason?: string | null;
+  banned_at?: string | null;
   created_at?: string | null;
   total_comments?: number | null;
   show_public_reads?: boolean | null;
@@ -28,6 +32,7 @@ export const getPublicProfileByUsernameCached = unstable_cache(
     // Sumber lokal (social_profiles): nol egress Supabase.
     const { rows } = await socialQuery<PublicProfileRow>(
       `select p.user_id as id, p.username, p.avatar_url, p.level, p.xp, p.role, p.is_premium,
+              p.is_banned, p.banned_until, p.ban_reason, p.banned_at,
               p.created_at, p.total_comments, p.show_public_reads, p.show_public_comments,
               p.show_public_join_date,
               exists (
@@ -41,7 +46,7 @@ export const getPublicProfileByUsernameCached = unstable_cache(
     );
     return rows[0] || null;
   },
-  ["public-profile-by-username-v3"],
+  ["public-profile-by-username-v4"],
   // Tag di-invalidate saat admin mengubah profil/user; TTL 1 jam (dari 5 menit)
   // memangkas query profiles dari halaman /u/ yang ramai.
   { revalidate: 3600, tags: ["public-profile"] },

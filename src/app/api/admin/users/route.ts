@@ -9,6 +9,7 @@ import { updateLocalProfile } from "@/lib/social/profileWrite";
 import { socialQuery } from "@/lib/social/db";
 import { revalidateTag } from "next/cache";
 import { setAuthBan } from "@/lib/auth/userStore";
+import { clearServerRoleCache } from "@/lib/serverRoleCache";
 
 const PER_PAGE = 20;
 const VALID_ROLES = new Set([null, "staff", "admin"]);
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
 
     const { rows } = await socialQuery<Record<string, unknown> & { total: string }>(
       `select user_id as id, username, avatar_url, is_premium, level, xp, role,
-              created_at, premium_until, is_banned, banned_until, ban_reason,
+              created_at, premium_until, is_banned, banned_until, ban_reason, banned_at,
               count(*) over() as total
          from social_profiles
          ${where}
@@ -112,7 +113,9 @@ export async function PATCH(request: Request) {
           // Tabel auth_users belum tentu punya baris ini; profile sudah bersih.
         }
 
+        clearServerRoleCache(userId);
         revalidateTag("profile-role", { expire: 0 });
+        revalidateTag("public-profile", { expire: 0 });
         await recordAdminAction({ actorId: admin.userId, action: "unban", targetId: userId });
         return privateAdminJson({ success: true, userId, isBanned: false });
       }
@@ -145,7 +148,9 @@ export async function PATCH(request: Request) {
         // Tidak fatal: profile flag tetap memblokir semua API.
       }
 
+      clearServerRoleCache(userId);
       revalidateTag("profile-role", { expire: 0 });
+      revalidateTag("public-profile", { expire: 0 });
       await recordAdminAction({
         actorId: admin.userId,
         action: "ban",

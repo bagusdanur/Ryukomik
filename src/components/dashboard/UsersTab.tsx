@@ -3,8 +3,10 @@
 import {
   FiChevronLeft,
   FiChevronRight,
+  FiExternalLink,
   FiPlus,
   FiRefreshCw,
+  FiRotateCcw,
   FiSearch,
   FiSlash,
   FiTrash2,
@@ -12,8 +14,30 @@ import {
 } from "react-icons/fi";
 import { RiVipCrownLine } from "react-icons/ri";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import Link from "next/link";
 import { getSession } from "@/lib/auth/getSession";
+import { evaluateBan } from "@/lib/banPolicy";
+
+const BAN_REASON_PRESETS = [
+  "Spam / promosi berulang",
+  "Komentar kasar / SARA",
+  "Scam / tautan mencurigakan",
+  "Multi-akun / penyalahgunaan",
+];
+
+function formatBanDate(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+}
 
 type AuditEntry = {
   id: number;
@@ -46,6 +70,7 @@ type DashboardUser = {
   is_banned?: boolean | null;
   banned_until?: string | null;
   ban_reason?: string | null;
+  banned_at?: string | null;
 };
 
 type UsersTabProps = {
@@ -189,6 +214,7 @@ export default function UsersTab({
       await callUsersApi({ userId: banTarget.id, action: "ban", days: banDays, reason: banReason });
       closeBanModal();
       fetchUsers();
+      void fetchAudit();
     } catch (error) {
       alert(error instanceof Error ? error.message : "Gagal memblokir user.");
     } finally {
@@ -203,6 +229,7 @@ export default function UsersTab({
     try {
       await callUsersApi({ userId: user.id, action: "unban" });
       fetchUsers();
+      void fetchAudit();
     } catch (error) {
       alert(error instanceof Error ? error.message : "Gagal membuka blokir.");
     } finally {
@@ -317,117 +344,178 @@ export default function UsersTab({
                     (1000 * 60 * 60 * 24),
                 )
               : 0;
+            const ban = evaluateBan(
+              { is_banned: user.is_banned, banned_until: user.banned_until },
+              now,
+            );
+            const banUntilLabel = !ban.permanent ? formatBanDate(ban.expiresAt) : null;
+            const profileHref = user.username
+              ? `/u/${encodeURIComponent(user.username)}`
+              : null;
 
             return (
               <div
                 key={user.id}
-                className="flex items-center gap-3 bg-[#13131a] border border-white/[.05] rounded-xl px-3 py-2.5"
+                className={`rounded-xl border px-3 py-2.5 ${
+                  ban.banned
+                    ? "border-rose-500/20 bg-rose-500/[0.03]"
+                    : "border-white/[.05] bg-[#13131a]"
+                }`}
               >
-                <Avatar name={user.username} url={user.avatar_url} size={38} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-[13px] font-semibold text-white/85 truncate">
-                      {user.username ?? "-"}
-                    </p>
-                    {user.role === "admin" && (
-                      <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 uppercase">
-                        Admin
-                      </span>
-                    )}
-                    {user.role === "staff" && (
-                      <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
-                        Staff
-                      </span>
-                    )}
-                    {user.is_banned && (
-                      <span
-                        className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40 uppercase"
-                        title={user.ban_reason || "Diblokir"}
-                      >
-                        {user.banned_until ? "Diblokir" : "Banned"}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] text-white/30">
-                    Lv {user.level ?? 0} - XP{" "}
-                    {(user.xp ?? 0).toLocaleString("id-ID")}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  {user.is_premium ? (
-                    <div className="flex flex-col items-end gap-1">
-                      <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                          isActivePremium
-                            ? "bg-amber-500/10 text-amber-400"
-                            : "bg-gray-500/20 text-gray-400"
-                        }`}
-                      >
-                        <RiVipCrownLine size={9} />
-                        {isActivePremium ? "Aktif" : "Expired"}
-                      </span>
-                      {isActivePremium && daysLeft > 0 && (
-                        <span className="text-[9px] font-bold text-[#67e8f9] bg-[var(--accent)]/10 px-1.5 py-0.5 rounded-full">
-                          {daysLeft} hari lagi
+                <div className="flex items-center gap-3">
+                  <Avatar name={user.username} url={user.avatar_url} size={38} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {profileHref ? (
+                        <Link
+                          href={profileHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="truncate text-[13px] font-semibold text-white/90 hover:text-white hover:underline"
+                          title={`Buka profil /u/${user.username}`}
+                        >
+                          {user.username}
+                        </Link>
+                      ) : (
+                        <p className="truncate text-[13px] font-semibold text-white/85">
+                          -
+                        </p>
+                      )}
+                      {user.role === "admin" && (
+                        <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 uppercase">
+                          Admin
                         </span>
                       )}
+                      {user.role === "staff" && (
+                        <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
+                          Staff
+                        </span>
+                      )}
+                      {ban.banned ? (
+                        <span
+                          className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35 uppercase"
+                          title={user.ban_reason || "Akun ditangguhkan"}
+                        >
+                          {ban.permanent ? "Ditangguhkan" : "Suspend"}
+                        </span>
+                      ) : user.is_banned ? (
+                        <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-white/[0.06] text-white/50 border border-white/15 uppercase">
+                          Ban Berakhir
+                        </span>
+                      ) : null}
                     </div>
-                  ) : (
-                    <button
-                      onClick={() => openPremiumModal(user)}
-                      className="flex items-center gap-1 text-[10px] font-semibold bg-[#7c5cfc]/15 text-[#67e8f9] px-2.5 py-1 rounded-full hover:bg-[#7c5cfc]/25 transition-colors"
-                    >
-                      <FiPlus size={10} /> Premium
-                    </button>
-                  )}
-                  <div className="flex gap-1">
-                    {user.role !== "admin" && (
-                      <button
-                        onClick={() => setRoleTarget(user)}
-                        className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
-                        title="Ubah role"
-                      >
-                        <FiUsers size={11} />
-                      </button>
-                    )}
-                    {user.is_banned ? (
-                      <button
-                        onClick={() => unbanUser(user)}
-                        disabled={banBusy}
-                        className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center hover:bg-amber-500/20 transition-colors"
-                        title="Buka blokir"
-                      >
-                        <FiSlash size={11} />
-                      </button>
+                    <p className="text-[10px] text-white/35">
+                      Lv {user.level ?? 0} · XP{" "}
+                      {(user.xp ?? 0).toLocaleString("id-ID")}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    {user.is_premium ? (
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                            isActivePremium
+                              ? "bg-amber-500/10 text-amber-400"
+                              : "bg-gray-500/20 text-gray-400"
+                          }`}
+                        >
+                          <RiVipCrownLine size={9} />
+                          {isActivePremium ? "Aktif" : "Expired"}
+                        </span>
+                        {isActivePremium && daysLeft > 0 && (
+                          <span className="text-[9px] font-bold text-[#67e8f9] bg-[var(--accent)]/10 px-1.5 py-0.5 rounded-full">
+                            {daysLeft} hari lagi
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <button
-                        onClick={() => openBanModal(user)}
-                        className="w-7 h-7 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors"
-                        title="Blokir akun"
+                        onClick={() => openPremiumModal(user)}
+                        className="flex items-center gap-1 text-[10px] font-semibold bg-[#7c5cfc]/15 text-[#67e8f9] px-2.5 py-1 rounded-full hover:bg-[#7c5cfc]/25 transition-colors"
                       >
-                        <FiSlash size={11} />
+                        <FiPlus size={10} /> Premium
                       </button>
                     )}
-                    {user.is_premium && (
-                      <>
+                    <div className="flex items-center gap-1">
+                      {user.role !== "admin" && (
                         <button
-                          onClick={() => openPremiumModal(user, 7)}
-                          className="w-7 h-7 rounded-lg bg-[#7c5cfc]/10 text-[#67e8f9] flex items-center justify-center hover:bg-[#7c5cfc]/20 transition-colors"
-                          title="Tambah hari premium"
+                          onClick={() => setRoleTarget(user)}
+                          className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+                          title="Ubah role"
                         >
-                          <FiPlus size={12} />
+                          <FiUsers size={11} />
                         </button>
+                      )}
+                      {user.is_banned ? (
                         <button
-                          onClick={() => removePremium(user.id)}
-                          className="w-7 h-7 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors"
-                          title="Hapus premium"
+                          onClick={() => unbanUser(user)}
+                          disabled={banBusy}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2 text-[10px] font-bold text-white/85 transition hover:border-white/30 hover:bg-white/[0.12] disabled:opacity-50"
+                          title="Buka blokir akun"
                         >
-                          <FiTrash2 size={12} />
+                          <FiRotateCcw size={10} />
+                          <span>Buka</span>
                         </button>
-                      </>
-                    )}
+                      ) : (
+                        <button
+                          onClick={() => openBanModal(user)}
+                          className="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center hover:bg-rose-500/20 transition-colors"
+                          title="Blokir / tangguhkan akun"
+                        >
+                          <FiSlash size={11} />
+                        </button>
+                      )}
+                      {user.is_premium && (
+                        <>
+                          <button
+                            onClick={() => openPremiumModal(user, 7)}
+                            className="w-7 h-7 rounded-lg bg-[#7c5cfc]/10 text-[#67e8f9] flex items-center justify-center hover:bg-[#7c5cfc]/20 transition-colors"
+                            title="Tambah hari premium"
+                          >
+                            <FiPlus size={12} />
+                          </button>
+                          <button
+                            onClick={() => removePremium(user.id)}
+                            className="w-7 h-7 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center hover:bg-red-500/20 transition-colors"
+                            title="Hapus premium"
+                          >
+                            <FiTrash2 size={12} />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                {user.is_banned && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10.5px]">
+                    <div className="min-w-0 flex-1 text-white/55">
+                      <span className="font-semibold text-rose-300/90">
+                        {ban.banned
+                          ? ban.permanent
+                            ? "Permanen"
+                            : `s.d. ${banUntilLabel} WIB`
+                          : "Masa blokir berakhir"}
+                      </span>
+                      {user.ban_reason ? (
+                        <span className="ml-1.5 text-white/45" title={user.ban_reason}>
+                          · {user.ban_reason}
+                        </span>
+                      ) : null}
+                    </div>
+                    {profileHref && ban.banned && (
+                      <Link
+                        href={profileHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/12 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-white/75 transition hover:border-white/25 hover:text-white"
+                      >
+                        <span>Lihat profil suspend</span>
+                        <FiExternalLink size={10} />
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })
@@ -504,22 +592,28 @@ export default function UsersTab({
 
       {banTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-4 backdrop-blur-[2px]"
           onClick={closeBanModal}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-white/[.08] bg-[#13131a] p-4 text-white shadow-2xl shadow-black/40"
+            className="w-full max-w-sm rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 text-white shadow-2xl shadow-black/50"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-4">
-              <p className="text-[15px] font-bold text-white">Blokir Akun</p>
-              <p className="mt-1 text-[11px] text-white/35">
-                {banTarget.username || "User"} tidak akan bisa login, komentar, atau mengakses API.
+            <div className="mb-3.5">
+              <p className="text-[15px] font-black tracking-tight text-white">Tangguhkan Akun</p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-white/45">
+                <span className="font-semibold text-white/80">@{banTarget.username || "user"}</span>{" "}
+                tidak bisa login atau komentar, dan profil publiknya akan tampil sebagai{" "}
+                <span className="text-white/75">Akun ditangguhkan</span>.
               </p>
             </div>
 
-            <div className="mb-3 grid grid-cols-4 gap-2">
+            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-white/35">
+              Durasi
+            </label>
+            <div className="mb-3.5 grid grid-cols-5 gap-1.5">
               {[
+                { label: "1h", value: 1 },
                 { label: "7h", value: 7 },
                 { label: "30h", value: 30 },
                 { label: "90h", value: 90 },
@@ -529,10 +623,10 @@ export default function UsersTab({
                   key={item.label}
                   type="button"
                   onClick={() => setBanDays(item.value)}
-                  className={`rounded-xl border py-2 text-[11px] font-bold transition ${
+                  className={`rounded-lg border py-2 text-[11px] font-bold transition ${
                     banDays === item.value
-                      ? "border-red-500/50 bg-red-500/20 text-red-300"
-                      : "border-white/[.08] bg-white/[.04] text-white/45"
+                      ? "border-rose-500/50 bg-rose-500/20 text-rose-200"
+                      : "border-white/[.08] bg-[var(--surface-0)] text-white/50 hover:text-white/80"
                   }`}
                 >
                   {item.label}
@@ -540,23 +634,39 @@ export default function UsersTab({
               ))}
             </div>
 
-            <label className="mb-2 block text-[10px] font-bold uppercase tracking-widest text-white/25">
+            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-white/35">
               Alasan (opsional)
             </label>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {BAN_REASON_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setBanReason(preset)}
+                  className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition ${
+                    banReason === preset
+                      ? "border-white/35 bg-white/10 text-white"
+                      : "border-white/[.08] bg-[var(--surface-0)] text-white/45 hover:border-white/20 hover:text-white/75"
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
             <input
               type="text"
               maxLength={300}
               value={banReason}
               onChange={(event) => setBanReason(event.target.value)}
-              placeholder="mis. spam / scam / multi-akun"
-              className="mb-4 w-full rounded-xl border border-white/[.08] bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-red-500/50"
+              placeholder="Tulis alasan atau pilih preset di atas..."
+              className="mb-4 w-full rounded-xl border border-white/[.08] bg-[var(--surface-0)] px-3 py-2.5 text-[13px] text-white placeholder:text-white/25 outline-none focus:border-rose-500/50"
             />
 
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={closeBanModal}
-                className="rounded-xl border border-white/[.08] bg-white/[.04] py-2.5 text-xs font-bold text-white/55"
+                className="rounded-xl border border-white/[.1] bg-[var(--surface-0)] py-2.5 text-xs font-bold text-white/65 transition hover:text-white"
               >
                 Batal
               </button>
@@ -564,7 +674,7 @@ export default function UsersTab({
                 type="button"
                 onClick={submitBan}
                 disabled={banBusy}
-                className="rounded-xl bg-red-500 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+                className="rounded-xl bg-rose-500 py-2.5 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-50"
               >
                 {banBusy ? "Memproses..." : banDays === null ? "Blokir Permanen" : `Blokir ${banDays} hari`}
               </button>

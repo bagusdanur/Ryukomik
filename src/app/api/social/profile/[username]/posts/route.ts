@@ -4,6 +4,7 @@ import { socialQuery } from "@/lib/social/db";
 import { socialError, socialJson } from "@/lib/social/http";
 import { ensureSocialExtras } from "@/lib/social/socialSchema";
 import { getVerifiedUserId } from "@/lib/serverRoleCache";
+import { evaluateBan } from "@/lib/banPolicy";
 
 export async function GET(request: Request, context: { params: Promise<{ username: string }> }) {
   try {
@@ -15,12 +16,18 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
     const cursor = decodeSocialCursor(url.searchParams.get("cursor"));
     const mediaOnly = url.searchParams.get("media") === "1";
 
-    const profile = await socialQuery<{ user_id: string }>(
-      "select user_id from social_profiles where lower(username) = lower($1)",
+    const profile = await socialQuery<{ user_id: string; is_banned: boolean | null; banned_until: string | null }>(
+      "select user_id, is_banned, banned_until from social_profiles where lower(username) = lower($1)",
       [decodeURIComponent(username)],
     );
     if (!profile.rows[0]) {
       return socialJson({ error: "Profil tidak ditemukan." }, { status: 404 });
+    }
+    if (evaluateBan(profile.rows[0]).banned) {
+      return socialJson(
+        { items: [], nextCursor: null, suspended: true },
+        { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=60" } },
+      );
     }
 
     const result = await socialQuery(

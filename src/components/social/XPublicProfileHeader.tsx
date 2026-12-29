@@ -26,6 +26,7 @@ import UserBadges from "@/components/UserBadges";
 import { AchievementEmblemRow } from "@/components/achievements/AchievementEmblem";
 import ScanlatorGroupCard from "@/components/social/ScanlatorGroupCard";
 import UserAvatar from "@/components/UserAvatar";
+import type { SuspendedProfileInfo } from "@/components/social/SuspendedProfileCard";
 import { getSession } from "@/lib/auth/getSession";
 import {
   bannerPresetSvgDataUri,
@@ -74,7 +75,17 @@ function profileVisualType(profile: SocialProfile) {
 
 type ProfileTab = "posts" | "collections" | "activity";
 
-export default function XPublicProfileHeader({ username, activeTab = "posts", onTabChange }: { username: string; activeTab?: ProfileTab; onTabChange?: (tab: ProfileTab) => void }) {
+export default function XPublicProfileHeader({
+  username,
+  activeTab = "posts",
+  onTabChange,
+  onSuspended,
+}: {
+  username: string;
+  activeTab?: ProfileTab;
+  onTabChange?: (tab: ProfileTab) => void;
+  onSuspended?: (info: SuspendedProfileInfo) => void;
+}) {
   const [profile, setProfile] = useState<SocialProfile | null>(null);
   const [following, setFollowing] = useState(false);
   const [ownProfile, setOwnProfile] = useState(false);
@@ -101,9 +112,28 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
       );
       if (!response.ok || !active) return;
       const result = (await response.json()) as {
-        profile: SocialProfile;
+        suspended?: boolean;
+        viewerIsStaff?: boolean;
+        profile: SocialProfile & {
+          is_suspended?: boolean;
+          permanent_ban?: boolean;
+          banned_until?: string | null;
+          banned_at?: string | null;
+          ban_reason?: string | null;
+        };
         viewerFollowing: boolean;
       };
+      if (result.suspended || result.profile?.is_suspended) {
+        onSuspended?.({
+          username: result.profile?.username || username,
+          permanent: Boolean(result.profile?.permanent_ban),
+          bannedUntil: result.profile?.banned_until ?? null,
+          bannedAt: result.profile?.banned_at ?? null,
+          banReason: result.profile?.ban_reason ?? null,
+          viewerIsStaff: Boolean(result.viewerIsStaff),
+        });
+        return;
+      }
       setProfile(result.profile);
       setFollowing(result.viewerFollowing);
       setOwnProfile(sessionData.session?.user.id === result.profile.id);
@@ -111,7 +141,7 @@ export default function XPublicProfileHeader({ username, activeTab = "posts", on
     return () => {
       active = false;
     };
-  }, [username]);
+  }, [username, onSuspended]);
 
   async function toggleFollow() {
     if (!profile || loading) return;
