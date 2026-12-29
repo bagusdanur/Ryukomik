@@ -1,15 +1,27 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  FiArrowLeft,
+  FiArrowUp,
+  FiChevronLeft,
+  FiChevronRight,
+  FiMessageCircle,
+  FiRefreshCw,
+  FiSettings,
+  FiX,
+} from "react-icons/fi";
 import { useHistoryStore } from "@/store/historyStore";
 import { scheduleHistorySync } from "@/utils/historySync";
 import CommentsSupabase from "@/components/CommentsSupabase";
-import { FiMessageCircle, FiX } from "react-icons/fi";
 
 type ReaderSettings = {
   fontSize?: number;
   lineHeight?: number;
   scrollSpeed?: number;
+  fontFamily?: "serif" | "sans";
 };
 
 type NovelChapterData = {
@@ -18,8 +30,8 @@ type NovelChapterData = {
   contentHtml?: string;
   series?: string;
   source?: string;
-  prev?: string;
-  next?: string;
+  prev?: string | null;
+  next?: string | null;
   [key: string]: unknown;
 };
 
@@ -38,210 +50,323 @@ function parseReaderSettings(value: string | null): ReaderSettings | null {
   }
 }
 
+/**
+ * Bersihkan HTML chapter dari script/toolbar & ubah blok `<br><br>` (format web.mgnovel.id)
+ * menjadi paragraf `<p>` yang rapi dan nyaman dibaca.
+ */
+function formatNovelHtml(html?: string): string {
+  if (!html) return "";
+  const sanitized = html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<input[^>]*>/gi, "")
+    .replace(/<div id="text-chapter-toolbar">[\s\S]*?<\/div>/gi, "")
+    .trim();
+
+  // Jika sudah memakai tag <p>, kembalikan langsung.
+  if (/<p[\s>]/i.test(sanitized)) return sanitized;
+
+  // Format mgnovel: paragraf dipisah dengan 1-2+ <br>.
+  const paragraphs = sanitized
+    .split(/(?:\s*<br\s*\/?>\s*){2,}/i)
+    .map((block) => block.replace(/^(?:\s*<br\s*\/?>\s*)+|(?:\s*<br\s*\/?>\s*)+$/gi, "").trim())
+    .filter(Boolean);
+
+  if (paragraphs.length === 0) return sanitized;
+  return paragraphs.map((p) => `<p class="mb-5">${p}</p>`).join("");
+}
+
 export default function NovelReaderClient({ data, slugStr }: NovelReaderClientProps) {
   const router = useRouter();
-
   const [fontSize, setFontSize] = useState(18);
-  const [lineHeight, setLineHeight] = useState(1.8);
+  const [lineHeight, setLineHeight] = useState(1.85);
+  const [fontFamily, setFontFamily] = useState<"serif" | "sans">("serif");
   const [showSettings, setShowSettings] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [scrollSpeed, setScrollSpeed] = useState(1);
   const [showUI, setShowUI] = useState(true);
   const [showComment, setShowComment] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+
   const scrollInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const addHistory = useHistoryStore((state) => state.addHistory);
+
+  const seriesSlug = useMemo(
+    () => (data?.series || slugStr.split("/")[0] || "").trim(),
+    [data?.series, slugStr],
+  );
 
   // Load settings
   useEffect(() => {
     const p = parseReaderSettings(localStorage.getItem("readerSettings"));
     if (p) {
       requestAnimationFrame(() => {
-        setFontSize(p.fontSize || 18);
-        setLineHeight(p.lineHeight || 1.8);
-        setScrollSpeed(p.scrollSpeed || 1);
+        if (p.fontSize) setFontSize(p.fontSize);
+        if (p.lineHeight) setLineHeight(p.lineHeight);
+        if (p.scrollSpeed) setScrollSpeed(p.scrollSpeed);
+        if (p.fontFamily === "sans" || p.fontFamily === "serif") setFontFamily(p.fontFamily);
       });
     }
   }, []);
 
   // Save settings
   useEffect(() => {
-    localStorage.setItem("readerSettings", JSON.stringify({ fontSize, lineHeight, scrollSpeed }));
-  }, [fontSize, lineHeight, scrollSpeed]);
+    localStorage.setItem(
+      "readerSettings",
+      JSON.stringify({ fontSize, lineHeight, scrollSpeed, fontFamily }),
+    );
+  }, [fontSize, lineHeight, scrollSpeed, fontFamily]);
 
   // Auto scroll
   useEffect(() => {
     if (isAutoScrolling) {
       scrollInterval.current = setInterval(() => window.scrollBy(0, scrollSpeed), 30);
-    } else {
-      if (scrollInterval.current) clearInterval(scrollInterval.current);
+    } else if (scrollInterval.current) {
+      clearInterval(scrollInterval.current);
     }
     return () => {
       if (scrollInterval.current) clearInterval(scrollInterval.current);
     };
   }, [isAutoScrolling, scrollSpeed]);
 
+  // Progress bar saat scroll
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - window.innerHeight;
+      if (total <= 0) {
+        setReadProgress(100);
+        return;
+      }
+      setReadProgress(Math.min(100, Math.max(0, Math.round((window.scrollY / total) * 100))));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Save history
   useEffect(() => {
-    if (!data) return;
-    const newEntry = {
-      comicSlug: data.series || "",
+    if (!data || !seriesSlug) return;
+    addHistory({
+      comicSlug: seriesSlug,
       lastChapterSlug: slugStr,
       lastChapter: data.title || "",
       title: data.title || "",
-      source: data.source || "",
+      source: data.source || "meionovels",
       updatedAt: Date.now(),
-    };
-    addHistory(newEntry);
+    });
     scheduleHistorySync();
-  }, [data, slugStr, addHistory]);
+  }, [data, seriesSlug, slugStr, addHistory]);
 
-  const cleanHtml = (html?: string) => {
-    if (!html) return "";
-    return html
-      .replace(/<input[^>]*>/g, "")
-      .replace(/<div id="text-chapter-toolbar">.*?<\/div>/gs, "");
-  };
+  const renderedHtml = useMemo(() => formatNovelHtml(data?.contentHtml), [data?.contentHtml]);
 
-  if (!data) return (
-    <div className="p-4 text-center text-white bg-[var(--surface-1)] min-h-screen">
-      Chapter tidak ditemukan.{" "}
-      <button onClick={() => router.refresh()} className="underline">Coba lagi</button>
-    </div>
-  );
+  if (!data) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4 text-white">
+        <div className="w-full max-w-sm rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-6 text-center">
+          <p className="text-base font-black text-white">Chapter Tidak Ditemukan</p>
+          <p className="mt-2 text-xs leading-relaxed text-white/55">
+            Isi chapter gagal diambil dari sumber atau tautan chapter tidak valid.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-[var(--surface-0)] py-2.5 text-xs font-bold text-white/85 transition hover:border-white/30"
+            >
+              <FiRefreshCw size={13} /> Coba Lagi
+            </button>
+            <Link
+              href={seriesSlug ? `/novel/${encodeURIComponent(seriesSlug)}` : "/terbaru"}
+              className="rk-btn-primary inline-flex items-center justify-center rounded-lg py-2.5 text-xs font-bold"
+            >
+              Detail Novel
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className="bg-[var(--surface-1)] text-gray-200 min-h-screen transition-all duration-300"
-      onClick={() => setShowUI(!showUI)} // Toggle UI saat layar di-tap
+      className="min-h-screen bg-[var(--background)] text-zinc-200 transition-colors"
+      onClick={() => {
+        if (showSettings) {
+          setShowSettings(false);
+          return;
+        }
+        setShowUI((v) => !v);
+      }}
     >
-      {/* 1. TOP NAVBAR (Floating & Auto-hide) */}
-      <nav
-        className={`fixed top-0 left-0 right-0 z- bg-[var(--surface-1)]/90 backdrop-blur-md border-b border-white/5 h-14 flex items-center justify-between px-4 transition-transform duration-500 ${showUI ? "translate-y-0" : "-translate-y-full"}`}
-      >
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/novel/${data.series}`);
-          }}
-          className="flex items-center gap-2 text-xs font-bold text-[#67e8f9] hover:bg-[var(--accent)]/10 px-3 py-2 rounded-lg transition"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={3}
-              d="M10 19l-7-7 m0 0l7-7 m-7 7h18"
-            />
-          </svg>
-          DETAIL
-        </button>
+      {/* Progress bar tipis di paling atas */}
+      <div className="fixed left-0 right-0 top-0 z-[55] h-[2px] bg-white/[0.06]">
+        <div
+          className="h-full bg-white/60 transition-[width] duration-150"
+          style={{ width: `${readProgress}%` }}
+        />
+      </div>
 
-        <div className="flex-1 px-4 overflow-hidden text-center">
-          <h1 className="text-[10px] font-bold text-gray-400 truncate uppercase tracking-widest leading-none">
-            {data.title}
-          </h1>
+      {/* 1. TOP NAVBAR */}
+      <nav
+        onClick={(e) => e.stopPropagation()}
+        className={`fixed left-0 right-0 top-0 z-50 flex h-14 items-center justify-between gap-2 border-b border-white/[0.08] bg-[color:color-mix(in_srgb,var(--surface-0)_92%,transparent)] px-3 backdrop-blur-md transition-transform duration-300 sm:px-4 ${
+          showUI ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <Link
+          href={seriesSlug ? `/novel/${encodeURIComponent(seriesSlug)}` : "/"}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-[var(--surface-1)] px-2.5 text-xs font-bold text-white/85 transition hover:border-white/25 hover:text-white"
+        >
+          <FiArrowLeft size={14} />
+          <span>Detail</span>
+        </Link>
+
+        <div className="min-w-0 flex-1 px-2 text-center">
+          <h1 className="truncate text-xs font-bold text-white/75">{data.title}</h1>
         </div>
-        <button
-          className={`p-2 rounded-full transition ${showComment ? "bg-[var(--accent)] text-white" : "hover:bg-white/10"}`}
-          onClick={() => setShowComment(true)}
-        >
-          <FiMessageCircle size={20} />{" "}
-        </button>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setShowSettings(!showSettings);
-          }}
-          className={`p-2 rounded-full transition ${showSettings ? "bg-[var(--accent)] text-white" : "hover:bg-white/10"}`}
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            aria-label="Komentar"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowSettings(false);
+              setShowComment(true);
+            }}
+            className={`grid h-9 w-9 place-items-center rounded-lg border transition ${
+              showComment
+                ? "border-white bg-white text-black"
+                : "border-white/12 bg-[var(--surface-1)] text-white/75 hover:border-white/25 hover:text-white"
+            }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-            />
-          </svg>
-        </button>
+            <FiMessageCircle size={16} />
+          </button>
+
+          <button
+            type="button"
+            aria-label="Pengaturan baca"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowSettings((v) => !v);
+            }}
+            className={`grid h-9 w-9 place-items-center rounded-lg border transition ${
+              showSettings
+                ? "border-white bg-white text-black"
+                : "border-white/12 bg-[var(--surface-1)] text-white/75 hover:border-white/25 hover:text-white"
+            }`}
+          >
+            <FiSettings size={16} />
+          </button>
+        </div>
       </nav>
 
       {/* 2. READER SETTINGS PANEL */}
       {showSettings && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed top-16 right-4 z- bg-[var(--surface-1)] border border-white/10 p-5 rounded-xl shadow-2xl w-72 animate-in fade-in zoom-in duration-200"
+          className="fixed right-3 top-16 z-[60] w-72 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-1)] p-4 shadow-2xl sm:right-4"
         >
-          <div className="space-y-5">
+          <div className="space-y-4">
             <div>
-              <p className="text-[10px] text-gray-500 uppercase font-black mb-3 tracking-tighter">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
                 Ukuran Teks ({fontSize}px)
               </p>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
-                  onClick={() => setFontSize((f) => Math.max(12, f - 2))}
-                  className="flex-1 bg-white/5 hover:bg-[var(--accent)]/20 py-2 rounded-xl border border-white/5"
+                  type="button"
+                  onClick={() => setFontSize((f) => Math.max(13, f - 1))}
+                  className="rounded-lg border border-white/10 bg-[var(--surface-0)] py-2 text-sm font-bold text-white/85 transition hover:border-white/25"
                 >
-                  -
+                  A-
                 </button>
                 <button
-                  onClick={() => setFontSize((f) => Math.min(32, f + 2))}
-                  className="flex-1 bg-white/5 hover:bg-[var(--accent)]/20 py-2 rounded-xl border border-white/5"
+                  type="button"
+                  onClick={() => setFontSize((f) => Math.min(28, f + 1))}
+                  className="rounded-lg border border-white/10 bg-[var(--surface-0)] py-2 text-sm font-bold text-white/85 transition hover:border-white/25"
                 >
-                  +
+                  A+
                 </button>
               </div>
             </div>
-            <div>
-              <p className="text-[10px] text-gray-500 uppercase font-bold mb-2">
-                Jarak Baris
-              </p>
 
-              <div className="flex gap-2">
-                {[1.5, 1.8, 2.2].map((v) => (
+            <div>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
+                Jenis Huruf
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { key: "serif", label: "Serif" },
+                    { key: "sans", label: "Sans" },
+                  ] as const
+                ).map((item) => (
                   <button
-                    key={v}
-                    onClick={() => setLineHeight(v)}
-                    className={`flex-1 py-1 rounded-md text-xs ${lineHeight === v ? "bg-[var(--accent)]" : "bg-white/5"}`}
+                    key={item.key}
+                    type="button"
+                    onClick={() => setFontFamily(item.key)}
+                    className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+                      fontFamily === item.key
+                        ? "border-white bg-white text-black"
+                        : "border-white/10 bg-[var(--surface-0)] text-white/65 hover:text-white"
+                    }`}
                   >
-                    {v === 1.5 ? "Rapat" : v === 1.8 ? "Normal" : "Lebar"}
+                    {item.label}
                   </button>
                 ))}
               </div>
             </div>
+
             <div>
-              <p className="text-[10px] text-gray-500 uppercase font-black mb-3 tracking-tighter">
-                Auto Scroll Speed
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
+                Jarak Baris
               </p>
-              <div className="flex items-center gap-3">
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { value: 1.55, label: "Rapat" },
+                  { value: 1.85, label: "Normal" },
+                  { value: 2.2, label: "Lebar" },
+                ].map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setLineHeight(item.value)}
+                    className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+                      lineHeight === item.value
+                        ? "border-white bg-white text-black"
+                        : "border-white/10 bg-[var(--surface-0)] text-white/65 hover:text-white"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
+                Auto Scroll ({scrollSpeed}x)
+              </p>
+              <div className="flex items-center gap-2.5">
                 <input
                   type="range"
                   min="1"
-                  max="10"
+                  max="8"
                   value={scrollSpeed}
                   onChange={(e) => setScrollSpeed(Number(e.target.value))}
-                  className="flex-1 accent-[var(--accent)]"
+                  className="flex-1 accent-white"
                 />
                 <button
-                  onClick={() => setIsAutoScrolling(!isAutoScrolling)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition ${isAutoScrolling ? "bg-red-500 text-white" : "bg-[var(--accent)] text-white"}`}
+                  type="button"
+                  onClick={() => setIsAutoScrolling((v) => !v)}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                    isAutoScrolling ? "bg-rose-500 text-white" : "rk-btn-primary"
+                  }`}
                 >
-                  {isAutoScrolling ? "STOP" : "START"}
+                  {isAutoScrolling ? "Stop" : "Mulai"}
                 </button>
               </div>
             </div>
@@ -251,113 +376,118 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
 
       {/* 3. MAIN CONTENT */}
       <main
-        className="max-w-2xl mx-auto px-6 py-20 min-h-screen"
-        style={{ fontSize: `${fontSize}px`, lineHeight: lineHeight }}
+        className="mx-auto min-h-screen max-w-2xl px-5 pb-32 pt-20 sm:px-6"
+        style={{ fontSize: `${fontSize}px`, lineHeight }}
       >
-        <header className="mb-12 text-center">
-          <h2 className="text-2xl font-serif font-black text-white mb-4 leading-tight italic">
+        <header className="mb-10 border-b border-white/[0.08] pb-6 text-center">
+          <h2 className="font-serif text-xl font-black leading-snug text-white sm:text-2xl">
             {data.title}
           </h2>
-          <div className="h-1.5 w-16 bg-[var(--accent)] mx-auto rounded-full"></div>
         </header>
 
         <article
-          className="novel-content font-serif text-gray-300 antialiased"
-          dangerouslySetInnerHTML={{ __html: cleanHtml(data.contentHtml) }}
+          className={`novel-content break-words text-zinc-200/90 antialiased ${
+            fontFamily === "serif" ? "font-serif" : "font-sans"
+          }`}
+          dangerouslySetInnerHTML={{ __html: renderedHtml }}
         />
 
-        {/* Space for Bottom UI */}
-        <div className="h-32"></div>
+        {/* End-of-chapter inline navigation */}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="mt-12 grid grid-cols-2 gap-2.5 border-t border-white/[0.08] pt-6"
+        >
+          {data.prev ? (
+            <Link
+              href={`/novel/chapter/${data.prev}`}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[var(--surface-1)] text-xs font-bold text-white/90 transition hover:border-white/30 hover:bg-[var(--surface-2)]"
+            >
+              <FiChevronLeft size={16} /> Chapter Sebelumnya
+            </Link>
+          ) : (
+            <span className="flex h-11 items-center justify-center rounded-xl border border-white/[0.06] bg-[var(--surface-1)]/40 text-xs font-semibold text-white/25">
+              Chapter Pertama
+            </span>
+          )}
+
+          {data.next ? (
+            <Link
+              href={`/novel/chapter/${data.next}`}
+              className="rk-btn-primary flex h-11 items-center justify-center gap-1.5 rounded-xl text-xs font-bold"
+            >
+              Chapter Berikutnya <FiChevronRight size={16} />
+            </Link>
+          ) : (
+            <span className="flex h-11 items-center justify-center rounded-xl border border-white/[0.06] bg-[var(--surface-1)]/40 text-xs font-semibold text-white/25">
+              Chapter Terakhir
+            </span>
+          )}
+        </div>
       </main>
 
+      {/* 4. FLOATING BOTTOM BAR */}
       <div
-        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z- flex items-center gap-1 sm:gap-3 px-2 py-1.5 sm:p-2 bg-[var(--surface-1)]/80 backdrop-blur-xl border border-white/10 rounded-xl sm:rounded-xl shadow-xl transition-all duration-500 ${
-          showUI ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+        onClick={(e) => e.stopPropagation()}
+        className={`fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-xl border border-[var(--line-strong)] bg-[color:color-mix(in_srgb,var(--surface-1)_94%,transparent)] p-1.5 shadow-2xl backdrop-blur-xl transition-all duration-300 ${
+          showUI ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-20 opacity-0"
         }`}
       >
-        {/* PREV */}
         <button
+          type="button"
           disabled={!data.prev}
-          onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/novel/chapter/${data.prev}`);
-          }}
-          className="flex items-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-6 sm:py-3 bg-[var(--accent)] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-bold active:scale-95 disabled:opacity-30"
+          onClick={() => data.prev && router.push(`/novel/chapter/${data.prev}`)}
+          className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/12 bg-[var(--surface-0)] px-3.5 text-xs font-bold text-white/90 transition hover:border-white/30 disabled:opacity-30"
         >
-          <svg
-            className="w-3 h-3 sm:w-5 sm:h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          <span className=" sm:inline">PREV</span>
+          <FiChevronLeft size={15} />
+          <span>Prev</span>
         </button>
 
-        <div className="h-4 sm:h-6 w-[1px] bg-white/10 mx-1"></div>
-
-        {/* TOP */}
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          className="px-2 py-1 sm:px-6 sm:py-3 text-[10px] sm:text-base font-bold text-[#67e8f9] active:opacity-50"
+          type="button"
+          aria-label="Ke atas"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-xs font-bold text-white/70 transition hover:bg-white/[0.06] hover:text-white"
         >
-          TOP
+          <FiArrowUp size={14} />
+          <span>Top</span>
         </button>
 
-        <div className="h-4 sm:h-6 w-[1px] bg-white/10 mx-1"></div>
-
-        {/* NEXT */}
         <button
+          type="button"
           disabled={!data.next}
-          onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/novel/chapter/${data.next}`);
-          }}
-          className="flex items-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-6 sm:py-3 bg-[var(--accent)] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-sm font-bold active:scale-95 disabled:opacity-30"
+          onClick={() => data.next && router.push(`/novel/chapter/${data.next}`)}
+          className="rk-btn-primary inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-xs font-bold disabled:opacity-30"
         >
-          <span className=" sm:inline">NEXT</span>
-          <svg
-            className="w-3 h-3 sm:w-5 sm:h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          <span>Next</span>
+          <FiChevronRight size={15} />
         </button>
       </div>
 
-      
+      {/* 5. COMMENT DRAWER */}
       {showComment && (
-        <div className="fixed inset-0 bg-black/80 z-20 flex items-end">
-          <div className="bg-[var(--surface-1)] w-full max-h-[90vh] rounded-t-xl shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
-              <span className="font-bold text-lg">Komentar</span>
+        <div
+          onClick={() => setShowComment(false)}
+          className="fixed inset-0 z-[70] flex items-end bg-black/80 backdrop-blur-[2px]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[88vh] w-full flex-col rounded-t-2xl border-t border-[var(--line-strong)] bg-[var(--surface-1)] shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+              <span className="text-sm font-black text-white">Komentar Chapter</span>
               <button
+                type="button"
+                aria-label="Tutup komentar"
                 onClick={() => setShowComment(false)}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                className="grid h-8 w-8 place-items-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
               >
-                <FiX size={24} />
+                <FiX size={18} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+            <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
               <CommentsSupabase
                 type="chapter"
-                slug={`${data.source}-${slugStr}`}
+                slug={`${data.source || "meionovels"}-${slugStr}`}
                 chapter={undefined}
               />
             </div>

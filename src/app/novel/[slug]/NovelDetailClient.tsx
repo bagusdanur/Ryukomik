@@ -1,12 +1,17 @@
 "use client";
+
 import CommentsSupabase from "@/components/CommentsSupabase";
-import { useState, useMemo, useCallback } from "react";
-import { useHistoryStore } from "@/store/historyStore";
+import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FiArrowLeft, FiBookOpen, FiChevronDown, FiRefreshCw, FiSearch } from "react-icons/fi";
+import { useHistoryStore } from "@/store/historyStore";
+import type { ReadHistoryItem } from "@/types/user";
 
 type NovelChapter = {
   title?: string;
   url?: string;
+  slug?: string;
   date?: string;
 };
 
@@ -24,226 +29,397 @@ type NovelDetail = {
   source?: string;
 };
 
-import type { ReadHistoryItem } from "@/types/user";
-
 type NovelDetailClientProps = {
   data: NovelDetail | null;
   slug: string;
 };
 
+const VISIBLE_STEP = 100;
 
+/**
+ * Ekstrak slug chapter yang aman untuk URL lama (`meionovels.com/novel/<series>/<ch>/`)
+ * maupun sumber baru (`web.mgnovel.id/<series>/<ch>/`) atau slug langsung.
+ */
+function extractNovelChapterSlug(ch: NovelChapter, fallbackSeriesSlug: string): string {
+  const direct = (ch.slug || "").trim().replace(/^\/+|\/+$/g, "");
+  if (direct) {
+    return direct.includes("/") ? direct : `${fallbackSeriesSlug}/${direct}`;
+  }
+
+  const rawUrl = (ch.url || "").trim();
+  if (!rawUrl) return "";
+
+  try {
+    const parsed = new URL(rawUrl, "https://web.mgnovel.id");
+    let path = parsed.pathname.replace(/^\/+|\/+$/g, "");
+    if (path.startsWith("novel/")) {
+      path = path.slice("novel/".length);
+    }
+    return path;
+  } catch {
+    const fallback = rawUrl
+      .replace(/^https?:\/\/[^/]+/i, "")
+      .replace(/^\/+novel\//i, "")
+      .replace(/^\/+|\/+$/g, "");
+    return fallback;
+  }
+}
 
 export default function NovelDetailClient({ data, slug }: NovelDetailClientProps) {
   const router = useRouter();
   const [keyword, setKeyword] = useState("");
   const [reverse, setReverse] = useState(false);
   const [expand, setExpand] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP);
   const historyStore = useHistoryStore((state) => state.history);
 
-  const extractChapter = useCallback((text?: string, slug?: string) => {
+  const extractChapter = useCallback((text?: string, chSlug?: string) => {
     let raw = "";
-
-    // 1. Ambil dari text dulu jika mengandung kata "Chapter" atau "Ch"
     if (text) {
-      const match = text.match(/(?:chapter|ch)\s*(\d+(\.\d+)?)/i);
+      const match = text.match(/(?:chapter|ch|bab)\s*(\d+(?:\.\d+)?)/i);
       if (match) {
         raw = match[1];
       } else {
-        // Jika text hanya mengandung angka di akhir (biasanya "Judul 01")
-        const endMatch = text.match(/(\d+(\.\d+)?)$/);
-        if (endMatch) {
-          raw = endMatch[1];
-        }
+        const endMatch = text.match(/(\d+(?:\.\d+)?)$/);
+        if (endMatch) raw = endMatch[1];
       }
     }
-
-    // 2. Fallback dari slug
-    if (!raw && slug) {
-      // Cari pola "chapter-X" atau "ch-X"
-      const match = slug.match(/(?:chapter|ch)[-/](\d+(\.\d+)?)/i);
+    if (!raw && chSlug) {
+      const match = chSlug.match(/(?:chapter|ch|bab)[-/](\d+(?:\.\d+)?)/i);
       if (match) {
         raw = match[1];
       } else {
-        // Fallback: ambil angka terakhir di slug jika ada
-        const lastNumMatch = slug.match(/(\d+)(?!.*\d)/);
-        if (lastNumMatch) {
-          raw = lastNumMatch[1];
-        }
+        const lastNumMatch = chSlug.match(/(\d+)(?!.*\d)/);
+        if (lastNumMatch) raw = lastNumMatch[1];
       }
     }
-
-    // 🔥 POTONG ANGKA SETELAH TITIK
-    if (raw.includes(".")) {
-      raw = raw.split(".")[0];
-    }
-
-    // Hapus leading zero (misal "01" -> "1")
+    if (raw.includes(".")) raw = raw.split(".")[0];
     if (raw) {
       const num = parseInt(raw, 10);
-      if (!isNaN(num)) {
-        return `Ch. ${num}`;
-      }
+      if (!Number.isNaN(num)) return `Ch. ${num}`;
     }
-
     return raw ? `Ch. ${raw}` : "Ch. 1";
   }, []);
 
   const lastRead = useMemo<(ReadHistoryItem & { displayChapter?: string }) | null>(() => {
     try {
       const historyItem = historyStore.find((h: ReadHistoryItem) => h.comicSlug === slug);
-
       if (historyItem) {
-        const displayCh = extractChapter(historyItem.lastChapter, historyItem.lastChapterSlug);
         return {
           ...historyItem,
-          displayChapter: displayCh,
+          displayChapter: extractChapter(historyItem.lastChapter, historyItem.lastChapterSlug),
         };
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // ignore
     }
     return null;
   }, [slug, extractChapter, historyStore]);
 
-  const filteredChapters = useMemo(() => {
+  const normalizedChapters = useMemo(() => {
     const chapters = data?.chapters ?? [];
-    let list = chapters.filter((c) =>
-      (c.title ?? "").toLowerCase().includes(keyword.toLowerCase())
-    );
+    return chapters
+      .map((ch) => ({
+        ...ch,
+        resolvedSlug: extractNovelChapterSlug(ch, slug),
+      }))
+      .filter((ch) => Boolean(ch.resolvedSlug));
+  }, [data?.chapters, slug]);
+
+  const filteredChapters = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    const list = q
+      ? normalizedChapters.filter(
+          (c) =>
+            (c.title ?? "").toLowerCase().includes(q) ||
+            c.resolvedSlug.toLowerCase().includes(q),
+        )
+      : normalizedChapters;
     return reverse ? [...list].reverse() : list;
-  }, [data?.chapters, keyword, reverse]);
+  }, [normalizedChapters, keyword, reverse]);
 
-  const getChapterSlug = (url?: string) => {
-    if (!url) return "";
-    return url.split("/novel/")[1]?.replace(/\/$/, "");
-  };
+  const visibleChapters = useMemo(() => {
+    if (keyword.trim()) return filteredChapters.slice(0, 200);
+    return filteredChapters.slice(0, visibleCount);
+  }, [filteredChapters, keyword, visibleCount]);
 
-  if (!data || !data.title) return (
-    <div className="min-h-screen flex items-center justify-center px-4 text-white">
-      <div className="w-full max-w-sm rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-6 text-center">
-        <p className="text-sm font-black text-white">Sumber Novel Sedang Nonaktif</p>
-        <p className="mt-2 text-xs leading-relaxed text-white/55">
-          Halaman novel untuk sementara dinonaktifkan karena sumber eksternal tidak tersedia.
-        </p>
-        <button
-          type="button"
-          onClick={() => router.push("/")}
-          className="rk-btn-primary mt-4 w-full rounded-lg py-2.5 text-xs font-bold"
-        >
-          Kembali ke Beranda
-        </button>
-      </div>
-    </div>
-  );
+  const firstChapter = normalizedChapters[0] ?? null;
 
-  return (
-    <div className="w-full min-h-screen text-white pb-20">
-      {/* HERO */}
-      <div className="relative h-[280px]">
-        <img src={data.image} className="w-full h-full object-cover" alt={data.title} />
-        <div className="absolute inset-0 bg-black/60" />
-        <button onClick={() => router.back()} className="absolute top-4 left-4 bg-black/60 p-3 rounded-full">←</button>
-      </div>
-
-      {/* INFO */}
-      <div className="px-4 -mt-16 relative z-10">
-        <div className="flex gap-4">
-          <img
-            src={data.image}
-            className="w-28 h-40 rounded-xl object-cover border border-white/10 shadow-lg"
-            alt={data.title}
-          />
-          <div className="flex-1">
-            <h1 className="text-xl font-bold">{data.title}</h1>
-            <p className="text-sm text-gray-400 mt-1">{data.alternative}</p>
-            <div className="mt-2 text-xs space-y-1">
-              <p>Author: {(data.author ?? []).join(", ")}</p>
-              <p>Artist: {(data.artist ?? []).join(", ")}</p>
-              <p>Status: {data.status}</p>
-              <p>Type: {data.type}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SINOPSIS */}
-      <div className="px-4 mt-6">
-        <p className={`text-white/70 text-sm leading-relaxed transition-all ${!expand && "line-clamp-3"}`}>
-          {data.synopsis}
-        </p>
-        <button onClick={() => setExpand(!expand)} className="text-sm text-[var(--accent-2)] font-medium mt-2">
-          {expand ? "Tutup" : "Lihat selengkapnya"}
-        </button>
-      </div>
-
-      {/* GENRE */}
-      <div className="px-4 mt-4 flex gap-2 flex-wrap">
-        {data.genres?.map((g, i) => (
-          <span key={i} className="bg-white/10 px-3 py-1 rounded-full text-xs">{g}</span>
-        ))}
-      </div>
-
-      {/* CHAPTER */}
-      <div className="px-4 mt-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white/5 p-4 rounded-xl border border-white/10">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <h2 className="text-base font-bold whitespace-nowrap">Chapters</h2>
-              <span className="bg-[var(--accent)] text-[10px] px-2 py-0.5 rounded-full border">
-                {data.chapters?.length ?? 0}
-              </span>
-            </div>
-            {lastRead?.lastChapterSlug && (
-              <a
-                href={`/novel/chapter/${lastRead.lastChapterSlug}`}
-                className="text-[10px] bg-[var(--accent)] hover:bg-[var(--accent)] text-white px-3 py-1.5 rounded-lg font-bold transition-colors"
-              >
-                Lanjut {lastRead.displayChapter}
-              </a>
-            )}
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <input
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Cari chapter..."
-              className="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-1.5 text-xs focus:border-[var(--accent-2)]/50 outline-none transition-all placeholder:text-white/30"
-            />
+  if (!data || !data.title) {
+    return (
+      <div className="rk-page flex min-h-screen items-center justify-center px-4 pt-16 text-white">
+        <div className="w-full max-w-sm rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-6 text-center">
+          <p className="text-sm font-black text-white">Novel Tidak Ditemukan</p>
+          <p className="mt-2 text-xs leading-relaxed text-white/55">
+            Data novel sedang tidak tersedia atau gagal dimuat dari sumber. Coba muat ulang beberapa saat lagi.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <button
-              onClick={() => setReverse(!reverse)}
-              className="flex items-center gap-1.5 text-[11px] font-medium bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-lg border border-white/5 transition-colors active:scale-95"
+              type="button"
+              onClick={() => router.refresh()}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-[var(--surface-0)] py-2.5 text-xs font-bold text-white/85 transition hover:border-white/30"
             >
-              {reverse ? "Terlama" : "Terbaru"}
+              <FiRefreshCw size={13} /> Coba Lagi
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="rk-btn-primary rounded-lg py-2.5 text-xs font-bold"
+            >
+              Beranda
             </button>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        <div className="space-y-2 max-h-[500px] overflow-y-auto">
-          {filteredChapters.map((ch, i) => {
-            const chSlug = getChapterSlug(ch.url);
-            const isLastRead = chSlug === lastRead?.lastChapterSlug;
-            return (
-              <div
-                key={i}
-                onClick={() => router.push(`/novel/chapter/${chSlug}`)}
-                className={`flex justify-between items-center rounded-xl p-4 transition border cursor-pointer ${isLastRead ? "border-[var(--accent)]/40 bg-[var(--accent)]/10" : "bg-white/5 border-transparent hover:bg-white/10"}`}
-              >
-                <span className="text-sm">{(ch.title ?? "").replace("Chapter", "Ch.")}</span>
-                {isLastRead && (
-                  <span className="text-[10px] text-[var(--accent-2)] uppercase tracking-wider font-bold">
-                    Terakhir dibaca
+  const authors = (data.author ?? []).filter(Boolean);
+  const artists = (data.artist ?? []).filter(Boolean);
+  const genres = (data.genres ?? []).filter(Boolean);
+  const remainingCount = Math.max(0, filteredChapters.length - visibleChapters.length);
+
+  return (
+    <div className="rk-page min-h-screen pb-24 pt-14 text-white sm:pt-16">
+      <div className="mx-auto max-w-4xl">
+        {/* HERO */}
+        <div className="relative h-52 overflow-hidden border-b border-white/[0.08] bg-[var(--surface-1)] sm:h-64 sm:rounded-b-2xl sm:border-x">
+          {data.image ? (
+            <img
+              src={data.image}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover opacity-35 blur-md scale-105"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/70 to-black/30" />
+          <button
+            type="button"
+            onClick={() => router.back()}
+            aria-label="Kembali"
+            className="absolute left-3 top-3 inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 text-xs font-bold text-white/90 backdrop-blur-md transition hover:bg-black/85 sm:left-4 sm:top-4"
+          >
+            <FiArrowLeft size={14} /> Kembali
+          </button>
+        </div>
+
+        {/* INFO */}
+        <div className="relative z-10 -mt-20 px-4">
+          <div className="flex items-end gap-4">
+            <div className="h-40 w-28 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[var(--surface-2)] shadow-xl sm:h-48 sm:w-32">
+              {data.image ? (
+                <img
+                  src={data.image}
+                  alt={data.title}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="grid h-full w-full place-items-center text-white/25">
+                  <FiBookOpen size={24} />
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 pb-1">
+              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                <span className="rounded-md border border-white/15 bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/80">
+                  {data.type || "Web Novel"}
+                </span>
+                {data.status && (
+                  <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-white/60">
+                    {data.status}
                   </span>
                 )}
-                <span className="text-xs text-white/50">{ch.date}</span>
               </div>
-            );
-          })}
-        </div>
-      </div>
+              <h1 className="text-lg font-black leading-snug tracking-tight text-white sm:text-2xl">
+                {data.title}
+              </h1>
+              {data.alternative && (
+                <p className="mt-1 line-clamp-1 text-xs text-white/45">{data.alternative}</p>
+              )}
+              {(authors.length > 0 || artists.length > 0) && (
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-white/55">
+                  {authors.length > 0 && (
+                    <span>
+                      Author: <strong className="font-semibold text-white/80">{authors.join(", ")}</strong>
+                    </span>
+                  )}
+                  {artists.length > 0 && (
+                    <span>
+                      Artist: <strong className="font-semibold text-white/80">{artists.join(", ")}</strong>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
-      {/* COMMENT */}
-      <div className="px-4 mt-10 border-t border-white/10 pt-10">
-        <CommentsSupabase type="komik" slug={`${data.source}-${slug}`} chapter={undefined} />
+          {/* CTA BACA */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {lastRead?.lastChapterSlug ? (
+              <Link
+                href={`/novel/chapter/${lastRead.lastChapterSlug}`}
+                className="rk-btn-primary inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold sm:flex-none"
+              >
+                <FiBookOpen size={14} />
+                Lanjut Baca ({lastRead.displayChapter})
+              </Link>
+            ) : firstChapter ? (
+              <Link
+                href={`/novel/chapter/${firstChapter.resolvedSlug}`}
+                className="rk-btn-primary inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold sm:flex-none"
+              >
+                <FiBookOpen size={14} />
+                Mulai Baca ({firstChapter.title || "Chapter 1"})
+              </Link>
+            ) : null}
+
+            {lastRead?.lastChapterSlug && firstChapter && (
+              <Link
+                href={`/novel/chapter/${firstChapter.resolvedSlug}`}
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-white/15 bg-[var(--surface-1)] px-4 text-xs font-bold text-white/85 transition hover:border-white/30 hover:text-white"
+              >
+                Dari Awal
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* SINOPSIS */}
+        {data.synopsis && (
+          <div className="mt-5 px-4">
+            <div className="rounded-xl border border-white/[0.08] bg-[var(--surface-1)] p-4">
+              <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-widest text-white/40">
+                Sinopsis
+              </p>
+              <p
+                className={`whitespace-pre-line text-[13.5px] leading-relaxed text-white/75 ${
+                  !expand ? "line-clamp-4" : ""
+                }`}
+              >
+                {data.synopsis}
+              </p>
+              {data.synopsis.length > 220 && (
+                <button
+                  type="button"
+                  onClick={() => setExpand((v) => !v)}
+                  className="mt-2 text-xs font-bold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white"
+                >
+                  {expand ? "Tutup sinopsis" : "Lihat selengkapnya"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* GENRE */}
+        {genres.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5 px-4">
+            {genres.map((g, i) => (
+              <span
+                key={`${g}-${i}`}
+                className="rounded-md border border-white/[0.08] bg-[var(--surface-1)] px-2.5 py-1 text-[11px] font-medium text-white/70"
+              >
+                {g}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* CHAPTER LIST */}
+        <section className="mt-6 px-4">
+          <div className="mb-3 flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[var(--surface-1)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-black tracking-tight text-white">Daftar Chapter</h2>
+              <span className="rounded-md border border-white/15 bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-white/80">
+                {normalizedChapters.length.toLocaleString("id-ID")}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-56">
+                <FiSearch
+                  size={13}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/35"
+                />
+                <input
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder="Cari nomor chapter..."
+                  className="w-full rounded-lg border border-white/10 bg-[var(--surface-0)] py-2 pl-8 pr-3 text-xs text-white placeholder:text-white/30 outline-none focus:border-white/30"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setReverse((v) => !v);
+                  setVisibleCount(VISIBLE_STEP);
+                }}
+                className="h-[34px] shrink-0 rounded-lg border border-white/12 bg-[var(--surface-0)] px-3 text-[11px] font-bold text-white/80 transition hover:border-white/30 hover:text-white"
+              >
+                {reverse ? "Terbaru ↓" : "Terlama ↑"}
+              </button>
+            </div>
+          </div>
+
+          {visibleChapters.length === 0 ? (
+            <div className="rounded-xl border border-white/[0.08] bg-[var(--surface-1)] py-10 text-center text-xs text-white/45">
+              {normalizedChapters.length === 0
+                ? "Belum ada chapter tersedia."
+                : "Chapter tidak ditemukan."}
+            </div>
+          ) : (
+            <>
+              <div className="custom-scrollbar max-h-[560px] space-y-1.5 overflow-y-auto pr-1">
+                {visibleChapters.map((ch) => {
+                  const isLastRead = ch.resolvedSlug === lastRead?.lastChapterSlug;
+                  return (
+                    <Link
+                      key={ch.resolvedSlug}
+                      href={`/novel/chapter/${ch.resolvedSlug}`}
+                      prefetch={false}
+                      className={`flex items-center justify-between gap-3 rounded-lg border px-3.5 py-3 transition ${
+                        isLastRead
+                          ? "border-white/35 bg-white/[0.08] text-white"
+                          : "border-white/[0.07] bg-[var(--surface-1)] text-white/85 hover:border-white/20 hover:bg-[var(--surface-2)]"
+                      }`}
+                    >
+                      <span className="min-w-0 truncate text-[13px] font-semibold">
+                        {(ch.title ?? "").replace(/^Chapter\s+/i, "Ch. ")}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {isLastRead && (
+                          <span className="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
+                            Terakhir
+                          </span>
+                        )}
+                        {ch.date && <span className="text-[11px] text-white/40">{ch.date}</span>}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {remainingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((n) => n + VISIBLE_STEP)}
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-[var(--surface-1)] py-2.5 text-xs font-bold text-white/80 transition hover:border-white/25 hover:bg-[var(--surface-2)] hover:text-white"
+                >
+                  <FiChevronDown size={14} />
+                  Tampilkan {Math.min(VISIBLE_STEP, remainingCount)} chapter lagi (sisa{" "}
+                  {remainingCount.toLocaleString("id-ID")})
+                </button>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* COMMENT */}
+        <div className="mt-10 border-t border-white/[0.08] px-4 pt-8">
+          <CommentsSupabase type="komik" slug={`${data.source || "meionovels"}-${slug}`} chapter={undefined} />
+        </div>
       </div>
     </div>
   );

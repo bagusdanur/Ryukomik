@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import NovelDetailClient from "./NovelDetailClient";
 
-export const revalidate = 900;
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 type RouteProps = {
   params: Promise<{ slug: string }>;
@@ -10,7 +9,16 @@ type RouteProps = {
 
 type NovelDetail = {
   title?: string;
-  [key: string]: unknown;
+  image?: string;
+  alternative?: string;
+  author?: string[];
+  artist?: string[];
+  status?: string;
+  type?: string;
+  synopsis?: string;
+  genres?: string[];
+  chapters?: Array<{ title?: string; url?: string; slug?: string; date?: string }>;
+  source?: string;
 };
 
 type NovelApiResponse<T> = {
@@ -18,34 +26,36 @@ type NovelApiResponse<T> = {
   data?: T;
 };
 
-export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
-  const { slug } = await params;
+async function fetchNovelDetail(slug: string): Promise<NovelDetail | null> {
   try {
     const res = await fetch(
-      `https://api.ryukomik.com/meionovels/detail/${slug}`,
-      { next: { revalidate: 900 } }
+      `https://api.ryukomik.com/meionovels/detail/${encodeURIComponent(slug)}`,
+      { next: { revalidate: 300 }, headers: { Accept: "application/json" } },
     );
+    if (!res.ok) return null;
     const json = (await res.json()) as NovelApiResponse<NovelDetail>;
-    return { title: `${json.data?.title || slug} | Ryukomik` };
-  } catch {
-    return { title: "Ryukomik" };
+    if (json.success && json.data?.title) return json.data;
+    return null;
+  } catch (e) {
+    console.error("Novel detail error:", e);
+    return null;
   }
 }
 
-export default async function NovelDetailPage({ params }: RouteProps) {
-  const { slug } = await params;
+export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug || "").trim();
+  const data = slug ? await fetchNovelDetail(slug) : null;
+  return {
+    title: `${data?.title || slug.replace(/-/g, " ") || "Novel"} | Ryukomik`,
+    description: data?.synopsis?.slice(0, 160) || undefined,
+  };
+}
 
-  let data: NovelDetail | null = null;
-  try {
-    const res = await fetch(
-      `https://api.ryukomik.com/meionovels/detail/${slug}`,
-      { next: { revalidate: 900 } }
-    );
-    const json = (await res.json()) as NovelApiResponse<NovelDetail>;
-    if (json.success) data = json.data;
-  } catch (e) {
-    console.error("Novel detail error:", e);
-  }
+export default async function NovelDetailPage({ params }: RouteProps) {
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug || "").trim();
+  const data = slug ? await fetchNovelDetail(slug) : null;
 
   return <NovelDetailClient data={data} slug={slug} />;
 }
