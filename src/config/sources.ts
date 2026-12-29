@@ -35,10 +35,9 @@ export const SOURCES: readonly SourceConfig[] = [
   { id: "vt",           label: "VT Legacy",     group: "legacy", order: 97, activeColor: "accent" },
   // Rosyscans sama dengan Source 2 (josei); simpan di legacy agar URL lama tidak 404.
   { id: "rosyscans",    label: "Rosy Legacy",   group: "legacy", order: 96, activeColor: "accent-2" },
-  // MeioNovels DIMATIKAN SEMENTARA: upstream merombak situs & memblokir scraping
-  // detail/chapter (konten kosong). Grup "legacy" menyembunyikannya dari pemilih
-  // sumber & pencarian, sementara ID tetap dikenali agar link/riwayat lama aman.
-  { id: "meionovels", label: "Novel",   group: "legacy",    order: 9, activeColor: "accent"   },
+  // Novel: scraper sekarang web.mgnovel.id (server-rendered, tanpa Cloudflare).
+  // Source id tetap "meionovels" supaya URL/riwayat/bookmark lama tetap dikenali.
+  { id: "meionovels", label: "Novel",   group: "novel",     order: 9, activeColor: "accent"   },
   { id: "project",  label: "Project", group: "project", order: 9, activeColor: "emerald-500", hasFilter: true },
   // Tetap valid untuk URL, histori, bookmark, dan komentar lama, tetapi tidak ditampilkan di pemilih sumber.
   { id: "ikiru", label: "Ikiru Legacy", group: "legacy", order: 99, activeColor: "accent-2" },
