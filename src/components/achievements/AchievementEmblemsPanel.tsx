@@ -189,7 +189,7 @@ export default function AchievementEmblemsPanel({
   if (loading) {
     return (
       <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] py-12 text-xs text-[var(--muted)]">
-        <FiRefreshCw className="animate-spin" size={14} /> Memeriksa 40 pencapaianmu…
+        <FiRefreshCw className="animate-spin" size={14} /> Memeriksa pencapaianmu…
       </div>
     );
   }

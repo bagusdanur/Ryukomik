@@ -37,7 +37,8 @@ export type AchievementMetric =
   | "marathon_top3"
   | "lifetime_shards"
   | "scanlator_tips"
-  | "pioneer_2026";
+  | "pioneer_2026"
+  | "referrals_completed";
 
 export type AchievementDef = {
   id: string;
@@ -140,6 +141,11 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: "posts_10", category: "social", name: "Kreator Timeline", description: "Buat 10 postingan di komunitas", tier: "Rare", metric: "total_posts", target: 10 },
   { id: "likes_100", category: "social", name: "Idola Komunitas", description: "Dapatkan total 100 like di postingan", tier: "Epic", metric: "likes_received", target: 100 },
   { id: "followers_25", category: "social", name: "Influencer Ryukomik", description: "Miliki 25 pengikut di profil publik", tier: "Epic", metric: "followers", target: 25 },
+  { id: "invite_1", category: "social", name: "Pengajak Pertama", description: "Undang 1 teman daftar & baca 1 chapter", tier: "Common", metric: "referrals_completed", target: 1 },
+  { id: "invite_3", category: "social", name: "Lingkar Pembaca", description: "Undang 3 teman daftar & baca 1 chapter", tier: "Rare", metric: "referrals_completed", target: 3 },
+  { id: "invite_10", category: "social", name: "Duta Ryukomik", description: "Undang 10 teman daftar & baca 1 chapter", tier: "Epic", metric: "referrals_completed", target: 10 },
+  { id: "invite_25", category: "social", name: "Panglima Rekrutmen", description: "Undang 25 teman daftar & baca 1 chapter", tier: "Epic", metric: "referrals_completed", target: 25 },
+  { id: "invite_50", category: "social", name: "Legenda Pengundang", description: "Undang 50 teman daftar & baca 1 chapter", tier: "Legendary", metric: "referrals_completed", target: 50 },
 
   // ── 4. WAKTU & GAYA BACA (5) ─────────────────────────────────
   { id: "night_owl", category: "habit", name: "Burung Hantu", description: "Baca 25 chapter pukul 00:00–05:00 WIB", tier: "Rare", metric: "night_reads", target: 25 },

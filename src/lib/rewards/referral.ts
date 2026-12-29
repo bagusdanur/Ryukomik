@@ -5,6 +5,7 @@ import { socialQuery } from "@/lib/social/db";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { createSocialNotification } from "@/lib/social/notifications";
 import { awardShards } from "@/lib/rewards/ledger";
+import { evaluateAndSyncAchievements } from "@/lib/achievements/engine";
 
 export const REFERRAL_CONFIG = {
   inviterShards: 100,
@@ -221,7 +222,7 @@ export async function completeReferralIfEligible(
       }),
     ]);
 
-    // Kirim notifikasi ke pengundang & teman baru (non-blocking)
+    // Kirim notifikasi & langsung sinkronkan lencana pencapaian Invite pengundang (non-blocking)
     void Promise.all([
       createSocialNotification({
         userId: inviterId,
@@ -237,6 +238,7 @@ export async function completeReferralIfEligible(
         slug: "/komunitas?tab=shards",
         targetId: `ref-invitee-${inviteeUserId}`,
       }).catch(() => {}),
+      evaluateAndSyncAchievements(inviterId).catch(() => {}),
     ]);
 
     return {

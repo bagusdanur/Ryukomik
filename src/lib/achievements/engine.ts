@@ -52,6 +52,7 @@ const EMPTY_METRICS: AchievementMetricsSnapshot = {
   lifetime_shards: 0,
   scanlator_tips: 0,
   pioneer_2026: 0,
+  referrals_completed: 0,
 };
 
 /**
@@ -124,7 +125,14 @@ export async function computeAchievementMetrics(
          when p.created_at is not null
           and extract(year from (p.created_at at time zone 'Asia/Jakarta')) <= 2026
          then 1 else 0
-       end as pioneer_2026
+       end as pioneer_2026,
+       (
+         select count(*)::int
+           from social_profiles ref_p
+          where ref_p.referred_by = $1
+            and ref_p.referred_by <> ref_p.user_id
+            and ref_p.referral_rewarded_at is not null
+       ) as referrals_completed
      from social_profiles p
      left join reward_wallets w on w.user_id = p.user_id
      cross join read_stats rs
@@ -160,6 +168,7 @@ export async function computeAchievementMetrics(
     lifetime_shards: Number(row.lifetime_shards || 0),
     scanlator_tips: Number(row.scanlator_tips || 0),
     pioneer_2026: Number(row.pioneer_2026 || 0),
+    referrals_completed: Number(row.referrals_completed || 0),
   };
 }
 

@@ -179,6 +179,46 @@ function EmblemGlyph({ id, stroke }: { id: string; stroke: string }) {
           <path d="M16.5 13.8c1.8.3 3.1 1.6 3.5 3.7" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
         </>
       );
+    case "invite_1":
+      return (
+        <>
+          <circle cx="9.5" cy="9" r="3" fill={stroke} fillOpacity="0.24" stroke={stroke} strokeWidth="1.6" />
+          <path d="M4.5 18.2c.5-2.8 2.4-4.5 5-4.5s4.5 1.7 5 4.5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M17.5 8.5v5M15 11h5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      );
+    case "invite_3":
+      return (
+        <>
+          <circle cx="12" cy="7" r="2.3" fill={stroke} fillOpacity="0.26" stroke={stroke} strokeWidth="1.5" />
+          <circle cx="6.8" cy="16.2" r="2.3" fill={stroke} fillOpacity="0.22" stroke={stroke} strokeWidth="1.5" />
+          <circle cx="17.2" cy="16.2" r="2.3" fill={stroke} fillOpacity="0.22" stroke={stroke} strokeWidth="1.5" />
+          <path d="M10.7 9.1 8 14M13.3 9.1 16 14M9.1 16.2h5.8" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      );
+    case "invite_10":
+      return (
+        <>
+          <circle cx="12" cy="9.5" r="4.8" fill={stroke} fillOpacity="0.22" stroke={stroke} strokeWidth="1.6" />
+          <path d="M9.5 13.8 8.2 20l3.8-1.8L15.8 20l-1.3-6.2" fill={stroke} fillOpacity="0.18" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M12 7.2v4.6M9.7 9.5h4.6" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      );
+    case "invite_25":
+      return (
+        <>
+          <path d="M6.5 4.5h11v11.5L12 19.5 6.5 16V4.5Z" fill={stroke} fillOpacity="0.24" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M9 9.5 12 12l3-2.5M9 13l3 2.5 3-2.5" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      );
+    case "invite_50":
+      return (
+        <>
+          <path d="M5 10.5 7.5 6l4.5 3 4.5-3 2.5 4.5H5Z" fill={stroke} fillOpacity="0.3" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="12" cy="14" r="2.2" fill={stroke} fillOpacity="0.25" stroke={stroke} strokeWidth="1.5" />
+          <path d="M7 19.2c.6-2 2.4-3 5-3s4.4 1 5 3" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      );
 
     // ── 4. WAKTU & GAYA BACA ──────────────────────────────────
     case "night_owl":
