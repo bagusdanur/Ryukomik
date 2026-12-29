@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import SwitchCategoryButton from "./SwitchCategoryButton";
 import Button from "@/components/Button";
+
 const NAV_ITEMS = [
   { label: "Terbaru", href: "/hentai/terbaru" },
   { label: "Search", href: "/hentai/search" },
@@ -17,63 +18,99 @@ export default function HentaiHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-[var(--background)]">
-        <div className="w-full max-w-lg mx-auto px-4 flex items-center justify-between h-14">
-
-          {/* logo */}
-          <Link
-            href="/hentai/terbaru"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 active:opacity-70"
-          >
-            <div
-              className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: "#ff5078" }}
+      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[var(--background)]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between gap-4 px-4 md:h-16 md:px-6">
+          {/* Left: Logo + Tonton shortcut */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/hentai/terbaru"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 active:opacity-70"
             >
-              <span
-                className="text-[13px] font-black text-white"
+              <div
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl md:h-9 md:w-9"
+                style={{ background: "#ff5078" }}
               >
-                H
-              </span>
-            </div>
-            <div className="leading-none">
-              <span
-                className="text-[16px] font-black tracking-tight block"
-              >
-                Hentai<span className="text-[#ff5078]">.</span>
-              </span>
-              {active && (
-                <span className="text-[9px] text-white/30 tracking-widest uppercase">
-                  {active.label}
+                <span className="text-[13px] font-black text-white md:text-sm">H</span>
+              </div>
+              <div className="leading-none">
+                <span className="block text-[16px] font-black tracking-tight md:text-[18px]">
+                  Hentai<span className="text-[#ff5078]">.</span>
                 </span>
-              )}
-            </div>
-          </Link>
+                {active && (
+                  <span className="text-[9px] uppercase tracking-widest text-white/35">
+                    {active.label}
+                  </span>
+                )}
+              </div>
+            </Link>
 
-          {/* right buttons */}
+            <Link
+              href="/tonton"
+              className="hidden items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-bold text-white/55 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white md:inline-flex"
+            >
+              ← Tonton
+            </Link>
+          </div>
+
+          {/* Center: Desktop nav */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Hentai">
+            <Link
+              href="/hentai/terbaru"
+              className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
+                pathname.startsWith("/hentai/terbaru")
+                  ? "border border-[#ff5078]/40 bg-[#ff5078]/15 text-[#ffb3c6]"
+                  : "border border-transparent text-white/60 hover:bg-white/[0.05] hover:text-white"
+              }`}
+            >
+              Terbaru
+            </Link>
+
+            <div className="mx-1.5 h-4 w-px bg-white/10" />
+
+            <Link
+              href="/anime/terbaru"
+              className="flex items-center gap-1.5 rounded-xl border border-cyan-400/25 bg-cyan-400/8 px-3 py-1.5 text-xs font-bold text-cyan-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/15"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+              Anime
+            </Link>
+
+            <Link
+              href="/donghua/terbaru"
+              className="flex items-center gap-1.5 rounded-xl border border-[#ff9f1c]/25 bg-[#ff9f1c]/8 px-3 py-1.5 text-xs font-bold text-[#ffcf77] transition hover:border-[#ff9f1c]/50 hover:bg-[#ff9f1c]/15"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff9f1c]" />
+              Donghua
+            </Link>
+          </nav>
+
+          {/* Right actions */}
           <div className="flex items-center gap-2">
-
-            <SwitchCategoryButton />
+            <div className="md:hidden">
+              <SwitchCategoryButton />
+            </div>
 
             <Link
               href="/hentai/search"
-              className="rk-btn-ghost flex h-9 w-9 items-center justify-center rounded-xl active:scale-90"
+              className="rk-btn-ghost flex h-9 w-9 items-center justify-center gap-2 rounded-xl active:scale-90 md:w-auto md:px-3.5"
+              aria-label="Cari hentai"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/50">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white/60">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.35-4.35" />
               </svg>
+              <span className="hidden text-[11px] font-semibold text-white/60 md:inline">Cari hentai...</span>
             </Link>
 
-            {/* burger */}
             <Button
               variant="ghost"
               onClick={() => setOpen((v) => !v)}
-              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-xl active:scale-90"
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-xl active:scale-90 md:hidden"
               aria-label="Menu"
             >
               <span
-                className="block h-[2px] rounded-full bg-white/60 origin-center"
+                className="block h-[2px] origin-center rounded-full bg-white/60"
                 style={{
                   width: open ? "14px" : "16px",
                   transform: open ? "translateY(7px) rotate(45deg)" : "none",
@@ -88,7 +125,7 @@ export default function HentaiHeader() {
                 }}
               />
               <span
-                className="block h-[2px] rounded-full bg-white/60 origin-center"
+                className="block h-[2px] origin-center rounded-full bg-white/60"
                 style={{
                   width: open ? "14px" : "10px",
                   transform: open ? "translateY(-7px) rotate(-45deg)" : "none",
@@ -99,31 +136,23 @@ export default function HentaiHeader() {
         </div>
       </header>
 
-      {/* overlay */}
+      {/* Mobile overlay */}
       {open && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50"
-          onClick={() => setOpen(false)}
-        />
+        <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setOpen(false)} />
       )}
 
-      {/* drawer */}
+      {/* Mobile drawer */}
       <div
-        className="rk-card fixed right-0 top-0 z-50 flex h-full w-64 flex-col"
-        style={{
-          transform: open ? "translateX(0)" : "translateX(100%)",
-        }}
+        className="rk-card fixed right-0 top-0 z-50 flex h-full w-64 flex-col transition-transform duration-200 md:hidden"
+        style={{ transform: open ? "translateX(0)" : "translateX(100%)" }}
       >
-        {/* drawer header */}
-        <div className="flex items-center justify-between px-5 h-14 border-b border-white/5 flex-shrink-0">
-          <span
-            className="text-[11px] font-black tracking-[.2em] uppercase text-white/30"
-          >
+        <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-white/5 px-5">
+          <span className="text-[11px] font-black uppercase tracking-[.2em] text-white/30">
             Menu
           </span>
           <button
             onClick={() => setOpen(false)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 active:scale-90 transition-colors duration-200"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-white/30 transition-colors duration-200 hover:text-white/70 active:scale-90"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -131,8 +160,7 @@ export default function HentaiHeader() {
           </button>
         </div>
 
-        {/* nav items */}
-        <nav className="flex flex-col gap-1 p-4 flex-1">
+        <nav className="flex flex-1 flex-col gap-1 p-4">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname.startsWith(item.href);
             return (
@@ -140,23 +168,21 @@ export default function HentaiHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl active:scale-95 transition-colors duration-200 ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors duration-200 active:scale-95 ${
                   isActive
-                    ? "bg-[#ff5078]/15 border border-[#ff5078]/30"
-                    : "hover:bg-white/5 border border-transparent"
+                    ? "border border-[#ff5078]/30 bg-[#ff5078]/15"
+                    : "border border-transparent hover:bg-white/5"
                 }`}
               >
                 <div
-                  className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
                   style={{ background: isActive ? "#ff5078" : "rgba(255,255,255,0.15)" }}
                 />
-                <span
-                  className={`text-[13px] font-bold ${isActive ? "text-[#ffb3c6]" : "text-white/50"}`}
-                >
+                <span className={`text-[13px] font-bold ${isActive ? "text-[#ffb3c6]" : "text-white/50"}`}>
                   {item.label}
                 </span>
                 {isActive && (
-                  <span className="ml-auto text-[9px] font-bold text-[#ff5078]/60 tracking-widest uppercase">
+                  <span className="ml-auto text-[9px] font-bold uppercase tracking-widest text-[#ff5078]/60">
                     Aktif
                   </span>
                 )}
@@ -164,43 +190,40 @@ export default function HentaiHeader() {
             );
           })}
 
-          {/* divider */}
           <div className="my-2 border-t border-white/5" />
 
-          {/* link ke donghua */}
+          <Link
+            href="/tonton"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3 rounded-xl border border-transparent px-4 py-3 transition-colors duration-200 hover:bg-white/5 active:scale-95"
+          >
+            <div className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-violet-400" />
+            <span className="text-[13px] font-bold text-white/55">Pusat Tonton</span>
+          </Link>
+
           <Link
             href="/donghua/terbaru"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent hover:bg-[#ff9f1c]/8 active:scale-95 transition-colors duration-200"
+            className="flex items-center gap-3 rounded-xl border border-transparent px-4 py-3 transition-colors duration-200 hover:bg-[#ff9f1c]/8 active:scale-95"
           >
-            <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#ff9f1c" }} />
-            <span
-              className="text-[13px] font-bold text-white/30 hover:text-[#ffbf5e] transition-colors duration-200"
-            >
+            <div className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: "#ff9f1c" }} />
+            <span className="text-[13px] font-bold text-white/40 transition-colors duration-200 hover:text-[#ffbf5e]">
               Donghua →
             </span>
           </Link>
 
-          {/* link balik ke anime */}
           <Link
             href="/anime/terbaru"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 border border-transparent active:scale-95 transition-colors duration-200"
+            className="flex items-center gap-3 rounded-xl border border-transparent px-4 py-3 transition-colors duration-200 hover:bg-white/5 active:scale-95"
           >
-            <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
-            <span
-              className="text-[13px] font-bold text-white/30"
-            >
-              ← Anime
-            </span>
+            <div className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+            <span className="text-[13px] font-bold text-white/40">← Anime</span>
           </Link>
         </nav>
 
-        {/* drawer footer */}
-        <div className="px-5 py-4 border-t border-white/5">
-          <p className="text-[9px] text-white/15 tracking-widest uppercase">
-            Ryukomik · Hentai
-          </p>
+        <div className="border-t border-white/5 px-5 py-4">
+          <p className="text-[9px] uppercase tracking-widest text-white/15">Ryukomik · Hentai</p>
         </div>
       </div>
     </>

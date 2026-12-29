@@ -28,15 +28,15 @@ export default async function NobarIndexPage() {
   const { rows } = await socialQuery<NobarListRoom>(ACTIVE_ROOM);
 
   return (
-    <div className="mx-auto w-full max-w-lg px-5 pb-16 pt-6">
-      <header className="mb-5 flex items-center gap-2.5">
-        <span className="relative flex h-2.5 w-2.5">
+    <div className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-6 md:px-6 md:pt-8">
+      <header className="mb-6 flex items-center gap-3">
+        <span className="relative flex h-3 w-3">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-70" />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
+          <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500" />
         </span>
         <div>
-          <h1 className="text-lg font-black leading-none text-white">Nobar Live</h1>
-          <p className="mt-1 text-[11px] font-semibold text-white/40">
+          <h1 className="text-xl font-black leading-none text-white sm:text-2xl">Nobar Live</h1>
+          <p className="mt-1 text-xs font-semibold text-white/45">
             Nonton bareng anime &amp; donghua yang sedang aktif sekarang
           </p>
         </div>

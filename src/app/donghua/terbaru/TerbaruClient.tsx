@@ -32,11 +32,11 @@ async function getData(page: number): Promise<DonghuaUpdateResponse> {
 
 function LoadingSkeleton() {
   return (
-    <div className="rk-page text-white pb-28">
-      <div className="relative z-10 max-w-lg mx-auto px-5 pt-7">
-        <div className="grid grid-cols-3 gap-2 mt-20">
-          {Array.from({ length: 20 }).map((_, i) => (
-            <div key={i} className="rounded-xl overflow-hidden bg-white/5" style={{ aspectRatio: "2/3" }} />
+    <div className="rk-page pb-28 text-white">
+      <div className="relative z-10 mx-auto w-full max-w-[1180px] px-4 pt-7 md:px-6">
+        <div className="mt-20 grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 lg:grid-cols-6">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <div key={i} className="animate-pulse overflow-hidden rounded-xl bg-white/5" style={{ aspectRatio: "2/3" }} />
           ))}
         </div>
       </div>
@@ -75,79 +75,68 @@ function DonghuaTerbaruContent() {
   };
 
   return (
-    <div
-      className="rk-page text-white pb-28 relative"
-    >
-      <div className="relative z-10 max-w-lg mx-auto">
-
+    <div className="rk-page relative pb-28 text-white">
+      <div className="relative z-10 mx-auto w-full max-w-[1180px]">
         {/* ── HERO ── */}
-        <div className="px-5 pt-7 relative overflow-hidden">
-          <div className="flex items-center gap-2 mb-2">
-            <div
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: "#ff9f1c" }}
-            />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[#ffb347]">
+        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
+          <div className="mb-2 flex items-center gap-2">
+            <div className="h-1.5 w-1.5 rounded-full" style={{ background: "#ff9f1c" }} />
+            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#ffb347]">
               Update Terbaru
             </span>
           </div>
 
-          <h1
-            className="text-[32px] font-black leading-none tracking-tight mb-1"
-          >
-            Donghua<br />
-            <span style={{ color: "#ff9f1c" }}>Terbaru</span>
+          <h1 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
+            Donghua <span style={{ color: "#ff9f1c" }}>Terbaru</span>
           </h1>
-          <p className="text-xs text-white/25 font-light mb-5">Sub indo · update</p>
+          <p className="mb-5 text-xs font-light text-white/45">Animasi China sub indo · update harian</p>
         </div>
 
         {/* ── SECTION LABEL ── */}
-        <div className="flex items-center justify-between px-5 mb-3">
-          <span
-            className="text-sm font-black tracking-widest"
-          >
-            SEMUA UPDATE
-          </span>
-          <span className="text-xs text-white/30">
+        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
+          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA UPDATE</span>
+          <span className="text-xs text-white/40">
             {loading ? "..." : `${list.length} episode`}
           </span>
         </div>
 
         {/* ── GRID ── */}
         {loading ? (
-          <div className="grid grid-cols-3 gap-2 px-5">
-            {Array.from({ length: 20 }).map((_, i) => (
+          <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
+            {Array.from({ length: 18 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-xl overflow-hidden bg-white/5"
+                className="animate-pulse overflow-hidden rounded-xl bg-white/5"
                 style={{ aspectRatio: "2/3" }}
               />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2 px-5">
+          <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
             {list.map((item, i) => (
               <Link
                 prefetch={false}
                 href={`/donghua/episode/${item.slug}`}
-                key={i}
-                className="rk-card-soft group block overflow-hidden rounded-xl"
+                key={item.slug || i}
+                className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#ff9f1c]/45"
               >
-                <div className="relative" style={{ aspectRatio: "2/3" }}>
+                <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
                   <img
                     src={item.thumbnail}
                     alt={item.title}
-                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
 
                   {/* ep badge */}
-                  {item.episode !== null && (
-                    <div className="absolute top-1.5 left-1.5">
+                  {item.episode !== null && item.episode !== undefined && (
+                    <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
                       <div
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded-md"
+                        className="flex items-center gap-1 rounded-md px-1.5 py-0.5 shadow-sm sm:px-2"
                         style={{ background: "#ff9f1c" }}
                       >
-                        <span className="text-[8px] font-black text-black tracking-wide leading-none">
+                        <span className="text-[8px] font-black leading-none tracking-wide text-black sm:text-[9px]">
                           {item.isMovie ? "MOVIE" : `EP ${item.episode}`}
                         </span>
                       </div>
@@ -156,38 +145,27 @@ function DonghuaTerbaruContent() {
 
                   {/* status badge: Completed */}
                   {item.status === "Completed" && (
-                    <div className="absolute top-1.5 right-1.5">
-                      <div className="px-1 py-0.5 rounded-md bg-black/60 border border-white/10">
-                        <span className="text-[7px] font-bold text-white/60 tracking-wide leading-none">
+                    <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2">
+                      <div className="rounded-md border border-white/10 bg-black/65 px-1.5 py-0.5 backdrop-blur-sm">
+                        <span className="text-[7px] font-bold leading-none tracking-wide text-white/75 sm:text-[8px]">
                           END
                         </span>
                       </div>
                     </div>
                   )}
 
-                  {/* type badge */}
-                  {item.type && item.type !== "Donghua" && (
-                    <div className="absolute bottom-12 left-2">
-                      <span className="text-[7px] font-bold text-white/40 tracking-widest uppercase">
-                        {item.type}
-                      </span>
-                    </div>
-                  )}
-
                   {/* bottom info */}
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
-                    <div className="flex items-center gap-1 mb-0.5">
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
+                    <div className="mb-0.5 flex items-center gap-1">
                       <div
-                        className="w-1 h-1 rounded-full"
-                        style={{
-                          background: item.status === "Completed" ? "#888" : "#4ade80",
-                        }}
+                        className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5"
+                        style={{ background: item.status === "Completed" ? "#888" : "#4ade80" }}
                       />
-                      <span className="text-[7px] font-semibold text-white/40 tracking-widest uppercase">
-                        {item.subDub}
+                      <span className="text-[7px] font-semibold uppercase tracking-widest text-white/45 sm:text-[8.5px]">
+                        {item.subDub || "Sub Indo"}
                       </span>
                     </div>
-                    <p className="text-[10px] font-bold text-white leading-snug line-clamp-2">
+                    <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
                       {item.title}
                     </p>
                   </div>
@@ -199,7 +177,7 @@ function DonghuaTerbaruContent() {
 
         {/* ── PAGINATION ── */}
         {!loading && (hasPrev || hasNext) && (
-          <div className="flex items-center justify-between px-5 mt-6">
+          <div className="mx-auto mt-8 flex max-w-md items-center justify-between px-4 md:px-6">
             {/* Prev */}
             <button
               onClick={() => hasPrev && goToPage(currentPage - 1)}

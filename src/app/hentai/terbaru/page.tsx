@@ -112,68 +112,63 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
   const pagination = result.pagination ?? {};
 
   return (
-    <div
-      className="rk-page text-white pb-28 relative"
-    >
-      <div className="relative z-10 max-w-lg mx-auto">
-
+    <div className="rk-page relative pb-28 text-white">
+      <div className="relative z-10 mx-auto w-full max-w-[1180px]">
         {/* ── HERO ── */}
-        <div className="px-5 pt-7 relative overflow-hidden">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#ff5078]" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[#ffb3c6]">
-              Update Terbaru
+        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
+          <div className="mb-2 flex items-center gap-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-[#ff5078]" />
+            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#ffb3c6]">
+              Update Terbaru · 18+
             </span>
           </div>
-          <h1
-            className="text-[32px] font-black leading-none tracking-tight mb-1"
-          >
-            Hentai<br />
-            <span className="text-[#ff5078]">Terbaru</span>
+          <h1 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
+            Hentai <span className="text-[#ff5078]">Terbaru</span>
           </h1>
-          <p className="text-xs text-white/25 font-light mb-5">Sub indo · update</p>
+          <p className="mb-5 text-xs font-light text-white/45">Sub indo · update harian</p>
         </div>
 
         {/* ── LABEL ── */}
-        <div className="flex items-center justify-between px-5 mb-3">
-          <span
-            className="text-sm font-black tracking-widest"
-          >
-            SEMUA UPDATE
-          </span>
-          <span className="text-xs text-white/30">{result.total ?? list.length} episode</span>
+        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
+          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA UPDATE</span>
+          <span className="text-xs text-white/40">{result.total ?? list.length} episode</span>
         </div>
 
         {/* ── GRID ── */}
-        <div className="grid grid-cols-3 gap-2 px-5">
+        <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
           {list.map((item, i) => (
             <Link
               prefetch={false}
               href={`/hentai/episode/${item.slug}`}
-              key={i}
-              className="rk-card-soft group block overflow-hidden rounded-xl"
+              key={item.slug || i}
+              className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#ff5078]/45"
             >
-              <div className="relative" style={{ aspectRatio: "2/3" }}>
+              <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
                 <img
                   src={nekoImg(item.thumbnail)}
                   alt={item.title}
-                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
 
                 {/* tag badge */}
                 {item.tag && (
-                  <div className="absolute top-1.5 left-1.5">
+                  <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
                     <div
-                      className="flex items-center gap-1 px-1.5 py-0.5 rounded-md"
+                      className="flex items-center gap-1 rounded-md px-1.5 py-0.5 shadow-sm sm:px-2"
                       style={{
                         background:
-                          item.tag === "UNCENSORED" ? "#f59e0b"
-                          : item.tag === "4K" ? "#3b82f6"
-                          : item.tag === "3D" || item.tag === "L2D" ? "#8b5cf6"
-                          : "#ff5078",
+                          item.tag === "UNCENSORED"
+                            ? "#f59e0b"
+                            : item.tag === "4K"
+                              ? "#3b82f6"
+                              : item.tag === "3D" || item.tag === "L2D"
+                                ? "#8b5cf6"
+                                : "#ff5078",
                       }}
                     >
-                      <span className="text-[7px] font-black text-white tracking-wide leading-none">
+                      <span className="text-[7px] font-black leading-none tracking-wide text-white sm:text-[8.5px]">
                         {item.tag === "NEW Release" ? "NEW" : item.tag}
                       </span>
                     </div>
@@ -181,13 +176,10 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
                 )}
 
                 {/* ep badge */}
-                {item.latestEpisode !== null && (
-                  <div className="absolute top-1.5 right-1.5">
-                    <div
-                      className="px-1.5 py-0.5 rounded-md"
-                      style={{ background: "rgba(0,0,0,0.6)" }}
-                    >
-                      <span className="text-[7px] font-black text-white/80 tracking-wide leading-none">
+                {item.latestEpisode !== null && item.latestEpisode !== undefined && (
+                  <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2">
+                    <div className="rounded-md bg-black/65 px-1.5 py-0.5 backdrop-blur-sm">
+                      <span className="text-[7px] font-black leading-none tracking-wide text-white/90 sm:text-[8.5px]">
                         EP {item.latestEpisode}
                       </span>
                     </div>
@@ -195,17 +187,14 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
                 )}
 
                 {/* bottom info */}
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
-                  <div className="flex items-center gap-1 mb-1">
-                    <div
-                      className="w-1 h-1 rounded-full"
-                      style={{ background: "#ff5078" }}
-                    />
-                    <span className="text-[7px] font-semibold text-white/50 tracking-widest uppercase">
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
+                  <div className="mb-0.5 flex items-center gap-1">
+                    <div className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5" style={{ background: "#ff5078" }} />
+                    <span className="text-[7px] font-semibold uppercase tracking-widest text-white/50 sm:text-[8.5px]">
                       Terbaru
                     </span>
                   </div>
-                  <p className="text-[10px] font-bold text-white leading-snug line-clamp-2">
+                  <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
                     {item.title}
                   </p>
                 </div>
@@ -215,38 +204,37 @@ export default async function NekoTerbaruPage({ searchParams }: HentaiTerbaruPro
         </div>
 
         {/* ── PAGINATION ── */}
-        <div className="flex items-center justify-center gap-3 px-5 mt-6">
+        <div className="mt-8 flex items-center justify-center gap-3 px-4 md:px-6">
           {pagination.hasPrev ? (
             <Link
               href={`/hentai/terbaru?page=${pagination.prevPage}`}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white/70 border border-white/10 hover:border-[#ff5078]/40 hover:text-white transition-colors duration-200"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/45 hover:text-white"
             >
               ← Prev
             </Link>
           ) : (
-            <div className="px-4 py-2 rounded-xl text-xs font-bold text-white/20 border border-white/5 cursor-not-allowed">
+            <div className="cursor-not-allowed rounded-xl border border-white/5 px-4 py-2 text-xs font-bold text-white/20">
               ← Prev
             </div>
           )}
 
-          <span className="text-xs text-white/30">
+          <span className="text-xs text-white/40">
             {pagination.currentPage} / {pagination.totalPages}
           </span>
 
           {pagination.hasNext ? (
             <Link
               href={`/hentai/terbaru?page=${pagination.nextPage}`}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white/70 border border-white/10 hover:border-[#ff5078]/40 hover:text-white transition-colors duration-200"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/45 hover:text-white"
             >
               Next →
             </Link>
           ) : (
-            <div className="px-4 py-2 rounded-xl text-xs font-bold text-white/20 border border-white/5 cursor-not-allowed">
+            <div className="cursor-not-allowed rounded-xl border border-white/5 px-4 py-2 text-xs font-bold text-white/20">
               Next →
             </div>
           )}
         </div>
-
       </div>
     </div>
   );

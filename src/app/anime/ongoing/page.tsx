@@ -57,89 +57,73 @@ export default async function OngoingPage() {
   const total = result.total || animeList.length;
 
   return (
-    <div
-      className="rk-page text-white pb-28 relative"
-    >
-      <div className="relative z-10 max-w-lg mx-auto">
-        <div className="px-5 pt-7 relative overflow-hidden">
-          <div className="flex items-center gap-2 mb-2">
+    <div className="rk-page relative pb-28 text-white">
+      <div className="relative z-10 mx-auto w-full max-w-[1180px]">
+        <div className="relative overflow-hidden px-4 pt-6 md:px-6 md:pt-8">
+          <div className="mb-2 flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-[var(--accent-2)]" />
-            <span className="text-[10px] font-semibold tracking-[.18em] uppercase text-[var(--accent-2)]">
+            <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--accent-2)]">
               Sedang Tayang
             </span>
           </div>
 
-          <h1
-            className="text-[32px] font-black leading-none tracking-tight mb-1"
-          >
-            Anime
-            <br />
-            <span className="text-[var(--accent-2)]">Ongoing</span>
+          <h1 className="mb-1 text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
+            Anime <span className="text-[var(--accent-2)]">Ongoing</span>
           </h1>
-          <p className="text-xs text-white/25 font-light mb-5">
+          <p className="mb-5 text-xs font-light text-white/40">
             Update terbaru setiap minggu
           </p>
         </div>
 
-        <div className="flex items-center justify-between px-5 mb-3">
-          <span
-            className="text-sm font-black tracking-widest"
-          >
-            SEMUA SERIES
-          </span>
-          <span className="text-xs text-white/30">{total} tayang</span>
+        <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
+          <span className="text-sm font-black tracking-widest sm:text-base">SEMUA SERIES</span>
+          <span className="text-xs text-white/40">{total} tayang</span>
         </div>
 
         {animeList.length > 0 ? (
-          <div className="grid grid-cols-3 gap-2 px-5">
+          <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
             {animeList.map((anime, i) => (
               <Link
                 href={`/anime/detail/${anime.slug}`}
                 key={anime.slug || i}
                 prefetch={false}
-                className="rk-card-soft group block overflow-hidden rounded-xl"
-                style={{ animationDelay: `${i * 0.05}s` }}
+                className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40"
               >
-                <div className="relative" style={{ aspectRatio: "2/3" }}>
+                <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
                   <img
                     src={anime.thumbnail}
                     alt={anime.title}
-                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
 
-                  <div className="absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start">
+                  <div className="absolute left-1.5 right-1.5 top-1.5 flex items-start justify-between sm:left-2 sm:right-2 sm:top-2">
                     <div className="flex gap-0.5">
                       {[...Array(anime.rarity || 0)].map((_, j) => (
-                        <div
-                          key={j}
-                          className="w-1 h-1 bg-yellow-400 rounded-full"
-                        />
+                        <div key={j} className="h-1 w-1 rounded-full bg-yellow-400 sm:h-1.5 sm:w-1.5" />
                       ))}
                     </div>
                     {anime.isHot && (
                       <div
-                        className="text-[7px] font-bold px-1.5 py-0.5 rounded text-white"
-                        style={{
-                          background: "#ff4444",
-                        }}
+                        className="rounded px-1.5 py-0.5 text-[7px] font-bold text-white sm:text-[8px]"
+                        style={{ background: "#ff4444" }}
                       >
                         HOT
                       </div>
                     )}
                   </div>
 
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
-                    <div className="flex items-baseline gap-1 mb-0.5">
-                      <span
-                        className="text-[13px] font-black text-[var(--accent-2)] leading-none"
-                      >
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
+                    <div className="mb-0.5 flex items-baseline gap-1">
+                      <span className="text-[12px] font-black leading-none text-[var(--accent-2)] sm:text-[13px]">
                         EP {anime.currentEpisode}
                       </span>
-                      <span className="text-[8px] text-white/30">
+                      <span className="text-[8px] text-white/35 sm:text-[9px]">
                         {anime.totalEpisode ? `/ ${anime.totalEpisode}` : "∞"}
                       </span>
                     </div>
-                    <p className="text-[10px] font-bold text-white leading-snug line-clamp-2">
+                    <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
                       {anime.title}
                     </p>
                   </div>
@@ -148,13 +132,11 @@ export default async function OngoingPage() {
             ))}
           </div>
         ) : (
-          <div className="mx-5 rounded-xl border border-white/10 bg-white/[.04] px-4 py-8 text-center">
+          <div className="mx-4 rounded-xl border border-white/10 bg-white/[.04] px-4 py-8 text-center md:mx-6">
             <p className="text-sm font-semibold text-white/70">
               Data anime ongoing belum bisa dimuat.
             </p>
-            <p className="mt-1 text-xs text-white/35">
-              Coba refresh lagi nanti.
-            </p>
+            <p className="mt-1 text-xs text-white/35">Coba refresh lagi nanti.</p>
           </div>
         )}
       </div>

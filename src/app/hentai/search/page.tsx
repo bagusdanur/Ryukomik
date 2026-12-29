@@ -64,75 +64,66 @@ export default async function HentaiSearchPage({
   const pagination = result?.pagination ?? {};
 
   return (
-    <div
-      className="min-h-screen bg-[var(--surface-1)] text-white pb-24"
-    >
-      <div className="max-w-lg mx-auto">
+    <div className="min-h-screen bg-[var(--background)] pb-24 text-white">
+      <div className="mx-auto w-full max-w-[1180px]">
         {/* ── HERO ── */}
-        <div className="px-5 pt-6 pb-2">
-          <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#ff5078]" />
-            <span className="text-[9px] font-bold tracking-[.2em] uppercase text-[#ffb3c6]">
-              Pencarian
+        <div className="px-4 pb-2 pt-6 md:px-6 md:pt-8">
+          <div className="mb-1.5 flex items-center gap-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-[#ff5078]" />
+            <span className="text-[10px] font-bold uppercase tracking-[.2em] text-[#ffb3c6]">
+              Pencarian · 18+
             </span>
           </div>
-          <h1
-            className="text-[28px] font-black leading-none tracking-tight"
-          >
-            Cari
-            <br />
-            <span className="text-[#ff5078]">Hentai</span>
+          <h1 className="text-[28px] font-black leading-none tracking-tight sm:text-[34px]">
+            Cari <span className="text-[#ff5078]">Hentai</span>
           </h1>
           {query && (
-            <p className="text-[11px] text-white/30 mt-1.5">
+            <p className="mt-1.5 text-xs text-white/50">
               Hasil untuk &quot;{query}&quot;
             </p>
           )}
         </div>
 
         {/* ── SEARCH BAR ── */}
-        <div className="px-5 mb-5">
+        <div className="mb-6 max-w-2xl px-4 md:px-6">
           <HentaiSearchBar initialQuery={query} />
         </div>
 
         {/* ── RESULTS ── */}
         {query && (
           <>
-            <div className="flex items-center justify-between px-5 mb-3">
-              <span
-                className="text-[11px] font-black tracking-[.15em] uppercase"
-              >
+            <div className="mb-3.5 flex items-center justify-between px-4 md:px-6">
+              <span className="text-xs font-black uppercase tracking-[.15em] sm:text-sm">
                 {hasResults ? "Hasil Pencarian" : "Tidak Ditemukan"}
               </span>
               {hasResults && (
-                <span className="text-[10px] text-white/25 font-medium">
+                <span className="text-xs font-medium text-white/45">
                   {result?.total ?? list.length} hasil
                 </span>
               )}
             </div>
 
             {hasResults ? (
-              <div className="grid grid-cols-3 gap-2 px-5">
+              <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
                 {list.map((item) => (
                   <Link
                     prefetch={false}
                     href={`/hentai/episode/${item.slug}`}
                     key={item.slug}
-                    className="group block rounded-xl overflow-hidden border border-white/5 bg-[var(--surface-1)]"
+                    className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#ff5078]/45"
                   >
-                    <div className="relative" style={{ aspectRatio: "2/3" }}>
+                    <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
                       <img
                         src={nekoImg(item.thumbnail)}
                         alt={item.title ?? "Hentai"}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         loading="lazy"
                       />
 
-                      {/* tag + ep badge */}
-                      <div className="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between">
+                      <div className="absolute left-1.5 right-1.5 top-1.5 flex items-center justify-between sm:left-2 sm:right-2 sm:top-2">
                         {item.tag ? (
                           <span
-                            className="text-[6px] font-black text-white tracking-wide leading-none px-1 py-0.5 rounded"
+                            className="rounded px-1.5 py-0.5 text-[7px] font-black leading-none tracking-wide text-white sm:text-[8px]"
                             style={{
                               background:
                                 item.tag === "UNCENSORED"
@@ -150,29 +141,22 @@ export default async function HentaiSearchPage({
                           <div />
                         )}
 
-                        {item.latestEpisode !== null && (
-                          <span
-                            className="text-[6px] font-black text-white/70 tracking-wide leading-none px-1 py-0.5 rounded"
-                            style={{ background: "rgba(0,0,0,0.55)" }}
-                          >
+                        {item.latestEpisode !== null && item.latestEpisode !== undefined && (
+                          <span className="rounded bg-black/65 px-1.5 py-0.5 text-[7px] font-black leading-none tracking-wide text-white/90 backdrop-blur-sm sm:text-[8px]">
                             EP {item.latestEpisode}
                           </span>
                         )}
                       </div>
 
-                      {/* bottom info */}
-                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
-                        <div className="flex items-center gap-1 mb-1">
-                          <div
-                            className="w-1 h-1 rounded-full"
-                            style={{ background: "#ff5078" }}
-                          />
-                          <span className="text-[7px] font-semibold text-white/50 tracking-widest uppercase">
+                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-9 sm:px-2.5 sm:pb-2.5 sm:pt-12">
+                        <div className="mb-0.5 flex items-center gap-1">
+                          <div className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5" style={{ background: "#ff5078" }} />
+                          <span className="text-[7px] font-semibold uppercase tracking-widest text-white/50 sm:text-[8.5px]">
                             Hentai
                           </span>
                         </div>
-                        <p className="text-[10px] font-bold text-white leading-snug line-clamp-2">
-                            {item.title}
+                        <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
+                          {item.title}
                         </p>
                       </div>
                     </div>
@@ -180,48 +164,38 @@ export default async function HentaiSearchPage({
                 ))}
               </div>
             ) : (
-              <div className="px-5 py-16 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[var(--surface-1)] border border-white/5 flex items-center justify-center">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="text-white/20"
-                  >
+              <div className="px-4 py-16 text-center md:px-6">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl border border-white/5 bg-[var(--surface-1)]">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/25">
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.35-4.35" />
                   </svg>
                 </div>
-                <p className="text-sm text-white/30 font-medium mb-1">
+                <p className="mb-1 text-sm font-medium text-white/50">
                   &quot;{query}&quot; tidak ditemukan
                 </p>
-                <p className="text-xs text-white/15">
-                  Coba cari dengan kata kunci lain
-                </p>
+                <p className="text-xs text-white/30">Coba cari dengan kata kunci lain</p>
               </div>
             )}
 
             {/* ── PAGINATION ── */}
-            {pagination.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-3 mt-5 px-5">
+            {pagination.totalPages && pagination.totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-center gap-3 px-4 md:px-6">
                 {pagination.hasPrev ? (
                   <Link
                     href={`/hentai/search?q=${encodeURIComponent(query)}&page=${pagination.prevPage}`}
-                    className="px-3 py-2 rounded-lg bg-[var(--surface-1)] border border-white/5 text-[10px] font-bold text-white/40 hover:text-white/70 hover:border-[#ff5078]/30 transition-colors duration-200"
+                    className="rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/40 hover:text-white"
                   >
                     ← Prev
                   </Link>
                 ) : null}
-                <span className="text-[10px] text-white/25 font-medium">
+                <span className="text-xs font-medium text-white/40">
                   {pagination.currentPage} / {pagination.totalPages}
                 </span>
                 {pagination.hasNext ? (
                   <Link
                     href={`/hentai/search?q=${encodeURIComponent(query)}&page=${pagination.nextPage}`}
-                    className="px-3 py-2 rounded-lg bg-[var(--surface-1)] border border-white/5 text-[10px] font-bold text-white/40 hover:text-white/70 hover:border-[#ff5078]/30 transition-colors duration-200"
+                    className="rounded-xl border border-white/10 bg-[var(--surface-1)] px-4 py-2 text-xs font-bold text-white/75 transition hover:border-[#ff5078]/40 hover:text-white"
                   >
                     Next →
                   </Link>

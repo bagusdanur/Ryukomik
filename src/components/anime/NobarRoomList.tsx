@@ -103,7 +103,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {rooms.map((room) => {
         const poster = thumbUrl(room.thumbnail);
         const isDonghua = parseNobarSlug(room.episode_slug).mediaType === "donghua";
@@ -111,7 +111,7 @@ export default function NobarRoomList({ rooms: initial }: { rooms: NobarListRoom
           <button
             key={room.id}
             onClick={() => router.push(`/anime/nobar/${room.id}`)}
-            className="group flex w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-left transition active:scale-[0.99]"
+            className="group flex w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-rose-400/40 hover:bg-white/[0.05] active:scale-[0.99]"
           >
             {/* Poster portrait, tinggi tetap */}
             <span className="relative block h-[84px] w-[58px] shrink-0 overflow-hidden rounded-xl bg-white/[0.06]">

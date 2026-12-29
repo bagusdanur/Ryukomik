@@ -44,30 +44,33 @@ export default function ContinueWatching() {
   const items = visible.slice(0, 12);
 
   return (
-    <section className="mt-7 scroll-mt-28">
-      <div className="mb-3 flex items-end justify-between gap-3 px-5">
+    <section className="mt-7 scroll-mt-28 md:mt-9">
+      <div className="mb-3 flex items-end justify-between gap-3 px-4 md:px-6">
         <div>
-          <h2 className="flex items-center gap-2 text-sm font-black">Lanjut Tonton</h2>
-          <p className="text-[10px] text-white/35">Riwayat tonton perangkat ini</p>
+          <h2 className="flex items-center gap-2 text-sm font-black sm:text-base md:text-lg">
+            <span className="h-4 w-1 rounded-full bg-emerald-400" />
+            Lanjut Tonton
+          </h2>
+          <p className="mt-0.5 text-[10px] text-white/40 sm:text-xs">Riwayat tonton perangkat ini</p>
         </div>
         <Link
           prefetch={false}
           href="/riwayat-tonton"
-          className="text-[10px] font-bold uppercase tracking-widest text-white/45 transition hover:text-white"
+          className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white/60 transition hover:border-white/25 hover:bg-white/[0.07] hover:text-white sm:text-[11px]"
         >
-          Lihat semua
+          Lihat semua →
         </Link>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 px-5">
+      <div className="grid grid-cols-3 gap-2.5 px-4 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 md:px-6 lg:grid-cols-6">
         {items.map((item) => (
           <Link
             prefetch={false}
             key={item.key}
             href={getWatchEpisodeHref(item.type, item.episodeSlug)}
-            className="rk-card-soft group block overflow-hidden rounded-xl"
+            className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/25"
           >
-            <div className="relative" style={{ aspectRatio: "2/3" }}>
+            <div className="relative overflow-hidden" style={{ aspectRatio: "2/3" }}>
               <AdultCoverGuard adult={item.type === "hentai"} revealKey="watch-hentai">
                 {item.thumbnail ? (
                   <img
@@ -76,7 +79,7 @@ export default function ContinueWatching() {
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-white/5 text-white/20">
@@ -85,26 +88,26 @@ export default function ContinueWatching() {
                 )}
               </AdultCoverGuard>
 
-              <div className="absolute left-1.5 top-1.5">
+              <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2">
                 <div
-                  className="flex items-center gap-1 rounded-md px-1.5 py-0.5"
+                  className="flex items-center gap-1 rounded-md px-1.5 py-0.5 sm:px-2"
                   style={{ background: ACCENT[item.type] || ACCENT.anime }}
                 >
-                  <span className="text-[8px] font-black leading-none tracking-wide text-black">
+                  <span className="text-[8px] font-black leading-none tracking-wide text-black sm:text-[9px]">
                     {LABEL[item.type] || "ANIME"}
                   </span>
                 </div>
               </div>
 
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/85 to-transparent px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5 sm:pt-12">
                 <div className="mb-0.5 flex items-center gap-1">
-                  <div className="h-1 w-1 rounded-full" style={{ background: "#4ade80" }} />
-                  <span className="text-[7px] font-semibold uppercase tracking-widest text-white/40">
+                  <div className="h-1 w-1 rounded-full sm:h-1.5 sm:w-1.5" style={{ background: "#4ade80" }} />
+                  <span className="text-[7px] font-semibold uppercase tracking-widest text-white/45 sm:text-[8.5px]">
                     {item.episodeLabel ? `${item.episodeLabel} · ` : ""}
                     {timeAgo(item.updatedAt)}
                   </span>
                 </div>
-                <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white">
+                <p className="line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
                   {item.title}
                 </p>
               </div>
@@ -116,10 +119,10 @@ export default function ContinueWatching() {
                   event.stopPropagation();
                   remove(item.key);
                 }}
-                className="absolute right-1.5 top-1.5 rounded-md border border-white/10 bg-black/60 p-1 text-white/60 opacity-0 transition-colors hover:text-rose-300 group-hover:opacity-100"
+                className="absolute right-1.5 top-1.5 rounded-md border border-white/10 bg-black/65 p-1 text-white/60 opacity-0 transition-colors hover:text-rose-300 group-hover:opacity-100 sm:right-2 sm:top-2"
                 aria-label={`Hapus riwayat ${item.title}`}
               >
-                <Trash2 size={10} />
+                <Trash2 size={11} />
               </button>
             </div>
           </Link>

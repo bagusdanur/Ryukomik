@@ -45,9 +45,11 @@ const stripSuffix = (s?: string | null) => s?.replace(/\s*Sub(?:title)?\s*Indo\s
 export default function NobarCard({
   animeSlug,
   className = "mb-6",
+  noPadding = false,
 }: {
   animeSlug?: string;
   className?: string;
+  noPadding?: boolean;
 }) {
   const router = useRouter();
   const [rooms, setRooms] = useState<{ room: Room; memberCount: number }[]>([]);
@@ -103,30 +105,31 @@ export default function NobarCard({
 
   const showAll = !animeSlug;
 
+  const padX = noPadding ? "" : "px-4 md:px-6";
+
   return (
     <div className={className}>
       {/* Header */}
-      <div className="mb-2.5 flex items-center justify-between px-5">
+      <div className={`mb-2.5 flex items-center justify-between ${padX}`}>
         <div className="flex items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-rose-500" />
-          <span className="text-[10px] font-black uppercase tracking-[.18em] text-rose-200">Sedang nobar</span>
-          <span className="rounded-full bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-white/45">
+          <span className="text-[10px] font-black uppercase tracking-[.18em] text-rose-200 sm:text-xs">Sedang nobar</span>
+          <span className="rounded-full bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-white/45 sm:text-[10px]">
             {rooms.length}
           </span>
         </div>
         {showAll && (
           <Link
             href="/anime/nobar"
-            className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-rose-200/80 active:opacity-60"
+            className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-rose-200/80 transition hover:text-rose-100 active:opacity-60 sm:text-[11px]"
           >
-            Lihat semua <ArrowRight size={11} />
+            Lihat semua <ArrowRight size={12} />
           </Link>
         )}
       </div>
 
-      {/* Slide ke samping — ukuran kartu SAMA dengan kartu anime di grid
-          "Semua Update" (3 kolom, poster 2:3): lebar = (lebar - 2 gap)/3. */}
-      <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Slide ke samping — 3 kolom di mobile, lebar poster tetap yang rapi di tablet/desktop */}
+      <div className={`flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:gap-3.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${padX}`}>
         {rooms.map(({ room, memberCount }) => {
           const poster = thumbUrl(room.thumbnail);
           const isDonghua = parseNobarSlug(room.episodeSlug).mediaType === "donghua";
@@ -134,9 +137,13 @@ export default function NobarCard({
             <button
               key={room.id}
               onClick={() => router.push(`/anime/nobar/${room.id}`)}
-              className="group w-[calc((100%-1rem)/3)] shrink-0 snap-start overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] text-left transition active:scale-[0.97]"
+              className={`group shrink-0 snap-start overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03] text-left transition hover:border-rose-400/40 active:scale-[0.97] ${
+                noPadding
+                  ? "w-[116px] sm:w-[136px]"
+                  : "w-[calc((100%-1.25rem)/3)] sm:w-[164px] md:w-[180px]"
+              }`}
             >
-              {/* Poster portrait 2:3 (sama seperti kartu anime) */}
+              {/* Poster portrait 2:3 */}
               <span className="relative block aspect-[2/3] w-full overflow-hidden bg-white/[0.06]">
                 {poster ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -154,17 +161,17 @@ export default function NobarCard({
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#090a12] via-[#090a12]/25 to-transparent" />
                 {/* LIVE */}
-                <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-md bg-rose-500 px-1.5 py-0.5">
+                <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-md bg-rose-500 px-1.5 py-0.5 sm:left-2 sm:top-2">
                   <span className="h-1 w-1 animate-pulse rounded-full bg-white" />
-                  <span className="text-[8px] font-black leading-none tracking-wide text-white">LIVE</span>
+                  <span className="text-[8px] font-black leading-none tracking-wide text-white sm:text-[9px]">LIVE</span>
                 </span>
                 {/* Penonton */}
-                <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[8px] font-bold leading-none text-white/90 backdrop-blur">
+                <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[8px] font-bold leading-none text-white/90 backdrop-blur sm:right-2 sm:top-2 sm:text-[9px]">
                   <Users size={9} />
                   {memberCount}
                 </span>
-                {/* Judul di gradient bawah (gaya kartu anime) */}
-                <span className="absolute inset-x-0 bottom-0 px-2 pb-2 pt-8">
+                {/* Judul di gradient bawah */}
+                <span className="absolute inset-x-0 bottom-0 px-2 pb-2 pt-8 sm:px-2.5 sm:pb-2.5">
                   <span className="mb-1 flex items-center gap-1">
                     <span
                       className={`h-1 w-1 rounded-full ${
@@ -172,14 +179,14 @@ export default function NobarCard({
                       }`}
                     />
                     <span
-                      className={`text-[7px] font-black uppercase tracking-widest ${
-                        isDonghua ? "text-amber-300" : "text-white/50"
+                      className={`text-[7px] font-black uppercase tracking-widest sm:text-[8.5px] ${
+                        isDonghua ? "text-amber-300" : "text-white/55"
                       }`}
                     >
                       {isDonghua ? "Donghua" : room.isPlaying ? "Diputar" : "Nobar"}
                     </span>
                   </span>
-                  <span className="block line-clamp-2 text-[10px] font-bold leading-snug text-white">
+                  <span className="block line-clamp-2 text-[10px] font-bold leading-snug text-white sm:text-xs">
                     {stripSuffix(room.animeTitle) || stripSuffix(room.episodeTitle) || "Nobar"}
                   </span>
                 </span>
@@ -188,15 +195,15 @@ export default function NobarCard({
           );
         })}
 
-        {/* Kartu "lihat semua" di ujung slide (ukuran sama) */}
+        {/* Kartu "lihat semua" di ujung slide */}
         {showAll && (
           <Link
             href="/anime/nobar"
-            className="grid w-[calc((100%-1rem)/3)] shrink-0 snap-start place-items-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] text-white/45 transition active:scale-[0.97]"
+            className="grid w-[calc((100%-1.25rem)/3)] shrink-0 snap-start place-items-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] text-white/45 transition hover:border-white/30 hover:text-white/80 active:scale-[0.97] sm:w-[164px] md:w-[180px]"
           >
             <span className="flex flex-col items-center gap-1.5 px-2 text-center">
               <ArrowRight size={18} />
-              <span className="text-[9px] font-black uppercase leading-tight tracking-wider">Lihat semua</span>
+              <span className="text-[9px] font-black uppercase leading-tight tracking-wider sm:text-[10px]">Lihat semua</span>
             </span>
           </Link>
         )}
