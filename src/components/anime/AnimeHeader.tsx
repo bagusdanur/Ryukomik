@@ -98,6 +98,14 @@ export default function AnimeHeader() {
               Donghua
             </Link>
 
+            <Link
+              href="/dracin/terbaru"
+              className="flex items-center gap-1.5 rounded-xl border border-[#10b981]/25 bg-[#10b981]/8 px-3 py-1.5 text-xs font-bold text-[#6ee7b7] transition hover:border-[#10b981]/50 hover:bg-[#10b981]/15"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+              Dracin
+            </Link>
+
             {showAdult && (
               <Link
                 href="/hentai/terbaru"

@@ -1,0 +1,413 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  FiArrowLeft,
+  FiChevronLeft,
+  FiChevronRight,
+  FiFilm,
+  FiPlay,
+  FiSkipForward,
+} from "react-icons/fi";
+import ShareButton from "@/components/ShareButton";
+import AnimeComments from "@/components/anime/AnimeComments";
+import type { DracinDetailData } from "@/app/dracin/detail/[id]/DetailClient";
+
+const SPEEDS = [1, 1.25, 1.5, 2] as const;
+
+export default function DracinEpisodeClient({
+  id,
+  epNum,
+}: {
+  id: string;
+  epNum: number;
+}) {
+  const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [data, setData] = useState<DracinDetailData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [autoNext, setAutoNext] = useState(true);
+  const [speed, setSpeed] = useState<number>(1);
+  const [selectedSub, setSelectedSub] = useState<string>("auto");
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    const cleanId = String(id || "").replace(/\D/g, "");
+    if (!cleanId) {
+      setError(true);
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    setError(false);
+
+    fetch(`https://apiv2.ryukomik.com/dracin/detail/${cleanId}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((json: { data?: DracinDetailData }) => {
+        if (!alive) return;
+        if (json?.data) setData(json.data);
+        else setError(true);
+      })
+      .catch(() => {
+        if (alive) setError(true);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  const currentIdx = useMemo(() => {
+    if (!data?.episodes?.length) return -1;
+    const exact = data.episodes.findIndex((e) => e.n === epNum);
+    return exact >= 0 ? exact : 0;
+  }, [data, epNum]);
+
+  const currentEp = currentIdx >= 0 && data ? data.episodes[currentIdx] : null;
+  const prevEp = currentIdx > 0 && data ? data.episodes[currentIdx - 1] : null;
+  const nextEp =
+    currentIdx >= 0 && data && currentIdx + 1 < data.episodes.length
+      ? data.episodes[currentIdx + 1]
+      : null;
+
+  // Reset countdown saat episode berubah
+  useEffect(() => {
+    setCountdown(null);
+  }, [id, epNum]);
+
+  // Terapkan kecepatan playback ke elemen video
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
+  }, [speed, currentEp?.video]);
+
+  // Aktifkan track subtitle pilihan secara otomatis (prioritas Bahasa Indonesia)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !currentEp?.subtitles?.length) return;
+
+    const applyTrack = () => {
+      const tracks = v.textTracks;
+      if (!tracks || tracks.length === 0) return;
+
+      let desiredLang = selectedSub;
+      if (desiredLang === "auto") {
+        const hasId = currentEp.subtitles.some((s) => s.srclang === "id");
+        const hasEn = currentEp.subtitles.some((s) => s.srclang === "en");
+        desiredLang = hasId ? "id" : hasEn ? "en" : currentEp.subtitles[0]?.srclang || "off";
+      }
+
+      for (let i = 0; i < tracks.length; i++) {
+        const t = tracks[i];
+        t.mode = desiredLang !== "off" && t.language === desiredLang ? "showing" : "disabled";
+      }
+    };
+
+    applyTrack();
+    v.addEventListener("loadedmetadata", applyTrack);
+    return () => v.removeEventListener("loadedmetadata", applyTrack);
+  }, [selectedSub, currentEp]);
+
+  // Countdown Auto-Next Episode
+  useEffect(() => {
+    if (countdown === null || !nextEp || !data) return;
+    if (countdown <= 0) {
+      router.push(`/dracin/episode/${data.id}/${nextEp.n}`);
+      return;
+    }
+    const t = window.setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => window.clearTimeout(t);
+  }, [countdown, nextEp, data, router]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-[1180px] px-4 py-8 md:px-6">
+        <div className="mx-auto h-[62vh] max-w-[1040px] animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" />
+      </div>
+    );
+  }
+
+  if (error || !data || !currentEp) {
+    return (
+      <div className="mx-auto w-full max-w-xl px-4 py-20 text-center text-white">
+        <p className="text-base font-black">Episode tidak ditemukan</p>
+        <Link
+          href={`/dracin/detail/${id}`}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+        >
+          <FiArrowLeft size={14} /> Kembali ke Detail Dracin
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-[1180px] pb-28 text-white">
+      {/* Breadcrumb bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-6">
+        <Link
+          href={`/dracin/detail/${data.id}`}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/75 transition hover:border-white/25 hover:text-white"
+        >
+          <FiArrowLeft size={12} />
+          <span className="max-w-[200px] truncate sm:max-w-sm">{data.title}</span>
+        </Link>
+
+        <span className="rounded-lg border border-[#10b981]/35 bg-[#10b981]/15 px-2.5 py-1 text-[11px] font-black text-[#6ee7b7]">
+          Episode {currentEp.n} / {data.episodes.length}
+        </span>
+      </div>
+
+      {/* Theater Stage (ramah drama vertikal 9:16 maupun 16:9) */}
+      <div className="mx-auto mt-3 max-w-[1040px] px-0 sm:px-4 md:px-6">
+        <div className="relative overflow-hidden border-y border-white/10 bg-black sm:rounded-2xl sm:border">
+          <video
+            key={currentEp.video}
+            ref={videoRef}
+            src={currentEp.video}
+            poster={currentEp.thumbnail || data.thumbnail}
+            controls
+            playsInline
+            autoPlay
+            crossOrigin="anonymous"
+            onEnded={() => {
+              if (autoNext && nextEp) setCountdown(3);
+            }}
+            className="mx-auto max-h-[76vh] min-h-[280px] w-full bg-black object-contain"
+          >
+            {currentEp.subtitles.map((sub) => (
+              <track
+                key={`${sub.srclang}-${sub.src}`}
+                kind="subtitles"
+                src={sub.src}
+                srcLang={sub.srclang}
+                label={sub.label}
+              />
+            ))}
+          </video>
+
+          {/* Auto-Next Countdown Overlay */}
+          {countdown !== null && nextEp && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 px-4 text-center backdrop-blur-sm">
+              <p className="text-[11px] font-black uppercase tracking-[.18em] text-[#6ee7b7]">
+                Episode Berikutnya
+              </p>
+              <p className="mt-1 text-base font-black text-white">
+                Episode {nextEp.n}: {nextEp.title}
+              </p>
+              <p className="mt-1 text-xs text-white/60">
+                Memutar otomatis dalam <strong className="text-[#6ee7b7]">{countdown}</strong> detik...
+              </p>
+              <div className="mt-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => router.push(`/dracin/episode/${data.id}/${nextEp.n}`)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+                >
+                  <FiPlay size={13} className="fill-black" /> Putar Sekarang
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCountdown(null)}
+                  className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-white"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Workspace 2 kolom di desktop */}
+      <div className="mt-4 grid grid-cols-1 gap-5 px-4 md:grid-cols-12 md:px-6">
+        {/* Kiri: Kontrol Player, Subtitle, Navigasi & Komentar */}
+        <div className="space-y-4 md:col-span-8">
+          <div className="rk-card space-y-4 rounded-2xl p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h1 className="text-base font-black leading-snug sm:text-lg">
+                  {data.title} — Episode {currentEp.n}
+                </h1>
+                {currentEp.title && currentEp.title !== `Episode ${currentEp.n}` && (
+                  <p className="mt-0.5 text-xs font-semibold text-[#6ee7b7]">{currentEp.title}</p>
+                )}
+              </div>
+
+              <ShareButton
+                title={`${data.title} Episode ${currentEp.n} - Ryukomik`}
+                text={`Nonton ${data.title} Episode ${currentEp.n} gratis di Ryukomik!`}
+                path={`/dracin/episode/${data.id}/${currentEp.n}`}
+                variant="pill"
+                label="Bagikan"
+                className="!rounded-xl !px-3 !py-1.5 !text-xs"
+              />
+            </div>
+
+            {/* Prev / Next Navigation */}
+            <div className="grid grid-cols-2 gap-2">
+              {prevEp ? (
+                <Link
+                  href={`/dracin/episode/${data.id}/${prevEp.n}`}
+                  className="rk-btn-ghost flex h-10 items-center justify-center gap-1.5 rounded-xl text-xs font-bold"
+                >
+                  <FiChevronLeft size={15} /> EP {prevEp.n}
+                </Link>
+              ) : (
+                <span className="flex h-10 items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] text-xs font-semibold text-white/30">
+                  Episode Awal
+                </span>
+              )}
+
+              {nextEp ? (
+                <Link
+                  href={`/dracin/episode/${data.id}/${nextEp.n}`}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#10b981] text-xs font-black text-black transition hover:brightness-110"
+                >
+                  EP {nextEp.n} <FiChevronRight size={15} />
+                </Link>
+              ) : (
+                <span className="flex h-10 items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] text-xs font-semibold text-white/30">
+                  Episode Terakhir
+                </span>
+              )}
+            </div>
+
+            {/* Controls: Auto-next, Speed, Subtitle CC */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+              <button
+                type="button"
+                onClick={() => setAutoNext((v) => !v)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition ${
+                  autoNext
+                    ? "border-[#10b981]/50 bg-[#10b981]/15 text-[#6ee7b7]"
+                    : "border-white/10 bg-white/[0.04] text-white/55"
+                }`}
+              >
+                <FiSkipForward size={12} />
+                Auto-Next {autoNext ? "ON" : "OFF"}
+              </button>
+
+              <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+                {SPEEDS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSpeed(s)}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-bold transition ${
+                      speed === s
+                        ? "bg-[#10b981] text-black"
+                        : "text-white/60 hover:text-white"
+                    }`}
+                  >
+                    {s}x
+                  </button>
+                ))}
+              </div>
+
+              {currentEp.subtitles.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="text-[10.5px] font-bold text-white/45">CC:</span>
+                  {currentEp.subtitles.map((sub) => {
+                    const isSelected =
+                      selectedSub === sub.srclang ||
+                      (selectedSub === "auto" &&
+                        ((sub.srclang === "id" && currentEp.subtitles.some((x) => x.srclang === "id")) ||
+                          (sub.srclang === "en" &&
+                            !currentEp.subtitles.some((x) => x.srclang === "id"))));
+                    return (
+                      <button
+                        key={sub.srclang}
+                        type="button"
+                        onClick={() => setSelectedSub(sub.srclang)}
+                        className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold transition ${
+                          isSelected
+                            ? "border-[#10b981]/50 bg-[#10b981]/20 text-[#6ee7b7]"
+                            : "border-white/10 bg-white/[0.04] text-white/60 hover:text-white"
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSub("off")}
+                    className={`rounded-lg border px-2 py-1 text-[10.5px] font-bold transition ${
+                      selectedSub === "off"
+                        ? "border-rose-400/50 bg-rose-500/20 text-rose-300"
+                        : "border-white/10 bg-white/[0.04] text-white/50 hover:text-white"
+                    }`}
+                  >
+                    Mati
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {currentEp.synopsis && (
+              <p className="border-t border-white/10 pt-3 text-xs leading-relaxed text-white/65">
+                {currentEp.synopsis}
+              </p>
+            )}
+          </div>
+
+          {/* Comments */}
+          <div className="rk-card rounded-2xl p-4 sm:p-5">
+            <AnimeComments
+              slug={`dracin-${data.id}-ep-${currentEp.n}`}
+              title={`${data.title} EP ${currentEp.n}`}
+            />
+          </div>
+        </div>
+
+        {/* Kanan: Daftar Episode cepat (sticky di desktop) */}
+        <aside className="md:col-span-4">
+          <div className="rk-card rounded-2xl p-4 md:sticky md:top-20">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FiFilm size={14} className="text-[#10b981]" />
+                <h2 className="text-xs font-black uppercase tracking-wider text-white">
+                  Pilih Episode ({data.episodes.length})
+                </h2>
+              </div>
+              <Link
+                href={`/dracin/detail/${data.id}`}
+                className="text-[11px] font-bold text-[#6ee7b7] hover:underline"
+              >
+                Detail
+              </Link>
+            </div>
+
+            <div className="grid max-h-[56vh] grid-cols-4 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-6 md:grid-cols-4">
+              {data.episodes.map((ep) => {
+                const isCurrent = ep.n === currentEp.n;
+                return (
+                  <Link
+                    key={ep.n}
+                    href={`/dracin/episode/${data.id}/${ep.n}`}
+                    className={`flex h-10 items-center justify-center rounded-xl border text-xs font-black tabular-nums transition ${
+                      isCurrent
+                        ? "border-[#10b981] bg-[#10b981] text-black"
+                        : "border-white/10 bg-white/[0.03] text-white/75 hover:border-[#10b981]/45 hover:text-white"
+                    }`}
+                  >
+                    {ep.n}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

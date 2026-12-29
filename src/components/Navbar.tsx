@@ -255,6 +255,7 @@ useEffect(() => {
     pathname.startsWith("/anime") ||
     pathname.startsWith("/hentai") ||
     pathname.startsWith("/donghua") ||
+    pathname.startsWith("/dracin") ||
     pathname.startsWith("/tonton") ||
     pathname.startsWith("/dashboard")
   )

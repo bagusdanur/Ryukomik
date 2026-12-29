@@ -9,9 +9,9 @@ import { nekoImg } from "@/utils/neko";
 export const revalidate = 120;
 
 export const metadata: Metadata = {
-  title: "Tonton Anime & Donghua Sub Indo - Ryukomik",
+  title: "Tonton Anime, Donghua & Dracin Sub Indo - Ryukomik",
   description:
-    "Pusat tontonan Ryukomik: anime terbaru dan donghua (animasi China) sub indo dalam satu halaman.",
+    "Pusat tontonan Ryukomik: anime terbaru, donghua (animasi China), dan dracin (drama pendek China) sub indo dalam satu halaman.",
   alternates: { canonical: "https://ryukomik.com/tonton" },
 };
 
@@ -28,7 +28,7 @@ type WatchItem = {
 };
 
 type SectionConfig = {
-  key: "anime" | "donghua" | "dewasa";
+  key: "anime" | "donghua" | "dracin" | "dewasa";
   label: string;
   caption: string;
   href: string;
@@ -126,9 +126,10 @@ function CardGrid({ section }: { section: SectionConfig }) {
 }
 
 export default async function TontonPage() {
-  const [anime, donghua] = await Promise.all([
+  const [anime, donghua, dracin] = await Promise.all([
     fetchLatest("https://apiv2.ryukomik.com/animeid/terbaru"),
     fetchLatest("https://apiv2.ryukomik.com/anichin/terbaru"),
+    fetchLatest("https://apiv2.ryukomik.com/dracin/terbaru"),
   ]);
 
   const sections: SectionConfig[] = [
@@ -151,6 +152,15 @@ export default async function TontonPage() {
       badgeBg: "#ff9f1c",
       items: donghua,
     },
+    {
+      key: "dracin",
+      label: "Dracin Terbaru",
+      caption: "Drama pendek China (CEO, fantasi, kerajaan) gratis di browser",
+      href: "/dracin/terbaru",
+      episodeBase: "/dracin/detail",
+      badgeBg: "#10b981",
+      items: dracin,
+    },
   ];
 
   return (
@@ -166,7 +176,7 @@ export default async function TontonPage() {
           </div>
           <h1 className="text-xl font-black tracking-tight sm:text-2xl md:text-3xl">Tonton</h1>
           <p className="mt-1 text-[11px] text-white/45 sm:text-xs">
-            Anime dan donghua sub indo — update terbaru dalam satu tempat.
+            Anime, donghua, dan dracin sub indo — update terbaru dalam satu tempat.
           </p>
         </div>
 

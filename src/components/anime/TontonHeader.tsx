@@ -9,6 +9,7 @@ import { ADULT_ENABLED } from "@/config/siteMode";
 const TABS = [
   { label: "Anime", href: "/anime/terbaru", prefix: "/anime", color: "#22d3ee" },
   { label: "Donghua", href: "/donghua/terbaru", prefix: "/donghua", color: "#ff9f1c" },
+  { label: "Dracin", href: "/dracin/terbaru", prefix: "/dracin", color: "#10b981" },
   ...(ADULT_ENABLED
     ? [{ label: "Dewasa", href: "/hentai/terbaru", prefix: "/hentai", color: "#ff5078" }]
     : []),
@@ -45,7 +46,7 @@ export default function TontonHeader() {
                 Tonton<span className="text-cyan-200">.</span>
               </span>
               <span className="text-[9px] uppercase tracking-widest text-white/35">
-                {!ADULT_ENABLED || hideAdult ? "Anime · Donghua" : "Anime · Donghua · 18+"}
+                {!ADULT_ENABLED || hideAdult ? "Anime · Donghua · Dracin" : "Anime · Donghua · Dracin · 18+"}
               </span>
             </div>
           </Link>
@@ -152,7 +153,7 @@ export default function TontonHeader() {
       {/* Mobile category pills */}
       <div
         className={`mx-auto grid w-full max-w-lg gap-2 px-4 pb-3 md:hidden ${
-          tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"
+          tabs.length >= 4 ? "grid-cols-4" : tabs.length === 3 ? "grid-cols-3" : "grid-cols-2"
         }`}
       >
         {tabs.map((tab) => {

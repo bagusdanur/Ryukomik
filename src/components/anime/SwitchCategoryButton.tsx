@@ -27,6 +27,17 @@ const CATEGORIES = [
     desc: "Animasi China",
   },
   {
+    key: "dracin",
+    label: "Dracin",
+    path: "/dracin/terbaru",
+    letter: "DR",
+    color: "#10b981",
+    badge: "NEW",
+    badgeBg: "#10b981",
+    badgeColor: "#061018",
+    desc: "Drama Pendek China",
+  },
+  {
     key: "hentai",
     label: "Hentai",
     path: "/hentai/terbaru",
