@@ -5,7 +5,7 @@ import { request as httpRequest } from "node:http";
 import { bearerToken, getChapterAccess, getChapterLock } from "@/lib/chapterAccess";
 import { parseProjectImageScope } from "@/lib/chapterAccessPolicy";
 import { parseImageAccessCookie, signImageAccessCookie } from "@/lib/imageAccessCookie";
-import { isAllowedImageHostname, isHostnameOrSubdomain } from "@/lib/imageProxyPolicy";
+import { getImageProxyReferer, isAllowedImageHostname, isHostnameOrSubdomain } from "@/lib/imageProxyPolicy";
 import { isPublicImageAddress } from "@/lib/imageProxyFetch";
 import { withImageSlot } from "@/lib/imageConcurrency";
 import { isStorageHost } from "@/lib/storageHosts";
@@ -17,11 +17,15 @@ const RASTER_IMAGE_TYPE_RE = /^image\/(jpeg|jpg|png|webp|gif|avif)\b/i;
 // Host tambahan yang sah dipakai reader/download/dashboard (di luar imageProxyPolicy).
 const EXTRA_ALLOWED_FAMILIES = [
   "ryukomik.com",
+  "kiryuu.io",
+  "kiryuu.id",
+  "yuucdn.com",
   "komiku.org",
   "komiku.id",
   "komiku.co.id",
   "komiku.to",
   "komiku.online",
+  "mangaku.top",
   "gogoanime.fit",
   "rosyscans.id",
   "rosyscans.com",
@@ -83,15 +87,21 @@ function getCacheHeaders(etag: string, contentType?: string) {
   };
 }
 
-function getReferers(url: string) {
+function getReferers(url: string): string[] {
   const parsed = new URL(url);
   const referers: string[] = [];
+
+  // Gunakan aturan referer resmi per-CDN (mis. kiryuu wajib tanpa referer "",
+  // sekte wajib sektedoujin.cc, komikstation wajib komikstation.org, dst.).
+  const policyReferer = getImageProxyReferer(parsed);
+  referers.push(policyReferer);
 
   if (parsed.hostname === "desu.photos" || parsed.hostname.endsWith(".desu.photos")) {
     referers.push(...FALLBACK_REFERERS);
   }
 
   referers.push(`${parsed.origin}/`);
+  referers.push("");
   return Array.from(new Set(referers));
 }
 
@@ -111,7 +121,13 @@ const IMAGE_GUARD_HOST = "storage.ryukomik.com";
 const IMAGE_GUARD_REFERER = "https://ryukomik.com/";
 // fetch() bawaan Next.js (undici) memakai verifikasi TLS ketat dan tidak bisa
 // dilonggarkan per-request. Pakai http(s).request native Node agar bisa.
-async function fetchImage(url: string, referer: string, cookie?: string, timeoutMs = 15000): Promise<Fetched> {
+async function fetchImage(
+  url: string,
+  referer: string,
+  cookie?: string,
+  timeoutMs = 15000,
+  redirectsLeft = 3,
+): Promise<Fetched> {
   const parsed = new URL(url);
   const isHttps = parsed.protocol === "https:";
   const doRequest = isHttps ? httpsRequest : httpRequest;
@@ -124,7 +140,17 @@ async function fetchImage(url: string, referer: string, cookie?: string, timeout
     throw new Error("Blocked non-public image address");
   }
 
-  return new Promise((resolve, reject) => {
+  const reqHeaders: Record<string, string> = {
+    Host: parsed.host,
+    Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept-Encoding": "identity",
+  };
+  if (referer) reqHeaders.Referer = referer;
+  if (cookie) reqHeaders.Cookie = cookie;
+
+  const fetched = await new Promise<Fetched>((resolve, reject) => {
     const req = doRequest(
       {
         protocol: parsed.protocol,
@@ -134,15 +160,7 @@ async function fetchImage(url: string, referer: string, cookie?: string, timeout
         port: isHttps ? 443 : 80,
         path: `${parsed.pathname}${parsed.search}`,
         method: "GET",
-        headers: {
-          Host: parsed.host,
-          Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-          Referer: referer,
-          "Accept-Encoding": "identity",
-          ...(cookie ? { Cookie: cookie } : {}),
-        },
+        headers: reqHeaders,
         ...(isHttps && ALLOW_INSECURE ? { rejectUnauthorized: false } : {}),
         timeout: timeoutMs,
       },
@@ -177,6 +195,27 @@ async function fetchImage(url: string, referer: string, cookie?: string, timeout
     req.on("error", reject);
     req.end();
   });
+
+  if (
+    redirectsLeft > 0 &&
+    fetched.status >= 300 &&
+    fetched.status < 400 &&
+    fetched.headers.location
+  ) {
+    const nextUrl = new URL(fetched.headers.location, parsed);
+    if (
+      ["http:", "https:"].includes(nextUrl.protocol) &&
+      !nextUrl.username &&
+      !nextUrl.password &&
+      !nextUrl.port &&
+      isAllowedApiImageHost(nextUrl.hostname)
+    ) {
+      const nextCookie = nextUrl.hostname === parsed.hostname ? cookie : undefined;
+      return fetchImage(nextUrl.href, referer, nextCookie, timeoutMs, redirectsLeft - 1);
+    }
+  }
+
+  return fetched;
 }
 
 export async function GET(req: Request) {

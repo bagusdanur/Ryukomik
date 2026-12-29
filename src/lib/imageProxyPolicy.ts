@@ -8,7 +8,7 @@ const EXACT_IMAGE_HOSTS = new Set([
 ]);
 const IMAGE_HOST_FAMILIES = [
   'desu.pics', 'desu.photos', 'desu.xxx', 'doujindesu.tv', 'doujindesu.com',
-  'sektedoujin.com', 'kiryuu.org', 'kiryuu.to',
+  'sektedoujin.com', 'sektedoujin.cc', 'kiryuu.org', 'kiryuu.to', 'kiryuu.io', 'kiryuu.id', 'yuucdn.com',
   'komiku.to', 'mangaku.top', 'komikstation.org', 'klikcdn.com', 'rosyscans.com', 'rosyscans.id',
   // Sekte memecah gambar per shard: cdn.uqni.net, cdn-2.uqni.net, dst.
   'uqni.net',
@@ -39,9 +39,14 @@ export function parseProxyImageUrl(value: string): URL | null {
 
 export function getImageProxyReferer(url: URL) {
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
-  // v7.kiryuu.to membalas 403 untuk SEMUA request ber-Referer (termasuk
-  // kiryuu.org sendiri), jadi proxy kiryuu wajib TANPA Referer.
-  if (isHostnameOrSubdomain(host, 'kiryuu.org') || isHostnameOrSubdomain(host, 'kiryuu.to')) return '';
+  // v7.kiryuu.to / cdn.kiryuu.io: paling stabil TANPA Referer (kiryuu.to 403 jika ada Referer).
+  if (
+    isHostnameOrSubdomain(host, 'kiryuu.org') ||
+    isHostnameOrSubdomain(host, 'kiryuu.to') ||
+    isHostnameOrSubdomain(host, 'kiryuu.io') ||
+    isHostnameOrSubdomain(host, 'kiryuu.id')
+  ) return '';
+  if (isHostnameOrSubdomain(host, 'yuucdn.com')) return 'https://kiryuu.org/';
   if (isHostnameOrSubdomain(host, 'komiku.to') || isHostnameOrSubdomain(host, 'mangaku.top')) return 'https://komiku.to/';
   if (isHostnameOrSubdomain(host, 'komikstation.org') || isHostnameOrSubdomain(host, 'klikcdn.com')) return 'https://komikstation.org/';
   if (isHostnameOrSubdomain(host, 'rosyscans.com') || isHostnameOrSubdomain(host, 'rosyscans.id')) return 'https://rosyscans.com/';
