@@ -506,7 +506,7 @@ export default function GachaClient() {
   const winStyle = landedWin ? RARITY_STYLE[landedWin] : null;
 
   return (
-    <main className="rk-page mx-auto max-w-4xl px-4 pb-28 pt-5 text-white">
+    <main className="rk-page mx-auto max-w-4xl px-4 pb-28 pt-20 text-white">
       {/* Header Navigasi */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
