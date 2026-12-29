@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import DetailClient from "./DetailClient";
+import { dracinApiBase, normalizeDracinSource } from "@/lib/dracinApi";
 
 export const revalidate = 600;
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ source?: string | string[] }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const sp = searchParams ? await searchParams : {};
+  const source = normalizeDracinSource(sp?.source);
   const cleanId = String(id || "").replace(/\D/g, "");
   try {
-    const res = await fetch(`https://apiv2.ryukomik.com/dracin/detail/${cleanId}`, {
+    const res = await fetch(`${dracinApiBase(source)}/detail/${cleanId}`, {
       next: { revalidate: 600 },
     });
     if (res.ok) {
@@ -44,9 +49,13 @@ export async function generateMetadata({
 
 export default async function DracinDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ source?: string | string[] }>;
 }) {
   const { id } = await params;
-  return <DetailClient id={id} />;
+  const sp = searchParams ? await searchParams : {};
+  const source = normalizeDracinSource(sp?.source);
+  return <DetailClient id={id} source={source} />;
 }

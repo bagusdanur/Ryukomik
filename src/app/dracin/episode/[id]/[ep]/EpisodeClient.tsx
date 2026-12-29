@@ -14,15 +14,18 @@ import {
 import ShareButton from "@/components/ShareButton";
 import AnimeComments from "@/components/anime/AnimeComments";
 import type { DracinDetailData } from "@/app/dracin/detail/[id]/DetailClient";
+import { dracinApiBase, dracinHref, type DracinSource } from "@/lib/dracinApi";
 
 const SPEEDS = [1, 1.25, 1.5, 2] as const;
 
 export default function DracinEpisodeClient({
   id,
   epNum,
+  source = "default",
 }: {
   id: string;
   epNum: number;
+  source?: DracinSource;
 }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -49,7 +52,7 @@ export default function DracinEpisodeClient({
     setLoading(true);
     setError(false);
 
-    fetch(`https://apiv2.ryukomik.com/dracin/detail/${cleanId}`)
+    fetch(`${dracinApiBase(source)}/detail/${cleanId}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((json: { data?: DracinDetailData }) => {
         if (!alive) return;
@@ -66,7 +69,7 @@ export default function DracinEpisodeClient({
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, source]);
 
   const currentIdx = useMemo(() => {
     if (!data?.episodes?.length) return -1;
@@ -161,12 +164,12 @@ export default function DracinEpisodeClient({
   useEffect(() => {
     if (countdown === null || !nextEp || !data) return;
     if (countdown <= 0) {
-      router.push(`/dracin/episode/${data.id}/${nextEp.n}`);
+      router.push(dracinHref(`/dracin/episode/${data.id}/${nextEp.n}`, source));
       return;
     }
     const t = window.setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
     return () => window.clearTimeout(t);
-  }, [countdown, nextEp, data, router]);
+  }, [countdown, nextEp, data, router, source]);
 
   if (loading) {
     return (
@@ -181,7 +184,7 @@ export default function DracinEpisodeClient({
       <div className="mx-auto w-full max-w-xl px-4 py-20 text-center text-white">
         <p className="text-base font-black">Episode tidak ditemukan</p>
         <Link
-          href={`/dracin/detail/${id}`}
+          href={dracinHref(`/dracin/detail/${id}`, source)}
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
         >
           <FiArrowLeft size={14} /> Kembali ke Detail Dracin
@@ -195,7 +198,7 @@ export default function DracinEpisodeClient({
       {/* Breadcrumb bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-6">
         <Link
-          href={`/dracin/detail/${data.id}`}
+          href={dracinHref(`/dracin/detail/${data.id}`, source)}
           className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-white/75 transition hover:border-white/25 hover:text-white"
         >
           <FiArrowLeft size={12} />
@@ -274,7 +277,7 @@ export default function DracinEpisodeClient({
               <div className="mt-4 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => router.push(`/dracin/episode/${data.id}/${nextEp.n}`)}
+                  onClick={() => router.push(dracinHref(`/dracin/episode/${data.id}/${nextEp.n}`, source))}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
                 >
                   <FiPlay size={13} className="fill-black" /> Putar Sekarang
@@ -310,7 +313,7 @@ export default function DracinEpisodeClient({
               <ShareButton
                 title={`${data.title} Episode ${currentEp.n} - Ryukomik`}
                 text={`Nonton ${data.title} Episode ${currentEp.n} gratis di Ryukomik!`}
-                path={`/dracin/episode/${data.id}/${currentEp.n}`}
+                path={dracinHref(`/dracin/episode/${data.id}/${currentEp.n}`, source)}
                 variant="pill"
                 label="Bagikan"
                 className="!rounded-xl !px-3 !py-1.5 !text-xs"
@@ -321,7 +324,7 @@ export default function DracinEpisodeClient({
             <div className="grid grid-cols-2 gap-2">
               {prevEp ? (
                 <Link
-                  href={`/dracin/episode/${data.id}/${prevEp.n}`}
+                  href={dracinHref(`/dracin/episode/${data.id}/${prevEp.n}`, source)}
                   className="rk-btn-ghost flex h-10 items-center justify-center gap-1.5 rounded-xl text-xs font-bold"
                 >
                   <FiChevronLeft size={15} /> EP {prevEp.n}
@@ -334,7 +337,7 @@ export default function DracinEpisodeClient({
 
               {nextEp ? (
                 <Link
-                  href={`/dracin/episode/${data.id}/${nextEp.n}`}
+                  href={dracinHref(`/dracin/episode/${data.id}/${nextEp.n}`, source)}
                   className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#10b981] text-xs font-black text-black transition hover:brightness-110"
                 >
                   EP {nextEp.n} <FiChevronRight size={15} />
@@ -428,7 +431,7 @@ export default function DracinEpisodeClient({
           {/* Comments */}
           <div className="rk-card rounded-2xl p-4 sm:p-5">
             <AnimeComments
-              slug={`dracin-${data.id}-ep-${currentEp.n}`}
+              slug={`dracin-${source === "default" ? "" : `${source}-`}${data.id}-ep-${currentEp.n}`}
               title={`${data.title} EP ${currentEp.n}`}
             />
           </div>
@@ -445,7 +448,7 @@ export default function DracinEpisodeClient({
                 </h2>
               </div>
               <Link
-                href={`/dracin/detail/${data.id}`}
+                href={dracinHref(`/dracin/detail/${data.id}`, source)}
                 className="text-[11px] font-bold text-[#6ee7b7] hover:underline"
               >
                 Detail
@@ -458,7 +461,7 @@ export default function DracinEpisodeClient({
                 return (
                   <Link
                     key={ep.n}
-                    href={`/dracin/episode/${data.id}/${ep.n}`}
+                    href={dracinHref(`/dracin/episode/${data.id}/${ep.n}`, source)}
                     className={`flex h-10 items-center justify-center rounded-xl border text-xs font-black tabular-nums transition ${
                       isCurrent
                         ? "border-[#10b981] bg-[#10b981] text-black"

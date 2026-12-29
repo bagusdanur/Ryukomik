@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TerbaruClient from "./TerbaruClient";
+import { normalizeDracinSource } from "@/lib/dracinApi";
 
 export const revalidate = 300;
 
@@ -10,6 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dracin/terbaru" },
 };
 
-export default function DracinTerbaruPage() {
-  return <TerbaruClient />;
+export default async function DracinTerbaruPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ source?: string | string[] }>;
+}) {
+  const sp = await searchParams;
+  const source = normalizeDracinSource(sp?.source);
+  return <TerbaruClient source={source} />;
 }

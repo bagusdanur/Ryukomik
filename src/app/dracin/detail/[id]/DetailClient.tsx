@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiArrowLeft, FiFilm, FiPlay } from "react-icons/fi";
 import ShareButton from "@/components/ShareButton";
 import AnimeComments from "@/components/anime/AnimeComments";
+import { dracinApiBase, dracinHref, type DracinSource } from "@/lib/dracinApi";
 
 export type DracinSubtitle = {
   src: string;
@@ -36,7 +37,13 @@ export type DracinDetailData = {
   episodes: DracinEpisodeItem[];
 };
 
-export default function DracinDetailClient({ id }: { id: string }) {
+export default function DracinDetailClient({
+  id,
+  source = "default",
+}: {
+  id: string;
+  source?: DracinSource;
+}) {
   const [data, setData] = useState<DracinDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -52,7 +59,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
     setLoading(true);
     setError(false);
 
-    fetch(`https://apiv2.ryukomik.com/dracin/detail/${cleanId}`)
+    fetch(`${dracinApiBase(source)}/detail/${cleanId}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((json: { data?: DracinDetailData }) => {
         if (!alive) return;
@@ -69,7 +76,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, source]);
 
   if (loading) {
     return (
@@ -92,7 +99,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
           Server sumber mungkin sedang sibuk atau judul tidak tersedia.
         </p>
         <Link
-          href="/dracin/terbaru"
+          href={dracinHref("/dracin/terbaru", source)}
           className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
         >
           <FiArrowLeft size={14} /> Kembali ke Katalog Dracin
@@ -122,7 +129,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
 
         <div className="relative px-4 pb-6 pt-5 md:px-6 md:pb-8 md:pt-8">
           <Link
-            href="/dracin/terbaru"
+            href={dracinHref("/dracin/terbaru", source)}
             className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/70 transition hover:border-white/25 hover:text-white"
           >
             <FiArrowLeft size={12} /> Katalog Dracin
@@ -174,7 +181,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 {data.episodes.length > 0 && (
                   <Link
-                    href={`/dracin/episode/${data.id}/${firstEp}`}
+                    href={dracinHref(`/dracin/episode/${data.id}/${firstEp}`, source)}
                     className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#10b981] px-5 text-xs font-black text-black shadow-lg shadow-emerald-500/20 transition hover:brightness-110 active:scale-95"
                   >
                     <FiPlay size={14} className="fill-black" />
@@ -185,7 +192,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
                 <ShareButton
                   title={`${data.title} - Dracin Sub Indo di Ryukomik`}
                   text={`Nonton drama pendek ${data.title} gratis di Ryukomik!`}
-                  path={`/dracin/detail/${data.id}`}
+                  path={dracinHref(`/dracin/detail/${data.id}`, source)}
                   variant="pill"
                   label="Bagikan"
                   className="!h-10 !rounded-xl !px-4 !text-xs"
@@ -254,7 +261,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
                 {data.episodes.map((ep) => (
                   <Link
                     key={ep.n}
-                    href={`/dracin/episode/${data.id}/${ep.n}`}
+                    href={dracinHref(`/dracin/episode/${data.id}/${ep.n}`, source)}
                     className="group flex items-center gap-3 rounded-xl border border-white/8 bg-white/[0.03] p-2.5 transition hover:border-[#10b981]/50 hover:bg-[#10b981]/10"
                   >
                     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-black/50">
@@ -290,7 +297,7 @@ export default function DracinDetailClient({ id }: { id: string }) {
           </section>
 
           <section className="rk-card rounded-2xl p-4 sm:p-5">
-            <AnimeComments slug={`dracin-${data.id}`} title={data.title} />
+            <AnimeComments slug={`dracin-${source === "default" ? "" : `${source}-`}${data.id}`} title={data.title} />
           </section>
         </div>
       </div>

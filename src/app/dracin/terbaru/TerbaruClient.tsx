@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FiChevronLeft, FiChevronRight, FiSearch, FiStar } from "react-icons/fi";
+import {
+  dracinApiBase,
+  dracinHref,
+  DRACIN_SOURCE_TABS,
+  type DracinSource,
+} from "@/lib/dracinApi";
 
 export type DracinCardItem = {
   id: string;
@@ -27,7 +33,11 @@ type DracinListResponse = {
   data?: DracinCardItem[];
 };
 
-export default function DracinTerbaruClient() {
+export default function DracinTerbaruClient({
+  source = "default",
+}: {
+  source?: DracinSource;
+}) {
   const [items, setItems] = useState<DracinCardItem[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
   const [page, setPage] = useState(1);
@@ -49,7 +59,7 @@ export default function DracinTerbaruClient() {
       if (activeQuery) params.set("q", activeQuery);
       if (subOnly) params.set("subOnly", "1");
 
-      const res = await fetch(`https://apiv2.ryukomik.com/dracin/terbaru?${params.toString()}`);
+      const res = await fetch(`${dracinApiBase(source)}/terbaru?${params.toString()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as DracinListResponse;
       setItems(Array.isArray(json.data) ? json.data : []);
@@ -64,7 +74,15 @@ export default function DracinTerbaruClient() {
     } finally {
       setLoading(false);
     }
-  }, [page, selectedGenre, activeQuery, subOnly]);
+  }, [page, selectedGenre, activeQuery, subOnly, source]);
+
+  useEffect(() => {
+    // ganti source -> mulai lagi dari halaman 1 tanpa filter genre dari source lain
+    setPage(1);
+    setSelectedGenre("");
+    setGenres([]);
+    setActiveQuery("");
+  }, [source]);
 
   useEffect(() => {
     void loadList();
@@ -137,6 +155,27 @@ export default function DracinTerbaruClient() {
               Sub Indo Saja
             </button>
           </div>
+        </div>
+
+        {/* Source tabs */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+          {DRACIN_SOURCE_TABS.map((t) => {
+            const active = t.key === source;
+            return (
+              <Link
+                key={t.key}
+                prefetch={false}
+                href={t.key === "default" ? "/dracin/terbaru" : `/dracin/terbaru?source=${t.key}`}
+                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                  active
+                    ? "border-[#10b981] bg-[#10b981]/20 text-[#6ee7b7]"
+                    : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                {t.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Genre chips */}
@@ -254,7 +293,7 @@ export default function DracinTerbaruClient() {
               <Link
                 key={item.id}
                 prefetch={false}
-                href={`/dracin/detail/${item.id}`}
+                href={dracinHref(`/dracin/detail/${item.id}`, source)}
                 className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#10b981]/45"
               >
                 <div className="relative overflow-hidden bg-black/40" style={{ aspectRatio: "2/3" }}>
