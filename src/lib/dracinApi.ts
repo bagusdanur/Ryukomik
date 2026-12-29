@@ -6,7 +6,7 @@
 
 import { ADULT_ENABLED } from "@/config/siteMode";
 
-export type DracinSource = "default" | "guo" | "huang";
+export type DracinSource = "default" | "guo" | "huang" | "pinedrama";
 
 type DracinSourceTab = { key: DracinSource; label: string; hint?: string };
 
@@ -14,6 +14,7 @@ const ALL_DRACIN_TABS: DracinSourceTab[] = [
   { key: "default", label: "Huangguodrama" },
   { key: "guo", label: "Guo Watch" },
   { key: "huang", label: "Huang Guo 18+" },
+  { key: "pinedrama", label: "PineDrama" },
 ];
 
 // Situs SFW tidak boleh menampilkan/menerima source 18+ sama sekali.
@@ -28,6 +29,7 @@ export function normalizeDracinSource(value: string | string[] | null | undefine
   const v = String(raw || "").toLowerCase();
   if (v === "guo") return "guo";
   if (v === "huang" && ADULT_ENABLED) return "huang";
+  if (v === "pinedrama") return "pinedrama";
   return "default";
 }
 
