@@ -58,8 +58,12 @@ export async function fetchNobarEpisode(
       const data = json.success ? json.data : null;
       if (!data) return null;
 
+      const blockedEmbedHosts = ["nunadrama.sbs", "anichin.care", "anichin.moe", "anichin-player"];
       const players: NobarPlayer[] = (data.players || [])
-        .filter((p) => p.iframe || p.streamUrl)
+        .filter((p) => {
+          const u = String(p.iframe || p.streamUrl || "").toLowerCase();
+          return Boolean(u) && !blockedEmbedHosts.some((h) => u.includes(h));
+        })
         .map((p) => ({
           name: p.label || p.name || "Server",
           iframe: p.iframe,

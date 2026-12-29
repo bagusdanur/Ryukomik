@@ -52,14 +52,45 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
   // Field anichin: episodeTitle, bukan title
   const cleanTitle = (data?.episodeTitle || data?.title || "").replace(" Subtitle Indonesia", "");
 
+  // Saring server yang memblokir embed lintas-domain (frame-ancestors khusus anichin)
+  // seperti player.nunadrama.sbs / anichin-player agar user tidak kena redirect / error.
+  const BLOCKED_EMBED_HOSTS = ["nunadrama.sbs", "anichin.care", "anichin.moe", "anichin-player"];
+  const isBlockedEmbed = (url?: string) => {
+    if (!url) return true;
+    const lower = url.toLowerCase();
+    return BLOCKED_EMBED_HOSTS.some((h) => lower.includes(h));
+  };
+  const isAdEmbed = (label?: string, url?: string) => {
+    const l = (label || "").toLowerCase();
+    const u = (url || "").toLowerCase();
+    return (
+      l.includes("[ads]") ||
+      u.includes("abyssplayer") ||
+      u.includes("rubyvid") ||
+      u.includes("my3cloud") ||
+      u.includes("vidara")
+    );
+  };
+  const serverPriority = (p: DonghuaPlayer): number => {
+    const l = (p.label || "").toLowerCase();
+    const u = (p.iframe || "").toLowerCase();
+    if (l.includes("premium")) return 0;
+    if (u.includes("ok.ru") && !l.includes("no op")) return 1;
+    if (u.includes("ok.ru")) return 2;
+    if (u.includes("play.d.tube")) return 3;
+    if (u.includes("odysee.com")) return 4;
+    if (u.includes("mega.nz")) return 5;
+    if (u.includes("rumble.com")) return 6;
+    if (!isAdEmbed(p.label, p.iframe)) return 7;
+    return 10;
+  };
+
   // Field anichin: players[].label & players[].iframe
-  const activePlayers = (data?.players || []).filter((p) => p.iframe);
-  const defaultPlayer = activePlayers.findIndex((p) =>
-    p.label?.toLowerCase().includes("premium")
-  );
-  const [activePlayer, setActivePlayer] = useState(
-    defaultPlayer !== -1 ? defaultPlayer : 0
-  );
+  const activePlayers = (data?.players || [])
+    .filter((p) => p.iframe && !isBlockedEmbed(p.iframe))
+    .sort((a, b) => serverPriority(a) - serverPriority(b));
+
+  const [activePlayer, setActivePlayer] = useState(0);
 
   if (!data) return <div>Error</div>;
 
@@ -99,6 +130,14 @@ export default function DonghuaEpisodeClient({ data, episodeSlug, seriesSlug, se
                   allowFullScreen
                   allow="autoplay; fullscreen"
                   referrerPolicy="no-referrer"
+                  sandbox={
+                    isAdEmbed(
+                      activePlayers[activePlayer].label,
+                      activePlayers[activePlayer].iframe,
+                    )
+                      ? "allow-scripts allow-same-origin allow-presentation allow-forms"
+                      : undefined
+                  }
                   frameBorder="0"
                 />
 

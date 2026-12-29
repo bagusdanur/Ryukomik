@@ -32,6 +32,10 @@ export default function DracinEpisodeClient({
   const [autoNext, setAutoNext] = useState(true);
   const [speed, setSpeed] = useState<number>(1);
   const [selectedSub, setSelectedSub] = useState<string>("auto");
+  const [subBlobUrl, setSubBlobUrl] = useState<string | null>(null);
+  const [subActiveLang, setSubActiveLang] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
 
   useEffect(() => {
@@ -77,9 +81,10 @@ export default function DracinEpisodeClient({
       ? data.episodes[currentIdx + 1]
       : null;
 
-  // Reset countdown saat episode berubah
+  // Reset countdown & error saat episode berubah
   useEffect(() => {
     setCountdown(null);
+    setVideoError(false);
   }, [id, epNum]);
 
   // Terapkan kecepatan playback ke elemen video
@@ -89,32 +94,68 @@ export default function DracinEpisodeClient({
     }
   }, [speed, currentEp?.video]);
 
-  // Aktifkan track subtitle pilihan secara otomatis (prioritas Bahasa Indonesia)
+  // Ambil file WebVTT dari proxy CORS kita lalu konversi ke Blob URL same-origin.
+  // Dengan cara ini <video> TIDAK perlu crossOrigin="anonymous" (karena CDN video
+  // media.huangguodrama.ai tidak mengirim header ACAO pada respons 206 Range),
+  // sehingga video MP4 langsung jalan lancar DAN subtitle <track> tetap tampil!
+  useEffect(() => {
+    if (!currentEp?.subtitles?.length || selectedSub === "off") {
+      setSubBlobUrl(null);
+      setSubActiveLang(null);
+      return;
+    }
+
+    let target =
+      selectedSub === "auto"
+        ? currentEp.subtitles.find((s) => s.srclang === "id") ||
+          currentEp.subtitles.find((s) => s.srclang === "en") ||
+          currentEp.subtitles[0]
+        : currentEp.subtitles.find((s) => s.srclang === selectedSub);
+
+    if (!target?.src) {
+      setSubBlobUrl(null);
+      setSubActiveLang(null);
+      return;
+    }
+
+    let alive = true;
+    let createdUrl: string | null = null;
+
+    fetch(target.src)
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((vttText) => {
+        if (!alive || !vttText.trim()) return;
+        const blob = new Blob([vttText], { type: "text/vtt;charset=utf-8" });
+        createdUrl = URL.createObjectURL(blob);
+        setSubBlobUrl(createdUrl);
+        setSubActiveLang(target!.srclang);
+      })
+      .catch(() => {
+        if (alive) {
+          setSubBlobUrl(null);
+          setSubActiveLang(null);
+        }
+      });
+
+    return () => {
+      alive = false;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [selectedSub, currentEp]);
+
+  // Pastikan track Blob URL langsung tampil (mode = "showing") saat dimuat
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !currentEp?.subtitles?.length) return;
-
-    const applyTrack = () => {
-      const tracks = v.textTracks;
-      if (!tracks || tracks.length === 0) return;
-
-      let desiredLang = selectedSub;
-      if (desiredLang === "auto") {
-        const hasId = currentEp.subtitles.some((s) => s.srclang === "id");
-        const hasEn = currentEp.subtitles.some((s) => s.srclang === "en");
-        desiredLang = hasId ? "id" : hasEn ? "en" : currentEp.subtitles[0]?.srclang || "off";
-      }
-
-      for (let i = 0; i < tracks.length; i++) {
-        const t = tracks[i];
-        t.mode = desiredLang !== "off" && t.language === desiredLang ? "showing" : "disabled";
+    if (!v) return;
+    const syncTrack = () => {
+      for (let i = 0; i < v.textTracks.length; i++) {
+        v.textTracks[i].mode = subBlobUrl ? "showing" : "disabled";
       }
     };
-
-    applyTrack();
-    v.addEventListener("loadedmetadata", applyTrack);
-    return () => v.removeEventListener("loadedmetadata", applyTrack);
-  }, [selectedSub, currentEp]);
+    syncTrack();
+    v.addEventListener("loadedmetadata", syncTrack);
+    return () => v.removeEventListener("loadedmetadata", syncTrack);
+  }, [subBlobUrl]);
 
   // Countdown Auto-Next Episode
   useEffect(() => {
@@ -170,29 +211,53 @@ export default function DracinEpisodeClient({
       <div className="mx-auto mt-3 max-w-[1040px] px-0 sm:px-4 md:px-6">
         <div className="relative overflow-hidden border-y border-white/10 bg-black sm:rounded-2xl sm:border">
           <video
-            key={currentEp.video}
+            key={`${currentEp.video}#${retryTick}`}
             ref={videoRef}
             src={currentEp.video}
             poster={currentEp.thumbnail || data.thumbnail}
             controls
             playsInline
-            autoPlay
-            crossOrigin="anonymous"
+            preload="metadata"
+            onLoadedData={() => setVideoError(false)}
+            onError={() => setVideoError(true)}
             onEnded={() => {
               if (autoNext && nextEp) setCountdown(3);
             }}
             className="mx-auto max-h-[76vh] min-h-[280px] w-full bg-black object-contain"
           >
-            {currentEp.subtitles.map((sub) => (
+            {subBlobUrl && subActiveLang && (
               <track
-                key={`${sub.srclang}-${sub.src}`}
+                key={subBlobUrl}
                 kind="subtitles"
-                src={sub.src}
-                srcLang={sub.srclang}
-                label={sub.label}
+                src={subBlobUrl}
+                srcLang={subActiveLang}
+                label={
+                  currentEp.subtitles.find((s) => s.srclang === subActiveLang)?.label ||
+                  subActiveLang
+                }
+                default
               />
-            ))}
+            )}
           </video>
+
+          {videoError && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/85 px-4 text-center">
+              <p className="text-sm font-black text-white">Gagal memuat video episode ini</p>
+              <p className="mt-1 text-xs text-white/55">
+                Koneksi ke server video terputus atau diblokir jaringan sementara.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setVideoError(false);
+                  setRetryTick((t) => t + 1);
+                }}
+                className="mt-4 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
+              >
+                Muat Ulang Video
+              </button>
+            </div>
+          )}
 
           {/* Auto-Next Countdown Overlay */}
           {countdown !== null && nextEp && (
