@@ -13,15 +13,23 @@ import {
 } from "react-icons/fi";
 import ShareButton from "@/components/ShareButton";
 import AnimeComments from "@/components/anime/AnimeComments";
+import AgeGate from "@/components/anime/AgeGate";
 import type { DracinDetailData } from "@/app/dracin/detail/[id]/DetailClient";
-import { dracinApiBase, dracinHref, type DracinSource } from "@/lib/dracinApi";
+import {
+  DEFAULT_DRACIN_SOURCE,
+  dracinApiBase,
+  dracinHref,
+  isAdultDracinSource,
+  type DracinSource,
+} from "@/lib/dracinApi";
+import { ADULT_PREF_EVENT, isAdultHidden } from "@/utils/adultFilter";
 
 const SPEEDS = [1, 1.25, 1.5, 2] as const;
 
 export default function DracinEpisodeClient({
   id,
   epNum,
-  source = "default",
+  source = DEFAULT_DRACIN_SOURCE,
 }: {
   id: string;
   epNum: number;
@@ -32,6 +40,7 @@ export default function DracinEpisodeClient({
   const [data, setData] = useState<DracinDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [hideAdult, setHideAdult] = useState(false);
   const [autoNext, setAutoNext] = useState(true);
   const [speed, setSpeed] = useState<number>(1);
   const [selectedSub, setSelectedSub] = useState<string>("auto");
@@ -40,6 +49,21 @@ export default function DracinEpisodeClient({
   const [videoError, setVideoError] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
+
+  const isAdult = isAdultDracinSource(source);
+
+  useEffect(() => {
+    const syncAdult = () => {
+      const hidden = isAdultHidden();
+      setHideAdult(hidden);
+      if (hidden && isAdult) {
+        router.replace("/dracin/terbaru");
+      }
+    };
+    syncAdult();
+    window.addEventListener(ADULT_PREF_EVENT, syncAdult);
+    return () => window.removeEventListener(ADULT_PREF_EVENT, syncAdult);
+  }, [isAdult, router]);
 
   useEffect(() => {
     const cleanId = String(id || "").replace(/\D/g, "");
@@ -179,6 +203,8 @@ export default function DracinEpisodeClient({
     );
   }
 
+  if (hideAdult && isAdult) return null;
+
   if (error || !data || !currentEp) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-20 text-center text-white">
@@ -187,7 +213,7 @@ export default function DracinEpisodeClient({
           href={dracinHref(`/dracin/detail/${id}`, source)}
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
         >
-          <FiArrowLeft size={14} /> Kembali ke Detail Dracin
+          <FiArrowLeft size={14} /> Kembali ke Detail Drama AI
         </Link>
       </div>
     );
@@ -195,6 +221,9 @@ export default function DracinEpisodeClient({
 
   return (
     <div className="mx-auto w-full max-w-[1180px] pb-28 text-white">
+      {isAdult && !hideAdult && (
+        <AgeGate denyHref="/dracin/terbaru" denyLabel="Tidak, Kembali ke Drama AI" />
+      )}
       {/* Breadcrumb bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-6">
         <Link

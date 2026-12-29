@@ -9,7 +9,7 @@ import { ADULT_ENABLED } from "@/config/siteMode";
 const TABS = [
   { label: "Anime", href: "/anime/terbaru", prefix: "/anime", color: "#22d3ee" },
   { label: "Donghua", href: "/donghua/terbaru", prefix: "/donghua", color: "#ff9f1c" },
-  { label: "Dracin", href: "/dracin/terbaru", prefix: "/dracin", color: "#10b981" },
+  { label: "Drama AI", href: "/dracin/terbaru", prefix: "/dracin", color: "#10b981" },
   ...(ADULT_ENABLED
     ? [{ label: "Dewasa", href: "/hentai/terbaru", prefix: "/hentai", color: "#ff5078" }]
     : []),
@@ -46,7 +46,7 @@ export default function TontonHeader() {
                 Tonton<span className="text-cyan-200">.</span>
               </span>
               <span className="text-[9px] uppercase tracking-widest text-white/35">
-                {!ADULT_ENABLED || hideAdult ? "Anime · Donghua · Dracin" : "Anime · Donghua · Dracin · 18+"}
+                {!ADULT_ENABLED || hideAdult ? "Anime · Donghua · Drama AI" : "Anime · Donghua · Drama AI · 18+"}
               </span>
             </div>
           </Link>

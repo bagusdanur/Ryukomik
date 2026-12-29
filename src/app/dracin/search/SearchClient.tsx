@@ -1,62 +1,133 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FiSearch, FiStar } from "react-icons/fi";
 import type { DracinCardItem } from "../terbaru/TerbaruClient";
+import {
+  DEFAULT_DRACIN_SOURCE,
+  dracinApiBase,
+  dracinHref,
+  getVisibleDracinTabs,
+  isAdultDracinSource,
+  type DracinSource,
+} from "@/lib/dracinApi";
+import { ADULT_PREF_EVENT, isAdultHidden } from "@/utils/adultFilter";
+import AgeGate from "@/components/anime/AgeGate";
 
 const SUGGESTIONS = ["Serigala", "CEO", "Raja", "Reinkarnasi", "Dewi", "Kaisar", "Dendam"];
 
-export default function DracinSearchClient() {
+export default function DramaAiSearchClient({
+  initialSource = DEFAULT_DRACIN_SOURCE,
+}: {
+  initialSource?: DracinSource;
+}) {
+  const [hideAdult, setHideAdult] = useState(false);
+  const [source, setSource] = useState<DracinSource>(initialSource);
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<DracinCardItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
-  const runSearch = useCallback(async (q: string) => {
-    const clean = q.trim();
-    if (!clean) return;
-    setQuery(clean);
-    setLoading(true);
-    setSearched(true);
-    try {
-      const res = await fetch(
-        `https://apiv2.ryukomik.com/dracin/search?q=${encodeURIComponent(clean)}`,
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as { data?: DracinCardItem[] };
-      setItems(Array.isArray(json.data) ? json.data : []);
-    } catch {
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    const syncAdult = () => {
+      const hidden = isAdultHidden();
+      setHideAdult(hidden);
+      if (hidden) {
+        setSource((prev) => (isAdultDracinSource(prev) ? DEFAULT_DRACIN_SOURCE : prev));
+      }
+    };
+    syncAdult();
+    window.addEventListener(ADULT_PREF_EVENT, syncAdult);
+    return () => window.removeEventListener(ADULT_PREF_EVENT, syncAdult);
   }, []);
+
+  const visibleTabs = useMemo(() => getVisibleDracinTabs(hideAdult), [hideAdult]);
+  const isAdultActive = isAdultDracinSource(source) && !hideAdult;
+
+  const runSearch = useCallback(
+    async (q: string, targetSource: DracinSource = source) => {
+      const clean = q.trim();
+      if (!clean) return;
+      setQuery(clean);
+      setLoading(true);
+      setSearched(true);
+      try {
+        const res = await fetch(
+          `${dracinApiBase(targetSource)}/search?q=${encodeURIComponent(clean)}`,
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as { data?: DracinCardItem[] };
+        setItems(Array.isArray(json.data) ? json.data : []);
+      } catch {
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [source],
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const q = new URLSearchParams(window.location.search).get("q") || "";
     if (q.trim()) {
       setInput(q.trim());
-      void runSearch(q.trim());
+      void runSearch(q.trim(), source);
     }
-  }, [runSearch]);
+  }, [runSearch, source]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void runSearch(input);
+    void runSearch(input, source);
   };
 
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 text-white md:px-6 md:pt-7">
+      {isAdultActive && (
+        <AgeGate denyHref="/dracin/search" denyLabel="Tidak, Kembali ke Source 1" />
+      )}
+
       <div className="max-w-2xl">
         <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#6ee7b7]">
-          Pencarian Dracin
+          Pencarian Drama AI
         </p>
-        <h1 className="mt-1 text-xl font-black sm:text-2xl">Cari Drama Pendek China</h1>
+        <h1 className="mt-1 text-xl font-black sm:text-2xl">Cari Drama AI Sub Indo</h1>
 
-        <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
+        {/* Source tabs */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {visibleTabs.map((tab) => {
+            const active = tab.key === source;
+            const isAdult = Boolean(tab.adult);
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setSource(tab.key);
+                  if (query.trim()) void runSearch(query, tab.key);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                  active
+                    ? isAdult
+                      ? "border-[#ff5078] bg-[#ff5078]/20 text-[#ffb3c6]"
+                      : "border-[#10b981] bg-[#10b981]/20 text-[#6ee7b7]"
+                    : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {isAdult && (
+                  <span className="rounded bg-[#ff5078]/25 px-1 py-0.5 text-[8.5px] font-black leading-none text-[#ff8aa5]">
+                    18+
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-3.5 flex gap-2">
           <div className="relative flex-1">
             <FiSearch
               size={15}
@@ -87,7 +158,7 @@ export default function DracinSearchClient() {
               type="button"
               onClick={() => {
                 setInput(s);
-                void runSearch(s);
+                void runSearch(s, source);
               }}
               className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/70 transition hover:border-[#10b981]/40 hover:text-[#6ee7b7]"
             >
@@ -115,7 +186,7 @@ export default function DracinSearchClient() {
           </p>
           {items.length === 0 ? (
             <div className="rk-card rounded-2xl p-8 text-center text-xs text-white/55">
-              Tidak ditemukan Dracin dengan kata kunci tersebut. Coba kata kunci yang lebih singkat.
+              Tidak ditemukan Drama AI dengan kata kunci tersebut. Coba kata kunci lain atau ganti Source.
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 lg:grid-cols-6">
@@ -123,7 +194,7 @@ export default function DracinSearchClient() {
                 <Link
                   key={item.id}
                   prefetch={false}
-                  href={`/dracin/detail/${item.id}`}
+                  href={dracinHref(`/dracin/detail/${item.id}`, source)}
                   className="rk-card-soft group block overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-[#10b981]/45"
                 >
                   <div className="relative overflow-hidden bg-black/40" style={{ aspectRatio: "2/3" }}>
@@ -133,11 +204,17 @@ export default function DracinSearchClient() {
                       alt={item.title}
                       loading="lazy"
                       decoding="async"
+                      referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
                     />
-                    <div className="absolute left-1.5 top-1.5 rounded-md bg-[#10b981] px-1.5 py-0.5 text-[8px] font-black text-black sm:left-2 sm:top-2 sm:text-[9px]">
-                      {item.episode ? `${item.episode} EP` : "DRACIN"}
+                    <div
+                      className="absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[8px] font-black sm:left-2 sm:top-2 sm:text-[9px]"
+                      style={{
+                        background: isAdultActive ? "#ff5078" : "#10b981",
+                        color: isAdultActive ? "#fff" : "#000",
+                      }}
+                    >
+                      {item.episode ? `${item.episode} EP` : "DRAMA AI"}
                     </div>
                     {item.rating && (
                       <div className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[8px] font-black text-amber-300 sm:right-2 sm:top-2 sm:text-[9px]">

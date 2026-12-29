@@ -2,10 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiFilm, FiPlay } from "react-icons/fi";
 import ShareButton from "@/components/ShareButton";
 import AnimeComments from "@/components/anime/AnimeComments";
-import { dracinApiBase, dracinHref, type DracinSource } from "@/lib/dracinApi";
+import AgeGate from "@/components/anime/AgeGate";
+import {
+  DEFAULT_DRACIN_SOURCE,
+  dracinApiBase,
+  dracinHref,
+  getDracinSourceMeta,
+  getDramaCatalogReturnUrl,
+  isAdultDracinSource,
+  type DracinSource,
+} from "@/lib/dracinApi";
+import { ADULT_PREF_EVENT, isAdultHidden } from "@/utils/adultFilter";
 
 export type DracinSubtitle = {
   src: string;
@@ -39,14 +50,39 @@ export type DracinDetailData = {
 
 export default function DracinDetailClient({
   id,
-  source = "default",
+  source = DEFAULT_DRACIN_SOURCE,
 }: {
   id: string;
   source?: DracinSource;
 }) {
+  const router = useRouter();
   const [data, setData] = useState<DracinDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [hideAdult, setHideAdult] = useState(false);
+  const [catalogBackHref, setCatalogBackHref] = useState(() =>
+    dracinHref("/dracin/terbaru", source),
+  );
+
+  const isAdult = isAdultDracinSource(source);
+  const sourceMeta = getDracinSourceMeta(source);
+
+  useEffect(() => {
+    setCatalogBackHref(getDramaCatalogReturnUrl(source));
+  }, [source]);
+
+  useEffect(() => {
+    const syncAdult = () => {
+      const hidden = isAdultHidden();
+      setHideAdult(hidden);
+      if (hidden && isAdult) {
+        router.replace("/dracin/terbaru");
+      }
+    };
+    syncAdult();
+    window.addEventListener(ADULT_PREF_EVENT, syncAdult);
+    return () => window.removeEventListener(ADULT_PREF_EVENT, syncAdult);
+  }, [isAdult, router]);
 
   useEffect(() => {
     const cleanId = String(id || "").replace(/\D/g, "");
@@ -91,18 +127,20 @@ export default function DracinDetailClient({
     );
   }
 
+  if (hideAdult && isAdult) return null;
+
   if (error || !data) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-20 text-center text-white">
-        <p className="text-base font-black">Dracin tidak ditemukan</p>
+        <p className="text-base font-black">Drama AI tidak ditemukan</p>
         <p className="mt-1 text-xs text-white/50">
           Server sumber mungkin sedang sibuk atau judul tidak tersedia.
         </p>
         <Link
-          href={dracinHref("/dracin/terbaru", source)}
+          href={catalogBackHref}
           className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#10b981] px-4 py-2 text-xs font-black text-black"
         >
-          <FiArrowLeft size={14} /> Kembali ke Katalog Dracin
+          <FiArrowLeft size={14} /> Kembali ke Katalog Drama AI
         </Link>
       </div>
     );
@@ -112,6 +150,9 @@ export default function DracinDetailClient({
 
   return (
     <div className="mx-auto w-full max-w-[1180px] pb-28 text-white">
+      {isAdult && !hideAdult && (
+        <AgeGate denyHref="/dracin/terbaru" denyLabel="Tidak, Kembali ke Drama AI" />
+      )}
       {/* Hero Banner */}
       <section className="relative overflow-hidden border-b border-white/[0.07]">
         {data.thumbnail && (
@@ -130,10 +171,10 @@ export default function DracinDetailClient({
 
         <div className="relative px-4 pb-6 pt-5 md:px-6 md:pb-8 md:pt-8">
           <Link
-            href={dracinHref("/dracin/terbaru", source)}
+            href={catalogBackHref}
             className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-white/70 transition hover:border-white/25 hover:text-white"
           >
-            <FiArrowLeft size={12} /> Katalog Dracin
+            <FiArrowLeft size={12} /> Katalog Drama AI
           </Link>
 
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
@@ -153,8 +194,13 @@ export default function DracinDetailClient({
             {/* Info */}
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
-                <span className="rounded-md bg-[#10b981] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">
-                  Dracin
+                <span
+                  className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                    isAdult ? "bg-[#ff5078] text-white" : "bg-[#10b981] text-black"
+                  }`}
+                >
+                  Drama AI · {sourceMeta.label}
+                  {isAdult ? " (18+)" : ""}
                 </span>
                 <span
                   className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
@@ -192,8 +238,8 @@ export default function DracinDetailClient({
                 )}
 
                 <ShareButton
-                  title={`${data.title} - Dracin Sub Indo di Ryukomik`}
-                  text={`Nonton drama pendek ${data.title} gratis di Ryukomik!`}
+                  title={`${data.title} - Drama AI Sub Indo di Ryukomik`}
+                  text={`Nonton Drama AI ${data.title} gratis di Ryukomik!`}
                   path={dracinHref(`/dracin/detail/${data.id}`, source)}
                   variant="pill"
                   label="Bagikan"

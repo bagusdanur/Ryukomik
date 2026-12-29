@@ -25,13 +25,13 @@ export async function generateMetadata({
       };
       if (json.data?.title) {
         return {
-          title: `${json.data.title} - Nonton Dracin Sub Indo`,
+          title: `${json.data.title} - Nonton Drama AI Sub Indo`,
           description: (json.data.synopsis || `Nonton ${json.data.title} gratis di Ryukomik.`).slice(
             0,
             160,
           ),
           openGraph: {
-            title: `${json.data.title} - Dracin Ryukomik`,
+            title: `${json.data.title} - Drama AI Ryukomik`,
             description: (json.data.synopsis || "").slice(0, 160),
             images: json.data.thumbnail ? [{ url: json.data.thumbnail }] : undefined,
           },
@@ -42,8 +42,8 @@ export async function generateMetadata({
     /* fallback */
   }
   return {
-    title: "Detail Dracin - Ryukomik",
-    description: "Nonton drama pendek China (Dracin) Sub Indo gratis di Ryukomik.",
+    title: "Detail Drama AI - Ryukomik",
+    description: "Nonton Drama AI pendek Sub Indo gratis di Ryukomik.",
   };
 }
 

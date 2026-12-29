@@ -28,14 +28,14 @@ const CATEGORIES = [
   },
   {
     key: "dracin",
-    label: "Dracin",
+    label: "Drama AI",
     path: "/dracin/terbaru",
-    letter: "DR",
+    letter: "AI",
     color: "#10b981",
     badge: "NEW",
     badgeBg: "#10b981",
     badgeColor: "#061018",
-    desc: "Drama Pendek China",
+    desc: "Drama Pendek AI",
   },
   {
     key: "hentai",

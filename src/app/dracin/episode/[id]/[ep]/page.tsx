@@ -24,7 +24,7 @@ export async function generateMetadata({
       const json = (await res.json()) as { data?: { title?: string; thumbnail?: string } };
       if (json.data?.title) {
         return {
-          title: `${json.data.title} Episode ${epNum} - Dracin Sub Indo`,
+          title: `${json.data.title} Episode ${epNum} - Drama AI Sub Indo`,
           description: `Nonton ${json.data.title} Episode ${epNum} gratis langsung di browser di Ryukomik.`,
           openGraph: {
             title: `${json.data.title} Episode ${epNum}`,
@@ -37,8 +37,8 @@ export async function generateMetadata({
     /* fallback */
   }
   return {
-    title: `Episode ${epNum} - Dracin Ryukomik`,
-    description: "Nonton drama pendek China (Dracin) Sub Indo gratis di Ryukomik.",
+    title: `Episode ${epNum} - Drama AI Ryukomik`,
+    description: "Nonton Drama AI pendek Sub Indo gratis di Ryukomik.",
   };
 }
 

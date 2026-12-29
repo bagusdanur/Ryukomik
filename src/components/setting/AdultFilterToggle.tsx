@@ -54,7 +54,7 @@ export default function AdultFilterToggle() {
             Sembunyikan konten 18+
           </span>
           <span className="mt-0.5 block text-xs text-white/45">
-            Sumber komik dewasa (18+) tidak ditampilkan selama filter aktif.
+            Sumber komik, hentai, dan Drama AI dewasa (18+) tidak ditampilkan selama filter aktif.
           </span>
         </span>
       </span>

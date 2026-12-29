@@ -43,11 +43,11 @@ export default function DracinHeader() {
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl md:h-9 md:w-9"
                 style={{ background: "#10b981" }}
               >
-                <span className="text-[12px] font-black text-black md:text-xs">DR</span>
+                <span className="text-[12px] font-black text-black md:text-xs">AI</span>
               </div>
               <div className="leading-none">
                 <span className="block text-[16px] font-black tracking-tight md:text-[18px]">
-                  Dracin<span style={{ color: "#10b981" }}>.</span>
+                  Drama AI<span style={{ color: "#10b981" }}>.</span>
                 </span>
                 {active && (
                   <span className="text-[9px] uppercase tracking-widest text-white/35">
@@ -66,7 +66,7 @@ export default function DracinHeader() {
           </div>
 
           {/* Center: Desktop nav */}
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Dracin">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Drama AI">
             <Link
               href="/dracin/terbaru"
               className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
@@ -116,7 +116,7 @@ export default function DracinHeader() {
             <Link
               href="/dracin/search"
               className="rk-btn-ghost flex h-9 w-9 items-center justify-center gap-2 rounded-xl active:scale-90 md:w-auto md:px-3.5"
-              aria-label="Cari dracin"
+              aria-label="Cari Drama AI"
             >
               <svg
                 width="15"
@@ -133,7 +133,7 @@ export default function DracinHeader() {
                 <path d="m21 21-4.35-4.35" />
               </svg>
               <span className="hidden text-[11px] font-semibold text-white/60 md:inline">
-                Cari dracin...
+                Cari Drama AI...
               </span>
             </Link>
 
@@ -185,7 +185,7 @@ export default function DracinHeader() {
       >
         <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-white/5 px-5">
           <span className="text-[11px] font-black uppercase tracking-[.2em] text-white/30">
-            Menu Dracin
+            Menu Drama AI
           </span>
           <button
             onClick={() => setOpen(false)}
@@ -256,7 +256,7 @@ export default function DracinHeader() {
         </nav>
 
         <div className="border-t border-white/5 px-5 py-4">
-          <p className="text-[9px] uppercase tracking-widest text-white/15">Ryukomik · Dracin</p>
+          <p className="text-[9px] uppercase tracking-widest text-white/15">Ryukomik · Drama AI</p>
         </div>
       </div>
     </>

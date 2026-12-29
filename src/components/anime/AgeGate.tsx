@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 
 const STORAGE_KEY = "ryukomik_age_verified";
 
-export default function AgeGate() {
+export default function AgeGate({
+  denyHref = "/anime/terbaru",
+  denyLabel = "Tidak, Kembali ke Anime",
+}: {
+  denyHref?: string;
+  denyLabel?: string;
+} = {}) {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -26,7 +32,7 @@ export default function AgeGate() {
   };
 
   const handleDeny = () => {
-    router.push("/anime/terbaru");
+    router.push(denyHref);
   };
 
   if (!visible) return null;
@@ -114,7 +120,7 @@ export default function AgeGate() {
                 background: "rgba(255,255,255,0.03)",
               }}
             >
-              Tidak, Kembali ke Anime
+              {denyLabel}
             </button>
           </div>
         </div>
