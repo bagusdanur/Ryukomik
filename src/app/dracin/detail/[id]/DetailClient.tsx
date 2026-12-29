@@ -122,6 +122,7 @@ export default function DracinDetailClient({
               alt=""
               aria-hidden="true"
               className="h-full w-full scale-110 object-cover opacity-20 blur-2xl"
+            referrerPolicy="no-referrer"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[var(--background)]/60 via-[var(--background)]/85 to-[var(--background)]" />
           </div>
@@ -144,6 +145,7 @@ export default function DracinDetailClient({
                   src={data.thumbnail}
                   alt={data.title}
                   className="h-full w-full object-cover"
+                referrerPolicy="no-referrer"
                 />
               </div>
             </div>
@@ -272,6 +274,7 @@ export default function DracinDetailClient({
                           alt={`Episode ${ep.n}`}
                           loading="lazy"
                           className="h-full w-full object-cover opacity-80 transition group-hover:scale-105"
+                        referrerPolicy="no-referrer"
                         />
                       ) : null}
                       <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-xs font-black text-white">

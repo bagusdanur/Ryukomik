@@ -134,6 +134,7 @@ export default function DracinSearchClient() {
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
                     />
                     <div className="absolute left-1.5 top-1.5 rounded-md bg-[#10b981] px-1.5 py-0.5 text-[8px] font-black text-black sm:left-2 sm:top-2 sm:text-[9px]">
                       {item.episode ? `${item.episode} EP` : "DRACIN"}

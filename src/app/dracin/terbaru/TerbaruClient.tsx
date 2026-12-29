@@ -304,6 +304,7 @@ export default function DracinTerbaruClient({
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  referrerPolicy="no-referrer"
                   />
 
                   {/* Top-left: Episode count */}
