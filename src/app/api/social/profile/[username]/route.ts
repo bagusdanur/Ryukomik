@@ -19,7 +19,10 @@ export async function GET(request: Request, context: { params: Promise<{ usernam
               p.created_at, p.show_public_reads, p.show_public_comments, p.show_public_join_date,
               (select count(*)::int from social_follows f where f.following_id = p.user_id) as followers,
               (select count(*)::int from social_follows f where f.follower_id = p.user_id) as following,
-              (select count(*)::int from social_collections c where c.user_id = p.user_id and c.visibility = 'public') as collections,
+              (
+                (select count(*)::int from social_collections c where c.user_id = p.user_id and c.visibility = 'public') +
+                (select count(*)::int from user_collections uc where uc.user_id = p.user_id and uc.is_public = true)
+              ) as collections,
               exists (select 1 from scanlator_profiles s where s.user_id = p.user_id and s.status <> 'revoked') as is_scanlator
          from social_profiles p
         where lower(p.username) = lower($1)

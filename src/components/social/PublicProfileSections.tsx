@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiBookOpen, FiGrid, FiHeart, FiMessageCircle, FiUserPlus } from "react-icons/fi";
-import { supabase } from "@/lib/supabaseClient";
 import { relativeTime } from "@/lib/social/relativeTime";
 import { getSession } from "@/lib/auth/getSession";
+import { getProxiedThumbnailUrl } from "@/lib/imageProxy";
 
 type Collection = {
   id: string;
   name: string;
   description?: string | null;
   cover_url?: string | null;
+  cover_source?: string | null;
   items_count: number;
   updated_at: string;
 };
@@ -76,18 +77,23 @@ export default function PublicProfileSections({ username, section, viewerId }: {
           <div className="space-y-2 p-4">{[0, 1].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5" />)}</div>
         )}
         {collections?.length === 0 && <p className="px-4 py-8 text-center text-sm text-white/35">Belum ada koleksi publik.</p>}
-        {collections?.map((collection) => (
-          <Link key={collection.id} href={`/collection/${collection.id}`} className="flex gap-3 border-b border-white/[0.06] p-4 transition last:border-b-0 hover:bg-white/[0.02]">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[var(--surface-2)]">
-              {collection.cover_url ? <img src={collection.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-white/25"><FiBookOpen className="text-xl" /></div>}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-black">{collection.name}</p>
-              {collection.description && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/45">{collection.description}</p>}
-              <p className="mt-1 text-[10px] text-white/30">{collection.items_count} komik · {relativeTime(collection.updated_at)}</p>
-            </div>
-          </Link>
-        ))}
+        {collections?.map((collection) => {
+          const coverSrc = collection.cover_url
+            ? getProxiedThumbnailUrl(collection.cover_url, collection.cover_source || undefined) || collection.cover_url
+            : "";
+          return (
+            <Link key={collection.id} href={`/collection/${collection.id}`} className="flex gap-3 border-b border-white/[0.06] p-4 transition last:border-b-0 hover:bg-white/[0.02]">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[var(--surface-2)]">
+                {coverSrc ? <img src={coverSrc} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-white/25"><FiBookOpen className="text-xl" /></div>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-black">{collection.name}</p>
+                {collection.description && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/45">{collection.description}</p>}
+                <p className="mt-1 text-[10px] text-white/30">{collection.items_count} komik · {relativeTime(collection.updated_at)}</p>
+              </div>
+            </Link>
+          );
+        })}
       </section>
     );
   }
