@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import CustomSelect from "@/components/ui/CustomSelect";
 import {
   FiAlertTriangle,
   FiBookmark,
@@ -478,14 +479,17 @@ function Composer({
             <span>18+</span>
           </button>
           {!parentId && (
-            <select
+            <CustomSelect
+              size="xs"
               value={visibility}
-              onChange={(event) => setVisibility(event.target.value)}
-              className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-1.5 text-[11px] font-semibold text-white/65"
-            >
-              <option value="public">Publik</option>
-              <option value="followers">Pengikut</option>
-            </select>
+              onChange={setVisibility}
+              ariaLabel="Visibilitas postingan"
+              className="w-[108px]"
+              options={[
+                { value: "public", label: "Publik", dotColor: "#34d399" },
+                { value: "followers", label: "Pengikut", dotColor: "#38bdf8" },
+              ]}
+            />
           )}
           <span className="ml-auto text-[10px] text-white/55 sm:ml-1">{content.length}/500</span>
         </div>

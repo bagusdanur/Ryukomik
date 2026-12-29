@@ -25,6 +25,7 @@ import {
 import { MANGA_SOURCES } from "@/config/sources";
 import ChapterLockControls, { ChapterLockBadge } from './ChapterLockControls';
 import ProjectStorageCard from "./ProjectStorageCard";
+import CustomSelect from "@/components/ui/CustomSelect";
 
 function parseSourceInput(
   raw: string,
@@ -1622,15 +1623,14 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 Import Cover dari Source
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <select
+                <CustomSelect
+                  size="sm"
                   value={importCoverSource}
-                  onChange={(e) => setImportCoverSource(e.target.value)}
-                  className="bg-[#13131a] border border-white/10 rounded-lg px-2 py-2.5 text-xs text-white outline-none focus:border-[#7c5cfc]/50 sm:w-24"
-                >
-                  {MANGA_SOURCES.map((s) => (
-                    <option key={s.id} value={s.id}>{s.id}</option>
-                  ))}
-                </select>
+                  onChange={setImportCoverSource}
+                  ariaLabel="Sumber import cover"
+                  className="sm:w-32"
+                  options={MANGA_SOURCES.map((s) => ({ value: s.id, label: s.label || s.id, badge: s.id }))}
+                />
                 <div className="relative flex-1 min-w-0">
                   <input
                     value={importCoverSlug}
@@ -1867,33 +1867,35 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                   <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
                     Tipe
                   </label>
-                  <select
+                  <CustomSelect
                     value={mangaForm.type || "manga"}
-                    onChange={(e) => setMangaForm({ ...mangaForm, type: e.target.value })}
-                    className="w-full bg-[#13131a] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-[#7c5cfc]/50"
-                  >
-                    <option value="manga">Manga</option>
-                    <option value="manhwa">Manhwa</option>
-                    <option value="manhua">Manhua</option>
-                    <option value="comic">Comic</option>
-                    <option value="18+">18+</option>
-                  </select>
+                    onChange={(val) => setMangaForm({ ...mangaForm, type: val })}
+                    ariaLabel="Tipe manga"
+                    options={[
+                      { value: "manga", label: "Manga" },
+                      { value: "manhwa", label: "Manhwa" },
+                      { value: "manhua", label: "Manhua" },
+                      { value: "comic", label: "Comic" },
+                      { value: "18+", label: "18+", dotColor: "#f43f5e" },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
                     Status
                   </label>
-                  <select
+                  <CustomSelect
                     value={mangaForm.status || "ongoing"}
-                    onChange={(e) => setMangaForm({ ...mangaForm, status: e.target.value })}
-                    className="w-full bg-[#13131a] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-[#7c5cfc]/50"
-                  >
-                    <option value="ongoing">Ongoing</option>
-                    <option value="completed">Completed</option>
-                    <option value="hiatus">Hiatus</option>
-                    <option value="dropped">Dropped</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
+                    onChange={(val) => setMangaForm({ ...mangaForm, status: val })}
+                    ariaLabel="Status manga"
+                    options={[
+                      { value: "ongoing", label: "Ongoing", dotColor: "#34d399" },
+                      { value: "completed", label: "Completed", dotColor: "#38bdf8" },
+                      { value: "hiatus", label: "Hiatus", dotColor: "#fbbf24" },
+                      { value: "dropped", label: "Dropped", dotColor: "#f43f5e" },
+                      { value: "cancelled", label: "Cancelled", dotColor: "#94a3b8" },
+                    ]}
+                  />
                 </div>
               </div>
             </div>
@@ -2072,15 +2074,14 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
 
             {!autoImportManga && (
               <div className="flex flex-col gap-2 sm:flex-row">
-                <select
+                <CustomSelect
+                  size="sm"
                   value={autoImportSource}
-                  onChange={(e) => setAutoImportSource(e.target.value)}
-                  className="bg-[#13131a] border border-white/10 rounded-lg px-2 py-2.5 text-xs text-white outline-none focus:border-emerald-400/50 sm:w-24"
-                >
-                  {MANGA_SOURCES.map((s) => (
-                    <option key={s.id} value={s.id}>{s.id}</option>
-                  ))}
-                </select>
+                  onChange={setAutoImportSource}
+                  ariaLabel="Sumber auto-import chapter"
+                  className="sm:w-32"
+                  options={MANGA_SOURCES.map((s) => ({ value: s.id, label: s.label || s.id, badge: s.id }))}
+                />
                 <div className="relative flex-1 min-w-0">
                   <input
                     value={autoImportSlug}
@@ -2218,10 +2219,19 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             <FiSearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={14} />
             <input value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} className="w-full rounded-xl border border-white/10 bg-black/20 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-400/50" placeholder="Cari nomor atau judul chapter..." />
           </div>
-          <select value={chapterStatus} onChange={(e) => setChapterStatus(e.target.value)} className="rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-xs text-white/70 outline-none focus:border-emerald-400/50">
-            <option value="all">Semua chapter</option><option value="published">Publik</option><option value="draft">Draft</option>
-            <option value="premium">Premium terkunci</option>
-          </select>
+          <CustomSelect
+            size="sm"
+            value={chapterStatus}
+            onChange={setChapterStatus}
+            ariaLabel="Filter status chapter"
+            className="sm:w-44"
+            options={[
+              { value: "all", label: "Semua chapter" },
+              { value: "published", label: "Publik", dotColor: "#34d399" },
+              { value: "draft", label: "Draft", dotColor: "#fbbf24" },
+              { value: "premium", label: "Premium terkunci", dotColor: "#c084fc" },
+            ]}
+          />
         </div>
 
         {dataError && (
@@ -2509,15 +2519,14 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               ) : (
                 <>
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <select
+                    <CustomSelect
+                      size="sm"
                       value={importChapterSource}
-                      onChange={(e) => setImportChapterSource(e.target.value)}
-                      className="bg-[#13131a] border border-white/10 rounded-lg px-2 py-2.5 text-xs text-white outline-none focus:border-[#7c5cfc]/50 sm:w-24"
-                    >
-                      {MANGA_SOURCES.map((s) => (
-                        <option key={s.id} value={s.id}>{s.id}</option>
-                      ))}
-                    </select>
+                      onChange={setImportChapterSource}
+                      ariaLabel="Sumber import chapter"
+                      className="sm:w-32"
+                      options={MANGA_SOURCES.map((s) => ({ value: s.id, label: s.label || s.id, badge: s.id }))}
+                    />
                     <div className="relative flex-1 min-w-0">
                       <input
                         value={importChapterSlug}
@@ -2794,12 +2803,35 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             placeholder="Cari judul, slug, atau author..."
           />
         </div>
-        <select value={mangaStatus} onChange={(e) => setMangaStatus(e.target.value)} className="rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-xs text-white/70 outline-none focus:border-emerald-400/45">
-          <option value="all">Semua status</option><option value="published">Publik</option><option value="draft">Draft</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="dropped">Dropped</option><option value="trash">Trash</option>
-        </select>
-        <select value={mangaSort} onChange={(e) => setMangaSort(e.target.value)} className="rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 text-xs text-white/70 outline-none focus:border-emerald-400/45">
-          <option value="updated_desc">Terbaru diubah</option><option value="created_desc">Terbaru dibuat</option><option value="title_asc">Judul A-Z</option><option value="views_desc">Views terbanyak</option>
-        </select>
+        <CustomSelect
+          size="sm"
+          value={mangaStatus}
+          onChange={setMangaStatus}
+          ariaLabel="Filter status manga"
+          className="sm:w-40"
+          options={[
+            { value: "all", label: "Semua status" },
+            { value: "published", label: "Publik", dotColor: "#34d399" },
+            { value: "draft", label: "Draft", dotColor: "#fbbf24" },
+            { value: "ongoing", label: "Ongoing", dotColor: "#38bdf8" },
+            { value: "completed", label: "Completed", dotColor: "#a78bfa" },
+            { value: "dropped", label: "Dropped", dotColor: "#f43f5e" },
+            { value: "trash", label: "Trash", dotColor: "#64748b" },
+          ]}
+        />
+        <CustomSelect
+          size="sm"
+          value={mangaSort}
+          onChange={setMangaSort}
+          ariaLabel="Urutkan manga"
+          className="sm:w-44"
+          options={[
+            { value: "updated_desc", label: "Terbaru diubah" },
+            { value: "created_desc", label: "Terbaru dibuat" },
+            { value: "title_asc", label: "Judul A-Z" },
+            { value: "views_desc", label: "Views terbanyak" },
+          ]}
+        />
         <div className="flex items-center gap-2">
           <span className="mr-auto whitespace-nowrap text-xs text-white/40 sm:mr-1">{mangaTotal} manga</span>
           {bulkMode ? (

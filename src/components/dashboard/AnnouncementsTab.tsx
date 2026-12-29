@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FiBell, FiCheckCircle, FiEye, FiGift, FiHome, FiImage, FiLoader, FiPauseCircle, FiPlayCircle, FiSend, FiTrash2, FiUpload, FiX } from "react-icons/fi";
+import CustomSelect from "@/components/ui/CustomSelect";
 
 type Announcement = {
   id: string;
@@ -261,18 +262,19 @@ export default function AnnouncementsTab({ getAdminToken }: Props) {
             <span className="mt-1 block text-right text-[10px] text-[var(--muted-soft)]">{message.length}/500</span>
           </label>
 
-          <label>
+          <div>
             <span className="mb-1.5 block text-xs font-bold text-[var(--muted)]">Target penerima</span>
-            <select
+            <CustomSelect
               value={audience}
-              onChange={(e) => setAudience(e.target.value as typeof audience)}
-              className="rk-input w-full rounded-xl px-4 py-3"
-            >
-              <option value="all">Semua pengguna</option>
-              <option value="free">Pengguna gratis</option>
-              <option value="premium">Pengguna VIP / Premium</option>
-            </select>
-          </label>
+              onChange={(val) => setAudience(val as typeof audience)}
+              ariaLabel="Target penerima pengumuman"
+              options={[
+                { value: "all", label: "Semua pengguna", dotColor: "#38bdf8" },
+                { value: "free", label: "Pengguna gratis", dotColor: "#94a3b8" },
+                { value: "premium", label: "Pengguna VIP / Premium", dotColor: "#fbbf24" },
+              ]}
+            />
+          </div>
 
           <label>
             <span className="mb-1.5 block text-xs font-bold text-[var(--muted)]">Kedaluwarsa (opsional)</span>

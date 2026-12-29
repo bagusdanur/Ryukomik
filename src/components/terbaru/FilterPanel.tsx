@@ -2,6 +2,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { SourceId, TerbaruFilters, UpdateItem } from "@/types/content";
 import Button from "@/components/Button";
+import CustomSelect from "@/components/ui/CustomSelect";
 
 interface FilterPanelProps {
   showFilter: boolean;
@@ -42,65 +43,60 @@ export default function FilterPanel({
 
   return (
     <div className="rk-card mb-4 rounded-xl px-3 py-3">
-
       {/* GRID 2 KOLOM */}
       <div className="grid grid-cols-2 gap-2">
-
         {/* TIPE */}
-        {Boolean(filters.tipe?.length) && <select
-          value={tipe}
-          onChange={(e) => setTipe(e.target.value)}
-          className="rk-input w-full rounded-lg px-3 py-2 text-sm"
-        >
-          {filters.tipe?.map((t) => (
-            <option key={t.value} value={t.value} className="text-black">
-              {t.label}
-            </option>
-          ))}
-        </select>}
+        {Boolean(filters.tipe?.length) && (
+          <CustomSelect
+            size="sm"
+            value={tipe}
+            onChange={setTipe}
+            placeholder="Semua Tipe"
+            ariaLabel="Filter Tipe"
+            options={(filters.tipe ?? []).map((t) => ({ value: t.value, label: t.label }))}
+          />
+        )}
 
         {/* STATUS */}
-        {Boolean(filters.status?.length) && <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="rk-input w-full rounded-lg px-3 py-2 text-sm"
-        >
-          {filters.status?.map((s) => (
-            <option key={s.value} value={s.value} className="text-black">
-              {s.label}
-            </option>
-          ))}
-        </select>}
+        {Boolean(filters.status?.length) && (
+          <CustomSelect
+            size="sm"
+            value={status}
+            onChange={setStatus}
+            placeholder="Semua Status"
+            ariaLabel="Filter Status"
+            options={(filters.status ?? []).map((s) => ({ value: s.value, label: s.label }))}
+          />
+        )}
 
         {/* GENRE 1 */}
-        {Boolean(filters.genre?.length) && <select
-          value={genre}
-          onChange={(e) => setGenre(e.target.value)}
-          className="rk-input w-full rounded-lg px-3 py-2 text-sm"
-        >
-          {filters.genre?.map((g) => (
-            <option key={g.value} value={g.value} className="text-black">
-              {g.label}
-            </option>
-          ))}
-        </select>}
+        {Boolean(filters.genre?.length) && (
+          <CustomSelect
+            size="sm"
+            value={genre}
+            onChange={setGenre}
+            placeholder="Semua Genre"
+            searchPlaceholder="Cari genre…"
+            ariaLabel="Filter Genre 1"
+            options={(filters.genre ?? []).map((g) => ({ value: g.value, label: g.label }))}
+          />
+        )}
 
         {/* GENRE 2 */}
-        {Boolean(filters.genre2?.length) && <select
-          value={genre2}
-          onChange={(e) => setGenre2(e.target.value)}
-          className="rk-input w-full rounded-lg px-3 py-2 text-sm"
-        >
-          {filters.genre2?.map((g) => (
-            <option key={g.value} value={g.value} className="text-black">
-              {g.label}
-            </option>
-          ))}
-        </select>}
-
+        {Boolean(filters.genre2?.length) && (
+          <CustomSelect
+            size="sm"
+            value={genre2}
+            onChange={setGenre2}
+            placeholder="Genre 2"
+            searchPlaceholder="Cari genre…"
+            ariaLabel="Filter Genre 2"
+            options={(filters.genre2 ?? []).map((g) => ({ value: g.value, label: g.label }))}
+          />
+        )}
       </div>
 
-      {/* 🔥 RESET BUTTON (TIDAK DIUBAH SAMA SEKALI) */}
+      {/* RESET BUTTON */}
       <Button
         variant="ghost"
         onClick={() => {

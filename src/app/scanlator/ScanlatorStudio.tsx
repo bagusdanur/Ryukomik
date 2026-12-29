@@ -29,6 +29,7 @@ import { getSession } from "@/lib/auth/getSession";
 import { CHAPTER_BANNER_URL } from "@/lib/chapterBanner";
 import { toWebp } from "@/utils/toWebp";
 import { Button, Field, Panel, PanelHead, Row, StatusDot, Tabs, inputClass } from "@/components/scanlator/ui";
+import CustomSelect from "@/components/ui/CustomSelect";
 import RawPanel from "./RawPanel";
 
 /**
@@ -482,6 +483,7 @@ export default function ScanlatorStudio() {
 
   const createChapter = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!chapterSlug) { setError("Pilih seri terlebih dahulu."); return; }
     setBusyChapter(true); setError(""); setNotice("");
     try {
       const t = await token();
@@ -1501,11 +1503,17 @@ export default function ScanlatorStudio() {
                       </Field>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <Field label="Tipe">
-                          <select value={editType} onChange={(e) => setEditType(e.target.value)} className={inputClass}>
-                            {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => (
-                              <option key={t} value={t} className="bg-[var(--surface-1)] text-[var(--foreground)]">{t}</option>
-                            ))}
-                          </select>
+                          <CustomSelect
+                            value={editType}
+                            onChange={setEditType}
+                            options={[
+                              { value: "Manhwa", label: "Manhwa", badge: "KR" },
+                              { value: "Manhua", label: "Manhua", badge: "CN" },
+                              { value: "Manga", label: "Manga", badge: "JP" },
+                              { value: "Novel", label: "Novel", badge: "LN" },
+                            ]}
+                            ariaLabel="Tipe komik"
+                          />
                         </Field>
                         <Field label="Genre">
                           <input value={editGenres} onChange={(e) => setEditGenres(e.target.value)} className={inputClass} />
@@ -1716,11 +1724,17 @@ export default function ScanlatorStudio() {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <Field label="Tipe">
-                          <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
-                            {["Manhwa", "Manhua", "Manga", "Novel"].map((t) => (
-                              <option key={t} value={t} className="bg-[var(--surface-1)] text-[var(--foreground)]">{t}</option>
-                            ))}
-                          </select>
+                          <CustomSelect
+                            value={type}
+                            onChange={setType}
+                            options={[
+                              { value: "Manhwa", label: "Manhwa", badge: "KR" },
+                              { value: "Manhua", label: "Manhua", badge: "CN" },
+                              { value: "Manga", label: "Manga", badge: "JP" },
+                              { value: "Novel", label: "Novel", badge: "LN" },
+                            ]}
+                            ariaLabel="Tipe komik"
+                          />
                         </Field>
                         <Field label="Genre">
                           <input value={genres} onChange={(e) => setGenres(e.target.value)} placeholder="Aksi, Fantasi" className={inputClass} />
@@ -1776,12 +1790,22 @@ export default function ScanlatorStudio() {
                       </div>
                     ) : (
                       <Field label="Pilih seri *">
-                        <select value={chapterSlug} onChange={(e) => setChapterSlug(e.target.value)} required className={inputClass}>
-                          <option value="" className="bg-[var(--surface-1)] text-[var(--foreground)]">Pilih seri…</option>
-                          {works.map((w) => (
-                            <option key={w.slug} value={w.slug} className="bg-[var(--surface-1)] text-[var(--foreground)]">{w.title}</option>
-                          ))}
-                        </select>
+                        <CustomSelect
+                          value={chapterSlug}
+                          onChange={setChapterSlug}
+                          placeholder="Pilih seri…"
+                          searchable
+                          searchPlaceholder="Cari judul seri…"
+                          emptyText="Tidak ada seri yang cocok."
+                          ariaLabel="Pilih seri"
+                          options={works.map((w) => ({
+                            value: w.slug,
+                            label: w.title,
+                            image: w.cover_url || null,
+                            badge: w.type || undefined,
+                            description: `${w.chapters || 0} chapter${w.is_adult ? " · 18+" : ""}`,
+                          }))}
+                        />
                       </Field>
                     )}
 
