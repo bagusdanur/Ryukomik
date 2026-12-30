@@ -56,7 +56,7 @@ export const getXpLeadersCached = unstable_cache(
   async (limit = 3): Promise<XpLeaderRow[]> => {
     try {
       const { rows } = await socialQuery<XpLeaderRow>(
-        "select user_id as id from social_profiles order by xp desc limit $1",
+        "select user_id as id from social_profiles where coalesce(role, '') <> 'admin' order by xp desc limit $1",
         [limit],
       );
       return rows;
@@ -64,6 +64,6 @@ export const getXpLeadersCached = unstable_cache(
       return [];
     }
   },
-  ["xp-leaders-v2"],
+  ["xp-leaders-v3"],
   { revalidate: 7200, tags: ["xp-leaders", "comment-badges"] },
 );

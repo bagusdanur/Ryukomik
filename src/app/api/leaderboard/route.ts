@@ -48,11 +48,11 @@ const getLeaderboardCached = unstable_cache(
   async () => {
     const [xpPoolRes, commentTopRes, referralTopRes] = await Promise.all([
       socialQuery<LeaderboardProfile>(
-        `${PROFILE_SELECT} order by xp desc limit $1`,
+        `${PROFILE_SELECT} where coalesce(role, '') <> 'admin' order by xp desc limit $1`,
         [POOL_SIZE],
       ),
       socialQuery<LeaderboardProfile>(
-        `${PROFILE_SELECT} where total_comments > 0 order by total_comments desc, xp desc limit $1`,
+        `${PROFILE_SELECT} where coalesce(role, '') <> 'admin' and total_comments > 0 order by total_comments desc, xp desc limit $1`,
         [TOP_N],
       ),
       socialQuery<LeaderboardProfile>(
@@ -71,7 +71,8 @@ const getLeaderboardCached = unstable_cache(
                 exists(select 1 from scanlator_profiles sp where sp.user_id = p.user_id and sp.status <> 'revoked') as is_scanlator
            from ref_agg ra
            join social_profiles p on p.user_id = ra.user_id
-          where ra.total_referrals > 0 or ra.total_signups > 0
+          where coalesce(p.role, '') <> 'admin'
+            and (ra.total_referrals > 0 or ra.total_signups > 0)
           order by ra.total_referrals desc, ra.total_signups desc, p.xp desc
           limit $1`,
         [TOP_N],
@@ -124,7 +125,7 @@ const getLeaderboardCached = unstable_cache(
       referrals,
     };
   },
-  ["leaderboard-v7"],
+  ["leaderboard-v8"],
   { revalidate: 300, tags: ["leaderboard"] },
 );
 
@@ -163,20 +164,22 @@ export async function GET(request: Request) {
                   row_number() over (order by ra.total_referrals desc, ra.total_signups desc, p2.xp desc)::int as rnk
              from ref_agg ra
              join social_profiles p2 on p2.user_id = ra.user_id
-            where ra.total_referrals > 0 or ra.total_signups > 0
+            where coalesce(p2.role, '') <> 'admin'
+              and (ra.total_referrals > 0 or ra.total_signups > 0)
          )
          select p.user_id as id, p.username, p.avatar_url, p.xp, p.level, p.role, p.is_premium,
                 p.total_reads, p.total_comments, p.avatar_border, p.name_color, p.profile_title,
                 coalesce(rr.total_referrals, 0)::int as total_referrals,
                 coalesce(rr.total_signups, 0)::int as total_signups,
                 exists(select 1 from scanlator_profiles sp where sp.user_id = p.user_id and sp.status <> 'revoked') as is_scanlator,
-                (select count(*)::int + 1 from social_profiles o where o.xp > p.xp) as rank_xp,
-                (select count(*)::int + 1 from social_profiles o where o.total_reads > p.total_reads) as rank_reads,
-                (select count(*)::int + 1 from social_profiles o where o.total_comments > p.total_comments) as rank_comments,
+                (select count(*)::int + 1 from social_profiles o where coalesce(o.role, '') <> 'admin' and o.xp > p.xp) as rank_xp,
+                (select count(*)::int + 1 from social_profiles o where coalesce(o.role, '') <> 'admin' and o.total_reads > p.total_reads) as rank_reads,
+                (select count(*)::int + 1 from social_profiles o where coalesce(o.role, '') <> 'admin' and o.total_comments > p.total_comments) as rank_comments,
                 rr.rnk as rank_referrals
            from social_profiles p
            left join ref_ranked rr on rr.user_id = p.user_id
           where p.user_id = $1
+            and coalesce(p.role, '') <> 'admin'
           limit 1`,
         [userId],
       );

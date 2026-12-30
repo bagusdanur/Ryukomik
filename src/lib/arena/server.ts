@@ -556,6 +556,7 @@ export async function getArenaLeaderboard(limit = 30) {
        from arena_profiles ap
        join social_profiles sp on sp.user_id = ap.user_id
       where (ap.pvp_wins + ap.pvp_losses + ap.arcade_wins) > 0
+        and coalesce(sp.role, '') <> 'admin'
       order by ap.elo desc, ap.pvp_wins desc, ap.arcade_wins desc, ap.best_combo desc
       limit $1`,
     [Math.max(5, Math.min(50, limit))],

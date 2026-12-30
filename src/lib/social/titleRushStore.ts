@@ -74,6 +74,7 @@ export async function getTitleRushTopScores(weekStart: string, limit = 3): Promi
        from title_rush_scores s
        left join social_profiles p on p.user_id = s.user_id
       where s.week_start = $1::date
+        and coalesce(p.role, '') <> 'admin'
       order by s.score desc, s.best_streak desc, s.updated_at asc
       limit $2`,
     [weekStart, limit],
@@ -163,6 +164,7 @@ export async function getTitleRushLeaderboard(weekStart: string, limit = 10) {
        from title_rush_scores s
        left join social_profiles p on p.user_id = s.user_id
       where s.week_start = $1::date
+        and coalesce(p.role, '') <> 'admin'
       order by s.score desc, s.best_streak desc, s.updated_at asc
       limit $2`,
     [weekStart, limit],

@@ -24,7 +24,7 @@ export async function addXp(userId: string, amount: number): Promise<XpResult> {
     const { rows } = await client.query<{ xp: number; level: number }>(
       `update social_profiles
           set xp = xp + $2,
-              level = floor((xp + $2)::numeric / ${LEVEL_STEP})::int + 1,
+              level = greatest(coalesce(level, 1), floor((xp + $2)::numeric / ${LEVEL_STEP})::int + 1),
               updated_at = now()
         where user_id = $1
         returning xp, level`,
@@ -72,7 +72,7 @@ export async function recordReads(
     await client.query(
       `update social_profiles
           set xp = xp + $2,
-              level = floor((xp + $2)::numeric / ${LEVEL_STEP})::int + 1,
+              level = greatest(coalesce(level, 1), floor((xp + $2)::numeric / ${LEVEL_STEP})::int + 1),
               total_reads = coalesce(total_reads, 0) + $3,
               updated_at = now()
         where user_id = $1`,

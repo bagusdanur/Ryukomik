@@ -396,7 +396,8 @@ export async function getReferralLeaderboard(viewerUserId: string | null = null,
        from ref_agg ra
        join social_profiles p on p.user_id = ra.user_id
        left join shard_agg sa on sa.user_id = ra.user_id
-      where ra.total_referrals > 0 or ra.total_signups > 0
+      where coalesce(p.role, '') <> 'admin'
+        and (ra.total_referrals > 0 or ra.total_signups > 0)
       order by ra.total_referrals desc, ra.total_signups desc, coalesce(p.xp, 0) desc
       limit $1`,
     [safeLimit, REFERRAL_CONFIG.inviterShards],
@@ -435,7 +436,8 @@ export async function getReferralLeaderboard(viewerUserId: string | null = null,
                   )::int as rnk
              from ref_agg ra
              join social_profiles p on p.user_id = ra.user_id
-            where ra.total_referrals > 0 or ra.total_signups > 0
+            where coalesce(p.role, '') <> 'admin'
+              and (ra.total_referrals > 0 or ra.total_signups > 0)
          )
          select p.user_id as id,
                 coalesce(nullif(p.username, ''), 'User_' || left(p.user_id::text, 4)) as username,

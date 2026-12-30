@@ -175,6 +175,7 @@ export async function getLeaderboard(
           limit 1
        ) wb on true
       where s.event_id = $1 and s.period_type = $2 and s.period_key = $3
+        and coalesce(p.role, '') <> 'admin'
       order by s.chapters desc, s.updated_at asc
       limit $4`,
     [event.id, periodType, period_key, limit, reigning_key],
@@ -194,10 +195,12 @@ export async function getUserStanding(
   const period_key = periodType === "weekly" ? weekKey(now) : monthKey(now);
   const { rows } = await socialQuery<Standing>(
     `with ranked as (
-       select user_id, chapters,
-              row_number() over (order by chapters desc, updated_at asc)::int as rank
-         from marathon_scores
-        where event_id = $1 and period_type = $2 and period_key = $3
+       select s.user_id, s.chapters,
+              row_number() over (order by s.chapters desc, s.updated_at asc)::int as rank
+         from marathon_scores s
+         left join social_profiles p on p.user_id = s.user_id
+        where s.event_id = $1 and s.period_type = $2 and s.period_key = $3
+          and coalesce(p.role, '') <> 'admin'
      ), summary as (
        select count(*)::int as total_players,
               max(case when rank = 3 then chapters end) as third_chapters
@@ -242,6 +245,7 @@ export async function finalizePeriod(
            from marathon_scores s
            left join social_profiles p on p.user_id = s.user_id
           where s.event_id = $1 and s.period_type = $2 and s.period_key = $3
+            and coalesce(p.role, '') <> 'admin'
        )
        insert into marathon_winners
          (event_id, period_type, period_key, rank, user_id, username, chapters, prize_label, premium_days)
