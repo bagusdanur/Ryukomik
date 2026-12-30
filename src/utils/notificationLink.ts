@@ -90,7 +90,11 @@ export function getNotificationLink(notification: LinkNotification) {
     rawSlug = rawSlug.slice("project-".length);
   }
 
-  const isChapter = rawSlug.includes("/chapter-") || rawSlug.includes("-chapter-") || rawSlug.includes("volume");
+  const isChapter =
+    rawSlug.includes("/chapter-") ||
+    rawSlug.includes("-chapter-") ||
+    rawSlug.includes("volume") ||
+    (source === "meionovels" && rawSlug.includes("/"));
   if (source === "meionovels") return isChapter ? `/novel/chapter/${rawSlug}` : `/novel/${rawSlug}`;
   return isChapter ? `/chapter/${source}/${rawSlug}` : `/komik/${source}/${rawSlug}`;
 }

@@ -12,6 +12,9 @@ export type ComicLinkInfo = {
 const COMIC_URL_RE =
   /https?:\/\/(?:(?:www|v1)\.)?ryukomik\.(?:com|my\.id|web\.id|id)\/(komik|chapter)\/([a-z0-9-]+)\/([^\s?#]+)/i;
 
+const NOVEL_URL_RE =
+  /https?:\/\/(?:(?:www|v1)\.)?ryukomik\.(?:com|my\.id|web\.id|id)\/novel\/([^\s?#]+)/i;
+
 const NOBAR_URL_RE =
   /https?:\/\/(?:(?:www|v1)\.)?ryukomik\.(?:com|my\.id|web\.id|id)\/anime\/nobar\/([a-z0-9-]+)/i;
 
@@ -40,6 +43,23 @@ export function parseComicPost(content?: string | null): ComicLinkInfo | null {
     const note = lines.slice(intro ? 1 : 0).join("\n").trim();
 
     return { kind: "nobar", href, title, note };
+  }
+
+  const novelMatch = content.match(NOVEL_URL_RE);
+  if (novelMatch) {
+    const rawPath = novelMatch[1].replace(/[),.!?;:]+$/, "").replace(/\/+$/, "");
+    const isChapter = rawPath.startsWith("chapter/");
+    const href = `/novel/${rawPath}`;
+    const seriesSlug = isChapter ? rawPath.slice("chapter/".length).split("/")[0] : rawPath.split("/")[0];
+    const lines = content
+      .replace(novelMatch[0], "")
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const intro = lines[0]?.match(/^Lagi baca[:\s]*(.+)$/i);
+    const title = intro ? intro[1].trim() : prettifySlug(seriesSlug || rawPath);
+    const note = lines.slice(intro ? 1 : 0).join("\n").trim();
+    return { kind: isChapter ? "chapter" : "komik", href, title, note };
   }
 
   const match = content.match(COMIC_URL_RE);

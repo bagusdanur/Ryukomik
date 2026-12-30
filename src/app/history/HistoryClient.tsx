@@ -14,8 +14,12 @@ function prettifySlug(slug?: string | null) {
 }
 
 function displayTitle(item: { title?: string | null; comicSlug?: string | null }) {
-  const title = (item.title || "").trim();
-  const chapterLike = !title || /^(chapter|ch\.?)\s*[\d.]/i.test(title);
+  const title = (item.title || "")
+    .trim()
+    .replace(/\s+(?:chapter|ch\.?|bab)\s*\d+(?:\.\d+)?(?:\s+bahasa\s+indonesia)?\s*$/i, "")
+    .replace(/\s+bahasa\s+indonesia\s*$/i, "")
+    .trim();
+  const chapterLike = !title || /^(chapter|ch\.?|bab)\s*[\d.]/i.test(title);
   return chapterLike ? prettifySlug(item.comicSlug) : title;
 }
 

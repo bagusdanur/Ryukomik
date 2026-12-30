@@ -145,7 +145,11 @@ export default function PublicCollectionClient({ id }: { id: string }) {
             return (
               <Link
                 key={`${item.source}:${item.slug}`}
-                href={`/komik/${item.source}/${item.slug}`}
+                href={
+                  item.source === "meionovels"
+                    ? `/novel/${item.slug}`
+                    : `/komik/${item.source}/${item.slug}`
+                }
                 className="group min-w-0"
               >
                 <div className="aspect-[3/4] overflow-hidden rounded-xl border border-white/10 bg-white/5">

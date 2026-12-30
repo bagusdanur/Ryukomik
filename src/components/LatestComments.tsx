@@ -123,7 +123,9 @@ export const getLink = (slug?: string | null) => {
   }
 
   const isChapter =
-    realSlug.includes("/chapter-") || realSlug.includes("-chapter-");
+    realSlug.includes("/chapter-") ||
+    realSlug.includes("-chapter-") ||
+    (source === "meionovels" && realSlug.includes("/"));
   if (source === "meionovels") {
     return isChapter ? `/novel/chapter/${realSlug}` : `/novel/${realSlug}`;
   }
@@ -138,8 +140,10 @@ export const getProfileLink = (username?: string | null) =>
 export const formatTitle = (slug?: string | null) => {
   let str = String(slug || "");
   if (!str) return "Judul Kosong";
+  let isNovel = false;
   for (const prefix of SLUG_PREFIXES) {
     if (str.startsWith(prefix)) {
+      isNovel = prefix === "meionovels-";
       str = str.slice(prefix.length);
       break;
     }
@@ -148,6 +152,7 @@ export const formatTitle = (slug?: string | null) => {
   const dashIdx = str.indexOf("-chapter-");
   if (slashIdx !== -1) str = str.slice(0, slashIdx);
   else if (dashIdx !== -1) str = str.slice(0, dashIdx);
+  else if (isNovel && str.includes("/")) str = str.split("/")[0];
   return str.replace(/-/g, " ");
 };
 
@@ -157,6 +162,10 @@ export const getChapter = (slug?: string | null) => {
   if (m) return `Ch. ${m[1]}`;
   m = CHAPTER_REGEX_2.exec(str);
   if (m) return `Ch. ${m[1]}`;
+  if (str.startsWith("meionovels-") && str.includes("/")) {
+    const tail = str.split("/").pop();
+    if (tail && /^\d+(?:\.\d+)?$/.test(tail)) return `Ch. ${tail}`;
+  }
   return "";
 };
 

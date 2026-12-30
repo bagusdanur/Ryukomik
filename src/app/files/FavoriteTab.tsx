@@ -260,7 +260,13 @@ export default function FavoriteTab({ search = "" }: FavoriteTabProps) {
                   </span>
                 ) : null}
 
-                <a href={`/komik/${item.source || "komiku"}/${item.slug}`}>
+                <a
+                  href={
+                    item.source === "meionovels"
+                      ? `/novel/${item.slug}`
+                      : `/komik/${item.source || "komiku"}/${item.slug}`
+                  }
+                >
                   <HistoryThumb
                     thumbnail={item.image}
                     title={item.title ?? "Bookmark"}

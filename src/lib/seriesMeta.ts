@@ -48,6 +48,7 @@ export const getSeriesMeta = unstable_cache(
       const json = (await res.json()) as {
         data?: {
           thumbnail?: string;
+          image?: string;
           total_chapter?: number | string;
           chapters?: { title?: string; chapter?: number | string; date?: string }[];
         };
@@ -64,7 +65,7 @@ export const getSeriesMeta = unstable_cache(
         (chapters.length || null);
 
       return {
-        thumbnail: data.thumbnail || null,
+        thumbnail: data.thumbnail || data.image || null,
         latestChapter,
         latestChapterAt: parseDate(last?.date),
       };
@@ -72,7 +73,7 @@ export const getSeriesMeta = unstable_cache(
       return { thumbnail: null, latestChapter: null, latestChapterAt: null };
     }
   },
-  ["series-meta-v3"],
+  ["series-meta-v4"],
   { revalidate: 3600 },
 );
 

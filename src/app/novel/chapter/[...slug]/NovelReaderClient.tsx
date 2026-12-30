@@ -15,6 +15,7 @@ import {
 } from "react-icons/fi";
 import { useHistoryStore } from "@/store/historyStore";
 import { scheduleHistorySync } from "@/utils/historySync";
+import { fetchSeriesThumbnail } from "@/utils/historyThumbnail";
 import CommentsSupabase from "@/components/CommentsSupabase";
 
 type ReaderSettings = {
@@ -91,6 +92,7 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
 
   const scrollInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const addHistory = useHistoryStore((state) => state.addHistory);
+  const updateHistoryThumbs = useHistoryStore((state) => state.updateHistoryThumbs);
 
   const seriesSlug = useMemo(
     () => (data?.series || slugStr.split("/")[0] || "").trim(),
@@ -146,19 +148,49 @@ export default function NovelReaderClient({ data, slugStr }: NovelReaderClientPr
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Save history
+  // Save history (judul seri bersih + nomor chapter bersih + backfill cover novel)
   useEffect(() => {
     if (!data || !seriesSlug) return;
+    const rawTitle = String(data.title || "").trim();
+    const cleanedSeriesTitle = rawTitle
+      .replace(/\s+(?:chapter|ch\.?|bab)\s*\d+(?:\.\d+)?(?:\s+bahasa\s+indonesia)?\s*$/i, "")
+      .replace(/\s+bahasa\s+indonesia\s*$/i, "")
+      .trim();
+    const fallbackTitle = seriesSlug
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    const chMatch =
+      rawTitle.match(/(?:chapter|ch\.?|bab)\s*(\d+(?:\.\d+)?)/i) ||
+      slugStr.match(/\/(?:chapter[-/]?)?(\d+(?:\.\d+)?)$/i);
+    const chapterLabel = chMatch ? `Chapter ${chMatch[1]}` : rawTitle || "Chapter 1";
+
+    const existing = useHistoryStore
+      .getState()
+      .history.find((h) => h.comicSlug === seriesSlug && (h.source || "meionovels") === "meionovels");
+
     addHistory({
       comicSlug: seriesSlug,
       lastChapterSlug: slugStr,
-      lastChapter: data.title || "",
-      title: data.title || "",
+      lastChapter: chapterLabel,
+      title: cleanedSeriesTitle || fallbackTitle,
       source: data.source || "meionovels",
+      thumbnail: existing?.thumbnail,
       updatedAt: Date.now(),
     });
     scheduleHistorySync();
-  }, [data, seriesSlug, slugStr, addHistory]);
+
+    if (!existing?.thumbnail) {
+      let alive = true;
+      void fetchSeriesThumbnail("meionovels", seriesSlug).then((thumb) => {
+        if (alive && thumb) {
+          updateHistoryThumbs([{ comicSlug: seriesSlug, thumbnail: thumb }]);
+        }
+      });
+      return () => {
+        alive = false;
+      };
+    }
+  }, [data, seriesSlug, slugStr, addHistory, updateHistoryThumbs]);
 
   const renderedHtml = useMemo(() => formatNovelHtml(data?.contentHtml), [data?.contentHtml]);
 

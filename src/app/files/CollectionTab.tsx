@@ -619,7 +619,13 @@ export default function CollectionTab({ search = "" }: CollectionTabProps) {
                   >
                     <FiX />
                   </button>
-                  <a href={`/komik/${item.source || "komiku"}/${item.slug}`}>
+                  <a
+                    href={
+                      item.source === "meionovels"
+                        ? `/novel/${item.slug}`
+                        : `/komik/${item.source || "komiku"}/${item.slug}`
+                    }
+                  >
                     <div className="aspect-[3/4] overflow-hidden rounded-[10px] border border-white/[0.08] bg-white/[0.04]">
                       {item.image ? (
                         <img

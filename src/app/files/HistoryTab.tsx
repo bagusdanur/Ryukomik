@@ -100,10 +100,11 @@ const cleanTitle = useCallback((title?: string) => {
   if (!title) return "Unknown";
 
   return title
-    .replace(/^kiryuu\//i, "")
-    .replace(/^komikid\//i, "")
-    .replace(/^komiku\//i, "")
-    .split("/")[0]; // ambil judul doang
+    .replace(/^(kiryuu|komikid|komiku|meionovels)\//i, "")
+    .replace(/\s+(?:chapter|ch\.?|bab)\s*\d+(?:\.\d+)?(?:\s+bahasa\s+indonesia)?\s*$/i, "")
+    .replace(/\s+bahasa\s+indonesia\s*$/i, "")
+    .split("/")[0]
+    .trim() || "Unknown";
 }, []);
 
   const normalizeHistory = useCallback((item: ReadHistoryItem): ReadHistoryItem => {
@@ -178,11 +179,18 @@ const cleanTitle = useCallback((title?: string) => {
     <>
       {/* LIST */}
       <div className="flex flex-col gap-3">
-        {filtered.map((item, i) => (
+        {filtered.map((item, i) => {
+          const isNovel = item.source === "meionovels";
+          const href = isNovel
+            ? item.lastChapterSlug
+              ? `/novel/chapter/${item.lastChapterSlug}`
+              : `/novel/${item.comicSlug}`
+            : `/chapter/${item.source}/${item.lastChapterSlug}`;
+          return (
           <a
-            key={i}
-            href={`/chapter/${item.source}/${item.lastChapterSlug}`}
-            className="rk-card-soft group flex items-center justify-between rounded-xl p-3 transition-colors duration-200 hover:border-cyan-200/20"
+            key={`${item.source || "komiku"}-${item.comicSlug || i}`}
+            href={href}
+            className="rk-card-soft group flex items-center justify-between rounded-xl p-3 transition-colors duration-200 hover:border-white/20"
           >
             {/* LEFT */}
             <div className="flex min-w-0 items-center gap-3">
@@ -200,9 +208,16 @@ const cleanTitle = useCallback((title?: string) => {
               <span className="text-sm font-medium line-clamp-2">
                 {resolvedTitles[item.comicSlug] || item.title}
               </span>
-              <span className="text-xs font-semibold text-cyan-200 line-clamp-1">
-                {item.lastChapter}
-              </span>
+              <div className="flex items-center gap-1.5">
+                {isNovel && (
+                  <span className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/70">
+                    Novel
+                  </span>
+                )}
+                <span className="text-xs font-semibold text-white/65 line-clamp-1">
+                  {item.lastChapter}
+                </span>
+              </div>
             </div>
             </div>
 
@@ -225,7 +240,8 @@ const cleanTitle = useCallback((title?: string) => {
               </button>
             </div>
           </a>
-        ))}
+          );
+        })}
       </div>
 
       {/* POPUP KONFIRMASI */}

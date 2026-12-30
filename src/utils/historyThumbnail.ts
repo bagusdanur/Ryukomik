@@ -25,7 +25,12 @@ export type SeriesMeta = { thumbnail: string | null; latestChapter: number | nul
 /** "Chapter 389" / "Ch. 12.5" / 389 → 389 / 12.5 / 389. */
 export function chapterNumberFrom(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  const match = String(value ?? "").match(/(\d+(?:\.\d+)?)/);
+  const raw = String(value ?? "");
+  const explicit = raw.match(/(?:chapter|ch\.?|bab)\s*(\d+(?:\.\d+)?)/i);
+  if (explicit) return Number(explicit[1]);
+  const slashTail = raw.match(/\/(\d+(?:\.\d+)?)$/);
+  if (slashTail) return Number(slashTail[1]);
+  const match = raw.match(/(\d+(?:\.\d+)?)/);
   return match ? Number(match[1]) : null;
 }
 
@@ -109,8 +114,12 @@ export function buildContinueItems<T extends ContinueInput>(
     .map((item) => {
       // Riwayat lama (source project) bisa menyimpan judul berupa "Chapter 4".
       // Judul berbau chapter diperlakukan kosong -> pakai judul dari slug seri.
-      const rawTitle = String(item.title || "").trim();
-      const chapterLike = /^(chapter|ch\.?)\s*[\d.]/i.test(rawTitle);
+      const rawTitle = String(item.title || "")
+        .trim()
+        .replace(/\s+(?:chapter|ch\.?|bab)\s*\d+(?:\.\d+)?(?:\s+bahasa\s+indonesia)?\s*$/i, "")
+        .replace(/\s+bahasa\s+indonesia\s*$/i, "")
+        .trim();
+      const chapterLike = /^(chapter|ch\.?|bab)\s*[\d.]/i.test(rawTitle);
       return {
         ...item,
         displayTitle:
