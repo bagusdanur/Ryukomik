@@ -19,6 +19,10 @@ async function enqueueChapterEvent(slug: string, chapterNumber: number | null, c
   ).catch(() => null);
   const data = manga?.data;
   if (!data) return;
+  // Chapter yang dipublikasikan selagi seri masih draft TIDAK dikirim ke Discord.
+  // Notifikasi chapter hanya untuk seri yang sudah terbit; chapter lama yang
+  // sudah keburu publish sebelum seri terbit tidak di-backfill saat seri dibuka.
+  if (!data.is_published) return;
   if (["dropped", "cancelled"].includes(String(data.status || ""))) return;
   const snapshot = {
     slug: String(data.slug || slug),
