@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { ADULT_ENABLED } from "@/config/siteMode";
+import { SITE_URL } from "@/lib/canonicalUrl";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,7 +32,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ryukomik.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Baca Manga, Manhwa & Manhua Bahasa Indonesia Terbaru | Ryukomik",
     template: "%s | Ryukomik",
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Baca Manga, Manhwa & Manhua Bahasa Indonesia Terbaru | Ryukomik",
     description: "Baca manga, manhwa, dan manhua bahasa Indonesia dengan daftar chapter terbaru dan informasi komik lengkap di Ryukomik.",
-    url: "https://ryukomik.com",
+    url: SITE_URL,
     siteName: "Ryukomik",
     images: [
       {
@@ -95,13 +96,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 {
                   "@type": "WebSite",
                   "name": "Ryukomik",
-                  "url": "https://ryukomik.com",
+                  "url": SITE_URL,
                   "inLanguage": "id-ID",
                   "potentialAction": {
                     "@type": "SearchAction",
                     "target": {
                       "@type": "EntryPoint",
-                      "urlTemplate": "https://ryukomik.com/search?q={search_term_string}"
+                      "urlTemplate": `${SITE_URL}/search?q={search_term_string}`
                     },
                     "query-input": "required name=search_term_string"
                   }
@@ -109,8 +110,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 {
                   "@type": "Organization",
                   "name": "Ryukomik",
-                  "url": "https://ryukomik.com",
-                  "logo": "https://ryukomik.com/icon-v3-192.png"
+                  "url": SITE_URL,
+                  "logo": `${SITE_URL}/icon-v3-192.png`
                 }
               ]
             })

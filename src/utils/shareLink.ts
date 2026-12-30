@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/canonicalUrl";
+
 export type ShareResult = "shared" | "copied" | "cancelled" | "error";
 
 export async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -34,7 +36,7 @@ export function buildCanonicalUrl(path: string): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     return `${window.location.origin}${cleanPath}`;
   }
-  return `https://ryukomik.com${cleanPath}`;
+  return `${SITE_URL}${cleanPath}`;
 }
 
 export async function shareOrCopy({

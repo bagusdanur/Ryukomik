@@ -3,6 +3,7 @@ import { isStorageHost } from "@/lib/storageHosts";
 import { isAdultGroupSource } from "@/config/sources";
 import { ADULT_ENABLED } from "@/config/siteMode";
 import {
+  SITE_HOST,
   normalizeChapterSlug,
   normalizeComicSlug,
   normalizeSource,
@@ -38,7 +39,7 @@ export function proxy(request: NextRequest) {
   let changed = false;
 
   if (url.hostname === "www.ryukomik.com") {
-    url.hostname = "ryukomik.com";
+    url.hostname = SITE_HOST;
     changed = true;
   }
 

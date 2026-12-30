@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiArrowRight, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
 import { useSupabaseUser } from "@/hooks/useSupabaseUser";
 import { socialFetch } from "@/lib/social/client";
+import { SITE_URL } from "@/lib/canonicalUrl";
 import AdultCoverGuard from "@/components/adult/AdultCoverGuard";
 
 type Props = {
@@ -23,7 +24,7 @@ export default function DiscussComicCard({ title, source, slug, thumbnail, isAdu
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [createdId, setCreatedId] = useState<string | null>(null);
-  const comicUrl = `https://ryukomik.com/komik/${encodeURIComponent(source)}/${encodeURIComponent(slug)}`;
+  const comicUrl = `${SITE_URL}/komik/${encodeURIComponent(source)}/${encodeURIComponent(slug)}`;
   const mediaUrl = thumbnail?.startsWith("https://") ? thumbnail : null;
   const content = useMemo(() => {
     const intro = `Lagi baca ${title}`;

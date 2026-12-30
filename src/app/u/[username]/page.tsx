@@ -5,12 +5,11 @@ import { FiArrowLeft } from "react-icons/fi";
 import PublicProfileView from "@/components/social/PublicProfileView";
 import { getPublicProfileByUsernameCached } from "@/lib/profileServerCache";
 import { evaluateBan } from "@/lib/banPolicy";
+import { SITE_URL } from "@/lib/canonicalUrl";
 
 type RouteProps = {
   params: Promise<{ username: string }>;
 };
-
-const SITE_URL = "https://www.ryukomik.com";
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { username: rawUsername } = await params;

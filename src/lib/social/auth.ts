@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getCachedRole, getVerifiedUserId } from "@/lib/serverRoleCache";
+import { SITE_HOST } from "@/lib/canonicalUrl";
 
 export function bearerToken(request: Request) {
   return request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() || "";
@@ -36,7 +37,7 @@ export function assertSameOrigin(request: Request) {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const host = request.headers.get("host")?.trim();
   const allowedHosts = new Set(
-    [forwardedHost, host, requestUrl.host, "ryukomik.com", "www.ryukomik.com", "ryukomik.com", "www.ryukomik.com"]
+    [forwardedHost, host, requestUrl.host, "ryukomik.com", "www.ryukomik.com", "v1.ryukomik.com", SITE_HOST]
       .filter((value): value is string => Boolean(value))
       .map((value) => value.toLowerCase()),
   );
@@ -47,7 +48,7 @@ export function assertSameOrigin(request: Request) {
   const expectedProtocol = forwardedProto ? `${forwardedProto}:` : requestUrl.protocol;
   const isCanonicalProductionOrigin =
     originUrl.protocol === "https:" &&
-    ["ryukomik.com", "www.ryukomik.com", "ryukomik.com", "www.ryukomik.com"].includes(originUrl.hostname.toLowerCase());
+    ["ryukomik.com", "www.ryukomik.com", "v1.ryukomik.com", SITE_HOST].includes(originUrl.hostname.toLowerCase());
 
   if (originUrl.protocol !== expectedProtocol && !isCanonicalProductionOrigin) {
     throw new Error("BAD_ORIGIN");

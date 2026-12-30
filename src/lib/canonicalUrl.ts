@@ -1,6 +1,10 @@
 import { VALID_SOURCE_IDS } from "@/config/sources";
 
-export const SITE_URL = "https://ryukomik.com";
+const RAW_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://ryukomik.com").trim().replace(/\/+$/, "");
+export const SITE_URL = /^https?:\/\/[^/\s]+$/i.test(RAW_SITE_URL)
+  ? RAW_SITE_URL
+  : "https://ryukomik.com";
+export const SITE_HOST = new URL(SITE_URL).hostname.toLowerCase();
 
 export const PUBLIC_COMIC_SOURCES = [
   "komiku",

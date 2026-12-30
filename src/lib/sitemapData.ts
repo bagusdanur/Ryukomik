@@ -52,7 +52,7 @@ export function seriesWithLastmodFromChapters(
   const prefix = `/chapter/${source}/`;
   const bySlug = new Map<string, string | undefined>();
   for (const entry of entries) {
-    const path = entry.url.replace("https://ryukomik.com", "");
+    const path = entry.url.replace(/^https?:\/\/[^/]+/i, "");
     if (!path.startsWith(prefix)) continue;
     const rest = path.slice(prefix.length);
     const first = rest.split("/")[0] || "";

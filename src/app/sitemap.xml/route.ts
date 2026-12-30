@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/canonicalUrl";
 import { SHARD_SIZE, loadChapterEntries, sitemapResponse } from "@/lib/sitemapData";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const entries = await loadChapterEntries();
   const shards = Math.max(1, Math.ceil(entries.length / SHARD_SIZE));
-  const base = "https://ryukomik.com";
+  const base = SITE_URL;
 
   const items = [
     `<sitemap><loc>${base}/sitemap/main.xml</loc></sitemap>`,

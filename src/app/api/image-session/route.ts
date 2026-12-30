@@ -4,11 +4,12 @@ import { projectApiFetch } from "@/lib/projectApiServer";
 import { verifyDraftPreviewToken } from "@/lib/draftPreviewToken";
 import { getChapterAccess } from '@/lib/chapterAccess';
 import { signImageAccessCookie } from '@/lib/imageAccessCookie';
+import { SITE_HOST } from "@/lib/canonicalUrl";
 
 export const dynamic = "force-dynamic";
 const COOKIE_NAME = "ryu_image_access";
 const MAX_AGE_SECONDS = 2 * 60 * 60;
-const ALLOWED_HOSTS = new Set(["ryukomik.com", "www.ryukomik.com", "ryukomik.com", "www.ryukomik.com"]);
+const ALLOWED_HOSTS = new Set(["ryukomik.com", "www.ryukomik.com", "v1.ryukomik.com", SITE_HOST]);
 
 function requestIsOfficial(request: Request) {
   const source = request.headers.get("origin") || request.headers.get("referer");

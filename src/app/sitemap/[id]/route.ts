@@ -1,4 +1,4 @@
-import { buildComicUrl } from "@/lib/canonicalUrl";
+import { SITE_URL, buildComicUrl } from "@/lib/canonicalUrl";
 import {
   SHARD_SIZE,
   loadChapterEntries,
@@ -46,7 +46,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   return sitemapResponse(
     urlsetXml(
       slice.map((entry) => ({
-        url: entry.url,
+        url: entry.url.replace(/^https?:\/\/[^/]+/i, SITE_URL),
         lastmod: entry.lastmod || undefined,
         changefreq: "monthly",
         priority: 0.6,
