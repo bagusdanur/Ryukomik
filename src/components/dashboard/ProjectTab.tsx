@@ -298,6 +298,10 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
   const [chapterPage, setChapterPage] = useState(1);
   const [mangaTotal, setMangaTotal] = useState(0);
   const [chapterTotal, setChapterTotal] = useState(0);
+  // Jumlah chapter berstatus draft di project aktif (semua halaman) + progres batch publish.
+  const [draftChapterCount, setDraftChapterCount] = useState(0);
+  const [publishingDrafts, setPublishingDrafts] = useState(false);
+  const [publishDraftProgress, setPublishDraftProgress] = useState<{ done: number; total: number } | null>(null);
   const mangaPageSize = 24;
   const chapterPageSize = 30;
 
@@ -730,6 +734,78 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
       await fetchChapters(activeManga!.slug);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Pilih / lepas semua chapter di halaman yang sedang tampil (tanpa klik satu-satu).
+  const toggleSelectAllChaptersOnPage = () => {
+    const allSelected = chapterList.length > 0 && chapterList.every((c) => selectedChapters.has(c.id));
+    setSelectedChapters(allSelected ? new Set() : new Set(chapterList.map((c) => c.id)));
+  };
+
+  // Publish SEMUA chapter draft milik project aktif (lintas halaman daftar). Tetap
+  // memakai PATCH per chapter supaya banner, event Discord, dan revalidasi cache
+  // berjalan sama seperti publish manual.
+  const publishAllDraftChapters = async () => {
+    if (!activeManga || publishingDrafts || draftChapterCount === 0) return;
+    if (!confirm(`Publikasikan SEMUA ${draftChapterCount} chapter draft di "${activeManga.title}"?`)) return;
+    setPublishingDrafts(true);
+    setPublishDraftProgress({ done: 0, total: draftChapterCount });
+    let doneCount = 0;
+    let totalTargets = draftChapterCount;
+    try {
+      const token = await getAdminToken();
+      const headers = { Authorization: `Bearer ${token}` };
+
+      // Kumpulkan semua chapter draft (daftar di UI hanya 30/halaman).
+      const drafts: Chapter[] = [];
+      const limit = 100;
+      let page = 1;
+      let totalDrafts = draftChapterCount;
+      while (drafts.length < totalDrafts && page <= 50) {
+        const res = await fetch(
+          `/api/admin/project/chapter?manga_slug=${encodeURIComponent(activeManga.slug)}&page=${page}&limit=${limit}&status=draft`,
+          { headers },
+        );
+        const json = await res.json();
+        if (!res.ok) throw new Error(json?.error || "Gagal memuat chapter draft");
+        const rows: Chapter[] = Array.isArray(json.data) ? json.data : [];
+        if (!rows.length) break;
+        drafts.push(...rows);
+        totalDrafts = Number(json.total) || totalDrafts;
+        page += 1;
+      }
+
+      const targets = drafts.filter((c) => !c.is_published);
+      totalTargets = targets.length;
+      setPublishDraftProgress({ done: 0, total: totalTargets });
+      if (!targets.length) {
+        alert("Tidak ada chapter draft yang bisa dipublikasikan.");
+        return;
+      }
+
+      await runInBatches(targets, async (chap) => {
+        const response = await fetch("/api/admin/project/chapter", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", ...headers },
+          body: JSON.stringify({ id: chap.id, is_published: true }),
+        });
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => null);
+          throw new Error(errJson?.error || `Gagal publish chapter ${chap.chapter_number}`);
+        }
+        doneCount += 1;
+        setPublishDraftProgress({ done: doneCount, total: targets.length });
+      });
+
+      alert(`${doneCount} chapter draft berhasil dipublikasikan.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Gagal publish chapter draft";
+      alert(`Publish massal selesai sebagian (${doneCount}/${totalTargets} berhasil). ${msg}`);
+    } finally {
+      setPublishingDrafts(false);
+      setPublishDraftProgress(null);
+      await fetchChapters(activeManga.slug);
     }
   };
 
@@ -1201,6 +1277,13 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
         setChapterList(json.data || []);
         setSelectedChapters(new Set());
         setChapterTotal(Number(json.total) || 0);
+        // Hitung total chapter draft (semua halaman) untuk tombol Publish Draft.
+        fetch(`/api/admin/project/chapter?manga_slug=${encodeURIComponent(slug)}&page=1&limit=1&status=draft`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => { if (j) setDraftChapterCount(Number(j.total) || 0); })
+          .catch(() => {});
       } catch (error) {
         setDataError(error instanceof Error ? error.message : "Gagal memuat chapter");
       } finally {
@@ -1999,6 +2082,15 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             {bulkMode ? (
               <>
                 <button
+                  onClick={toggleSelectAllChaptersOnPage}
+                  disabled={chapterList.length === 0}
+                  className="px-3 py-2 bg-white/5 text-white/70 rounded-xl text-xs font-bold disabled:opacity-40"
+                >
+                  {chapterList.length > 0 && chapterList.every((c) => selectedChapters.has(c.id))
+                    ? "Batal pilih"
+                    : "Pilih semua"}
+                </button>
+                <button
                   onClick={bulkPublishChapters}
                   disabled={selectedChapters.size === 0}
                   className="px-3 py-2 bg-emerald-500/20 text-emerald-300 rounded-xl text-xs font-bold disabled:opacity-50"
@@ -2032,6 +2124,30 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 >
                   <FiCheckIcon size={14} />
                 </button>
+                {(draftChapterCount > 0 || publishingDrafts) && (
+                  <button
+                    onClick={() => void publishAllDraftChapters()}
+                    disabled={publishingDrafts}
+                    title="Publikasikan semua chapter berstatus draft (semua halaman)"
+                    className="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-60"
+                  >
+                    {publishingDrafts ? (
+                      <span className="w-4 h-4 border-2 border-emerald-300/40 border-t-emerald-300 rounded-full animate-spin" />
+                    ) : (
+                      <FiCheckIcon />
+                    )}
+                    <span className="sm:hidden">
+                      {publishingDrafts && publishDraftProgress
+                        ? `${publishDraftProgress.done}/${publishDraftProgress.total}`
+                        : draftChapterCount}
+                    </span>
+                    <span className="hidden sm:inline">
+                      {publishingDrafts && publishDraftProgress
+                        ? `Memproses ${publishDraftProgress.done}/${publishDraftProgress.total}`
+                        : `Publish Draft (${draftChapterCount})`}
+                    </span>
+                  </button>
+                )}
                 <button
                   onClick={() => setAutoImportOpen((v) => !v)}
                   className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 ${autoImportOpen ? "bg-emerald-400/20 text-emerald-300" : "bg-white/5 text-white/70 hover:bg-white/10"}`}
