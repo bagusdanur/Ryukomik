@@ -1,6 +1,7 @@
 export const ALLOWED_HOSTS = new Set([
   "ryukomik.com",
   "www.ryukomik.com",
+  "v1.ryukomik.com",
   "ryukomik.my.id",
   "www.ryukomik.my.id",
 ]);

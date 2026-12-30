@@ -17,19 +17,53 @@ let cachedEnabled = true;
 let cachedUntil = 0;
 const lockCache = new Map();
 
+const CHAPTER_ACCESS_ORIGINS = ["https://ryukomik.com", "https://v1.ryukomik.com"];
+
 async function chapterLock(scope, env) {
   const cached = lockCache.get(scope);
   if (cached && Date.now() - cached.at < 15_000) return cached.lock;
-  const response = await fetch(`https://ryukomik.com/api/internal/chapter-access?scope=${encodeURIComponent(scope)}`, {
-    headers: { authorization: `Bearer ${env.IMAGE_ACCESS_SECRET}` }, cache: 'no-store',
-  });
-  if (!response.ok) throw new Error('Chapter access unavailable');
-  const lock = await response.json();
-  if (!Object.hasOwn(lock, 'premium_lock_until')) throw new Error('Chapter metadata invalid');
-  if (lock.premium_lock_until && (!Number.isFinite(Date.parse(lock.premium_lock_until)) || !Number.isFinite(Date.parse(lock.premium_lock_started_at)))) throw new Error('Invalid lock dates');
-  if (lockCache.size > 1000) lockCache.clear();
-  lockCache.set(scope, { at: Date.now(), lock });
-  return lock;
+
+  const origins = env.CHAPTER_ACCESS_BASE_URL
+    ? [String(env.CHAPTER_ACCESS_BASE_URL).replace(/\/+$/, ""), ...CHAPTER_ACCESS_ORIGINS]
+    : CHAPTER_ACCESS_ORIGINS;
+  const uniqueOrigins = Array.from(new Set(origins));
+
+  let lastError = new Error("Chapter access unavailable");
+  for (const origin of uniqueOrigins) {
+    try {
+      const response = await fetch(
+        `${origin}/api/internal/chapter-access?scope=${encodeURIComponent(scope)}`,
+        {
+          headers: { authorization: `Bearer ${env.IMAGE_ACCESS_SECRET}` },
+          cache: "no-store",
+        },
+      );
+      if (!response.ok) {
+        lastError = new Error(`Chapter access unavailable (${response.status})`);
+        continue;
+      }
+      const lock = await response.json().catch(() => null);
+      if (!lock || typeof lock !== "object" || !Object.hasOwn(lock, "premium_lock_until")) {
+        lastError = new Error("Chapter metadata invalid");
+        continue;
+      }
+      if (
+        lock.premium_lock_until &&
+        (!Number.isFinite(Date.parse(lock.premium_lock_until)) ||
+          !Number.isFinite(Date.parse(lock.premium_lock_started_at)))
+      ) {
+        lastError = new Error("Invalid lock dates");
+        continue;
+      }
+      if (lockCache.size > 1000) lockCache.clear();
+      lockCache.set(scope, { at: Date.now(), lock });
+      return lock;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error("Chapter access unavailable");
+    }
+  }
+
+  throw lastError;
 }
 
 function authorizedControlRequest(request, env) {

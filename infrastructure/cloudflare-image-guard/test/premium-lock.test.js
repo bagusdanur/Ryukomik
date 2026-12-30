@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { verifyImageCookie, cookieAllowsLock } from '../src/policy.js';
+import { verifyImageCookie, cookieAllowsLock, isOfficialRequest } from '../src/policy.js';
 
 const secret = 'test-only-secret-with-at-least-32-characters';
 const scope = '/chapters/test/1/';
@@ -39,4 +39,8 @@ test('worker denies old public cookie even when anti-hotlink is disabled; premiu
     globalThis.fetch = async () => new Response('down', { status: 503 });
     assert.equal((await worker.fetch(request(cookie('public', '0', now + 1000, '/chapters/test/2/'), '/chapters/test/2/001.jpg'), env)).status, 503);
   } finally { globalThis.fetch = previous; }
+});
+test('v1.ryukomik.com is accepted as an official referer host', () => {
+  assert.equal(isOfficialRequest(new Request('https://storage.ryukomik.com/chapters/test/1/001.jpg', { headers: { referer: 'https://v1.ryukomik.com/chapter/project/test/chapter-1' } })), true);
+  assert.equal(isOfficialRequest(new Request('https://storage.ryukomik.com/chapters/test/1/001.jpg', { headers: { referer: 'https://evil.example.com/' } })), false);
 });
