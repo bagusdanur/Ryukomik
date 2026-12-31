@@ -1,7 +1,25 @@
 "use client";
 
 import { FormEvent, useMemo } from "react";
-import { FiDownload, FiExternalLink, FiRefreshCw, FiSave, FiSmartphone } from "react-icons/fi";
+import {
+  FiDownload,
+  FiExternalLink,
+  FiRefreshCw,
+  FiSave,
+  FiSmartphone,
+} from "react-icons/fi";
+import {
+  DashBadge,
+  DashBtn,
+  DashCard,
+  DashCardHeader,
+  DashField,
+  DashIconBtn,
+  DashInput,
+  DashNotice,
+  DashPageHeader,
+  DashTextarea,
+} from "./ui";
 
 export type ApkSettingsForm = {
   downloadUrl: string;
@@ -52,36 +70,35 @@ export default function ApkSettingsTab({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="bg-[#13131a] border border-white/[.06] rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-              <FiSmartphone size={18} className="text-cyan-300" />
-            </div>
-            <div>
-              <p className="text-[13px] font-bold text-white">APK Download</p>
-              <p className="text-[10px] text-white/30">
-                URL, versi, dan log update
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
+      <DashPageHeader
+        eyebrow="Sistem"
+        title="Setting APK"
+        description="Atur status ketersediaan APK, URL unduhan, versi, dan catatan rilis."
+        actions={
+          <DashIconBtn
             onClick={fetchSettings}
             disabled={loading || saving}
-            className="w-9 h-9 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/45 hover:text-white transition-colors disabled:opacity-50"
-            title="Refresh"
+            aria-label="Muat ulang setting APK"
           >
-            <FiRefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          </button>
-        </div>
+            <FiRefreshCw size={15} className={loading ? "animate-spin" : ""} />
+          </DashIconBtn>
+        }
+      />
 
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/[.06] bg-white/[.04] px-3 py-3">
-          <div>
-            <p className="text-[12px] font-bold text-white">
-              {settings.enabled ? "APK tersedia" : "APK maintenance"}
-            </p>
-            <p className="mt-0.5 text-[10px] text-white/35">
+      {notice && <DashNotice tone="info">{notice}</DashNotice>}
+
+      <DashCard className="p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <p className="text-[13.5px] font-bold text-[var(--foreground)]">
+                {settings.enabled ? "APK Tersedia" : "APK Maintenance"}
+              </p>
+              <DashBadge tone={settings.enabled ? "ok" : "warn"}>
+                {settings.enabled ? "Aktif" : "Maintenance"}
+              </DashBadge>
+            </div>
+            <p className="mt-0.5 text-[12px] text-[var(--muted-soft)]">
               {settings.enabled
                 ? "User bisa download dan update APK seperti biasa."
                 : "Download ditutup, user diarahkan baca lewat web."}
@@ -93,129 +110,125 @@ export default function ApkSettingsTab({
             aria-checked={settings.enabled}
             onClick={toggleApkStatus}
             disabled={loading || saving}
-            className={`relative h-7 w-12 shrink-0 overflow-hidden rounded-full border transition-colors disabled:opacity-50 ${
-              settings.enabled
-                ? "border-cyan-300/40 bg-cyan-400/80"
-                : "border-white/[.08] bg-white/[.08]"
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
+              settings.enabled ? "bg-emerald-500" : "bg-[var(--surface-3)]"
             }`}
             title={settings.enabled ? "Matikan APK" : "Nyalakan APK"}
           >
             <span
-              className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                settings.enabled ? "translate-x-5" : "translate-x-0"
+              className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                settings.enabled ? "left-6" : "left-1"
               }`}
             />
           </button>
         </div>
+      </DashCard>
 
-        {notice && (
-          <p className="mt-4 rounded-xl border border-white/[.06] bg-white/[.04] px-3 py-2 text-[11px] font-semibold text-white/60">
-            {notice}
-          </p>
-        )}
-      </div>
-
-      <div className="bg-[#13131a] border border-white/[.06] rounded-2xl p-4 space-y-4">
-        <label className="block">
-          <span className="text-[11px] font-semibold text-white/45">
-            Download URL
-          </span>
-          <input
-            value={settings.downloadUrl}
-            onChange={(event) =>
-              setSettings({ ...settings, downloadUrl: event.target.value })
-            }
-            placeholder="https://..."
-            className="mt-2 w-full rounded-xl border border-white/[.08] bg-white/[.04] px-3 py-3 text-[12px] text-white outline-none focus:border-cyan-400/50"
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <DashCard>
+          <DashCardHeader
+            icon={<FiSmartphone size={15} />}
+            title="Konfigurasi Rilis"
           />
-        </label>
+          <div className="space-y-4 p-4">
+            <DashField label="Download URL">
+              <DashInput
+                value={settings.downloadUrl}
+                onChange={(event) =>
+                  setSettings({ ...settings, downloadUrl: event.target.value })
+                }
+                placeholder="https://..."
+              />
+            </DashField>
 
-        <label className="block">
-          <span className="text-[11px] font-semibold text-white/45">
-            Versi APK
-          </span>
-          <input
-            value={settings.version}
-            onChange={(event) =>
-              setSettings({ ...settings, version: event.target.value })
-            }
-            placeholder="1.0.2"
-            className="mt-2 w-full rounded-xl border border-white/[.08] bg-white/[.04] px-3 py-3 text-[12px] text-white outline-none focus:border-cyan-400/50"
-          />
-        </label>
+            <DashField label="Versi APK">
+              <DashInput
+                value={settings.version}
+                onChange={(event) =>
+                  setSettings({ ...settings, version: event.target.value })
+                }
+                placeholder="1.0.2"
+              />
+            </DashField>
 
-        <label className="block">
-          <span className="text-[11px] font-semibold text-white/45">
-            Log Update
-          </span>
-          <textarea
-            value={settings.changelog}
-            onChange={(event) =>
-              setSettings({ ...settings, changelog: event.target.value })
-            }
-            rows={7}
-            placeholder="Satu log per baris"
-            className="mt-2 w-full resize-none rounded-xl border border-white/[.08] bg-white/[.04] px-3 py-3 text-[12px] leading-relaxed text-white outline-none focus:border-cyan-400/50"
-          />
-        </label>
+            <DashField label="Log Update" hint="satu baris per item">
+              <DashTextarea
+                value={settings.changelog}
+                onChange={(event) =>
+                  setSettings({ ...settings, changelog: event.target.value })
+                }
+                rows={7}
+                placeholder="Satu log per baris"
+              />
+            </DashField>
 
-        <button
-          type="submit"
-          disabled={loading || saving}
-          className="w-full h-11 rounded-xl bg-cyan-500 text-[#071014] text-[13px] font-black flex items-center justify-center gap-2 hover:bg-cyan-300 transition-colors disabled:opacity-50"
-        >
-          <FiSave size={16} />
-          {saving ? "Menyimpan..." : "Simpan Setting APK"}
-        </button>
-      </div>
-
-      <div className="bg-[#13131a] border border-white/[.06] rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-semibold text-white/70">
-              Preview Halaman APK
-            </p>
-            <p className="text-[10px] text-white/30">
-              v{settings.version || "-"}
-            </p>
+            <DashBtn
+              type="submit"
+              variant="primary"
+              disabled={loading || saving}
+              className="w-full"
+            >
+              <FiSave size={15} />
+              {saving ? "Menyimpan..." : "Simpan Setting APK"}
+            </DashBtn>
           </div>
-          <a
-            href={settings.enabled ? settings.downloadUrl || "/apk" : "https://ryukomik.com"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-9 h-9 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/45 hover:text-white transition-colors"
-            title={settings.enabled ? "Buka URL download" : "Buka Ryukomik.com"}
-          >
-            {settings.enabled ? <FiDownload size={14} /> : <FiExternalLink size={14} />}
-          </a>
-        </div>
+        </DashCard>
 
-        {settings.enabled ? (
-          <ul className="mt-3 space-y-2">
-            {previewLog.length > 0 ? (
-              previewLog.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-xl bg-white/[.04] px-3 py-2 text-[11px] text-white/60"
-                >
-                  {item}
-                </li>
-              ))
+        <DashCard className="self-start">
+          <DashCardHeader
+            title="Preview Halaman APK"
+            description={`v${settings.version || "-"}`}
+            right={
+              <a
+                href={
+                  settings.enabled
+                    ? settings.downloadUrl || "/apk"
+                    : "https://ryukomik.com"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+                title={
+                  settings.enabled ? "Buka URL download" : "Buka Ryukomik.com"
+                }
+              >
+                {settings.enabled ? (
+                  <FiDownload size={14} />
+                ) : (
+                  <FiExternalLink size={14} />
+                )}
+              </a>
+            }
+          />
+          <div className="p-4">
+            {settings.enabled ? (
+              <ul className="space-y-2">
+                {previewLog.length > 0 ? (
+                  previewLog.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2 text-[12px] text-[var(--muted)]"
+                    >
+                      {item}
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-[12px] text-[var(--muted-soft)]">
+                    Belum ada log update
+                  </li>
+                )}
+              </ul>
             ) : (
-              <li className="text-[11px] text-white/25">Belum ada log update</li>
+              <DashNotice tone="warn">
+                <p className="font-bold">APK sedang maintenance</p>
+                <p className="mt-1 opacity-85">
+                  APK Ryukomik sementara tidak tersedia. User tetap diarahkan
+                  baca lewat Ryukomik.com.
+                </p>
+              </DashNotice>
             )}
-          </ul>
-        ) : (
-          <div className="mt-3 rounded-xl border border-amber-300/15 bg-amber-300/10 px-3 py-3">
-            <p className="text-[12px] font-bold text-amber-100">
-              APK sedang maintenance
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-white/50">
-              APK Ryukomik sementara tidak tersedia. User tetap diarahkan baca
-              lewat Ryukomik.com.
-            </p>
           </div>
-        )}
+        </DashCard>
       </div>
     </form>
   );

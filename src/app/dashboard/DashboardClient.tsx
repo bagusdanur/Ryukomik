@@ -2,6 +2,7 @@
 
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
@@ -10,12 +11,29 @@ import { loadCachedRole } from "@/utils/roleCache";
 import { clearLocalSessionCache } from "@/lib/auth/getSession";
 import { clearCachedProfile } from "@/utils/profileCache";
 import {
-  FiUsers,
-  FiLogOut,
+  FiActivity,
+  FiAward,
   FiBell,
-  FiShield,
+  FiBookOpen,
+  FiDatabase,
+  FiExternalLink,
+  FiFlag,
+  FiGift,
+  FiGrid,
+  FiHardDrive,
   FiHome,
+  FiKey,
+  FiLogOut,
+  FiMenu,
   FiMessageCircle,
+  FiPenTool,
+  FiSearch,
+  FiShield,
+  FiSmartphone,
+  FiUsers,
+  FiVolume2,
+  FiX,
+  FiZap,
 } from "react-icons/fi";
 import DashboardHomeTab from "@/components/dashboard/DashboardHomeTab";
 import SourceHealthTab from "@/components/dashboard/SourceHealthTab";
@@ -40,7 +58,7 @@ import ScanlatorTab from "@/components/dashboard/ScanlatorTab";
 import RewardsTab from "@/components/dashboard/RewardsTab";
 import AnnouncementsTab from "@/components/dashboard/AnnouncementsTab";
 import SocialModerationTab from "@/components/dashboard/SocialModerationTab";
-import { FiBookOpen, FiPenTool } from "react-icons/fi";
+import { Avatar } from "@/components/dashboard/dashboardUtils";
 import { getSession } from "@/lib/auth/getSession";
 import { logoutEverywhere } from "@/lib/auth/logout";
 
@@ -188,6 +206,8 @@ export default function AdminDashboard() {
   const [codeDays, setCodeDays] = useState(30);
   const [codesLoading, setCodesLoading] = useState(false);
   const [copied, setCopied] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
 
   // comments moderation
   const [comments, setComments] = useState<ModeratedComment[]>([]);
@@ -1276,11 +1296,11 @@ export default function AdminDashboard() {
   // ── guards ────────────────────────────────────────────────────────────
   if (loading)
     return (
-      <div className="min-h-screen bg-[#0c0c10] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-2 border-[#7c5cfc] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-white/30 font-medium">
-            Memuat dashboard...
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
+          <p className="text-[13px] font-medium text-[var(--muted-soft)]">
+            Memuat admin console...
           </p>
         </div>
       </div>
@@ -1288,30 +1308,36 @@ export default function AdminDashboard() {
 
   if (!authed)
     return (
-      <div className="min-h-screen bg-[#0c0c10] flex items-center justify-center px-6">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <FiShield size={28} className="text-red-400" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-5">
+        <div className="w-full max-w-sm rounded-2xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-6 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-300">
+            <FiShield size={22} />
           </div>
-          <p className="text-white font-bold text-lg">Akses Ditolak</p>
-          <p className="text-white/40 text-sm mt-1">
-            Halaman ini hanya untuk admin.
+          <p className="text-[16px] font-bold text-[var(--foreground)]">
+            Akses Ditolak
           </p>
-          <div className="mt-4 flex items-center justify-center gap-2">
+          <p className="mt-1 text-[13px] text-[var(--muted-soft)]">
+            Halaman ini hanya dapat dibuka oleh akun admin.
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => {
                 clearLocalSessionCache();
                 window.location.reload();
               }}
-              className="rounded-lg border border-white/15 px-4 py-2 text-xs font-bold text-white/70 transition-colors hover:text-white"
+              className="min-h-[40px] flex-1 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[12.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)]"
             >
               Muat ulang
             </button>
             <button
               type="button"
-              onClick={() => void logoutEverywhere().then(() => { window.location.href = "/"; })}
-              className="rounded-lg bg-[#7c5cfc] px-4 py-2 text-xs font-bold text-white"
+              onClick={() =>
+                void logoutEverywhere().then(() => {
+                  window.location.href = "/";
+                })
+              }
+              className="min-h-[40px] flex-1 rounded-[10px] bg-[var(--accent)] px-4 text-[12.5px] font-semibold text-[var(--accent-fg)] transition-opacity hover:opacity-90"
             >
               Ganti akun
             </button>
@@ -1320,12 +1346,13 @@ export default function AdminDashboard() {
       </div>
     );
 
-
   const totalPages = Math.max(1, Math.ceil(userTotal / PER_PAGE));
   const setDashboardPage = (nextPage: string) => {
     if (DASHBOARD_PAGES.includes(nextPage as DashboardPage)) {
       const target = nextPage as DashboardPage;
       setPage(target);
+      setMobileMenuOpen(false);
+      setMenuSearch("");
       const params = new URLSearchParams(searchParams.toString());
       if (target === "dashboard") {
         params.delete("page");
@@ -1336,83 +1363,284 @@ export default function AdminDashboard() {
       router.push(`/dashboard${qs ? `?${qs}` : ""}`, { scroll: false });
     }
   };
-  const navItems: Array<{
+
+  type NavItem = {
     id: DashboardPage;
-    icon: React.ReactNode;
     label: string;
-  }> = [
-    { id: "dashboard", icon: <FiHome size={18} />, label: "Dashboard" },
-    { id: "users", icon: <FiUsers size={18} />, label: "User" },
+    shortLabel?: string;
+    icon: React.ReactNode;
+    badge?: number;
+  };
+  type NavGroup = {
+    title: string;
+    items: NavItem[];
+  };
+
+  const navGroups: NavGroup[] = [
     {
-      id: "requests",
-      icon: (
-        <div className="relative">
-          <FiBell size={18} />
-          {pendingCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-[#7c5cfc] rounded-full text-[8px] font-bold text-white flex items-center justify-center">
-              {pendingCount > 9 ? "9+" : pendingCount}
-            </span>
-          )}
-        </div>
-      ),
-      label: "Request",
+      title: "Utama",
+      items: [
+        { id: "dashboard", label: "Ringkasan", shortLabel: "Home", icon: <FiHome size={16} /> },
+      ],
     },
     {
-      id: "project",
-      icon: <FiBookOpen size={18} />,
-      label: "Project",
+      title: "Konten & Tim",
+      items: [
+        { id: "project", label: "Project & R2", shortLabel: "Project", icon: <FiBookOpen size={16} /> },
+        { id: "scanlator", label: "Scanlator", icon: <FiPenTool size={16} /> },
+        { id: "announcements", label: "Pengumuman", icon: <FiVolume2 size={16} /> },
+      ],
     },
     {
-      id: "scanlator",
-      icon: <FiPenTool size={18} />,
-      label: "Scanlator",
+      title: "User & Moderasi",
+      items: [
+        { id: "users", label: "Kelola User", shortLabel: "User", icon: <FiUsers size={16} /> },
+        { id: "comments", label: "Komentar", icon: <FiMessageCircle size={16} /> },
+        { id: "social", label: "Sosial & Laporan", icon: <FiFlag size={16} /> },
+      ],
+    },
+    {
+      title: "Monetisasi & Event",
+      items: [
+        {
+          id: "requests",
+          label: "Request Bayar",
+          shortLabel: "Request",
+          icon: <FiBell size={16} />,
+          badge: pendingCount,
+        },
+        { id: "codes", label: "Kode Premium", icon: <FiKey size={16} /> },
+        { id: "rewards", label: "Shards & Toko", icon: <FiGift size={16} /> },
+        { id: "events", label: "Title Rush", icon: <FiAward size={16} /> },
+        { id: "marathon", label: "Marathon", icon: <FiAward size={16} /> },
+      ],
+    },
+    {
+      title: "Sistem",
+      items: [
+        { id: "quick-ads", label: "Quick Ads", icon: <FiZap size={16} /> },
+        { id: "apk", label: "Setting APK", icon: <FiSmartphone size={16} /> },
+        { id: "source-health", label: "Source Health", icon: <FiActivity size={16} /> },
+        { id: "project-db", label: "Project DB", icon: <FiDatabase size={16} /> },
+        { id: "backup", label: "Backup", icon: <FiHardDrive size={16} /> },
+      ],
     },
   ];
 
+  const allNavItems = navGroups.flatMap((g) =>
+    g.items.map((item) => ({ ...item, group: g.title })),
+  );
+  const activeMeta =
+    allNavItems.find((i) => i.id === page) ?? {
+      id: "dashboard" as DashboardPage,
+      label: "Ringkasan",
+      group: "Utama",
+    };
+
+  const mobilePrimaryNav: Array<{
+    id: DashboardPage;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }> = [
+    { id: "dashboard", label: "Home", icon: <FiHome size={18} /> },
+    { id: "project", label: "Project", icon: <FiBookOpen size={18} /> },
+    { id: "users", label: "User", icon: <FiUsers size={18} /> },
+    {
+      id: "requests",
+      label: "Request",
+      icon: <FiBell size={18} />,
+      badge: pendingCount,
+    },
+  ];
+
+  const mobileQuickIds = new Set<DashboardPage>([
+    "dashboard",
+    "project",
+    "users",
+    "requests",
+  ]);
+  const isOverflowPageActive = !mobileQuickIds.has(page);
+
+  const normalizedMenuQuery = menuSearch.trim().toLowerCase();
+  const filteredNavGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: normalizedMenuQuery
+        ? group.items.filter(
+            (item) =>
+              item.label.toLowerCase().includes(normalizedMenuQuery) ||
+              group.title.toLowerCase().includes(normalizedMenuQuery),
+          )
+        : group.items,
+    }))
+    .filter((g) => g.items.length > 0);
+
   // ── render ─────────────────────────────────────────────────────────────
   return (
-    <div
-      className="min-h-screen bg-[#0c0c10] text-white lg:pl-64"
-      style={{
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
-      }}
-    >
-      {/* ── TOPBAR ── */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[.06] bg-[#0c0c10]/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#7c5cfc]/15 text-[#a997ff]">
-            <FiShield size={14} />
-          </span>
-          <span className="font-bold text-[14px]">Ryukomik</span>
-          <span className="text-[9px] font-bold bg-[#7c5cfc] text-white px-1.5 py-0.5 rounded ml-1">
-            ADMIN
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              setDashboardPage("requests");
-            }}
-            className="relative w-8 h-8 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/50 hover:text-white transition-colors"
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:pl-64">
+      {/* ── DESKTOP SIDEBAR ── */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line-soft)] bg-[var(--surface-0)] lg:flex">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-soft)] px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)]">
+              <FiShield size={15} />
+            </span>
+            <div className="leading-tight">
+              <p className="text-[13.5px] font-bold tracking-tight text-[var(--foreground)]">
+                Ryukomik
+              </p>
+              <p className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
+                Admin Console
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/"
+            title="Buka situs utama"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted-soft)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
           >
-            <FiBell size={14} />
+            <FiExternalLink size={13} />
+          </Link>
+        </div>
+
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          {navGroups.map((group) => (
+            <div key={group.title}>
+              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
+                {group.title}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active = page === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setDashboardPage(item.id)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                        active
+                          ? "bg-[var(--surface-2)] font-semibold text-[var(--foreground)] ring-1 ring-inset ring-[var(--line-strong)]"
+                          : "font-medium text-[var(--muted)] hover:bg-[var(--surface-1)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={
+                            active
+                              ? "text-[var(--foreground)]"
+                              : "text-[var(--muted-soft)]"
+                          }
+                        >
+                          {item.icon}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.badge !== undefined && item.badge > 0 && (
+                        <span className="rounded-md border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-amber-300">
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="shrink-0 border-t border-[var(--line-soft)] p-3">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Avatar
+                name={adminUser?.username || "Admin"}
+                url={adminUser?.avatar_url || ""}
+                size={30}
+              />
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[12px] font-semibold text-[var(--foreground)]">
+                  {adminUser?.username || "Admin"}
+                </p>
+                <p className="text-[10px] text-[var(--muted-soft)]">
+                  {adminUser?.role || "admin"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              title="Keluar"
+              aria-label="Keluar"
+              onClick={() =>
+                void logoutEverywhere().then(() => window.location.reload())
+              }
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] transition-colors hover:border-rose-500/40 hover:text-rose-300"
+            >
+              <FiLogOut size={13} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* ── TOPBAR ── */}
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-[var(--line-soft)] bg-[var(--background)]/92 px-3.5 backdrop-blur sm:px-5 lg:px-8">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Buka semua menu admin"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--foreground)] lg:hidden"
+          >
+            <FiMenu size={17} />
+          </button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted-soft)]">
+              <span className="font-mono uppercase tracking-[0.1em]">
+                {activeMeta.group}
+              </span>
+            </div>
+            <p className="truncate text-[14px] font-bold leading-tight text-[var(--foreground)]">
+              {activeMeta.label}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            className="hidden min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[12px] font-medium text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)] sm:inline-flex"
+          >
+            <FiExternalLink size={13} />
+            <span>Situs</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setDashboardPage("requests")}
+            aria-label="Permintaan pembayaran"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+          >
+            <FiBell size={15} />
             {pendingCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#7c5cfc] rounded-full text-[9px] font-bold text-white flex items-center justify-center">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[9.5px] font-bold text-black">
                 {pendingCount > 9 ? "9+" : pendingCount}
               </span>
             )}
           </button>
           <button
-            onClick={() => void logoutEverywhere().then(() => window.location.reload())}
-            className="w-8 h-8 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/50 hover:text-red-400 transition-colors"
+            type="button"
+            onClick={() =>
+              void logoutEverywhere().then(() => window.location.reload())
+            }
+            aria-label="Keluar"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] text-[var(--muted)] transition-colors hover:border-rose-500/40 hover:text-rose-300 lg:hidden"
           >
-            <FiLogOut size={13} />
+            <FiLogOut size={15} />
           </button>
         </div>
       </header>
 
       {/* ── CONTENT ── */}
-      <main className="mx-auto w-full max-w-7xl space-y-3 px-3 py-4 pb-[calc(76px+env(safe-area-inset-bottom))] sm:px-5 sm:py-5 lg:px-8 lg:py-8 lg:pb-10">
+      <main className="mx-auto w-full max-w-6xl space-y-4 px-3.5 py-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:px-5 sm:py-5 lg:px-8 lg:py-6 lg:pb-12">
         {/* ══ DASHBOARD PAGE ══ */}
         {page === "dashboard" && (
           <DashboardHomeTab
@@ -1427,7 +1655,7 @@ export default function AdminDashboard() {
             setFilter={setFilter}
           />
         )}
-        {/* ══ USERS PAGE ══ */}
+        {/* ══ SOURCE HEALTH ══ */}
         {page === "source-health" && (
           <SourceHealthTab
             sourceHealth={sourceHealth}
@@ -1450,11 +1678,13 @@ export default function AdminDashboard() {
           />
         )}
         {/* ══ PROJECT PAGE ══ */}
-        {page === "project" && (
-          <ProjectTab getAdminToken={getAdminToken} />
+        {page === "project" && <ProjectTab getAdminToken={getAdminToken} />}
+        {page === "announcements" && (
+          <AnnouncementsTab getAdminToken={getAdminToken} />
         )}
-        {page === "announcements" && <AnnouncementsTab getAdminToken={getAdminToken} />}
-        {page === "project-db" && <ProjectDbTab getAdminToken={getAdminToken} />}
+        {page === "project-db" && (
+          <ProjectDbTab getAdminToken={getAdminToken} />
+        )}
         {page === "backup" && <BackupTab getAdminToken={getAdminToken} />}
         {page === "scanlator" && <ScanlatorTab getAdminToken={getAdminToken} />}
         {page === "rewards" && <RewardsTab getAdminToken={getAdminToken} />}
@@ -1511,7 +1741,7 @@ export default function AdminDashboard() {
             fetchPaymentTransactions={fetchPaymentTransactions}
           />
         )}
-        {/* ══ COMMENTS PAGE ══ */}
+        {/* ══ EVENTS PAGE ══ */}
         {page === "events" && (
           <EventRewardsTab
             winners={eventWinners}
@@ -1576,50 +1806,210 @@ export default function AdminDashboard() {
         {page === "marathon" && <MarathonTab getAdminToken={getAdminToken} />}
       </main>
 
-      {/* ── BOTTOM NAV ── */}
-      <nav className="fixed bottom-0 left-1/2 z-30 flex w-full -translate-x-1/2 border-t border-white/[.07] bg-[#0f0f14]/98 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:inset-y-0 lg:left-0 lg:w-64 lg:translate-x-0 lg:flex-col lg:border-r lg:border-t-0 lg:px-3 lg:py-5 lg:pb-5">
-        <div className="hidden px-3 pb-6 lg:flex lg:items-center lg:gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7c5cfc]/15 text-xl">⚡</span>
-          <div>
-            <p className="text-sm font-black tracking-tight">Ryukomik</p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a997ff]">Admin Console</p>
+      {/* ── MOBILE BOTTOM NAV (5 ergonomic touch targets) ── */}
+      <nav
+        aria-label="Navigasi admin mobile"
+        className="fixed bottom-0 inset-x-0 z-30 flex border-t border-[var(--line-soft)] bg-[var(--surface-0)]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        {mobilePrimaryNav.map((nav) => {
+          const active = page === nav.id && !mobileMenuOpen;
+          return (
+            <button
+              key={nav.id}
+              type="button"
+              onClick={() => setDashboardPage(nav.id)}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
+                active ? "text-[var(--foreground)]" : "text-[var(--muted-soft)]"
+              }`}
+            >
+              {active && (
+                <span className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
+              )}
+              <span className="relative">
+                {nav.icon}
+                {nav.badge !== undefined && nav.badge > 0 && (
+                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-black">
+                    {nav.badge > 9 ? "9+" : nav.badge}
+                  </span>
+                )}
+              </span>
+              <span className="text-[10.5px] font-semibold leading-none">
+                {nav.label}
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
+            mobileMenuOpen || isOverflowPageActive
+              ? "text-[var(--foreground)]"
+              : "text-[var(--muted-soft)]"
+          }`}
+        >
+          {(mobileMenuOpen || isOverflowPageActive) && (
+            <span className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
+          )}
+          <FiGrid size={18} />
+          <span className="text-[10.5px] font-semibold leading-none">Menu</span>
+        </button>
+      </nav>
+
+      {/* ── MOBILE ALL-MENU BOTTOM SHEET ── */}
+      {mobileMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Semua menu admin"
+          className="fixed inset-0 z-50 flex items-end bg-black/75 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[var(--line-strong)] bg-[var(--surface-1)] pb-[env(safe-area-inset-bottom)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3.5">
+              <div>
+                <p className="text-[14px] font-bold text-[var(--foreground)]">
+                  Semua Menu Admin
+                </p>
+                <p className="text-[11px] text-[var(--muted-soft)]">
+                  17 halaman operasional Ryukomik
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)]"
+              >
+                <FiX size={16} />
+              </button>
+            </div>
+
+            <div className="border-b border-[var(--line-soft)] px-4 py-2.5">
+              <div className="relative">
+                <FiSearch
+                  size={14}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]"
+                />
+                <input
+                  type="search"
+                  value={menuSearch}
+                  onChange={(e) => setMenuSearch(e.target.value)}
+                  placeholder="Cari menu (mis. ads, backup, scanlator)..."
+                  className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] pl-9 pr-3 text-[13px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] outline-none focus:border-[var(--line-strong)]"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
+              {filteredNavGroups.map((group) => (
+                <div key={group.title}>
+                  <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
+                    {group.title}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {group.items.map((item) => {
+                      const active = page === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setDashboardPage(item.id)}
+                          className={`flex min-h-[46px] items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-[12.5px] transition-colors ${
+                            active
+                              ? "border-[var(--accent)] bg-[var(--accent)] font-bold text-[var(--accent-fg)]"
+                              : "border-[var(--line-soft)] bg-[var(--surface-0)] font-medium text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="shrink-0 opacity-85">
+                              {item.icon}
+                            </span>
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {item.badge !== undefined && item.badge > 0 && (
+                            <span className="rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-black">
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              <div className="flex gap-2 border-t border-[var(--line-soft)] pt-3">
+                <Link
+                  href="/"
+                  className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)] text-[12.5px] font-semibold text-[var(--foreground)]"
+                >
+                  <FiExternalLink size={14} />
+                  Buka Situs
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void logoutEverywhere().then(() => window.location.reload())
+                  }
+                  className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-[12.5px] font-semibold text-rose-300"
+                >
+                  <FiLogOut size={14} />
+                  Keluar
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        {navItems.map((nav) => (
-          <button
-            key={nav.id}
-            onClick={() => setDashboardPage(nav.id)}
-            aria-current={page === nav.id ? "page" : undefined}
-            className={`relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 transition-colors lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:px-3 lg:py-2.5 lg:text-left ${page === nav.id ? "text-[#a997ff] lg:bg-[#7c5cfc]/12" : "text-white/30 hover:text-white/60 lg:hover:bg-white/[.04]"}`}
-          >
-            {page === nav.id && <span className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[#7c5cfc] lg:hidden" />}
-            {nav.icon}
-            <span className="text-[10px] font-semibold leading-none lg:text-sm">{nav.label}</span>
-          </button>
-        ))}
-      </nav>
+      )}
 
       {/* ── MODAL FOTO BUKTI ── */}
       {proofModal && (
         <div
-          className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bukti pembayaran"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-[2px]"
           onClick={() => setProofModal(null)}
         >
           <div
-            className="relative max-w-sm w-full"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface-1)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={proofModal}
-              alt="Bukti bayar"
-              className="w-full rounded-2xl"
-            />
-            <button
-              onClick={() => setProofModal(null)}
-              className="mt-3 w-full py-2.5 rounded-xl border border-white/10 text-white/50 text-sm hover:text-white transition-colors"
-            >
-              Tutup
-            </button>
+            <div className="flex items-center justify-between border-b border-[var(--line-soft)] px-4 py-3">
+              <p className="text-[13.5px] font-bold text-[var(--foreground)]">
+                Bukti Pembayaran
+              </p>
+              <button
+                type="button"
+                onClick={() => setProofModal(null)}
+                aria-label="Tutup"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"
+              >
+                <FiX size={15} />
+              </button>
+            </div>
+            <div className="max-h-[75vh] overflow-auto bg-[var(--surface-0)] p-3">
+              <img
+                src={proofModal}
+                alt="Bukti bayar"
+                className="mx-auto max-h-[68vh] w-auto rounded-lg object-contain"
+              />
+            </div>
+            <div className="border-t border-[var(--line-soft)] p-3">
+              <button
+                type="button"
+                onClick={() => setProofModal(null)}
+                className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[13px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}

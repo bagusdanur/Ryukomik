@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FiHardDrive, FiRefreshCw } from "react-icons/fi";
+import { DashBtn, DashCard, DashCardHeader, DashNotice } from "./ui";
 
 type BucketUsage = {
   id: string;
@@ -52,15 +53,20 @@ export default function ProjectStorageCard({
       setError("");
       try {
         const token = await getAdminToken();
-        const res = await fetch(`/api/admin/project/storage-usage${force ? "?refresh=1" : ""}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
+        const res = await fetch(
+          `/api/admin/project/storage-usage${force ? "?refresh=1" : ""}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          },
+        );
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
         setUsage(json as Usage);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Gagal memuat pemakaian R2.");
+        setError(
+          err instanceof Error ? err.message : "Gagal memuat pemakaian R2.",
+        );
       } finally {
         setLoading(false);
       }
@@ -74,112 +80,156 @@ export default function ProjectStorageCard({
 
   const percent = Math.min(100, Math.max(0, usage?.percentUsed ?? 0));
   const barColor =
-    percent >= 90 ? "bg-rose-500" : percent >= 70 ? "bg-amber-400" : "bg-emerald-400";
+    percent >= 90
+      ? "bg-rose-400"
+      : percent >= 70
+        ? "bg-amber-400"
+        : "bg-emerald-400";
 
   return (
-    <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <FiHardDrive className="text-emerald-300" />
-          <div>
-            <p className="text-sm font-black">Penyimpanan R2</p>
-            <p className="text-[10px] text-white/40">
-              Gambar chapter &amp; cover — kuota gratis 10 GB
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => void load(true)}
-          disabled={loading}
-          className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-1.5 text-[11px] font-bold text-white/60 transition hover:bg-white/[.08] disabled:opacity-50"
-        >
-          <FiRefreshCw className={loading ? "animate-spin" : ""} size={12} />
-          {loading ? "Menghitung..." : "Hitung ulang"}
-        </button>
-      </div>
+    <DashCard>
+      <DashCardHeader
+        icon={<FiHardDrive size={15} />}
+        title="Penyimpanan R2"
+        description="Gambar chapter, cover & scanlator — kuota gratis 10 GB per akun"
+        right={
+          <DashBtn
+            size="sm"
+            variant="ghost"
+            onClick={() => void load(true)}
+            disabled={loading}
+          >
+            <FiRefreshCw className={loading ? "animate-spin" : ""} size={13} />
+            {loading ? "Menghitung..." : "Hitung ulang"}
+          </DashBtn>
+        }
+      />
 
-      {error ? (
-        <p className="rounded-xl border border-rose-400/20 bg-rose-500/10 p-3 text-xs text-rose-200">
-          {error}
-        </p>
-      ) : !usage ? (
-        <div className="h-9 animate-pulse rounded-xl bg-white/[.05]" />
-      ) : (
-        <>
-          {usage.buckets && usage.buckets.length > 1 ? (
-            <div className="space-y-3">
+      <div className="p-4">
+        {error ? (
+          <DashNotice tone="bad">{error}</DashNotice>
+        ) : !usage ? (
+          <div className="space-y-2.5">
+            <div className="h-12 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+            <div className="h-12 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+          </div>
+        ) : usage.buckets && usage.buckets.length > 1 ? (
+          <div className="space-y-3">
+            <div className="grid gap-3 md:grid-cols-3">
               {usage.buckets.map((item) => {
                 const itemPercent = Math.min(100, Math.max(0, item.percentUsed));
                 const itemColor =
-                  itemPercent >= 90 ? "bg-rose-500" : itemPercent >= 70 ? "bg-amber-400" : "bg-emerald-400";
+                  itemPercent >= 90
+                    ? "bg-rose-400"
+                    : itemPercent >= 70
+                      ? "bg-amber-400"
+                      : "bg-emerald-400";
+                const label =
+                  item.id === "primary"
+                    ? "Akun 1"
+                    : item.id === "alt"
+                      ? "Akun 2"
+                      : "Akun 3";
                 return (
-                  <div key={item.id}>
-                    <div className="flex items-end justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-black leading-none">
-                          {formatBytes(item.usedBytes)}
-                          <span className="text-[11px] font-bold text-white/40"> / {formatBytes(usage.limitBytes)}</span>
-                        </p>
-                        <p className="mt-1 text-[10px] text-white/40">
-                          {item.id === "primary" ? "Akun 1" : item.id === "alt" ? "Akun 2" : "Akun 3"} · {new URL(item.publicBase).hostname} ·{" "}
-                          {item.objectCount.toLocaleString("id-ID")} file
-                          {item.usedBytes > usage.limitBytes ? (
-                            <span className="font-bold text-rose-300"> · lewat {formatBytes(item.usedBytes - usage.limitBytes)}</span>
-                          ) : (
-                            <span className="text-emerald-300/80"> · sisa {formatBytes(item.freeBytes)}</span>
-                          )}
-                        </p>
-                      </div>
-                      <span className="text-xs font-black tabular-nums text-white/70">{itemPercent.toFixed(1)}%</span>
+                  <div
+                    key={item.id}
+                    className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11.5px] font-bold text-[var(--foreground)]">
+                        {label}
+                      </span>
+                      <span className="text-[11.5px] font-bold tabular-nums text-[var(--muted)]">
+                        {itemPercent.toFixed(1)}%
+                      </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[.07]">
-                      <div className={`h-full rounded-full ${itemColor}`} style={{ width: `${itemPercent}%` }} />
+                    <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--muted-soft)]">
+                      {new URL(item.publicBase).hostname}
+                    </p>
+                    <p className="mt-2 text-[14px] font-bold tabular-nums text-[var(--foreground)]">
+                      {formatBytes(item.usedBytes)}
+                      <span className="text-[11px] font-medium text-[var(--muted-soft)]">
+                        {" "}
+                        / {formatBytes(usage.limitBytes)}
+                      </span>
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+                      <div
+                        className={`h-full rounded-full ${itemColor}`}
+                        style={{ width: `${itemPercent}%` }}
+                      />
                     </div>
+                    <p className="mt-2 text-[10.5px] text-[var(--muted-soft)]">
+                      {item.objectCount.toLocaleString("id-ID")} file ·{" "}
+                      {item.usedBytes > usage.limitBytes ? (
+                        <span className="font-semibold text-rose-300">
+                          lewat {formatBytes(item.usedBytes - usage.limitBytes)}
+                        </span>
+                      ) : (
+                        <span className="text-emerald-300">
+                          sisa {formatBytes(item.freeBytes)}
+                        </span>
+                      )}
+                    </p>
                   </div>
                 );
               })}
-              <p className="text-[10px] text-white/30">
-                Total {formatBytes(usage.usedBytes)} · {usage.objectCount.toLocaleString("id-ID")} file · dihitung{" "}
-                {new Date(usage.scannedAt).toLocaleTimeString("id-ID")} (cache 10 menit)
-              </p>
             </div>
-          ) : (
-            <>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-lg font-black leading-none">
-                    {formatBytes(usage.usedBytes)}
-                    <span className="text-xs font-bold text-white/40"> / {formatBytes(usage.limitBytes)}</span>
-                  </p>
-                  <p className="mt-1 text-[11px] text-white/45">
-                    {usage.usedBytes > usage.limitBytes ? (
-                      <span className="font-bold text-rose-300">
-                        Lewat kuota {formatBytes(usage.usedBytes - usage.limitBytes)}
+            <p className="text-[11px] text-[var(--muted-soft)]">
+              Total {formatBytes(usage.usedBytes)} ·{" "}
+              {usage.objectCount.toLocaleString("id-ID")} file · dihitung{" "}
+              {new Date(usage.scannedAt).toLocaleTimeString("id-ID")} (cache 10
+              menit)
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-lg font-bold leading-none tabular-nums text-[var(--foreground)]">
+                  {formatBytes(usage.usedBytes)}
+                  <span className="text-xs font-medium text-[var(--muted-soft)]">
+                    {" "}
+                    / {formatBytes(usage.limitBytes)}
+                  </span>
+                </p>
+                <p className="mt-1.5 text-[11.5px] text-[var(--muted-soft)]">
+                  {usage.usedBytes > usage.limitBytes ? (
+                    <span className="font-semibold text-rose-300">
+                      Lewat kuota {formatBytes(usage.usedBytes - usage.limitBytes)}
+                    </span>
+                  ) : (
+                    <>
+                      Sisa{" "}
+                      <span className="font-semibold text-emerald-300">
+                        {formatBytes(usage.freeBytes)}
                       </span>
-                    ) : (
-                      <>
-                        Sisa <span className="font-bold text-emerald-300">{formatBytes(usage.freeBytes)}</span>
-                      </>
-                    )}
-                    {" · "}{usage.objectCount.toLocaleString("id-ID")} file
-                  </p>
-                </div>
-                <span className="text-sm font-black tabular-nums text-white/70">{percent.toFixed(1)}%</span>
+                    </>
+                  )}
+                  {" · "}
+                  {usage.objectCount.toLocaleString("id-ID")} file
+                </p>
               </div>
+              <span className="text-sm font-bold tabular-nums text-[var(--muted)]">
+                {percent.toFixed(1)}%
+              </span>
+            </div>
 
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/[.07]">
-                <div className={`h-full rounded-full ${barColor}`} style={{ width: `${percent}%` }} />
-              </div>
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+              <div
+                className={`h-full rounded-full ${barColor}`}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
 
-              <p className="mt-2 text-[10px] text-white/30">
-                Bucket <span className="font-mono">{usage.bucket}</span> · dihitung{" "}
-                {new Date(usage.scannedAt).toLocaleTimeString("id-ID")} (cache 10 menit)
-              </p>
-            </>
-          )}
-        </>
-      )}
-    </div>
+            <p className="mt-2 text-[11px] text-[var(--muted-soft)]">
+              Bucket <span className="font-mono">{usage.bucket}</span> ·
+              dihitung {new Date(usage.scannedAt).toLocaleTimeString("id-ID")}{" "}
+              (cache 10 menit)
+            </p>
+          </>
+        )}
+      </div>
+    </DashCard>
   );
 }

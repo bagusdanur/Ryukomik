@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FiCheckCircle, FiKey, FiRefreshCw, FiShieldOff, FiUsers, FiXCircle } from "react-icons/fi";
+import { DashBadge, DashCard, DashCardHeader, DashIconBtn } from "./ui";
 
 type AuthStatus = {
   googleConfigured: boolean;
@@ -21,15 +22,19 @@ function relative(iso: string | null) {
   const diff = Date.now() - new Date(iso).getTime();
   const minutes = Math.floor(diff / 60000);
   if (minutes < 1) return "baru saja";
-  if (minutes < 60) return `${minutes} menit lalu`;
+  if (minutes < 60) return `${minutes}m lalu`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} jam lalu`;
+  if (hours < 24) return `${hours}j lalu`;
   const days = Math.floor(hours / 24);
-  return `${days} hari lalu`;
+  return `${days}h lalu`;
 }
 
 /** Kartu status auth lokal di dashboard: apakah login Google baru hidup. */
-export default function AuthStatusCard({ getAdminToken }: { getAdminToken: () => Promise<string> }) {
+export default function AuthStatusCard({
+  getAdminToken,
+}: {
+  getAdminToken: () => Promise<string>;
+}) {
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -57,78 +62,92 @@ export default function AuthStatusCard({ getAdminToken }: { getAdminToken: () =>
   const counts = status?.counts;
 
   return (
-    <div className="rounded-2xl border border-white/[.06] bg-[#13131a] p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              active ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"
-            }`}
-          >
-            <FiKey size={17} />
+    <DashCard>
+      <DashCardHeader
+        icon={<FiKey size={15} className={active ? "text-emerald-300" : "text-rose-300"} />}
+        title="Autentikasi Google (Auth Lokal)"
+        description={
+          active
+            ? "Aktif — jalur login Google lokal berjalan normal"
+            : "Belum aktif — kredensial atau flag belum lengkap"
+        }
+        right={
+          <>
+            <DashBadge tone={active ? "ok" : "bad"}>
+              {active ? "Aktif" : "Nonaktif"}
+            </DashBadge>
+            <DashIconBtn
+              onClick={() => void load()}
+              aria-label="Muat ulang status auth"
+              disabled={loading}
+            >
+              <FiRefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            </DashIconBtn>
+          </>
+        }
+      />
+
+      <div className="p-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5">
+            <p className="text-[10.5px] font-medium text-[var(--muted-soft)]">
+              Akun Login
+            </p>
+            <p className="mt-1 text-[15px] font-bold tabular-nums text-[var(--foreground)]">
+              {(counts?.users ?? 0).toLocaleString("id-ID")}
+            </p>
           </div>
-          <div>
-            <p className="text-[13px] font-bold text-white">Login Google (auth lokal)</p>
-            <p className="mt-0.5 text-[11px] text-white/35">
-              {active ? "Aktif — user bisa login lewat jalur baru" : "Belum aktif — kredensial atau flag belum lengkap"}
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5">
+            <p className="text-[10.5px] font-medium text-[var(--muted-soft)]">
+              Sesi Aktif
+            </p>
+            <p className="mt-1 text-[15px] font-bold tabular-nums text-[var(--foreground)]">
+              {(counts?.sessions_active ?? 0).toLocaleString("id-ID")}
+            </p>
+          </div>
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5">
+            <p className="text-[10.5px] font-medium text-[var(--muted-soft)]">
+              Login 24 Jam
+            </p>
+            <p className="mt-1 text-[15px] font-bold tabular-nums text-[var(--foreground)]">
+              {(counts?.logged_in_24h ?? 0).toLocaleString("id-ID")}
+            </p>
+          </div>
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2.5">
+            <p className="text-[10.5px] font-medium text-[var(--muted-soft)]">
+              Login Terakhir
+            </p>
+            <p className="mt-1 text-[14px] font-bold text-[var(--foreground)]">
+              {relative(counts?.last_login_at ?? null)}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          aria-label="Muat ulang status auth"
-          className="rounded-lg border border-white/10 p-2 text-white/40 transition hover:text-white"
-        >
-          <FiRefreshCw size={13} className={loading ? "animate-spin" : ""} />
-        </button>
-      </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="rounded-xl border border-white/[.06] bg-white/[.02] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wider text-white/30" title="Jumlah akun yang punya identitas login (auth_users)">Akun Login</p>
-          <p className="mt-0.5 text-sm font-bold text-white">{(counts?.users ?? 0).toLocaleString("id-ID")}</p>
-        </div>
-        <div className="rounded-xl border border-white/[.06] bg-white/[.02] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wider text-white/30">Sesi aktif</p>
-          <p className="mt-0.5 text-sm font-bold text-white">{(counts?.sessions_active ?? 0).toLocaleString("id-ID")}</p>
-        </div>
-        <div className="rounded-xl border border-white/[.06] bg-white/[.02] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wider text-white/30">Login 24 jam</p>
-          <p className="mt-0.5 text-sm font-bold text-white">{(counts?.logged_in_24h ?? 0).toLocaleString("id-ID")}</p>
-        </div>
-        <div className="rounded-xl border border-white/[.06] bg-white/[.02] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wider text-white/30">Login terakhir</p>
-          <p className="mt-0.5 text-sm font-bold text-white">{relative(counts?.last_login_at ?? null)}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <DashBadge tone={status?.googleConfigured ? "ok" : "bad"}>
+            {status?.googleConfigured ? (
+              <FiCheckCircle size={11} />
+            ) : (
+              <FiXCircle size={11} />
+            )}
+            Kredensial Google
+          </DashBadge>
+          <DashBadge tone={status?.authLocalEnabled ? "ok" : "warn"}>
+            {status?.authLocalEnabled ? (
+              <FiCheckCircle size={11} />
+            ) : (
+              <FiShieldOff size={11} />
+            )}
+            AUTH_LOCAL
+          </DashBadge>
+          <DashBadge tone={status?.supabaseFallback ? "info" : "neutral"}>
+            <FiUsers size={11} />
+            {status?.supabaseFallback
+              ? "Fallback Supabase aktif"
+              : "Tanpa fallback Supabase"}
+          </DashBadge>
         </div>
       </div>
-
-      <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-bold">
-        <span
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${
-            status?.googleConfigured ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"
-          }`}
-        >
-          {status?.googleConfigured ? <FiCheckCircle size={11} /> : <FiXCircle size={11} />}
-          Kredensial Google
-        </span>
-        <span
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${
-            status?.authLocalEnabled ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300"
-          }`}
-        >
-          {status?.authLocalEnabled ? <FiCheckCircle size={11} /> : <FiShieldOff size={11} />}
-          Flag NEXT_PUBLIC_AUTH_LOCAL
-        </span>
-        <span
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${
-            status?.supabaseFallback ? "bg-sky-500/10 text-sky-300" : "bg-white/[.04] text-white/40"
-          }`}
-        >
-          <FiUsers size={11} />
-          {status?.supabaseFallback ? "Fallback Supabase aktif" : "Tanpa fallback Supabase"}
-        </span>
-      </div>
-    </div>
+    </DashCard>
   );
 }

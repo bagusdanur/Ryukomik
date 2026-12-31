@@ -2,7 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FiAward, FiCheck, FiRefreshCw, FiSave, FiX } from "react-icons/fi";
-import { RiTrophyFill } from "react-icons/ri";
+import {
+  DashBadge,
+  DashBtn,
+  DashCard,
+  DashCardHeader,
+  DashEmpty,
+  DashField,
+  DashIconBtn,
+  DashInput,
+  DashNotice,
+  DashPageHeader,
+  DashTextarea,
+  type DashTone,
+} from "./ui";
 
 type MarathonEvent = {
   id: string;
@@ -33,7 +46,6 @@ type Winner = {
   prize_label: string | null;
   premium_days: number;
   status: "pending" | "granted" | "void";
-  // NULL = diberikan otomatis oleh cron, bukan oleh admin.
   granted_by?: string | null;
   created_at: string;
 };
@@ -50,10 +62,10 @@ function toLocalInput(value: string | null): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-const STATUS_STYLE: Record<Winner["status"], string> = {
-  pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  granted: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  void: "bg-white/10 text-white/40 border-white/15",
+const STATUS_TONE: Record<Winner["status"], DashTone> = {
+  pending: "warn",
+  granted: "ok",
+  void: "neutral",
 };
 
 export default function MarathonTab({ getAdminToken }: Props) {
@@ -122,8 +134,15 @@ export default function MarathonTab({ getAdminToken }: Props) {
       }
     } catch (cause) {
       const timedOut =
-        cause instanceof Error && (cause.name === "TimeoutError" || cause.name === "AbortError");
-      setError(timedOut ? "Server timeout. Coba lagi." : cause instanceof Error ? cause.message : "Gagal memuat.");
+        cause instanceof Error &&
+        (cause.name === "TimeoutError" || cause.name === "AbortError");
+      setError(
+        timedOut
+          ? "Server timeout. Coba lagi."
+          : cause instanceof Error
+            ? cause.message
+            : "Gagal memuat.",
+      );
     } finally {
       setLoading(false);
     }
@@ -140,12 +159,17 @@ export default function MarathonTab({ getAdminToken }: Props) {
       const token = await getAdminToken();
       const res = await fetch("/api/admin/marathon", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           eventId: event?.id,
           title: form.title,
           description: form.description,
-          starts_at: form.starts_at ? new Date(form.starts_at).toISOString() : undefined,
+          starts_at: form.starts_at
+            ? new Date(form.starts_at).toISOString()
+            : undefined,
           ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
           is_active: form.is_active,
           prize_1: form.prize_1,
@@ -172,20 +196,29 @@ export default function MarathonTab({ getAdminToken }: Props) {
   }
 
   async function winnerAction(winnerId: string, action: "grant" | "void") {
-    if (action === "grant" && !confirm("Berikan hadiah premium ke pemenang ini?")) return;
+    if (
+      action === "grant" &&
+      !confirm("Berikan hadiah premium ke pemenang ini?")
+    )
+      return;
     setBusy(`${action}:${winnerId}`);
     setNotice(null);
     try {
       const token = await getAdminToken();
       const res = await fetch("/api/admin/marathon", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ action, winnerId }),
         signal: AbortSignal.timeout(20_000),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error || "Gagal memproses.");
-      setNotice(action === "grant" ? "Hadiah diberikan." : "Pemenang dibatalkan.");
+      setNotice(
+        action === "grant" ? "Hadiah diberikan." : "Pemenang dibatalkan.",
+      );
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal memproses.");
@@ -197,7 +230,12 @@ export default function MarathonTab({ getAdminToken }: Props) {
   async function grantAll() {
     const pending = winners.filter((w) => w.status === "pending");
     if (!pending.length) return;
-    if (!confirm(`Berikan hadiah premium ke ${pending.length} pemenang sekaligus?`)) return;
+    if (
+      !confirm(
+        `Berikan hadiah premium ke ${pending.length} pemenang sekaligus?`,
+      )
+    )
+      return;
 
     setBusy("grant-all");
     setNotice(null);
@@ -206,7 +244,10 @@ export default function MarathonTab({ getAdminToken }: Props) {
       const token = await getAdminToken();
       const res = await fetch("/api/admin/marathon", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ action: "grant_all" }),
         signal: AbortSignal.timeout(60_000),
       });
@@ -217,21 +258,27 @@ export default function MarathonTab({ getAdminToken }: Props) {
       );
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Gagal memberikan hadiah.");
+      setError(
+        cause instanceof Error ? cause.message : "Gagal memberikan hadiah.",
+      );
     } finally {
       setBusy(null);
     }
   }
 
   async function runFinalize() {
-    if (!confirm("Bekukan pemenang periode yang sudah selesai sekarang?")) return;
+    if (!confirm("Bekukan pemenang periode yang sudah selesai sekarang?"))
+      return;
     setBusy("finalize");
     setNotice(null);
     try {
       const token = await getAdminToken();
       const res = await fetch("/api/admin/marathon", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ action: "finalize" }),
         signal: AbortSignal.timeout(30_000),
       });
@@ -239,7 +286,9 @@ export default function MarathonTab({ getAdminToken }: Props) {
       if (!res.ok) throw new Error(json?.error || "Gagal finalisasi.");
       const weekly = json?.weekly?.winners?.length ?? 0;
       const monthly = json?.monthly?.winners?.length ?? 0;
-      setNotice(`Finalisasi selesai: ${weekly} winner mingguan, ${monthly} winner bulanan.`);
+      setNotice(
+        `Finalisasi selesai: ${weekly} winner mingguan, ${monthly} winner bulanan.`,
+      );
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal finalisasi.");
@@ -251,234 +300,256 @@ export default function MarathonTab({ getAdminToken }: Props) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-14">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#7c5cfc] border-t-transparent" />
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[15px] font-bold text-white">
-            <RiTrophyFill className="mr-1.5 inline text-amber-300" /> Marathon Baca
-          </p>
-          <p className="text-[11px] text-white/30">
-            Leaderboard mingguan & bulanan — data di database lokal.
-          </p>
-        </div>
-        <button
-          onClick={() => void load()}
-          className="w-8 h-8 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/40 hover:text-white"
-          title="Muat ulang"
-        >
-          <FiRefreshCw size={13} />
-        </button>
-      </div>
+      <DashPageHeader
+        eyebrow="Monetisasi & Event"
+        title="Marathon Baca"
+        description="Leaderboard mingguan & bulanan — atur hadiah dan kelola pemenang."
+        actions={
+          <DashIconBtn onClick={() => void load()} aria-label="Muat ulang">
+            <FiRefreshCw size={15} />
+          </DashIconBtn>
+        }
+      />
 
-      {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] font-semibold text-red-300">
-          {error}
-        </div>
-      )}
-      {notice && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300">
-          {notice}
-        </div>
-      )}
+      {error && <DashNotice tone="bad">{error}</DashNotice>}
+      {notice && <DashNotice tone="ok">{notice}</DashNotice>}
 
       {!event ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-10 text-center text-[12px] text-white/40">
-          Belum ada event aktif. Jalankan seed <code className="text-cyan-300">006_marathon_event.sql</code>.
-        </div>
+        <DashEmpty
+          icon={<FiAward size={20} />}
+          title="Belum ada event aktif"
+          description="Jalankan seed 006_marathon_event.sql terlebih dahulu."
+        />
       ) : (
         <>
-          {/* Config */}
-          <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-3 space-y-2.5">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/30">Judul</span>
-                <input
-                  value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  className="w-full rounded-xl border border-white/[.08] bg-black/20 px-3 py-2 text-[12px] text-white outline-none focus:border-[#7c5cfc]/50"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/30">Cap chapter/hari</span>
-                <input
-                  type="number"
-                  min={1}
-                  value={form.daily_chapter_cap}
-                  onChange={(e) => setForm((f) => ({ ...f, daily_chapter_cap: Number(e.target.value) }))}
-                  className="w-full rounded-xl border border-white/[.08] bg-black/20 px-3 py-2 text-[12px] text-white outline-none focus:border-[#7c5cfc]/50"
-                />
-              </label>
-            </div>
+          <DashCard>
+            <DashCardHeader
+              icon={<FiAward size={15} />}
+              title="Konfigurasi Marathon"
+            />
+            <div className="space-y-4 p-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <DashField label="Judul">
+                  <DashInput
+                    value={form.title}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, title: e.target.value }))
+                    }
+                  />
+                </DashField>
+                <DashField label="Cap Chapter / Hari">
+                  <DashInput
+                    type="number"
+                    min={1}
+                    value={form.daily_chapter_cap}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        daily_chapter_cap: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </DashField>
+              </div>
 
-            <label className="block">
-              <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/30">Deskripsi</span>
-              <textarea
-                value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                rows={2}
-                className="w-full resize-none rounded-xl border border-white/[.08] bg-black/20 px-3 py-2 text-[12px] text-white outline-none focus:border-[#7c5cfc]/50"
-              />
-            </label>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/30">Mulai</span>
-                <input
-                  type="datetime-local"
-                  value={form.starts_at}
-                  onChange={(e) => setForm((f) => ({ ...f, starts_at: e.target.value }))}
-                  className="w-full rounded-xl border border-white/[.08] bg-black/20 px-3 py-2 text-[12px] text-white outline-none focus:border-[#7c5cfc]/50"
+              <DashField label="Deskripsi">
+                <DashTextarea
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, description: e.target.value }))
+                  }
+                  rows={2}
                 />
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/30">Selesai (kosong = rolling)</span>
-                <input
-                  type="datetime-local"
-                  value={form.ends_at}
-                  onChange={(e) => setForm((f) => ({ ...f, ends_at: e.target.value }))}
-                  className="w-full rounded-xl border border-white/[.08] bg-black/20 px-3 py-2 text-[12px] text-white outline-none focus:border-[#7c5cfc]/50"
-                />
-              </label>
-            </div>
+              </DashField>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {([
-                { key: "weekly_days" as const, label: "Hadiah mingguan", tone: "text-cyan-300" },
-                { key: "monthly_days" as const, label: "Hadiah bulanan", tone: "text-violet-300" },
-              ]).map((group) => (
-                <div key={group.key} className="rounded-xl border border-white/[.06] bg-black/20 p-2">
-                  <p className={`mb-1.5 text-[10px] font-bold uppercase tracking-widest ${group.tone}`}>
-                    {group.label} <span className="text-white/25">(hari premium)</span>
-                  </p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[0, 1, 2].map((index) => (
-                      <label key={index} className="block">
-                        <span className="mb-0.5 block text-[9px] font-bold text-white/35">
-                          Juara {index + 1}
-                        </span>
-                        <input
-                          type="number"
-                          min={0}
-                          value={form[group.key][index] ?? 0}
-                          onChange={(e) => {
-                            const value = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                            setForm((f) => {
-                              const next = [...f[group.key]];
-                              next[index] = value;
-                              return { ...f, [group.key]: next };
-                            });
-                          }}
-                          className="w-full rounded-lg border border-white/[.08] bg-black/30 px-2 py-1.5 text-[11px] text-white outline-none focus:border-[#7c5cfc]/50"
-                        />
-                      </label>
-                    ))}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <DashField label="Mulai">
+                  <DashInput
+                    type="datetime-local"
+                    value={form.starts_at}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, starts_at: e.target.value }))
+                    }
+                  />
+                </DashField>
+                <DashField label="Selesai" hint="kosong = rolling">
+                  <DashInput
+                    type="datetime-local"
+                    value={form.ends_at}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, ends_at: e.target.value }))
+                    }
+                  />
+                </DashField>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(
+                  [
+                    { key: "weekly_days" as const, label: "Hadiah Mingguan" },
+                    { key: "monthly_days" as const, label: "Hadiah Bulanan" },
+                  ] as const
+                ).map((group) => (
+                  <div
+                    key={group.key}
+                    className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3"
+                  >
+                    <p className="mb-2 text-[11.5px] font-semibold text-[var(--foreground)]">
+                      {group.label}{" "}
+                      <span className="font-normal text-[var(--muted-soft)]">
+                        (hari premium)
+                      </span>
+                    </p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[0, 1, 2].map((index) => (
+                        <label key={index} className="block">
+                          <span className="mb-1 block text-[10.5px] text-[var(--muted-soft)]">
+                            Juara {index + 1}
+                          </span>
+                          <DashInput
+                            type="number"
+                            min={0}
+                            value={form[group.key][index] ?? 0}
+                            onChange={(e) => {
+                              const value = Math.max(
+                                0,
+                                Math.floor(Number(e.target.value) || 0),
+                              );
+                              setForm((f) => {
+                                const next = [...f[group.key]];
+                                next[index] = value;
+                                return { ...f, [group.key]: next };
+                              });
+                            }}
+                            className="min-h-[38px] px-2.5 text-center tabular-nums"
+                          />
+                        </label>
+                      ))}
+                    </div>
                   </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line-soft)] pt-3">
+                <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[var(--foreground)]">
+                  <input
+                    type="checkbox"
+                    checked={form.is_active}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, is_active: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[var(--accent)]"
+                  />
+                  Event aktif
+                </label>
+                <div className="ml-auto flex flex-wrap gap-2">
+                  <DashBtn
+                    variant="ghost"
+                    onClick={() => void runFinalize()}
+                    disabled={busy === "finalize"}
+                  >
+                    <FiAward size={14} />
+                    {busy === "finalize" ? "Memproses..." : "Finalisasi"}
+                  </DashBtn>
+                  <DashBtn
+                    variant="primary"
+                    onClick={() => void saveConfig()}
+                    disabled={busy === "save"}
+                  >
+                    <FiSave size={14} />
+                    {busy === "save" ? "Menyimpan..." : "Simpan"}
+                  </DashBtn>
                 </div>
-              ))}
+              </div>
             </div>
+          </DashCard>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-white/60">
-                <input
-                  type="checkbox"
-                  checked={form.is_active}
-                  onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
-                  className="h-3.5 w-3.5 accent-[#7c5cfc]"
-                />
-                Event aktif
-              </label>
-              <button
-                onClick={() => void saveConfig()}
-                disabled={busy === "save"}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#7c5cfc] px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50"
-              >
-                <FiSave size={12} /> {busy === "save" ? "Menyimpan..." : "Simpan"}
-              </button>
-              <button
-                onClick={() => void runFinalize()}
-                disabled={busy === "finalize"}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[.05] px-3 py-2 text-[11px] font-bold text-white/80 disabled:opacity-50"
-              >
-                <FiAward size={12} /> {busy === "finalize" ? "Memproses..." : "Finalisasi sekarang"}
-              </button>
-            </div>
-          </div>
-
-          {/* Winners */}
-          <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-3">
-            <div className="mb-2 flex items-center gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/30">
-                Pemenang ({winners.length})
-              </p>
-              {pendingWinners > 0 && (
-                <button
-                  onClick={() => void grantAll()}
-                  disabled={busy === "grant-all"}
-                  className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[10px] font-bold text-emerald-300 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
-                >
-                  <FiCheck size={11} />
-                  {busy === "grant-all" ? "Memproses..." : `Grant semua (${pendingWinners})`}
-                </button>
-              )}
-            </div>
+          <DashCard>
+            <DashCardHeader
+              title={`Pemenang (${winners.length})`}
+              description="Cek username sebelum grant — hadiah langsung menambah masa aktif"
+              right={
+                pendingWinners > 0 ? (
+                  <DashBtn
+                    size="sm"
+                    variant="ok"
+                    onClick={() => void grantAll()}
+                    disabled={busy === "grant-all"}
+                  >
+                    <FiCheck size={13} />
+                    {busy === "grant-all"
+                      ? "Memproses..."
+                      : `Grant semua (${pendingWinners})`}
+                  </DashBtn>
+                ) : undefined
+              }
+            />
             {winners.length === 0 ? (
-              <p className="py-3 text-[11px] text-white/30">
-                Belum ada pemenang. Cron berjalan 00:10 WIB setiap hari untuk periode yang selesai.
+              <p className="px-4 py-6 text-[12.5px] text-[var(--muted-soft)]">
+                Belum ada pemenang. Cron berjalan 00:10 WIB setiap hari untuk
+                periode yang selesai.
               </p>
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="divide-y divide-[var(--line-soft)]">
                 {winners.map((w) => (
                   <li
                     key={w.id}
-                    className="flex items-center gap-2 rounded-xl border border-white/[.05] bg-black/20 px-2.5 py-2"
+                    className="flex flex-wrap items-center gap-3 px-4 py-3"
                   >
-                    <span className="w-6 shrink-0 text-center text-[11px] font-black text-white/40">#{w.rank}</span>
+                    <span className="w-7 shrink-0 text-center font-mono text-[12px] font-bold text-[var(--muted-soft)]">
+                      #{w.rank}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-semibold text-white/85">
+                      <p className="truncate text-[13px] font-semibold text-[var(--foreground)]">
                         {w.username || w.user_id.slice(0, 8)}
                       </p>
-                      <p className="truncate text-[9px] text-white/30">
-                        {w.period_type} {w.period_key} · {w.chapters} ch · +{w.premium_days}d
-                        {w.status === "granted" && !w.granted_by ? " · otomatis" : ""}
+                      <p className="truncate text-[11.5px] text-[var(--muted-soft)]">
+                        {w.period_type} {w.period_key} · {w.chapters} ch · +
+                        {w.premium_days}h
+                        {w.status === "granted" && !w.granted_by
+                          ? " · otomatis"
+                          : ""}
                       </p>
                     </div>
-                    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase ${STATUS_STYLE[w.status]}`}>
+                    <DashBadge tone={STATUS_TONE[w.status]}>
                       {w.status}
-                    </span>
-                    {w.status !== "granted" && (
-                      <button
-                        onClick={() => void winnerAction(w.id, "grant")}
-                        disabled={busy === `grant:${w.id}`}
-                        className="shrink-0 rounded-lg bg-emerald-500/15 p-1.5 text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
-                        title="Berikan hadiah"
-                      >
-                        <FiCheck size={11} />
-                      </button>
-                    )}
-                    {w.status === "pending" && (
-                      <button
-                        onClick={() => void winnerAction(w.id, "void")}
-                        disabled={busy === `void:${w.id}`}
-                        className="shrink-0 rounded-lg bg-red-500/15 p-1.5 text-red-300 hover:bg-red-500/25 disabled:opacity-50"
-                        title="Batalkan"
-                      >
-                        <FiX size={11} />
-                      </button>
-                    )}
+                    </DashBadge>
+                    <div className="flex items-center gap-1.5">
+                      {w.status !== "granted" && (
+                        <DashBtn
+                          size="sm"
+                          variant="ok"
+                          onClick={() => void winnerAction(w.id, "grant")}
+                          disabled={busy === `grant:${w.id}`}
+                          title="Berikan hadiah"
+                        >
+                          <FiCheck size={13} />
+                        </DashBtn>
+                      )}
+                      {w.status === "pending" && (
+                        <DashBtn
+                          size="sm"
+                          variant="danger"
+                          onClick={() => void winnerAction(w.id, "void")}
+                          disabled={busy === `void:${w.id}`}
+                          title="Batalkan"
+                        >
+                          <FiX size={13} />
+                        </DashBtn>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-[9px] leading-relaxed text-white/25">
-              Cek username sebelum grant — hadiah premium langsung menambah masa aktif user.
-            </p>
-          </div>
+          </DashCard>
         </>
       )}
     </div>

@@ -1,18 +1,296 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { FiDatabase, FiRefreshCw, FiAlertCircle, FiShield } from "react-icons/fi";
 
-type Status = { database?: { database_size?: string }; counts?: { mangas?: number; chapters?: number; views?: number }; lastView?: string | null; backup?: { configured?: boolean; note?: string; latest?: { name:string; size:number; createdAt:string } | null; driveConfigured?:boolean } };
-export default function ProjectDbTab({ getAdminToken }: { getAdminToken: () => Promise<string> }) {
-  const [status, setStatus] = useState<Status | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
-  const [downloading,setDownloading]=useState(false);
-  const [guardEnabled,setGuardEnabled]=useState<boolean | null>(null);
-  const [guardLoading,setGuardLoading]=useState(false);
-  const load = useCallback(async () => { setLoading(true); setError(""); try { const token = await getAdminToken(); const res = await fetch("/api/admin/project-db/status", { headers: { Authorization: `Bearer ${token}` } }); const json = await res.json(); if (!res.ok) throw new Error(json.error || "Gagal memuat status"); setStatus(json); } catch (e) { setError(e instanceof Error ? e.message : "Gagal memuat status"); } finally { setLoading(false); } }, [getAdminToken]);
-  useEffect(() => { void load(); }, [load]);
-  const loadGuard=useCallback(async()=>{setGuardLoading(true);try{const token=await getAdminToken();const res=await fetch("/api/admin/image-guard",{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});const json=await res.json();if(!res.ok)throw new Error(json.error||"Gagal memuat anti-hotlink");setGuardEnabled(Boolean(json.enabled));}catch(e){setError(e instanceof Error?e.message:"Gagal memuat anti-hotlink");}finally{setGuardLoading(false);}},[getAdminToken]);
-  useEffect(()=>{void loadGuard();},[loadGuard]);
-  const toggleGuard=async()=>{if(guardEnabled===null||guardLoading)return;const next=!guardEnabled;if(!next&&!window.confirm("Matikan anti-hotlink? Gambar chapter dapat dipasang langsung oleh situs lain."))return;setGuardLoading(true);setError("");try{const token=await getAdminToken();const res=await fetch("/api/admin/image-guard",{method:"PUT",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({enabled:next})});const json=await res.json();if(!res.ok)throw new Error(json.error||"Gagal mengubah anti-hotlink");setGuardEnabled(Boolean(json.enabled));}catch(e){setError(e instanceof Error?e.message:"Gagal mengubah anti-hotlink");}finally{setGuardLoading(false);}};
-  const download=async()=>{setDownloading(true);setError("");try{const token=await getAdminToken();const res=await fetch("/api/admin/project-db/backup",{headers:{Authorization:`Bearer ${token}`}});if(!res.ok)throw new Error("Backup belum tersedia");const blob=await res.blob();const href=URL.createObjectURL(blob);const a=document.createElement("a");a.href=href;a.download=status?.backup?.latest?.name||"ryukomik_project.dump";a.click();URL.revokeObjectURL(href);}catch(e){setError(e instanceof Error?e.message:"Gagal mengunduh backup");}finally{setDownloading(false);}};
-  return <section className="space-y-4"><div className="flex items-center justify-between"><div><p className="text-[10px] uppercase tracking-[.16em] text-emerald-300">PostgreSQL terpisah</p><h2 className="text-2xl font-black">Project Database</h2></div><button onClick={() => { void load(); void loadGuard(); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs" disabled={loading||guardLoading}><FiRefreshCw className={loading||guardLoading ? "animate-spin" : ""} /></button></div>{error && <div className="rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200"><FiAlertCircle className="mr-2 inline" />{error}</div>}{status && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Ukuran database", status.database?.database_size || "-"],["Manga", status.counts?.mangas ?? 0],["Chapter", status.counts?.chapters ?? 0],["View tercatat", status.counts?.views ?? 0]].map(([label, value]) => <div key={label} className="rounded-xl border border-white/[.08] bg-white/[.03] p-4"><p className="text-xs text-white/45">{label}</p><p className="mt-2 text-xl font-black">{value}</p></div>)}</div>}{<div className="flex items-center justify-between gap-4 rounded-xl border border-white/[.08] bg-white/[.03] p-4"><div><p className="flex items-center gap-2 text-sm font-bold"><FiShield className={guardEnabled===false?"text-amber-300":"text-emerald-300"}/>Anti-hotlink gambar</p><p className="mt-1 text-xs text-white/45">{guardEnabled===null?"Memuat status Cloudflare...":guardEnabled?"Aktif — penggunaan gambar oleh situs lain diblokir.":"Nonaktif — gambar chapter dapat diakses dari situs lain."}</p><p className="mt-1 text-[10px] text-white/30">Perubahan tersebar ke seluruh edge maksimal sekitar 15 detik.</p></div><button type="button" role="switch" aria-checked={guardEnabled===true} aria-label="Anti-hotlink gambar" onClick={()=>void toggleGuard()} disabled={guardEnabled===null||guardLoading} className={`relative h-7 w-12 shrink-0 rounded-full border transition disabled:opacity-40 ${guardEnabled?"border-emerald-300/40 bg-emerald-500/70":"border-white/15 bg-white/10"}`}><span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full bg-white shadow transition ${guardEnabled?"left-5.5":"left-0.5"}`}/></button></div>}{status && <div className="rounded-xl border border-white/[.08] bg-white/[.03] p-4 text-sm"><FiDatabase className="mr-2 inline text-emerald-300" />Backup harian: <span className={status.backup?.configured ? "text-emerald-300" : "text-amber-300"}>{status.backup?.note || "Belum dikonfigurasi"}</span><p className="mt-2 text-xs text-white/45">Terbaru: {status.backup?.latest ? `${status.backup.latest.name} (${(status.backup.latest.size/1024/1024).toFixed(2)} MB)` : "belum ada"}. Google Drive: {status.backup?.driveConfigured?"aktif":"belum dikonfigurasi"}.</p><button onClick={()=>void download()} disabled={downloading||!status.backup?.latest} className="mt-3 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{downloading?"Mengunduh...":"Download backup terbaru"}</button></div>}</section>;
+import { useCallback, useEffect, useState } from "react";
+import {
+  FiAlertCircle,
+  FiDatabase,
+  FiDownload,
+  FiRefreshCw,
+  FiShield,
+} from "react-icons/fi";
+import {
+  DashBadge,
+  DashBtn,
+  DashCard,
+  DashCardHeader,
+  DashIconBtn,
+  DashNotice,
+  DashPageHeader,
+  DashStat,
+} from "./ui";
+
+type Status = {
+  database?: { database_size?: string };
+  counts?: { mangas?: number; chapters?: number; views?: number };
+  lastView?: string | null;
+  backup?: {
+    configured?: boolean;
+    note?: string;
+    latest?: { name: string; size: number; createdAt: string } | null;
+    driveConfigured?: boolean;
+  };
+};
+
+export default function ProjectDbTab({
+  getAdminToken,
+}: {
+  getAdminToken: () => Promise<string>;
+}) {
+  const [status, setStatus] = useState<Status | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [guardEnabled, setGuardEnabled] = useState<boolean | null>(null);
+  const [guardLoading, setGuardLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const token = await getAdminToken();
+      const res = await fetch("/api/admin/project-db/status", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal memuat status");
+      setStatus(json);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat status");
+    } finally {
+      setLoading(false);
+    }
+  }, [getAdminToken]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const loadGuard = useCallback(async () => {
+    setGuardLoading(true);
+    try {
+      const token = await getAdminToken();
+      const res = await fetch("/api/admin/image-guard", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal memuat anti-hotlink");
+      setGuardEnabled(Boolean(json.enabled));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat anti-hotlink");
+    } finally {
+      setGuardLoading(false);
+    }
+  }, [getAdminToken]);
+
+  useEffect(() => {
+    void loadGuard();
+  }, [loadGuard]);
+
+  const toggleGuard = async () => {
+    if (guardEnabled === null || guardLoading) return;
+    const next = !guardEnabled;
+    if (
+      !next &&
+      !window.confirm(
+        "Matikan anti-hotlink? Gambar chapter dapat dipasang langsung oleh situs lain.",
+      )
+    )
+      return;
+    setGuardLoading(true);
+    setError("");
+    try {
+      const token = await getAdminToken();
+      const res = await fetch("/api/admin/image-guard", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ enabled: next }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal mengubah anti-hotlink");
+      setGuardEnabled(Boolean(json.enabled));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengubah anti-hotlink");
+    } finally {
+      setGuardLoading(false);
+    }
+  };
+
+  const download = async () => {
+    setDownloading(true);
+    setError("");
+    try {
+      const token = await getAdminToken();
+      const res = await fetch("/api/admin/project-db/backup", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Backup belum tersedia");
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = status?.backup?.latest?.name || "ryukomik_project.dump";
+      a.click();
+      URL.revokeObjectURL(href);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengunduh backup");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <section className="space-y-4">
+      <DashPageHeader
+        eyebrow="Sistem · PostgreSQL Terpisah"
+        title="Project Database"
+        description="Status database Project, proteksi anti-hotlink Cloudflare, dan unduhan backup."
+        actions={
+          <DashIconBtn
+            onClick={() => {
+              void load();
+              void loadGuard();
+            }}
+            disabled={loading || guardLoading}
+            aria-label="Muat ulang"
+          >
+            <FiRefreshCw
+              size={15}
+              className={loading || guardLoading ? "animate-spin" : ""}
+            />
+          </DashIconBtn>
+        }
+      />
+
+      {error && (
+        <DashNotice tone="bad" className="flex items-center gap-2">
+          <FiAlertCircle className="shrink-0" size={15} />
+          <span>{error}</span>
+        </DashNotice>
+      )}
+
+      {status && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <DashStat
+            label="Ukuran Database"
+            value={status.database?.database_size || "-"}
+          />
+          <DashStat
+            label="Manga"
+            value={(status.counts?.mangas ?? 0).toLocaleString("id-ID")}
+          />
+          <DashStat
+            label="Chapter"
+            value={(status.counts?.chapters ?? 0).toLocaleString("id-ID")}
+          />
+          <DashStat
+            label="View Tercatat"
+            value={(status.counts?.views ?? 0).toLocaleString("id-ID")}
+          />
+        </div>
+      )}
+
+      <DashCard className="p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <FiShield
+                size={15}
+                className={
+                  guardEnabled === false ? "text-amber-300" : "text-emerald-300"
+                }
+              />
+              <p className="text-[13.5px] font-bold text-[var(--foreground)]">
+                Anti-hotlink Gambar
+              </p>
+              <DashBadge
+                tone={
+                  guardEnabled === null
+                    ? "neutral"
+                    : guardEnabled
+                      ? "ok"
+                      : "warn"
+                }
+              >
+                {guardEnabled === null
+                  ? "Memuat..."
+                  : guardEnabled
+                    ? "Aktif"
+                    : "Nonaktif"}
+              </DashBadge>
+            </div>
+            <p className="mt-1 text-[12px] text-[var(--muted-soft)]">
+              {guardEnabled === null
+                ? "Memuat status Cloudflare..."
+                : guardEnabled
+                  ? "Aktif — penggunaan gambar oleh situs lain diblokir."
+                  : "Nonaktif — gambar chapter dapat diakses dari situs lain."}
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--muted-soft)]">
+              Perubahan tersebar ke seluruh edge maksimal sekitar 15 detik.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={guardEnabled === true}
+            aria-label="Anti-hotlink gambar"
+            onClick={() => void toggleGuard()}
+            disabled={guardEnabled === null || guardLoading}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
+              guardEnabled ? "bg-emerald-500" : "bg-[var(--surface-3)]"
+            }`}
+          >
+            <span
+              className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                guardEnabled ? "left-6" : "left-1"
+              }`}
+            />
+          </button>
+        </div>
+      </DashCard>
+
+      {status && (
+        <DashCard>
+          <DashCardHeader
+            icon={<FiDatabase size={15} />}
+            title="Backup Harian Project DB"
+            right={
+              <DashBadge tone={status.backup?.configured ? "ok" : "warn"}>
+                {status.backup?.note || "Belum dikonfigurasi"}
+              </DashBadge>
+            }
+          />
+          <div className="space-y-3 p-4">
+            <p className="text-[12.5px] text-[var(--muted)]">
+              Terbaru:{" "}
+              <span className="font-mono text-[var(--foreground)]">
+                {status.backup?.latest
+                  ? `${status.backup.latest.name} (${(status.backup.latest.size / 1024 / 1024).toFixed(2)} MB)`
+                  : "belum ada"}
+              </span>
+              . Google Drive:{" "}
+              <span className="font-semibold text-[var(--foreground)]">
+                {status.backup?.driveConfigured
+                  ? "aktif"
+                  : "belum dikonfigurasi"}
+              </span>
+              .
+            </p>
+            <DashBtn
+              variant="primary"
+              onClick={() => void download()}
+              disabled={downloading || !status.backup?.latest}
+            >
+              <FiDownload size={14} />
+              {downloading ? "Mengunduh..." : "Download Backup Terbaru"}
+            </DashBtn>
+          </div>
+        </DashCard>
+      )}
+    </section>
+  );
 }

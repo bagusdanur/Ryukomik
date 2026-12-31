@@ -1,31 +1,40 @@
 "use client";
 
 import AuthStatusCard from "./AuthStatusCard";
-
+import DashboardOnlineCounter from "./DashboardOnlineCounter";
+import { Avatar } from "./dashboardUtils";
+import {
+  DashBadge,
+  DashCard,
+  DashCardHeader,
+  DashIconBtn,
+  DashPageHeader,
+  DashStat,
+} from "./ui";
 import {
   FiActivity,
-  FiBookOpen,
-  FiCheck,
-  FiRefreshCw,
-  FiUsers,
-  FiMessageCircle,
+  FiArrowRight,
   FiAward,
-  FiSmartphone,
-  FiVolume2,
-  FiZap,
+  FiBookOpen,
+  FiCheckSquare,
   FiDatabase,
   FiFlag,
   FiGift,
+  FiKey,
+  FiMessageCircle,
+  FiPenTool,
+  FiRefreshCw,
+  FiSmartphone,
+  FiUsers,
+  FiVolume2,
+  FiZap,
 } from "react-icons/fi";
 import { RiVipCrownLine } from "react-icons/ri";
-import { HiOutlineSparkles } from "react-icons/hi2";
-import { MdOutlinePeople } from "react-icons/md";
-import DashboardOnlineCounter from "./DashboardOnlineCounter";
 import type { ReactNode } from "react";
 
 type AdminUser = {
-  username?: string;
-  avatar_url?: string;
+  username?: string | null;
+  avatar_url?: string | null;
 };
 
 type DashboardStats = {
@@ -58,20 +67,6 @@ type DashboardHomeTabProps = {
   setFilter: (filter: string) => void;
 };
 
-type AvatarProps = {
-  name?: string;
-  url?: string;
-  size?: number;
-};
-
-type StatCardProps = {
-  icon: ReactNode;
-  badge: ReactNode;
-  value: ReactNode;
-  label: string;
-  detail?: ReactNode;
-};
-
 function titleCaseFromSlug(text = "") {
   return text
     .split("-")
@@ -100,57 +95,46 @@ function formatChapterActivity(slug = "") {
   };
 }
 
-function Avatar({ name = "", url = "", size = 36 }: AvatarProps) {
-  const initials = name?.slice(0, 2)?.toUpperCase() || "??";
-  const colors = [
-    "bg-violet-500",
-    "bg-amber-500",
-    "bg-teal-500",
-    "bg-pink-500",
-    "bg-blue-500",
-  ];
-  const color = colors[name?.charCodeAt(0) % colors.length] || colors[0];
-
-  if (url) {
-    return (
-      <img
-        src={url}
-        alt={name}
-        className="rounded-full object-cover flex-shrink-0"
-        style={{ width: size, height: size }}
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-        }}
-      />
-    );
-  }
-
+function ShortcutTile({
+  icon,
+  label,
+  sub,
+  badge,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  sub: string;
+  badge?: number;
+  onClick: () => void;
+}) {
   return (
-    <div
-      className={`${color} rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold`}
-      style={{ width: size, height: size, fontSize: size * 0.35 }}
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-[62px] items-center justify-between gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
     >
-      {initials}
-    </div>
-  );
-}
-
-function StatCard({ icon, badge, value, label, detail }: StatCardProps) {
-  return (
-    <div className="bg-[#13131a] border border-white/[.06] rounded-lg p-4">
-      <div className="flex items-center justify-between mb-3">
-        {icon}
-        {badge}
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition-colors group-hover:text-[var(--foreground)]">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[13px] font-semibold text-[var(--foreground)]">
+            {label}
+          </p>
+          <p className="truncate text-[11px] text-[var(--muted-soft)]">{sub}</p>
+        </div>
       </div>
-      <p
-        className="text-2xl font-bold"
-        style={{ fontFamily: "Space Mono, monospace" }}
-      >
-        {value}
-      </p>
-      <p className="text-[11px] text-white/30 mt-0.5">{label}</p>
-      {detail && <p className="text-[10px] text-white/20 mt-1">{detail}</p>}
-    </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {badge !== undefined && badge > 0 && (
+          <DashBadge tone="warn">{badge}</DashBadge>
+        )}
+        <FiArrowRight
+          size={14}
+          className="text-[var(--muted-soft)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--foreground)]"
+        />
+      </div>
+    </button>
   );
 }
 
@@ -165,454 +149,317 @@ export default function DashboardHomeTab({
   setPage,
   setFilter,
 }: DashboardHomeTabProps) {
+  const premiumRatio =
+    stats.totalUsers > 0 ? (stats.premiumUsers / stats.totalUsers) * 100 : 0;
+
   return (
-    <>
-      <div className="flex items-center gap-3 mb-1">
-        <Avatar
-          name={adminUser?.username || "Admin"}
-          url={adminUser?.avatar_url}
-          size={40}
-        />
-        <div>
-          <p className="text-[13px] font-bold text-white">
-            Halo, {adminUser?.username ?? "Admin"}
-          </p>
-          <p className="text-[11px] text-white/30">
-            Selamat datang kembali
-          </p>
-        </div>
-      </div>
-
-      <AuthStatusCard getAdminToken={getAdminToken} />
-
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard
-          icon={
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <MdOutlinePeople size={18} className="text-violet-400" />
+    <div className="space-y-4">
+      <DashPageHeader
+        eyebrow="Ringkasan"
+        title={`Halo, ${adminUser?.username ?? "Admin"}`}
+        description="Pantau trafik, status login, antrean pembayaran, dan operasional harian Ryukomik."
+        actions={
+          <div className="flex items-center gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2">
+            <Avatar
+              name={adminUser?.username || "Admin"}
+              url={adminUser?.avatar_url || ""}
+              size={30}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[12px] font-semibold leading-tight text-[var(--foreground)]">
+                {adminUser?.username ?? "Admin"}
+              </p>
+              <p className="text-[10.5px] text-[var(--muted-soft)]">
+                Administrator
+              </p>
             </div>
-          }
-          badge={
-            <span className="text-[10px] font-semibold bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full">
-              Total
-            </span>
-          }
-          value={stats.totalUsers.toLocaleString("id-ID")}
-          label="Total User (profil)"
-        />
+          </div>
+        }
+      />
 
-        <StatCard
-          icon={
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <RiVipCrownLine size={17} className="text-amber-400" />
-            </div>
-          }
-          badge={
-            <span className="text-[10px] font-semibold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
-              Premium
-            </span>
-          }
-          value={stats.premiumUsers.toLocaleString("id-ID")}
-          label="User Premium"
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <DashboardOnlineCounter />
-        <StatCard
-          icon={
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-              <FiMessageCircle size={17} className="text-cyan-300" />
-            </div>
-          }
-          badge={
-            <span className="text-[10px] font-semibold bg-cyan-500/10 text-cyan-300 px-2 py-0.5 rounded-full">
-              Total
-            </span>
-          }
-          value={stats.totalComments.toLocaleString("id-ID")}
-          label="Total Komentar"
-          detail="Semua komentar tersimpan"
-        />
-        <StatCard
-          icon={
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-              <FiMessageCircle size={17} className="text-indigo-400" />
-            </div>
-          }
-          badge={
-            <span className="text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-full">
-              Hari ini
-            </span>
-          }
-          value={stats.commentsToday.toLocaleString("id-ID")}
-          label="Komentar Hari Ini"
-          detail={`Total: ${stats.totalComments.toLocaleString("id-ID")}`}
-        />
-        <StatCard
-          icon={
-            <div className="w-9 h-9 rounded-xl bg-teal-500/10 flex items-center justify-center">
-              <FiBookOpen size={17} className="text-teal-400" />
-            </div>
-          }
-          badge={
-            <span className="text-[10px] font-semibold bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded-full">
-              Hari ini
-            </span>
-          }
-          value={stats.readsToday.toLocaleString("id-ID")}
-          label="Chapter Dibaca"
-          detail={`Total: ${stats.totalReads.toLocaleString("id-ID")}`}
-        />
-      </div>
-
-      <div className="bg-[#13131a] border border-white/[.06] rounded-lg p-4">
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-[12px] font-semibold text-white/60 flex items-center gap-1.5">
-            <HiOutlineSparkles size={13} className="text-amber-400" />
-            Rasio Premium
-          </p>
-          <p className="text-[12px] font-bold text-amber-400">
-            {stats.totalUsers > 0
-              ? ((stats.premiumUsers / stats.totalUsers) * 100).toFixed(1)
-              : "0"}
-            %
-          </p>
-        </div>
-        <div className="h-2 bg-white/[.06] rounded-full overflow-hidden">
-          <div
-            className="h-full bg-amber-500 rounded-full transition-all duration-700"
-            style={{
-              width:
-                stats.totalUsers > 0
-                  ? `${(stats.premiumUsers / stats.totalUsers) * 100}%`
-                  : "0%",
-            }}
-          />
-        </div>
-        <p className="text-[10px] text-white/25 mt-1.5">
-          {stats.premiumUsers} dari {stats.totalUsers} user berlangganan premium
-        </p>
-      </div>
-
-      <div className="bg-[#13131a] border border-white/[.06] rounded-lg p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <p className="text-[12px] font-semibold text-white/70">
-              Aktivitas Hari Ini
-            </p>
-            <p className="text-[10px] text-white/30">
-              Chapter paling dibaca dan pembaca teraktif
+      {/* Alert antrean pending */}
+      {pendingCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setPage("requests")}
+          className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-left transition-colors hover:bg-amber-500/15"
+        >
+          <div className="flex items-center gap-2.5">
+            <FiCheckSquare size={16} className="shrink-0 text-amber-300" />
+            <p className="text-[12.5px] font-semibold text-amber-200">
+              Ada {pendingCount} permintaan bukti bayar menunggu verifikasi
             </p>
           </div>
-          <button
-            onClick={fetchActivityToday}
-            disabled={activityLoading}
-            className="w-8 h-8 rounded-lg bg-white/[.05] border border-white/[.08] flex items-center justify-center text-white/40 hover:text-white transition-colors"
-          >
-            <FiRefreshCw
-              size={13}
-              className={activityLoading ? "animate-spin" : ""}
-            />
-          </button>
-        </div>
+          <span className="shrink-0 text-[12px] font-bold text-amber-200">
+            Tinjau →
+          </span>
+        </button>
+      )}
 
-        <div className="grid grid-cols-2 gap-3">
+      {/* KPI Grid */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <DashboardOnlineCounter />
+        <DashStat
+          label="Total User"
+          value={stats.totalUsers.toLocaleString("id-ID")}
+          detail="Profil terdaftar"
+          icon={<FiUsers size={15} />}
+        />
+        <DashStat
+          label="User Premium"
+          value={stats.premiumUsers.toLocaleString("id-ID")}
+          detail={`${premiumRatio.toFixed(1)}% dari total user`}
+          tone="warn"
+          icon={<RiVipCrownLine size={15} />}
+        />
+        <DashStat
+          label="Chapter Dibaca"
+          value={stats.readsToday.toLocaleString("id-ID")}
+          detail={`Total: ${stats.totalReads.toLocaleString("id-ID")}`}
+          icon={<FiBookOpen size={15} />}
+          badge={<DashBadge tone="neutral">Hari ini</DashBadge>}
+        />
+        <DashStat
+          label="Komentar Hari Ini"
+          value={stats.commentsToday.toLocaleString("id-ID")}
+          detail={`Total: ${stats.totalComments.toLocaleString("id-ID")}`}
+          icon={<FiMessageCircle size={15} />}
+          badge={<DashBadge tone="neutral">Hari ini</DashBadge>}
+        />
+        <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11.5px] font-medium text-[var(--muted-soft)]">
+              Rasio Premium
+            </span>
+            <span className="text-[12px] font-bold tabular-nums text-amber-300">
+              {premiumRatio.toFixed(1)}%
+            </span>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <div
+              className="h-full rounded-full bg-amber-400 transition-all duration-500"
+              style={{ width: `${Math.min(100, premiumRatio)}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] text-[var(--muted-soft)]">
+            {stats.premiumUsers.toLocaleString("id-ID")} dari{" "}
+            {stats.totalUsers.toLocaleString("id-ID")} akun aktif premium
+          </p>
+        </div>
+      </div>
+
+      {/* Auth Status */}
+      <AuthStatusCard getAdminToken={getAdminToken} />
+
+      {/* Aktivitas Hari Ini */}
+      <DashCard>
+        <DashCardHeader
+          icon={<FiActivity size={15} />}
+          title="Aktivitas Hari Ini"
+          description="Chapter paling banyak dibaca dan pembaca teraktif"
+          right={
+            <DashIconBtn
+              onClick={fetchActivityToday}
+              disabled={activityLoading}
+              aria-label="Muat ulang aktivitas"
+            >
+              <FiRefreshCw
+                size={14}
+                className={activityLoading ? "animate-spin" : ""}
+              />
+            </DashIconBtn>
+          }
+        />
+
+        <div className="grid gap-4 p-4 md:grid-cols-2">
           <div className="space-y-2">
-            <p className="text-[10px] uppercase font-semibold text-white/25">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
               Top Chapter
             </p>
             {activityToday.topChapters.length > 0 ? (
-              activityToday.topChapters.map((item) => {
-                const chapter = formatChapterActivity(item.slug);
-                return (
-                  <div
-                    key={item.slug}
-                    title={item.slug}
-                    className="rounded-xl bg-white/[.04] px-3 py-2"
-                  >
-                    <p className="text-[11px] text-white/65 truncate">
-                      {chapter.title}
-                    </p>
-                    <p className="text-[10px] text-white/25">
-                      {chapter.chapter ? `${chapter.chapter} - ` : ""}
-                      {item.count} baca
-                    </p>
-                  </div>
-                );
-              })
+              <div className="divide-y divide-[var(--line-soft)] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+                {activityToday.topChapters.map((item, idx) => {
+                  const chapter = formatChapterActivity(item.slug);
+                  return (
+                    <div
+                      key={item.slug}
+                      title={item.slug}
+                      className="flex items-center justify-between gap-3 px-3 py-2.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="w-4 shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted-soft)]">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
+                            {chapter.title}
+                          </p>
+                          {chapter.chapter && (
+                            <p className="text-[11px] text-[var(--muted-soft)]">
+                              {chapter.chapter}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[var(--muted)]">
+                        {item.count} baca
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
-              <p className="text-[11px] text-white/25">Belum ada data</p>
+              <p className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-4 text-[12px] text-[var(--muted-soft)]">
+                Belum ada data hari ini.
+              </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <p className="text-[10px] uppercase font-semibold text-white/25">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
               Pembaca Teraktif
             </p>
             {activityToday.topUsers.length > 0 ? (
-              activityToday.topUsers.map((item) => (
-                <div
-                  key={item.userId}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-white/[.04] px-3 py-2"
-                >
-                  <span className="min-w-0 truncate text-[11px] text-white/65">
-                    {item.profile?.username || "User"}
-                  </span>
-                  <span className="shrink-0 text-[10px] text-white/30">
-                    {item.count} baca
-                  </span>
-                </div>
-              ))
+              <div className="divide-y divide-[var(--line-soft)] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+                {activityToday.topUsers.map((item, idx) => (
+                  <div
+                    key={item.userId}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="w-4 shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted-soft)]">
+                        {idx + 1}
+                      </span>
+                      <span className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
+                        {item.profile?.username || "User"}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[var(--muted)]">
+                      {item.count} baca
+                    </span>
+                  </div>
+                ))}
+              </div>
             ) : (
-              <p className="text-[11px] text-white/25">Belum ada data</p>
+              <p className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-4 text-[12px] text-[var(--muted-soft)]">
+                Belum ada data hari ini.
+              </p>
             )}
           </div>
         </div>
-      </div>
+      </DashCard>
 
-      <div>
-        <p className="text-[10px] font-semibold text-white/20 uppercase tracking-widest mb-2.5">
+      {/* Akses Cepat */}
+      <div className="space-y-2.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
           Akses Cepat
         </p>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setPage("quick-ads")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-violet-500/30 hover:bg-violet-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <FiZap size={16} className="text-violet-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Quick Ads
-              </p>
-              <p className="text-[10px] text-white/30">Kelola iklan</p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("marathon")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-amber-400/30 hover:bg-amber-400/[.05] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-amber-400/10 flex items-center justify-center">
-              <FiAward size={16} className="text-amber-300" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Marathon Reading
-              </p>
-              <p className="text-[10px] text-white/30">
-                Hadiah &amp; pemenang
-              </p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("social")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-rose-500/30 hover:bg-rose-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-rose-500/10 flex items-center justify-center">
-              <FiFlag size={16} className="text-rose-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Sosial &amp; Laporan
-              </p>
-              <p className="text-[10px] text-white/30">
-                Laporan user &amp; live chat
-              </p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("rewards")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-amber-500/30 hover:bg-amber-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <FiGift size={16} className="text-amber-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Shards &amp; Toko
-              </p>
-              <p className="text-[10px] text-white/30">
-                Kelola reward &amp; shards
-              </p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("comments")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-cyan-500/30 hover:bg-cyan-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-              <FiMessageCircle size={16} className="text-cyan-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Komentar
-              </p>
-              <p className="text-[10px] text-white/30">
-                Moderasi diskusi
-              </p>
-            </div>
-          </button>
-
-          <button
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ShortcutTile
+            icon={<FiBookOpen size={15} />}
+            label="Project & R2"
+            sub="Upload komik & storage"
+            onClick={() => setPage("project")}
+          />
+          <ShortcutTile
+            icon={<FiPenTool size={15} />}
+            label="Scanlator"
+            sub="Review tim & chapter"
+            onClick={() => setPage("scanlator")}
+          />
+          <ShortcutTile
+            icon={<FiCheckSquare size={15} />}
+            label="Bukti Bayar"
+            sub={pendingCount > 0 ? `${pendingCount} menunggu` : "Semua clear"}
+            badge={pendingCount}
+            onClick={() => setPage("requests")}
+          />
+          <ShortcutTile
+            icon={<FiUsers size={15} />}
+            label="Kelola User"
+            sub={`${stats.totalUsers.toLocaleString("id-ID")} terdaftar`}
             onClick={() => {
               setPage("users");
               setFilter("all");
             }}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-violet-500/30 hover:bg-violet-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <FiUsers size={16} className="text-violet-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Kelola User
-              </p>
-              <p className="text-[10px] text-white/30">
-                {stats.totalUsers} terdaftar
-              </p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<RiVipCrownLine size={15} />}
+            label="User Premium"
+            sub={`${stats.premiumUsers.toLocaleString("id-ID")} aktif`}
             onClick={() => {
               setPage("users");
               setFilter("premium");
             }}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-amber-500/30 hover:bg-amber-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <RiVipCrownLine size={16} className="text-amber-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                User Premium
-              </p>
-              <p className="text-[10px] text-white/30">
-                {stats.premiumUsers} aktif
-              </p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<FiKey size={15} />}
+            label="Kode Premium"
+            sub="Generate & kelola redeem"
             onClick={() => setPage("codes")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-[#7c5cfc]/30 hover:bg-[#7c5cfc]/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-[#7c5cfc]/10 flex items-center justify-center">
-              <HiOutlineSparkles size={16} className="text-[#7c5cfc]" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Kode Prem
-              </p>
-              <p className="text-[10px] text-white/30">Generate & kelola</p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("requests")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-teal-500/30 hover:bg-teal-500/[.04] transition-all text-left relative"
-          >
-            {pendingCount > 0 && (
-              <span className="absolute top-3 right-3 w-5 h-5 bg-[#7c5cfc] rounded-full text-[9px] font-bold text-white flex items-center justify-center">
-                {pendingCount}
-              </span>
-            )}
-            <div className="w-9 h-9 rounded-xl bg-teal-500/10 flex items-center justify-center">
-              <FiCheck size={16} className="text-teal-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Bukti Bayar
-              </p>
-              <p className="text-[10px] text-white/30">
-                {pendingCount > 0 ? `${pendingCount} menunggu` : "Semua clear"}
-              </p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setPage("source-health")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-sky-500/30 hover:bg-sky-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-sky-500/10 flex items-center justify-center">
-              <FiActivity size={16} className="text-sky-400" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Source Health
-              </p>
-              <p className="text-[10px] text-white/30">Cek latency & error</p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<FiVolume2 size={15} />}
+            label="Pengumuman"
+            sub="Banner & push notifikasi"
             onClick={() => setPage("announcements")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-violet-500/30 hover:bg-violet-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <FiVolume2 size={16} className="text-violet-300" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Pengumuman
-              </p>
-              <p className="text-[10px] text-white/30">Kirim info ke pengguna</p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<FiFlag size={15} />}
+            label="Sosial & Laporan"
+            sub="Laporan user & live chat"
+            onClick={() => setPage("social")}
+          />
+          <ShortcutTile
+            icon={<FiMessageCircle size={15} />}
+            label="Moderasi Komentar"
+            sub="Diskusi & spoiler"
+            onClick={() => setPage("comments")}
+          />
+          <ShortcutTile
+            icon={<FiGift size={15} />}
+            label="Shards & Toko"
+            sub="Reward & katalog kosmetik"
+            onClick={() => setPage("rewards")}
+          />
+          <ShortcutTile
+            icon={<FiAward size={15} />}
+            label="Marathon Reading"
+            sub="Hadiah & pemenang"
+            onClick={() => setPage("marathon")}
+          />
+          <ShortcutTile
+            icon={<FiAward size={15} />}
+            label="Title Rush"
+            sub="Event mingguan"
             onClick={() => setPage("events")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-cyan-500/30 hover:bg-cyan-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-              <FiAward size={16} className="text-cyan-300" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Hadiah Event
-              </p>
-              <p className="text-[10px] text-white/30">Title Rush mingguan</p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<FiZap size={15} />}
+            label="Quick Ads"
+            sub="Kelola konfigurasi iklan"
+            onClick={() => setPage("quick-ads")}
+          />
+          <ShortcutTile
+            icon={<FiActivity size={15} />}
+            label="Source Health"
+            sub="Latency, cache & error"
+            onClick={() => setPage("source-health")}
+          />
+          <ShortcutTile
+            icon={<FiSmartphone size={15} />}
+            label="Setting APK"
+            sub="URL, versi & changelog"
             onClick={() => setPage("apk")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-emerald-500/30 hover:bg-emerald-500/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <FiSmartphone size={16} className="text-emerald-300" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Setting APK
-              </p>
-              <p className="text-[10px] text-white/30">URL, versi & log</p>
-            </div>
-          </button>
-
-          <button
+          />
+          <ShortcutTile
+            icon={<FiDatabase size={15} />}
+            label="Backup & DB"
+            sub="Backup harian & offsite"
             onClick={() => setPage("backup")}
-            className="bg-[#13131a] border border-white/[.06] rounded-lg p-4 flex items-center gap-3 hover:border-[#7c5cfc]/30 hover:bg-[#7c5cfc]/[.04] transition-all text-left"
-          >
-            <div className="w-9 h-9 rounded-xl bg-[#7c5cfc]/10 flex items-center justify-center">
-              <FiDatabase size={16} className="text-[#a997ff]" />
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-white/70">
-                Backup
-              </p>
-              <p className="text-[10px] text-white/30">Status, unduh & offsite</p>
-            </div>
-          </button>
-
+          />
         </div>
       </div>
-    </>
+    </div>
   );
 }

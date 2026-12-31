@@ -1627,47 +1627,49 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
     importChapterImagesFromSource(slug);
   };
 
-  // â”€â”€â”€ MANGA FORM VIEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── MANGA FORM VIEW ─────────────────────────────────────────
   if (view === "mangaForm") {
     return (
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-white/[.07] bg-[#111116] shadow-2xl shadow-black/20">
-        <div className="mb-0 flex items-center gap-3 border-b border-white/[.06] bg-gradient-to-r from-[#7c5cfc]/14 via-[#17151f] to-[#111116] px-4 py-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+        <div className="flex items-center gap-3 border-b border-[var(--line-soft)] bg-[var(--surface-0)] px-4 py-4 sm:px-6">
           <button
+            type="button"
             onClick={() => setView("mangaList")}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[.08] bg-white/[.05] text-white/60 transition hover:bg-white/[.1] hover:text-white"
+            aria-label="Kembali ke daftar project"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
           >
-            <FiChevronLeftIcon />
+            <FiChevronLeftIcon size={17} />
           </button>
-          <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[.16em] text-[#b5a8ff]">Project editor</p>
-            <h2 className="text-xl font-black tracking-tight sm:text-2xl">
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">Project Editor</p>
+            <h2 className="truncate text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
               {mangaForm.id ? "Edit Project Manga" : "Tambah Project Baru"}
             </h2>
-            <p className="mt-1 text-xs text-white/45">
+            <p className="mt-0.5 text-[12px] text-[var(--muted-soft)]">
               {mangaForm.id ? "Perbarui informasi manga" : "Upload karya mandiri kamu ke Ryukomik"}
             </p>
           </div>
         </div>
 
-        <form onSubmit={saveManga} className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:p-8">
+        <form onSubmit={saveManga} className="grid grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-[270px_minmax(0,1fr)]">
           {/* Cover */}
-          <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            <div className="aspect-[3/4] w-full rounded-2xl border-2 border-dashed border-white/10 bg-white/5 overflow-hidden flex flex-col items-center justify-center relative group">
+          <div className="space-y-3.5 lg:sticky lg:top-20 lg:self-start">
+            <div className="relative flex aspect-[3/4] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface-0)] group">
               {mangaForm.cover_url ? (
                 <>
                   <img src={mangaForm.cover_url} alt="Cover" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/45 md:bg-black/60 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 backdrop-blur-[2px] md:backdrop-blur-sm">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
                     <button
                       type="button"
                       onClick={() => coverInputRef.current?.click()}
-                      className="px-4 py-2 bg-white/20 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-white/30 text-white"
+                      className="flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[var(--accent)] px-4 text-[12.5px] font-semibold text-[var(--accent-fg)]"
                     >
                       <FiUploadCloudIcon /> Ganti Cover
                     </button>
                     <button
                       type="button"
                       onClick={() => setMangaForm({ ...mangaForm, cover_url: "" })}
-                      className="px-4 py-2 bg-rose-500/20 text-rose-400 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-rose-500/30"
+                      className="flex min-h-[40px] items-center gap-2 rounded-[10px] border border-rose-500/40 bg-rose-500/20 px-4 text-[12.5px] font-semibold text-rose-200"
                     >
                       <FiTrash2Icon /> Hapus
                     </button>
@@ -1677,72 +1679,76 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 <button
                   type="button"
                   onClick={() => coverInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center text-white/30 hover:text-white/60 transition-colors p-6"
+                  className="flex flex-col items-center justify-center p-6 text-[var(--muted-soft)] transition-colors hover:text-[var(--foreground)]"
                 >
                   {uploading ? (
-                    <div className="w-8 h-8 border-2 border-[#7c5cfc] border-t-transparent rounded-full animate-spin mb-2" />
+                    <div className="mb-2 h-7 w-7 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
                   ) : (
-                    <FiImageIcon size={32} className="mb-2 opacity-50" />
+                    <FiImageIcon size={28} className="mb-2 opacity-60" />
                   )}
-                  <span className="text-sm font-medium">{uploading ? "Mengunggah..." : "Upload Cover"}</span>
-                  <span className="text-[10px] mt-1 text-center">JPEG/PNG max 2MB, rasio 3:4</span>
+                  <span className="text-[13px] font-semibold">{uploading ? "Mengunggah..." : "Upload Cover"}</span>
+                  <span className="mt-1 text-center text-[11px]">JPEG/PNG/WebP · rasio 3:4</span>
                 </button>
               )}
               <input type="file" ref={coverInputRef} className="hidden" accept="image/*" onChange={uploadCover} />
-              <div className="mt-2 flex items-center gap-1 rounded-lg border border-white/10 bg-white/[.03] p-1 text-[10px]">
-                {STORAGE_ACCOUNT_OPTIONS.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => changeStorageAccount(acc.id)}
-                    className={`flex-1 rounded-md px-2 py-1 font-bold transition ${
-                      storageAccount === acc.id ? "bg-[#7c5cfc] text-white" : "text-white/40 hover:text-white/70"
-                    }`}
-                    title={acc.host}
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
             </div>
+
+            <div className="flex items-center gap-1 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] p-1">
+              {STORAGE_ACCOUNT_OPTIONS.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => changeStorageAccount(acc.id)}
+                  className={`min-h-[34px] flex-1 rounded-lg px-2 text-[11.5px] font-semibold transition-colors ${
+                    storageAccount === acc.id
+                      ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                      : "text-[var(--muted-soft)] hover:text-[var(--foreground)]"
+                  }`}
+                  title={acc.host}
+                >
+                  {acc.label}
+                </button>
+              ))}
+            </div>
+
             <div>
-              <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+              <label className="mb-1.5 block text-[11.5px] font-semibold text-[var(--muted)]">
                 Atau URL Gambar
               </label>
               <input
                 value={mangaForm.cover_url || ""}
                 onChange={(e) => setMangaForm({ ...mangaForm, cover_url: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                 placeholder="https://..."
               />
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[.03] p-3 space-y-2">
-              <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider block">
+
+            <div className="space-y-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
+              <label className="block text-[11.5px] font-semibold text-[var(--muted)]">
                 Import Cover dari Source
               </label>
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="flex flex-col gap-2">
                 <CustomSelect
                   size="sm"
                   value={importCoverSource}
                   onChange={setImportCoverSource}
                   ariaLabel="Sumber import cover"
-                  className="sm:w-32"
                   options={MANGA_SOURCES.map((s) => ({ value: s.id, label: s.label || s.id, badge: s.id }))}
                 />
-                <div className="relative flex-1 min-w-0">
+                <div className="relative min-w-0">
                   <input
                     value={importCoverSlug}
                     onChange={(e) => setImportCoverSlug(e.target.value)}
                     onFocus={() => setCoverSearchFocused(true)}
                     onBlur={() => setTimeout(() => setCoverSearchFocused(false), 150)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2.5 text-xs outline-none focus:border-[#7c5cfc]/50"
-                    placeholder="Cari judul, atau tempel slug/link..."
+                    className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[12.5px] text-[var(--foreground)] outline-none focus:border-[var(--line-strong)]"
+                    placeholder="Cari judul atau tempel slug/link..."
                   />
                   {coverSearchFocused && (coverSearchLoading || coverSearchResults.length > 0) && (
-                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#17171f] shadow-xl shadow-black/40">
+                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-[var(--line-strong)] bg-[var(--surface-2)]">
                       {coverSearchLoading && (
-                        <div className="px-3 py-3 text-xs text-white/40 flex items-center gap-2">
-                          <div className="w-3 h-3 border-2 border-white/20 border-t-white/60 rounded-full animate-spin" />
+                        <div className="flex items-center gap-2 px-3 py-3 text-xs text-[var(--muted-soft)]">
+                          <div className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--line-strong)] border-t-[var(--foreground)]" />
                           Mencari...
                         </div>
                       )}
@@ -1751,14 +1757,14 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                           key={item.slug}
                           type="button"
                           onClick={() => pickCoverResult(item)}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-white/[.06] transition-colors min-h-[44px]"
+                          className="flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[var(--surface-3)]"
                         >
                           {item.image ? (
-                            <img src={item.image} alt="" className="h-9 w-7 flex-shrink-0 rounded object-cover bg-white/10" />
+                            <img src={item.image} alt="" className="h-9 w-7 flex-shrink-0 rounded object-cover bg-[var(--surface-0)]" />
                           ) : (
-                            <div className="h-9 w-7 flex-shrink-0 rounded bg-white/10" />
+                            <div className="h-9 w-7 flex-shrink-0 rounded bg-[var(--surface-0)]" />
                           )}
-                          <span className="text-xs text-white/80 truncate">{item.title}</span>
+                          <span className="truncate text-xs text-[var(--foreground)]">{item.title}</span>
                         </button>
                       ))}
                     </div>
@@ -1769,10 +1775,10 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 type="button"
                 onClick={() => importCoverFromSource()}
                 disabled={importingCover || !importCoverSlug.trim()}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-white/[.06] px-3 py-2.5 text-xs font-bold text-white/80 transition hover:bg-white/[.1] disabled:opacity-50"
+                className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--line-strong)] disabled:opacity-40"
               >
                 {importingCover ? (
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--line-strong)] border-t-[var(--foreground)]" />
                 ) : (
                   <FiDownloadCloudIcon size={14} />
                 )}
@@ -1782,22 +1788,22 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
           </div>
 
           {/* Details */}
-          <div className="space-y-5 rounded-2xl border border-white/[.07] bg-white/[.025] p-4 sm:p-5 lg:p-6">
+          <div className="space-y-5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-4 sm:p-5">
             {!mangaForm.id && (
-              <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[.055] p-4">
+              <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
                 <div className="mb-3 flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300">
-                    <FiDownloadCloudIcon size={17} />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)]">
+                    <FiDownloadCloudIcon size={16} />
                   </div>
                   <div>
-                    <p className="text-sm font-black text-cyan-100">Isi otomatis dari Source</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/45">
+                    <p className="text-[13.5px] font-bold text-[var(--foreground)]">Isi Otomatis dari Source</p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--muted-soft)]">
                       Cari judul, periksa metadata, lalu isi form. Project tetap draft sampai disimpan manual.
                     </p>
                   </div>
                 </div>
 
-                <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="mb-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   {PROJECT_METADATA_SOURCES.map((source) => (
                     <button
                       key={source}
@@ -1809,10 +1815,10 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                         setThunderMetadata(null);
                         setThunderError("");
                       }}
-                      className={`rounded-lg border px-2.5 py-2 text-xs font-black capitalize transition ${
+                      className={`min-h-[36px] rounded-lg border px-2.5 text-[12px] font-semibold capitalize transition-colors ${
                         metadataSource === source
-                          ? "border-cyan-300/35 bg-cyan-400/15 text-cyan-200"
-                          : "border-white/[.08] bg-white/[.035] text-white/45 hover:bg-white/[.07] hover:text-white/75"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                          : "border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
                       }`}
                     >
                       {source}
@@ -1821,8 +1827,8 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 </div>
 
                 <div className="relative">
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111116] px-3 focus-within:border-cyan-300/40">
-                    <FiSearchIcon className="shrink-0 text-white/35" />
+                  <div className="flex items-center gap-2 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 focus-within:border-[var(--line-strong)]">
+                    <FiSearchIcon className="shrink-0 text-[var(--muted-soft)]" />
                     <input
                       value={thunderQuery}
                       onChange={(event) => {
@@ -1830,29 +1836,29 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                         setThunderMetadata(null);
                         setThunderError("");
                       }}
-                      className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-white/25"
+                      className="min-h-[42px] min-w-0 flex-1 bg-transparent text-[13px] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-soft)]"
                       placeholder={`Cari judul di ${metadataSource}...`}
                     />
                     {(thunderSearchLoading || thunderDetailLoading) && (
-                      <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-cyan-200/20 border-t-cyan-200" />
+                      <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--line-strong)] border-t-[var(--foreground)]" />
                     )}
                   </div>
 
                   {thunderResults.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-[#17171f] p-1 shadow-2xl shadow-black/50">
+                    <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-[var(--line-strong)] bg-[var(--surface-2)] p-1">
                       {thunderResults.map((item) => (
                         <button
                           key={item.slug}
                           type="button"
                           onClick={() => void pickThunderMetadata(item)}
-                          className="flex min-h-[52px] w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-white/[.07]"
+                          className="flex min-h-[52px] w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-3)]"
                         >
                           {item.image ? (
-                            <img src={item.image} alt="" className="h-11 w-8 shrink-0 rounded object-cover bg-white/10" />
+                            <img src={item.image} alt="" className="h-11 w-8 shrink-0 rounded object-cover bg-[var(--surface-0)]" />
                           ) : (
-                            <div className="h-11 w-8 shrink-0 rounded bg-white/10" />
+                            <div className="h-11 w-8 shrink-0 rounded bg-[var(--surface-0)]" />
                           )}
-                          <span className="line-clamp-2 text-xs font-semibold text-white/80">{item.title}</span>
+                          <span className="line-clamp-2 text-[12.5px] font-medium text-[var(--foreground)]">{item.title}</span>
                         </button>
                       ))}
                     </div>
@@ -1862,19 +1868,19 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 {thunderError && <p className="mt-2 text-xs text-rose-300">{thunderError}</p>}
 
                 {thunderMetadata && (
-                  <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
+                  <div className="mt-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-3">
                     <div className="flex gap-3">
                       {thunderMetadata.cover_url && (
-                        <img src={thunderMetadata.cover_url} alt="" className="h-24 w-16 shrink-0 rounded-lg object-cover bg-white/10" />
+                        <img src={thunderMetadata.cover_url} alt="" className="h-24 w-16 shrink-0 rounded-lg object-cover bg-[var(--surface-2)]" />
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-bold text-white">{thunderMetadata.title}</p>
-                        <p className="mt-1 truncate text-[11px] text-white/35">/{thunderMetadata.slug}</p>
-                        <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold uppercase tracking-wide">
-                          <span className="rounded-md bg-white/[.07] px-2 py-1 text-white/60">{thunderMetadata.type || "manga"}</span>
-                          <span className="rounded-md bg-emerald-400/10 px-2 py-1 text-emerald-300">{thunderMetadata.status || "ongoing"}</span>
+                        <p className="line-clamp-2 text-[13.5px] font-bold text-[var(--foreground)]">{thunderMetadata.title}</p>
+                        <p className="mt-1 truncate font-mono text-[11px] text-[var(--muted-soft)]">/{thunderMetadata.slug}</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-[10.5px] font-semibold uppercase">
+                          <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--muted)]">{thunderMetadata.type || "manga"}</span>
+                          <span className="rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">{thunderMetadata.status || "ongoing"}</span>
                           {!!thunderMetadata.genres?.length && (
-                            <span className="rounded-md bg-cyan-400/10 px-2 py-1 text-cyan-200">
+                            <span className="rounded-md border border-[var(--line-soft)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--muted)]">
                               {thunderMetadata.genres.length} genre
                             </span>
                           )}
@@ -1888,14 +1894,14 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                           setThunderMetadata(null);
                           setThunderQuery("");
                         }}
-                        className="rounded-lg px-3 py-2 text-xs font-bold text-white/45 transition hover:bg-white/[.06] hover:text-white"
+                        className="min-h-[38px] rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3.5 text-[12px] font-semibold text-[var(--muted)] hover:text-[var(--foreground)]"
                       >
                         Batal
                       </button>
                       <button
                         type="button"
                         onClick={applyThunderMetadata}
-                        className="flex items-center justify-center gap-2 rounded-lg bg-cyan-400 px-4 py-2 text-xs font-black text-[#041014] transition hover:bg-cyan-300"
+                        className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] bg-[var(--accent)] px-4 text-[12px] font-bold text-[var(--accent-fg)]"
                       >
                         <FiCheckIcon /> Isi Form
                       </button>
@@ -1905,18 +1911,18 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-b border-white/[.06] pb-4">
+            <div className="flex items-center justify-between border-b border-[var(--line-soft)] pb-3.5">
               <div>
-                <p className="text-sm font-bold">Informasi manga</p>
-                <p className="mt-0.5 text-xs text-white/40">Data ini ditampilkan pada halaman detail karya.</p>
+                <p className="text-[13.5px] font-bold text-[var(--foreground)]">Informasi Manga</p>
+                <p className="mt-0.5 text-[11.5px] text-[var(--muted-soft)]">Data ini ditampilkan pada halaman detail karya.</p>
               </div>
-              <span className={`rounded-lg px-2.5 py-1 text-[10px] font-black tracking-wide ${mangaForm.is_published ? "bg-emerald-400/10 text-emerald-300" : "bg-amber-400/10 text-amber-200"}`}>
+              <span className={`rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${mangaForm.is_published ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-amber-500/30 bg-amber-500/10 text-amber-300"}`}>
                 {mangaForm.is_published ? "PUBLIK" : "DRAFT"}
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                   Judul Manga *
                 </label>
                 <input
@@ -1930,19 +1936,19 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                       .replace(/(^-|-$)/g, "");
                     setMangaForm({ ...mangaForm, title, slug: mangaForm.id ? mangaForm.slug : slug });
                   }}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                  className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                   placeholder="Judul karya kamu..."
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                   URL Slug *
                 </label>
                 <input
                   required
                   value={mangaForm.slug || ""}
                   onChange={(e) => setMangaForm({ ...mangaForm, slug: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                  className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 font-mono text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                   placeholder="url-karya-kamu"
                 />
               </div>
@@ -1950,19 +1956,19 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 sm:col-span-1">
-                <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                   Author
                 </label>
                 <input
                   value={mangaForm.author || ""}
                   onChange={(e) => setMangaForm({ ...mangaForm, author: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                  className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                   placeholder="Nama Author"
                 />
               </div>
-              <div className="col-span-2 sm:col-span-1 grid grid-cols-2 gap-2">
+              <div className="col-span-2 grid grid-cols-2 gap-2.5 sm:col-span-1">
                 <div>
-                  <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                     Tipe
                   </label>
                   <CustomSelect
@@ -1979,7 +1985,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                     Status
                   </label>
                   <CustomSelect
@@ -1999,8 +2005,8 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
-                Genre (Pisahkan koma)
+              <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
+                Genre (pisahkan koma)
               </label>
               <input
                 value={mangaForm.genres?.join(", ") || ""}
@@ -2013,30 +2019,30 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                       .filter(Boolean),
                   })
                 }
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                 placeholder="Action, Fantasy, Comedy, Romance"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1 block">
+              <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">
                 Sinopsis
               </label>
               <textarea
                 value={mangaForm.description || ""}
                 onChange={(e) => setMangaForm({ ...mangaForm, description: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm h-28 resize-none outline-none focus:border-[#7c5cfc]/50 transition-colors"
+                className="h-28 w-full resize-none rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-2.5 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
                 placeholder="Tuliskan sinopsis singkat..."
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3">
-              <div className="flex min-w-0 items-start gap-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-500/[.06] px-4 py-3">
+              <div className="flex min-w-0 items-start gap-2.5">
                 <FiAlertTriangleIcon size={16} className="mt-0.5 shrink-0 text-rose-300" />
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-rose-100">Tandai 18+</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-white/45">
-                    Seri ini disembunyikan dari pengunjung yang mengaktifkan filter 18+ di Setting.
+                  <p className="text-[13px] font-semibold text-rose-200">Tandai 18+</p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-soft)]">
+                    Disembunyikan dari pengunjung yang mengaktifkan filter 18+ di Setting.
                   </p>
                 </div>
               </div>
@@ -2046,21 +2052,21 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                 aria-checked={Boolean(mangaForm.is_adult)}
                 aria-label="Tandai 18+"
                 onClick={() => setMangaForm({ ...mangaForm, is_adult: !mangaForm.is_adult })}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${mangaForm.is_adult ? "bg-rose-500" : "bg-white/15"}`}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${mangaForm.is_adult ? "bg-rose-500" : "bg-[var(--surface-3)]"}`}
               >
                 <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${mangaForm.is_adult ? "left-6" : "left-1"}`} />
               </button>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-white/[.06] pt-5">
-              <button type="button" onClick={() => setView("mangaList")} className="rounded-xl px-4 py-3 text-sm font-bold text-white/50 transition hover:bg-white/[.06] hover:text-white">Batal</button>
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--line-soft)] pt-4 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setView("mangaList")} className="min-h-[42px] rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[13px] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--foreground)]">Batal</button>
               <button
                 disabled={loading}
                 type="submit"
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7c5cfc] to-[#9b83fc] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#7c5cfc]/20 transition-all hover:from-[#6b4ae6] hover:to-[#8a72ec] disabled:opacity-50"
+                className="flex min-h-[42px] items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] px-5 text-[13px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-40"
               >
                 {loading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--accent-fg)] border-t-transparent" />
                 ) : (
                   <>
                     <FiSaveIcon /> Simpan Project Manga
@@ -2074,110 +2080,122 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
     );
   }
 
-  // â”€â”€â”€ CHAPTER LIST VIEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── CHAPTER LIST VIEW ───────────────────────────────────────
   if (view === "chapterList") {
     return (
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setView("mangaList")}
-            className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10"
-          >
-            <FiChevronLeftIcon />
-          </button>
-          <div className="flex-1 min-w-0">
-            <h2 className="font-bold text-base sm:text-lg leading-tight truncate">{activeManga?.title}</h2>
-            <p className="text-xs text-white/40">
-              {chapterTotal} chapter
-              {bulkMode && selectedChapters.size > 0 && ` â€¢ ${selectedChapters.size} dipilih`}
-            </p>
+        <div className="flex flex-col gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setView("mangaList")}
+              aria-label="Kembali ke daftar project"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+            >
+              <FiChevronLeftIcon size={17} />
+            </button>
+            <div className="min-w-0">
+              <h2 className="truncate text-[15px] font-bold leading-tight text-[var(--foreground)] sm:text-lg">{activeManga?.title}</h2>
+              <p className="mt-0.5 text-[12px] text-[var(--muted-soft)]">
+                {chapterTotal} chapter
+                {bulkMode && selectedChapters.size > 0 && ` · ${selectedChapters.size} dipilih`}
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {bulkMode ? (
               <>
                 <button
+                  type="button"
                   onClick={toggleSelectAllChaptersOnPage}
                   disabled={chapterList.length === 0}
-                  className="px-3 py-2 bg-white/5 text-white/70 rounded-xl text-xs font-bold disabled:opacity-40"
+                  className="min-h-[38px] rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--foreground)] disabled:opacity-40"
                 >
                   {chapterList.length > 0 && chapterList.every((c) => selectedChapters.has(c.id))
                     ? "Batal pilih"
                     : "Pilih semua"}
                 </button>
                 <button
+                  type="button"
                   onClick={bulkPublishChapters}
                   disabled={selectedChapters.size === 0}
-                  className="px-3 py-2 bg-emerald-500/20 text-emerald-300 rounded-xl text-xs font-bold disabled:opacity-50"
+                  className="min-h-[38px] rounded-[10px] border border-emerald-500/30 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-300 disabled:opacity-40"
                 >
                   Publish ({selectedChapters.size})
                 </button>
                 <ChapterLockControls chapters={chapterList.filter(chapter => selectedChapters.has(chapter.id))} getAdminToken={getAdminToken} onChanged={async () => { setSelectedChapters(new Set()); await fetchChapters(activeManga.slug); }} />
                 <button
+                  type="button"
                   onClick={bulkDeleteChapters}
                   disabled={selectedChapters.size === 0}
-                  className="px-3 py-2 bg-rose-500/20 text-rose-400 rounded-xl text-xs font-bold disabled:opacity-50"
+                  className="min-h-[38px] rounded-[10px] border border-rose-500/30 bg-rose-500/15 px-3 text-[12px] font-semibold text-rose-300 disabled:opacity-40"
                 >
                   Hapus ({selectedChapters.size})
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setBulkMode(false);
                     setSelectedChapters(new Set());
                   }}
-                  className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/50 hover:text-white"
+                  aria-label="Keluar mode pilih"
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"
                 >
-                  <FiXIcon size={14} />
+                  <FiXIcon size={15} />
                 </button>
               </>
             ) : (
               <>
                 <button
+                  type="button"
                   onClick={() => setBulkMode(true)}
-                  className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/50 hover:text-white"
+                  className="flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
                   title="Pilih banyak"
                 >
-                  <FiCheckIcon size={14} />
+                  <FiCheckIcon size={14} /> Pilih
                 </button>
                 {(draftChapterCount > 0 || publishingDrafts) && (
                   <button
+                    type="button"
                     onClick={() => void publishAllDraftChapters()}
                     disabled={publishingDrafts}
                     title="Publikasikan semua chapter berstatus draft (semua halaman)"
-                    className="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-60"
+                    className="flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-emerald-500/30 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
                   >
                     {publishingDrafts ? (
-                      <span className="w-4 h-4 border-2 border-emerald-300/40 border-t-emerald-300 rounded-full animate-spin" />
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-emerald-300/40 border-t-emerald-300" />
                     ) : (
-                      <FiCheckIcon />
+                      <FiCheckIcon size={14} />
                     )}
-                    <span className="sm:hidden">
+                    <span>
                       {publishingDrafts && publishDraftProgress
                         ? `${publishDraftProgress.done}/${publishDraftProgress.total}`
-                        : draftChapterCount}
-                    </span>
-                    <span className="hidden sm:inline">
-                      {publishingDrafts && publishDraftProgress
-                        ? `Memproses ${publishDraftProgress.done}/${publishDraftProgress.total}`
                         : `Publish Draft (${draftChapterCount})`}
                     </span>
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setAutoImportOpen((v) => !v)}
-                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 ${autoImportOpen ? "bg-emerald-400/20 text-emerald-300" : "bg-white/5 text-white/70 hover:bg-white/10"}`}
+                  className={`flex min-h-[38px] items-center gap-1.5 rounded-[10px] border px-3 text-[12px] font-semibold transition-colors ${
+                    autoImportOpen
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                      : "border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                  }`}
                   title="Auto-import sisa chapter dari source"
                 >
-                  <FiDownloadCloudIcon /> <span className="hidden sm:inline">Auto-Import</span>
+                  <FiDownloadCloudIcon size={14} /> Auto-Import
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setChapterForm({ image_urls: [], is_published: false });
                     setView("chapterForm");
                   }}
-                  className="px-3 py-2 bg-[#7c5cfc] hover:bg-[#6b4ae6] rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1"
+                  className="flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--accent)] px-3.5 text-[12px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90"
                 >
-                  <FiPlusIcon /> <span className="hidden sm:inline">Tambah</span>
+                  <FiPlusIcon size={14} /> Tambah
                 </button>
               </>
             )}
@@ -2223,7 +2241,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                     placeholder="Cari judul manga di source ini..."
                   />
                   {autoImportSearchFocused && (autoImportSearchLoading || autoImportSearchResults.length > 0) && (
-                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#17171f] shadow-xl shadow-black/40">
+                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-[var(--line-strong)] bg-[var(--surface-2)]">
                       {autoImportSearchLoading && (
                         <div className="px-3 py-3 text-xs text-white/40 flex items-center gap-2">
                           <div className="w-3 h-3 border-2 border-white/20 border-t-white/60 rounded-full animate-spin" />
@@ -2345,10 +2363,10 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
         )}
 
         {/* Search and filters */}
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/[.06] bg-[#13131a] p-3 sm:flex-row">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 sm:flex-row">
           <div className="relative flex-1">
-            <FiSearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={14} />
-            <input value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} className="w-full rounded-xl border border-white/10 bg-black/20 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-400/50" placeholder="Cari nomor atau judul chapter..." />
+            <FiSearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]" size={14} />
+            <input value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] pl-9 pr-3 text-[13px] text-[var(--foreground)] outline-none focus:border-[var(--line-strong)]" placeholder="Cari nomor atau judul chapter..." />
           </div>
           <CustomSelect
             size="sm"
@@ -2366,88 +2384,94 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
         </div>
 
         {dataError && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[.08] p-3 text-xs text-rose-200">
-            <span>{dataError}</span><button onClick={() => activeManga && fetchChapters(activeManga.slug)} className="rounded-lg bg-rose-400/15 px-3 py-2 font-bold">Coba lagi</button>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+            <span>{dataError}</span><button onClick={() => activeManga && fetchChapters(activeManga.slug)} className="min-h-[34px] rounded-lg bg-rose-500/20 px-3 font-semibold">Coba lagi</button>
           </div>
         )}
 
         {/* Chapter List */}
-        <div className="bg-[#13131a] border border-white/[.06] rounded-2xl overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
           {loading ? (
-            <div className="p-8 text-center text-white/30 text-sm">Memuat chapter...</div>
+            <div className="p-8 text-center text-[13px] text-[var(--muted-soft)]">Memuat chapter...</div>
           ) : filteredChapters.length === 0 ? (
-            <div className="p-8 text-center text-white/30 text-sm">
+            <div className="p-8 text-center text-[13px] text-[var(--muted-soft)]">
               {chapterSearch ? "Chapter tidak ditemukan" : "Belum ada chapter."}
             </div>
           ) : (
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-[var(--line-soft)]">
               {filteredChapters.map((chap) => (
-                <div key={chap.id} className="p-3 sm:p-4 flex flex-wrap items-center gap-3 hover:bg-white/[.02] transition-colors">
-                  {bulkMode && (
-                    <button
-                      onClick={() => toggleChapterSelect(chap.id)}
-                      className={`w-5 h-5 rounded border flex items-center justify-center flex-shrink-0 ${
-                        selectedChapters.has(chap.id)
-                          ? "bg-[#7c5cfc] border-[#7c5cfc]"
-                          : "border-white/20"
-                      }`}
-                    >
-                      {selectedChapters.has(chap.id) && <FiCheckIcon size={10} className="text-white" />}
-                    </button>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-bold text-sm">Chapter {chap.chapter_number}</p>
-                      <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${chap.is_published ? "bg-emerald-400/10 text-emerald-300" : "bg-amber-400/10 text-amber-200"}`}>
-                        {chap.is_published ? "PUBLIK" : "DRAFT"}
-                      </span>
+                <div key={chap.id} className="flex flex-col gap-3 p-3.5 transition-colors hover:bg-[var(--surface-2)]/40 sm:flex-row sm:items-center sm:p-4">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    {bulkMode && (
+                      <button
+                        type="button"
+                        onClick={() => toggleChapterSelect(chap.id)}
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+                          selectedChapters.has(chap.id)
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                            : "border-[var(--line-strong)]"
+                        }`}
+                      >
+                        {selectedChapters.has(chap.id) && <FiCheckIcon size={11} />}
+                      </button>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[13.5px] font-bold text-[var(--foreground)]">Chapter {chap.chapter_number}</p>
+                        <span className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${chap.is_published ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-amber-500/25 bg-amber-500/10 text-amber-300"}`}>
+                          {chap.is_published ? "PUBLIK" : "DRAFT"}
+                        </span>
+                      </div>
+                      <ChapterLockBadge chapter={chap} />
+                      <p className="mt-1 text-[11.5px] text-[var(--muted-soft)]">
+                        {chap.image_urls.length} gambar{chap.title ? ` · ${chap.title}` : ""} · {(viewStats.byChapter?.[chap.manga_slug]?.[String(chap.chapter_number)] || chap.view_count || 0).toLocaleString("id-ID")} views
+                      </p>
                     </div>
-                    <ChapterLockBadge chapter={chap} />
-                    <p className="text-[10px] text-white/40 mt-0.5">
-                      {chap.image_urls.length} gambar{chap.title ? ` â€¢ ${chap.title}` : ""}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-sky-300/75">
-                      <FiEyeIcon size={11} />
-                      {(viewStats.byChapter?.[chap.manga_slug]?.[String(chap.chapter_number)] || chap.view_count || 0).toLocaleString("id-ID")} views
-                    </p>
                   </div>
                   {!bulkMode && (
-                    <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                       <ChapterLockControls chapters={[chap]} getAdminToken={getAdminToken} onChanged={() => fetchChapters(activeManga.slug)} />
                       <button
+                        type="button"
                         onClick={() => { setChapterForm(chap); setView("chapterPreview"); }}
-                        className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center hover:bg-sky-500/20"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
                         title="Preview scroll"
                       >
                         <FiEyeIcon size={14} />
                       </button>
                       {!chap.is_published && (
                         <button
+                          type="button"
                           onClick={() => void copyDraftPreviewLink(chap)}
-                          className="flex h-8 items-center gap-1.5 rounded-lg bg-violet-500/10 px-2.5 text-[10px] font-bold text-violet-300 hover:bg-violet-500/20"
+                          className="flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                           title="Salin link preview publik (7 hari)"
                         >
                           <FiLinkIcon size={13} /> Link
                         </button>
                       )}
                       <button
+                        type="button"
                         onClick={() => togglePublishChapter(chap)}
-                        className={`rounded-lg px-2.5 h-8 text-[10px] font-bold ${chap.is_published ? "bg-amber-500/10 text-amber-300" : "bg-emerald-500/10 text-emerald-300"}`}
+                        className={`min-h-[36px] rounded-lg border px-2.5 text-[11.5px] font-semibold ${chap.is_published ? "border-amber-500/30 bg-amber-500/10 text-amber-300" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"}`}
                       >
                         {chap.is_published ? "Draft" : "Publish"}
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           setChapterForm(chap);
                           setView("chapterForm");
                         }}
-                        className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center hover:bg-emerald-500/20"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                        title="Edit chapter"
                       >
                         <FiEdit2Icon size={14} />
                       </button>
                       <button
+                        type="button"
                         onClick={() => deleteChapter(chap.id)}
-                        className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center hover:bg-rose-500/20"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                        title="Hapus chapter"
                       >
                         <FiTrash2Icon size={14} />
                       </button>
@@ -2459,11 +2483,11 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
           )}
         </div>
         {chapterTotal > chapterPageSize && (
-          <div className="flex items-center justify-between rounded-2xl border border-white/[.06] bg-[#13131a] px-4 py-3">
-            <p className="text-xs text-white/40">Halaman {chapterPage} dari {Math.ceil(chapterTotal / chapterPageSize)}</p>
+          <div className="flex items-center justify-between rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
+            <p className="text-[12px] tabular-nums text-[var(--muted-soft)]">Halaman {chapterPage} dari {Math.ceil(chapterTotal / chapterPageSize)}</p>
             <div className="flex gap-2">
-              <button disabled={chapterPage === 1 || loading} onClick={() => setChapterPage((page) => Math.max(1, page - 1))} className="rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-white/60 disabled:opacity-30">Sebelumnya</button>
-              <button disabled={chapterPage >= Math.ceil(chapterTotal / chapterPageSize) || loading} onClick={() => setChapterPage((page) => page + 1)} className="rounded-xl bg-emerald-400 px-3 py-2 text-xs font-black text-black disabled:opacity-30">Berikutnya</button>
+              <button disabled={chapterPage === 1 || loading} onClick={() => setChapterPage((page) => Math.max(1, page - 1))} className="min-h-[36px] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--foreground)] disabled:opacity-30">Sebelumnya</button>
+              <button disabled={chapterPage >= Math.ceil(chapterTotal / chapterPageSize) || loading} onClick={() => setChapterPage((page) => page + 1)} className="min-h-[36px] rounded-lg bg-[var(--accent)] px-3 text-[12px] font-bold text-[var(--accent-fg)] disabled:opacity-30">Berikutnya</button>
             </div>
           </div>
         )}
@@ -2514,25 +2538,29 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
 
   if (view === "chapterForm") {
     return (
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/[.07] bg-[#111116] shadow-2xl shadow-black/20">
-        <div className="border-b border-white/[.06] bg-gradient-to-r from-emerald-500/[.12] via-[#15171a] to-[#111116] px-4 py-5 sm:px-6">
-        <button
-          onClick={() => setView("chapterList")}
-          className="mb-4 flex items-center gap-2 text-sm font-bold text-white/50 transition hover:text-white"
-        >
-          <FiChevronLeftIcon /> Batal
-        </button>
-
-        <h2 className="flex items-center gap-2 text-xl font-black tracking-tight text-white">
-          {chapterForm.id ? "Edit Chapter" : "Upload Chapter Baru"}
-        </h2>
-        <p className="mt-1 text-xs text-white/45">Tambahkan detail chapter, lalu unggah halaman secara berurutan.</p>
+      <div className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)]">
+        <div className="flex items-center gap-3 border-b border-[var(--line-soft)] bg-[var(--surface-0)] px-4 py-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setView("chapterList")}
+            aria-label="Kembali ke daftar chapter"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
+          >
+            <FiChevronLeftIcon size={17} />
+          </button>
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">Chapter Editor</p>
+            <h2 className="text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
+              {chapterForm.id ? "Edit Chapter" : "Upload Chapter Baru"}
+            </h2>
+            <p className="mt-0.5 text-[12px] text-[var(--muted-soft)]">Tambahkan detail chapter, lalu unggah halaman secara berurutan.</p>
+          </div>
         </div>
 
         <form onSubmit={saveChapter} className="space-y-5 p-4 sm:p-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs text-white/40 mb-1 block">Nomor Chapter</label>
+              <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">Nomor Chapter</label>
               <input
                 required
                 type="text"
@@ -2545,44 +2573,46 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                     setChapterForm({ ...chapterForm, chapter_number: value });
                   }
                 }}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm"
+                className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 text-[13px] text-[var(--foreground)] outline-none focus:border-[var(--line-strong)]"
                 placeholder="Contoh: 2.5"
               />
             </div>
             <div>
-              <label className="text-xs text-white/40 mb-1 block">Judul (Opsional)</label>
+              <label className="mb-1.5 block text-[12px] font-semibold text-[var(--muted)]">Judul (Opsional)</label>
               <input
                 value={chapterForm.title || ""}
                 onChange={(e) => setChapterForm({ ...chapterForm, title: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm"
+                className="min-h-[42px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] px-3.5 text-[13px] text-[var(--foreground)] outline-none focus:border-[var(--line-strong)]"
                 placeholder="Awal Baru"
               />
             </div>
           </div>
 
-          <label className="flex items-center justify-between gap-4 rounded-2xl border border-white/[.08] bg-white/[.025] p-4">
+          <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-4">
             <div>
-              <p className="text-sm font-bold">Status publikasi</p>
-              <p className="mt-1 text-[10px] text-white/40">Biarkan draft selama pengecekan scroll dan revisi.</p>
+              <p className="text-[13.5px] font-semibold text-[var(--foreground)]">Status Publikasi</p>
+              <p className="mt-0.5 text-[11.5px] text-[var(--muted-soft)]">Biarkan draft selama pengecekan scroll dan revisi.</p>
             </div>
             <input type="checkbox" checked={Boolean(chapterForm.is_published)} onChange={(e) => setChapterForm({ ...chapterForm, is_published: e.target.checked })} className="h-5 w-5 accent-emerald-500" />
           </label>
 
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-4">
+          <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-0)] p-4 sm:p-5">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-bold text-sm">Gambar Chapter</p>
-                <p className="text-[10px] text-white/40 mt-1">Upload file berurutan. Diurutkan otomatis.</p>
+                <p className="text-[13.5px] font-bold text-[var(--foreground)]">Gambar Chapter</p>
+                <p className="mt-0.5 text-[11.5px] text-[var(--muted-soft)]">Upload file berurutan. Pilih akun R2 tujuan di kanan.</p>
               </div>
-              <div className="flex flex-col items-end gap-2">
-                <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[.03] p-1 text-[10px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] p-1">
                   {STORAGE_ACCOUNT_OPTIONS.map((acc) => (
                     <button
                       key={acc.id}
                       type="button"
                       onClick={() => changeStorageAccount(acc.id)}
-                      className={`rounded-md px-2 py-1 font-bold transition ${
-                        storageAccount === acc.id ? "bg-emerald-400/20 text-emerald-200" : "text-white/40 hover:text-white/70"
+                      className={`min-h-[32px] rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors ${
+                        storageAccount === acc.id
+                          ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                          : "text-[var(--muted-soft)] hover:text-[var(--foreground)]"
                       }`}
                       title={acc.host}
                     >
@@ -2594,9 +2624,9 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading || chapterForm.chapter_number == null}
-                  className="flex items-center gap-2 rounded-xl bg-emerald-400/[.12] px-4 py-2.5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-400/[.2] disabled:opacity-50"
+                  className="flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[var(--accent)] px-4 text-[12.5px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
-                  {uploading ? `${uploadProgress}%` : <><FiUploadCloudIcon /> Pilih</>}
+                  {uploading ? `${uploadProgress}%` : <><FiUploadCloudIcon /> Pilih Gambar</>}
                 </button>
               </div>
               <input type="file" multiple accept="image/*" ref={fileInputRef} className="hidden" onChange={uploadChapterImages} />
@@ -2664,11 +2694,11 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                         onChange={(e) => setImportChapterSlug(e.target.value)}
                         onFocus={() => setChapterSearchFocused(true)}
                         onBlur={() => setTimeout(() => setChapterSearchFocused(false), 150)}
-                        className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2.5 text-xs outline-none focus:border-[#7c5cfc]/50"
+                        className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 text-[12.5px] text-[var(--foreground)] outline-none focus:border-[var(--line-strong)]"
                         placeholder="Cari judul, atau tempel link chapter..."
                       />
                       {chapterSearchFocused && (chapterSearchLoading || chapterSearchResults.length > 0) && (
-                        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-white/10 bg-[#17171f] shadow-xl shadow-black/40">
+                        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-[var(--line-strong)] bg-[var(--surface-2)]">
                           {chapterSearchLoading && (
                             <div className="px-3 py-3 text-xs text-white/40 flex items-center gap-2">
                               <div className="w-3 h-3 border-2 border-white/20 border-t-white/60 rounded-full animate-spin" />
@@ -2840,11 +2870,18 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             </div>
           )}
 
-          <div className="flex justify-end border-t border-white/[.06] pt-5">
+          <div className="flex flex-col-reverse gap-2 border-t border-[var(--line-soft)] pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setView("chapterList")}
+              className="min-h-[42px] rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[13px] font-semibold text-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              Batal
+            </button>
             <button
               disabled={loading || uploading}
               type="submit"
-              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:opacity-50"
+              className="flex min-h-[42px] items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] px-5 text-[13px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <FiSaveIcon /> Simpan Chapter
             </button>
@@ -2854,27 +2891,46 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
     );
   }
 
-  // â”€â”€â”€ MANGA LIST VIEW (Default) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── MANGA LIST VIEW (Default) ───────────────────────────────
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-2xl border border-emerald-400/10 bg-gradient-to-br from-emerald-500/[.11] via-[#13131a] to-[#13131a] p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300/70">Content studio</p>
-            <h2 className="flex items-center gap-2 text-xl font-black tracking-tight sm:text-2xl">
-              <FiBookOpenIcon className="text-emerald-400" /> Project manga
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">Konten &amp; Tim</p>
+            <h2 className="mt-0.5 text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
+              Project Manga
             </h2>
-            <p className="mt-1 text-xs text-white/45">Kelola judul, chapter, dan status publikasi dalam satu tempat.</p>
+            <p className="mt-0.5 text-[12.5px] text-[var(--muted-soft)]">Kelola judul, chapter, storage R2, dan status publikasi.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/dashboard?page=project-db" className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.1] px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-400/[.18]">Database &amp; Backup</Link>
-            <button onClick={() => setActivityOpen((open) => !open)} className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-bold text-white/65 transition hover:bg-white/[.08]"><FiClockIcon /> Aktivitas</button>
-            <span className="rounded-xl border border-sky-400/15 bg-sky-400/[.08] px-3 py-2 text-xs font-bold text-sky-200">{totalViews.toLocaleString("id-ID")} views</span>
-            <span className="rounded-xl border border-violet-400/15 bg-violet-400/[.08] px-3 py-2 text-xs font-bold text-violet-200">{viewStats.readers7d.toLocaleString("id-ID")} pembaca / 7 hari</span>
-            <span className="rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-xs font-bold text-white/65">{viewStats.readersToday.toLocaleString("id-ID")} hari ini</span>
-            <span className="rounded-xl border border-emerald-400/15 bg-emerald-400/[.08] px-3 py-2 text-xs font-bold text-emerald-300">{publicationSummary.published} publik</span>
-            <span className="rounded-xl border border-amber-300/15 bg-amber-300/[.08] px-3 py-2 text-xs font-bold text-amber-200">{publicationSummary.drafts} draft</span>
+            <Link href="/dashboard?page=project-db" className="inline-flex min-h-[38px] items-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]">Database &amp; Backup</Link>
+            <button type="button" onClick={() => setActivityOpen((open) => !open)} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"><FiClockIcon size={13} /> Aktivitas</button>
+            <button type="button" onClick={() => { setMangaForm({ is_published: false }); setView("mangaForm"); }} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--accent)] px-3.5 text-[12px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90"><FiPlusIcon size={14} /> Tambah Manga</button>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2">
+            <p className="text-[10.5px] text-[var(--muted-soft)]">Total Views</p>
+            <p className="mt-0.5 text-[14px] font-bold tabular-nums text-[var(--foreground)]">{totalViews.toLocaleString("id-ID")}</p>
+          </div>
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2">
+            <p className="text-[10.5px] text-[var(--muted-soft)]">Pembaca 7 Hari</p>
+            <p className="mt-0.5 text-[14px] font-bold tabular-nums text-[var(--foreground)]">{viewStats.readers7d.toLocaleString("id-ID")}</p>
+          </div>
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2">
+            <p className="text-[10.5px] text-[var(--muted-soft)]">Hari Ini</p>
+            <p className="mt-0.5 text-[14px] font-bold tabular-nums text-[var(--foreground)]">{viewStats.readersToday.toLocaleString("id-ID")}</p>
+          </div>
+          <div className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2">
+            <p className="text-[10.5px] text-[var(--muted-soft)]">Publik</p>
+            <p className="mt-0.5 text-[14px] font-bold tabular-nums text-emerald-300">{publicationSummary.published}</p>
+          </div>
+          <div className="col-span-2 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] px-3 py-2 sm:col-span-1">
+            <p className="text-[10.5px] text-[var(--muted-soft)]">Draft</p>
+            <p className="mt-0.5 text-[14px] font-bold tabular-nums text-amber-300">{publicationSummary.drafts}</p>
           </div>
         </div>
       </div>
@@ -2882,7 +2938,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
       <ProjectStorageCard getAdminToken={getAdminToken} />
 
       {/* Pemisah project internal Ryukomik dan kiriman Scanlator */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.06] bg-[#13131a]/80 p-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-2">
         {([
           { key: "ryukomik", label: "Project Ryukomik", count: ownerCounts.ryukomik },
           { key: "scanlator", label: "Project Scanlator", count: ownerCounts.scanlator },
@@ -2893,22 +2949,22 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               key={tab.key}
               type="button"
               onClick={() => { setMangaOwner(tab.key); setMangaPage(1); }}
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors ${
                 active
-                  ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/30"
-                  : "text-white/50 hover:bg-white/[.05] hover:text-white/80"
+                  ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                  : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
               }`}
             >
               {tab.label}
-              <span className={`rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${
-                active ? "bg-emerald-400/20 text-emerald-100" : "bg-white/[.07] text-white/45"
+              <span className={`rounded-md px-1.5 py-0.5 text-[10.5px] tabular-nums ${
+                active ? "bg-black/15 text-[var(--accent-fg)]" : "bg-[var(--surface-2)] text-[var(--muted-soft)]"
               }`}>
                 {tab.count}
               </span>
             </button>
           );
         })}
-        <p className="ml-auto pr-2 text-[10px] text-white/35">
+        <p className="ml-auto hidden pr-2 text-[11.5px] text-[var(--muted-soft)] sm:block">
           {mangaOwner === "scanlator"
             ? "Judul kiriman tim Scanlator lewat Studio."
             : "Judul internal Ryukomik."}
@@ -2916,262 +2972,202 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
       </div>
 
       {activityOpen && (
-        <div className="rounded-2xl border border-white/[.07] bg-[#13131a] p-4">
-          <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-black">Aktivitas terbaru</p><p className="text-[10px] text-white/40">Perubahan penting pada Source Project.</p></div><button onClick={() => setActivityOpen(false)} className="rounded-lg p-2 text-white/40 hover:bg-white/[.06] hover:text-white"><FiXIcon /></button></div>
-          {activityLoading ? <p className="py-5 text-center text-xs text-white/35">Memuat aktivitas...</p> : activities.length === 0 ? <p className="py-5 text-center text-xs text-white/35">Belum ada aktivitas tercatat.</p> : (
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{activities.map((item) => <div key={item.id} className="rounded-xl border border-white/[.06] bg-black/20 p-3"><p className="text-xs font-bold capitalize text-white/75">{item.action.replaceAll("_", " ")} · {item.detail?.title || item.manga_slug || item.entity_type}</p><p className="mt-1 text-[10px] text-white/35">{new Date(item.created_at).toLocaleString("id-ID")}</p></div>)}</div>
+        <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-4">
+          <div className="mb-3 flex items-center justify-between"><div><p className="text-[13.5px] font-bold">Aktivitas Terbaru</p><p className="text-[11.5px] text-[var(--muted-soft)]">Perubahan penting pada Source Project.</p></div><button type="button" onClick={() => setActivityOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"><FiXIcon size={14} /></button></div>
+          {activityLoading ? <p className="py-5 text-center text-xs text-[var(--muted-soft)]">Memuat aktivitas...</p> : activities.length === 0 ? <p className="py-5 text-center text-xs text-[var(--muted-soft)]">Belum ada aktivitas tercatat.</p> : (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{activities.map((item) => <div key={item.id} className="rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] p-3"><p className="text-[12px] font-semibold capitalize text-[var(--foreground)]">{item.action.replaceAll("_", " ")} · {item.detail?.title || item.manga_slug || item.entity_type}</p><p className="mt-1 text-[11px] text-[var(--muted-soft)]">{new Date(item.created_at).toLocaleString("id-ID")}</p></div>)}</div>
           )}
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-white/[.06] bg-[#13131a]/80 p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <FiSearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={15} />
+          <FiSearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]" size={14} />
           <input
             value={mangaSearch}
             onChange={(e) => setMangaSearch(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-black/20 py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-emerald-400/45 focus:bg-black/30"
+            className="min-h-[40px] w-full rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-0)] pl-9 pr-3 text-[13px] text-[var(--foreground)] outline-none transition-colors focus:border-[var(--line-strong)]"
             placeholder="Cari judul, slug, atau author..."
           />
         </div>
-        <CustomSelect
-          size="sm"
-          value={mangaStatus}
-          onChange={setMangaStatus}
-          ariaLabel="Filter status manga"
-          className="sm:w-40"
-          options={[
-            { value: "all", label: "Semua status" },
-            { value: "published", label: "Publik", dotColor: "#34d399" },
-            { value: "draft", label: "Draft", dotColor: "#fbbf24" },
-            { value: "ongoing", label: "Ongoing", dotColor: "#38bdf8" },
-            { value: "completed", label: "Completed", dotColor: "#a78bfa" },
-            { value: "dropped", label: "Dropped", dotColor: "#f43f5e" },
-            { value: "trash", label: "Trash", dotColor: "#64748b" },
-          ]}
-        />
-        <CustomSelect
-          size="sm"
-          value={mangaSort}
-          onChange={setMangaSort}
-          ariaLabel="Urutkan manga"
-          className="sm:w-44"
-          options={[
-            { value: "updated_desc", label: "Terbaru diubah" },
-            { value: "created_desc", label: "Terbaru dibuat" },
-            { value: "title_asc", label: "Judul A-Z" },
-            { value: "views_desc", label: "Views terbanyak" },
-          ]}
-        />
-        <div className="flex items-center gap-2">
-          <span className="mr-auto whitespace-nowrap text-xs text-white/40 sm:mr-1">{mangaTotal} manga</span>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <CustomSelect
+            size="sm"
+            value={mangaStatus}
+            onChange={setMangaStatus}
+            ariaLabel="Filter status manga"
+            className="sm:w-36"
+            options={[
+              { value: "all", label: "Semua status" },
+              { value: "published", label: "Publik", dotColor: "#34d399" },
+              { value: "draft", label: "Draft", dotColor: "#fbbf24" },
+              { value: "ongoing", label: "Ongoing", dotColor: "#38bdf8" },
+              { value: "completed", label: "Completed", dotColor: "#a78bfa" },
+              { value: "dropped", label: "Dropped", dotColor: "#f43f5e" },
+              { value: "trash", label: "Trash", dotColor: "#64748b" },
+            ]}
+          />
+          <CustomSelect
+            size="sm"
+            value={mangaSort}
+            onChange={setMangaSort}
+            ariaLabel="Urutkan manga"
+            className="sm:w-40"
+            options={[
+              { value: "updated_desc", label: "Terbaru diubah" },
+              { value: "created_desc", label: "Terbaru dibuat" },
+              { value: "title_asc", label: "Judul A-Z" },
+              { value: "views_desc", label: "Views terbanyak" },
+            ]}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <span className="whitespace-nowrap text-[12px] tabular-nums text-[var(--muted-soft)]">{mangaTotal} manga</span>
           {bulkMode ? (
-            <>
-              <button onClick={bulkDeleteManga} disabled={selectedManga.size === 0} className="rounded-xl bg-rose-500/15 px-3 py-2.5 text-xs font-bold text-rose-400 transition hover:bg-rose-500/25 disabled:opacity-50">Hapus ({selectedManga.size})</button>
-              <button onClick={() => { setBulkMode(false); setSelectedManga(new Set()); }} className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[.06] text-white/50 hover:text-white"><FiXIcon size={15} /></button>
-            </>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={bulkDeleteManga} disabled={selectedManga.size === 0} className="min-h-[38px] rounded-[10px] border border-rose-500/30 bg-rose-500/15 px-3 text-[12px] font-semibold text-rose-300 disabled:opacity-40">Hapus ({selectedManga.size})</button>
+              <button type="button" onClick={() => { setBulkMode(false); setSelectedManga(new Set()); }} className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--foreground)]"><FiXIcon size={15} /></button>
+            </div>
           ) : (
-            <>
-              <button onClick={() => setBulkMode(true)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[.08] bg-white/[.04] text-white/55 transition hover:bg-white/[.09] hover:text-white" title="Pilih banyak"><FiCheckIcon size={15} /></button>
-              <button onClick={() => { setMangaForm({ is_published: false }); setView("mangaForm"); }} className="flex items-center gap-1.5 rounded-xl bg-[#7c5cfc] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#7c5cfc]/20 transition hover:bg-[#6b4ae6]"><FiPlusIcon size={15} /> Tambah manga</button>
-            </>
+            <button type="button" onClick={() => setBulkMode(true)} className="flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]" title="Pilih banyak"><FiCheckIcon size={14} /> Pilih</button>
           )}
         </div>
-      </div>
-
-      <div className="hidden">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-bold text-base sm:text-lg flex items-center gap-2">
-            <FiBookOpenIcon className="text-emerald-400" /> Project
-          </h2>
-          <p className="text-[11px] text-white/40 mt-1">
-            {mangaList.length} manga{bulkMode && selectedManga.size > 0 ? ` â€¢ ${selectedManga.size} dipilih` : ""}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {bulkMode ? (
-            <>
-              <button
-                onClick={bulkDeleteManga}
-                disabled={selectedManga.size === 0}
-                className="px-3 py-2 bg-rose-500/20 text-rose-400 rounded-xl text-xs font-bold disabled:opacity-50"
-              >
-                Hapus ({selectedManga.size})
-              </button>
-              <button
-                onClick={() => {
-                  setBulkMode(false);
-                  setSelectedManga(new Set());
-                }}
-                className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/50 hover:text-white"
-              >
-                <FiXIcon size={14} />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => setBulkMode(true)}
-                className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/50 hover:text-white"
-                title="Pilih banyak"
-              >
-                <FiCheckIcon size={14} />
-              </button>
-              <button
-                onClick={() => {
-                  setMangaForm({ is_published: false });
-                  setView("mangaForm");
-                }}
-                className="px-3 py-2 bg-[#7c5cfc] hover:bg-[#6b4ae6] rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1"
-              >
-                <FiPlusIcon /> <span className="hidden sm:inline">Tambah</span>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Search */}
-      <div className="relative">
-        <FiSearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={14} />
-        <input
-          value={mangaSearch}
-          onChange={(e) => setMangaSearch(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#7c5cfc]/50 transition-colors"
-          placeholder="Cari manga..."
-        />
-      </div>
       </div>
 
       {dataError && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[.08] p-3 text-xs text-rose-200">
-          <span>{dataError}</span><button onClick={() => void fetchManga()} className="rounded-lg bg-rose-400/15 px-3 py-2 font-bold">Coba lagi</button>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+          <span>{dataError}</span><button type="button" onClick={() => void fetchManga()} className="min-h-[34px] rounded-lg bg-rose-500/20 px-3 font-semibold">Coba lagi</button>
         </div>
       )}
 
       {/* Manga Grid */}
       {loading && mangaList.length === 0 ? (
-        <div className="p-8 text-center text-white/30 text-sm">Memuat data...</div>
+        <div className="p-8 text-center text-[13px] text-[var(--muted-soft)]">Memuat data...</div>
       ) : filteredManga.length === 0 ? (
-        <div className="bg-[#13131a] border border-white/[.06] rounded-2xl p-8 text-center flex flex-col items-center">
-          <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 text-white/20">
-            <FiBookOpenIcon size={24} />
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-[var(--line-soft)] bg-[var(--surface-1)] p-8 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted-soft)]">
+            <FiBookOpenIcon size={20} />
           </div>
-          <p className="text-white/40 mb-1">{mangaSearch ? "Manga tidak ditemukan" : "Belum ada project"}</p>
-          {!mangaSearch && <p className="text-xs text-white/30">Klik tombol Tambah untuk memulai</p>}
+          <p className="text-[13.5px] font-semibold text-[var(--foreground)]">{mangaSearch ? "Manga tidak ditemukan" : "Belum ada project"}</p>
+          {!mangaSearch && <p className="mt-1 text-[12px] text-[var(--muted-soft)]">Klik tombol Tambah Manga untuk memulai.</p>}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredManga.map((manga) => (
-            <div key={manga.id} className="group overflow-hidden rounded-2xl border border-white/[.07] bg-[#13131a] shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-400/30 hover:shadow-xl hover:shadow-black/25">
-              <div className="relative aspect-[4/5] cursor-pointer overflow-hidden" onClick={() => !bulkMode && !manga.deleted_at && openChapters(manga)}>
+            <div key={manga.id} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] transition-colors hover:border-[var(--line-strong)]">
+              <div className="relative aspect-[16/10] cursor-pointer overflow-hidden bg-[var(--surface-0)] sm:aspect-[4/5]" onClick={() => !bulkMode && !manga.deleted_at && openChapters(manga)}>
                 {manga.cover_url ? (
-                  <img src={manga.cover_url} alt={manga.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <img src={manga.cover_url} alt={manga.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                 ) : (
-                  <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/10">
-                    <FiImageIcon size={32} />
+                  <div className="flex h-full w-full items-center justify-center text-[var(--muted-soft)]">
+                    <FiImageIcon size={28} />
                   </div>
                 )}
                 {bulkMode && (
-                  <div className="absolute top-2 left-2 z-10">
-                    <button disabled={Boolean(manga.deleted_at)}
+                  <div className="absolute left-2.5 top-2.5 z-10">
+                    <button
+                      type="button"
+                      disabled={Boolean(manga.deleted_at)}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleMangaSelect(manga.id);
                       }}
-                      className={`w-6 h-6 rounded-md border flex items-center justify-center ${
+                      className={`flex h-6 w-6 items-center justify-center rounded-md border ${
                         selectedManga.has(manga.id)
-                          ? "bg-[#7c5cfc] border-[#7c5cfc]"
-                          : "bg-black/50 border-white/30"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                          : "border-white/40 bg-black/60"
                       }`}
                     >
-                      {selectedManga.has(manga.id) && <FiCheckIcon size={12} className="text-white" />}
+                      {selectedManga.has(manga.id) && <FiCheckIcon size={12} />}
                     </button>
                   </div>
                 )}
-                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0d0d12] via-[#0d0d12]/15 to-transparent p-3.5">
+                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/25 to-transparent p-3">
                   <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); toggleSpotlight(manga); }}
-                      className={`flex items-center justify-center rounded-full w-6 h-6 text-[11px] transition ${
+                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[12px] transition-colors ${
                         manga.is_spotlight
-                          ? "bg-yellow-500/90 text-black shadow-lg"
-                          : "bg-black/50 text-white/40 hover:text-yellow-300"
+                          ? "bg-amber-400 text-black"
+                          : "bg-black/65 text-white/60 hover:text-amber-300"
                       }`}
                       title={manga.is_spotlight ? "Hapus dari spotlight" : "Jadikan spotlight"}
                     >
                       ★
                     </button>
                     {manga.is_adult && (
-                      <span className="rounded-full bg-rose-500/90 px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                         18+
                       </span>
                     )}
-                    <span className="flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-sm px-2 py-1 text-[9px] font-bold text-white/80">
+                    <span className="flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white/90">
                       <FiEyeIcon size={10} />
                       {(manga.view_count || 0).toLocaleString("id-ID")}
                     </span>
-                    <span className={`rounded-full px-2 py-1 text-[9px] font-black tracking-wide shadow-lg ${
-                      manga.deleted_at ? "bg-rose-500/90 text-white" : manga.is_published
-                        ? "bg-emerald-500/90 text-white"
-                        : "bg-amber-400/90 text-black"
+                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                      manga.deleted_at ? "bg-rose-500 text-white" : manga.is_published
+                        ? "bg-emerald-500 text-black"
+                        : "bg-amber-400 text-black"
                     }`}>
                       {manga.deleted_at ? "TRASH" : manga.is_published ? "PUBLIK" : "DRAFT"}
                     </span>
                   </div>
-                  <h3 className="line-clamp-2 text-sm font-black leading-tight text-white sm:text-[15px]">{manga.title}</h3>
-                  <p className="mt-1 text-[10px] font-medium text-white/65 capitalize">
-                    {manga.type} • {manga.status}
+                  <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-white">{manga.title}</h3>
+                  <p className="mt-0.5 text-[11px] font-medium capitalize text-white/70">
+                    {manga.type} · {manga.status}
                   </p>
                   {(!manga.cover_url || !manga.type || !manga.status) && (
-                    <p className="mt-1 flex items-center gap-1 text-[9px] font-bold text-amber-300"><FiAlertTriangleIcon size={10} /> Metadata belum lengkap</p>
+                    <p className="mt-1 flex items-center gap-1 text-[10.5px] font-semibold text-amber-300"><FiAlertTriangleIcon size={11} /> Metadata belum lengkap</p>
                   )}
                 </div>
               </div>
               {!bulkMode && manga.deleted_at ? (
-                <div className="border-t border-white/[.05] bg-[#101015] p-2.5">
-                  <button onClick={() => void restoreManga(manga)} className="w-full rounded-xl bg-emerald-400/[.12] px-3 py-2.5 text-[11px] font-black text-emerald-300 transition hover:bg-emerald-400/[.2]">Pulihkan dari Trash</button>
+                <div className="border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5">
+                  <button type="button" onClick={() => void restoreManga(manga)} className="min-h-[38px] w-full rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-300 hover:bg-emerald-500/20">Pulihkan dari Trash</button>
                 </div>
               ) : !bulkMode && (
-                <div className="grid grid-cols-2 gap-2 border-t border-white/[.05] bg-[#101015] p-2.5">
+                <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5">
                   <button
+                    type="button"
                     onClick={() => openChapters(manga)}
-                    className="rounded-xl bg-emerald-400/[.1] px-3 py-2.5 text-[11px] font-black text-emerald-300 transition hover:bg-emerald-400/[.18]"
+                    className="min-h-[36px] rounded-lg bg-[var(--accent)] px-2.5 text-[11.5px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90"
                   >
-                    Kelola chapter
+                    Chapter
                   </button>
                   <button
+                    type="button"
                     onClick={() => setMangaConfirmation({ action: manga.is_published ? "draft" : "publish", manga })}
-                    className={`rounded-xl px-2 py-2.5 text-[11px] font-black transition ${
+                    className={`min-h-[36px] rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
                       manga.is_published
-                        ? "bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
-                        : "bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
                     }`}
                   >
-                    {manga.is_published ? "Jadikan draft" : "Publikasikan"}
+                    {manga.is_published ? "Draft" : "Publik"}
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setMangaForm(manga);
                       setView("mangaForm");
                     }}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-white/[.07] bg-white/[.04] px-3 py-2.5 text-[11px] font-bold text-white/60 transition hover:bg-white/[.1] hover:text-white"
+                    className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                   >
-                    <FiEdit2Icon size={13} /> Edit
+                    <FiEdit2Icon size={12} /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMangaConfirmation({ action: "delete", manga })}
+                    className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11.5px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <FiTrash2Icon size={12} /> Hapus
                   </button>
                   {manga.is_published && (
-                    <Link href={`/komik/project/${manga.slug}`} target="_blank" className="flex items-center justify-center gap-1.5 rounded-xl border border-sky-400/10 bg-sky-400/[.07] px-3 py-2.5 text-[11px] font-bold text-sky-300 transition hover:bg-sky-400/[.14]">
-                      <FiExternalLinkIcon size={13} /> Lihat publik
+                    <Link href={`/komik/project/${manga.slug}`} target="_blank" className="col-span-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 text-[11.5px] font-semibold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]">
+                      <FiExternalLinkIcon size={12} /> Buka halaman publik
                     </Link>
                   )}
-                  <button
-                    onClick={() => setMangaConfirmation({ action: "delete", manga })}
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/10 px-3 py-2.5 text-[11px] font-bold text-rose-300 transition hover:bg-rose-500/20"
-                  >
-                    <FiTrash2Icon size={13} /> Hapus
-                  </button>
                 </div>
               )}
             </div>
@@ -3180,45 +3176,45 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
       )}
 
       {mangaTotal > mangaPageSize && (
-        <div className="flex items-center justify-between rounded-2xl border border-white/[.06] bg-[#13131a] px-4 py-3">
-          <p className="text-xs text-white/40">Halaman {mangaPage} dari {Math.ceil(mangaTotal / mangaPageSize)}</p>
+        <div className="flex items-center justify-between rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-4 py-3">
+          <p className="text-[12px] tabular-nums text-[var(--muted-soft)]">Halaman {mangaPage} dari {Math.ceil(mangaTotal / mangaPageSize)}</p>
           <div className="flex gap-2">
-            <button disabled={mangaPage === 1 || loading} onClick={() => setMangaPage((page) => Math.max(1, page - 1))} className="rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-white/60 disabled:opacity-30">Sebelumnya</button>
-            <button disabled={mangaPage >= Math.ceil(mangaTotal / mangaPageSize) || loading} onClick={() => setMangaPage((page) => page + 1)} className="rounded-xl bg-emerald-400 px-3 py-2 text-xs font-black text-black disabled:opacity-30">Berikutnya</button>
+            <button disabled={mangaPage === 1 || loading} onClick={() => setMangaPage((page) => Math.max(1, page - 1))} className="min-h-[36px] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-3 text-[12px] font-semibold text-[var(--foreground)] disabled:opacity-30">Sebelumnya</button>
+            <button disabled={mangaPage >= Math.ceil(mangaTotal / mangaPageSize) || loading} onClick={() => setMangaPage((page) => page + 1)} className="min-h-[36px] rounded-lg bg-[var(--accent)] px-3 text-[12px] font-bold text-[var(--accent-fg)] disabled:opacity-30">Berikutnya</button>
           </div>
         </div>
       )}
 
       {mangaConfirmation && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#16161d] shadow-2xl shadow-black/60">
-            <div className={`h-1.5 ${mangaConfirmation.action === "delete" ? "bg-rose-500" : mangaConfirmation.action === "publish" ? "bg-emerald-400" : "bg-amber-400"}`} />
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/80 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={() => setMangaConfirmation(null)}>
+          <div className="w-full max-w-md overflow-hidden rounded-t-2xl border border-[var(--line-strong)] bg-[var(--surface-1)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 sm:p-6">
-              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-2xl ${mangaConfirmation.action === "delete" ? "bg-rose-500/12 text-rose-300" : mangaConfirmation.action === "publish" ? "bg-emerald-400/12 text-emerald-300" : "bg-amber-400/12 text-amber-200"}`}>
-                {mangaConfirmation.action === "delete" ? <FiTrash2Icon size={19} /> : <FiCheckIcon size={20} />}
+              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${mangaConfirmation.action === "delete" ? "border-rose-500/30 bg-rose-500/10 text-rose-300" : mangaConfirmation.action === "publish" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-amber-500/30 bg-amber-500/10 text-amber-300"}`}>
+                {mangaConfirmation.action === "delete" ? <FiTrash2Icon size={18} /> : <FiCheckIcon size={18} />}
               </div>
-              <p className="text-lg font-black tracking-tight">
+              <p className="text-[16px] font-bold text-[var(--foreground)]">
                 {mangaConfirmation.action === "delete"
                   ? "Hapus project ini?"
                   : mangaConfirmation.action === "publish"
                     ? "Publikasikan project?"
                     : "Jadikan project sebagai draft?"}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-white/55">
-                <span className="font-bold text-white/85">{mangaConfirmation.manga.title}</span>{" "}
+              <p className="mt-2 text-[13px] leading-relaxed text-[var(--muted)]">
+                <span className="font-semibold text-[var(--foreground)]">{mangaConfirmation.manga.title}</span>{" "}
                 {mangaConfirmation.action === "delete"
                   ? "akan dipindahkan ke Trash dan disembunyikan dari halaman publik. Chapter serta gambar R2 tetap aman dan dapat dipulihkan."
                   : mangaConfirmation.action === "publish"
                     ? "akan langsung tampil pada listing, pencarian, dan halaman publik Ryukomik."
                     : "tidak lagi tampil pada listing, pencarian, detail, maupun reader publik."}
               </p>
-              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <button onClick={() => setMangaConfirmation(null)} className="rounded-xl px-4 py-2.5 text-sm font-bold text-white/55 transition hover:bg-white/[.06] hover:text-white">Batal</button>
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setMangaConfirmation(null)} className="min-h-[40px] rounded-[10px] border border-[var(--line-soft)] bg-[var(--surface-2)] px-4 text-[13px] font-semibold text-[var(--foreground)]">Batal</button>
                 <button
+                  type="button"
                   onClick={confirmMangaAction}
-                  className={`rounded-xl px-4 py-2.5 text-sm font-black text-white transition ${mangaConfirmation.action === "delete" ? "bg-rose-500 hover:bg-rose-400" : mangaConfirmation.action === "publish" ? "bg-emerald-500 hover:bg-emerald-400" : "bg-amber-400 text-black hover:bg-amber-300"}`}
+                  className={`min-h-[40px] rounded-[10px] px-4 text-[13px] font-bold transition-opacity hover:opacity-90 ${mangaConfirmation.action === "delete" ? "bg-rose-500 text-white" : mangaConfirmation.action === "publish" ? "bg-emerald-500 text-black" : "bg-amber-400 text-black"}`}
                 >
-                  {mangaConfirmation.action === "delete" ? "Pindahkan ke Trash" : mangaConfirmation.action === "publish" ? "Ya, publikasikan" : "Ya, jadikan draft"}
+                  {mangaConfirmation.action === "delete" ? "Pindahkan ke Trash" : mangaConfirmation.action === "publish" ? "Publikasikan" : "Jadikan Draft"}
                 </button>
               </div>
             </div>

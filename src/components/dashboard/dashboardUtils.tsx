@@ -64,7 +64,7 @@ export function Avatar({ name = "", url = "", size = 36 }) {
 
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-bold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full border border-[var(--line-soft)] bg-[var(--surface-3)] font-bold text-[var(--foreground)]"
       style={{ width: size, height: size, fontSize: size * 0.35 }}
     >
       {initials}

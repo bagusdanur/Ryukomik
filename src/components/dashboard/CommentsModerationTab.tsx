@@ -12,6 +12,16 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import { Avatar, getContentLink, PER_PAGE, timeAgo } from "./dashboardUtils";
+import {
+  DashBadge,
+  DashBtn,
+  DashCard,
+  DashEmpty,
+  DashFilterBar,
+  DashIconBtn,
+  DashInput,
+  DashPageHeader,
+} from "./ui";
 
 type ModeratedComment = {
   id: string;
@@ -57,144 +67,135 @@ export default function CommentsModerationTab({
 
   return (
     <div className="space-y-4">
-      <div className="mb-1 flex items-center justify-between">
-        <div>
-          <p className="text-[15px] font-bold text-white">Moderasi Komentar</p>
-          <p className="text-[11px] text-white/30">
-            {commentTotal.toLocaleString("id-ID")} komentar ditemukan
-          </p>
-        </div>
-        <button
-          onClick={fetchComments}
-          disabled={commentsLoading}
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[.08] bg-white/[.05] text-white/40 transition-colors hover:text-white"
-        >
-          <FiRefreshCw
-            size={13}
-            className={commentsLoading ? "animate-spin" : ""}
+      <DashPageHeader
+        eyebrow="User & Moderasi"
+        title="Moderasi Komentar"
+        description={`${commentTotal.toLocaleString("id-ID")} komentar ditemukan`}
+        actions={
+          <DashIconBtn
+            onClick={fetchComments}
+            disabled={commentsLoading}
+            aria-label="Muat ulang komentar"
+          >
+            <FiRefreshCw
+              size={15}
+              className={commentsLoading ? "animate-spin" : ""}
+            />
+          </DashIconBtn>
+        }
+      />
+
+      <DashCard className="space-y-3 p-3.5">
+        <div className="relative">
+          <FiSearch
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-soft)]"
           />
-        </button>
-      </div>
-
-      <div className="relative">
-        <FiSearch
-          size={13}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30"
-        />
-        <input
-          type="text"
-          value={commentSearch}
-          onChange={(event) => {
-            setCommentSearch(event.target.value);
-            setCommentPage(1);
-          }}
-          placeholder="Cari isi komentar..."
-          className="rk-input w-full rounded-xl py-2.5 pl-9 pr-4 text-[13px] placeholder-white/25"
-        />
-      </div>
-
-      <div className="flex gap-2">
-        {[
-          { key: "all", label: "Semua" },
-          { key: "spoiler", label: "Spoiler" },
-        ].map((filter) => (
-          <button
-            key={filter.key}
-            onClick={() => {
-              setCommentFilter(filter.key);
+          <DashInput
+            type="search"
+            value={commentSearch}
+            onChange={(event) => {
+              setCommentSearch(event.target.value);
               setCommentPage(1);
             }}
-            className={`flex-1 rounded-xl border py-2 text-[11px] font-semibold transition-all ${
-              commentFilter === filter.key
-                ? "border-[color:color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color:color-mix(in_srgb,var(--accent)_20%,transparent)] text-[color:color-mix(in_srgb,var(--accent)_70%,white)]"
-                : "border-white/[.08] bg-transparent text-white/35 hover:text-white/60"
-            }`}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
+            placeholder="Cari isi komentar..."
+            className="pl-10"
+          />
+        </div>
+        <DashFilterBar
+          value={commentFilter}
+          onChange={(next) => {
+            setCommentFilter(next);
+            setCommentPage(1);
+          }}
+          options={[
+            { id: "all", label: "Semua" },
+            { id: "spoiler", label: "Spoiler" },
+          ]}
+        />
+      </DashCard>
 
       {commentsLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
+        <div className="flex items-center justify-center py-14">
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
         </div>
       ) : comments.length === 0 ? (
-        <div className="rk-card-soft rounded-2xl border-dashed py-12 text-center">
-          <FiMessageCircle size={28} className="mx-auto mb-2 text-white/10" />
-          <p className="text-[13px] text-white/25">
-            Tidak ada komentar ditemukan.
-          </p>
-        </div>
+        <DashEmpty
+          icon={<FiMessageCircle size={20} />}
+          title="Tidak ada komentar ditemukan"
+          description="Coba ubah kata kunci pencarian atau filter."
+        />
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {comments.map((comment) => {
-            const contentLink = getContentLink(comment.slug);
+            const contentLink = getContentLink(comment.slug || "");
 
             return (
               <div
                 key={comment.id}
-                className={`rk-card-soft space-y-2 rounded-xl px-3 py-3 ${
+                className={`rounded-xl border p-3.5 space-y-2.5 ${
                   comment.is_spoiler
-                    ? "border-[color:color-mix(in_srgb,var(--accent-3)_20%,transparent)]"
-                    : ""
+                    ? "border-rose-500/30 bg-rose-500/[0.04]"
+                    : "border-[var(--line-soft)] bg-[var(--surface-1)]"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <Avatar
-                      name={comment.author_name}
-                      url={comment.avatar_url}
-                      size={30}
+                      name={comment.author_name || ""}
+                      url={comment.avatar_url || ""}
+                      size={34}
                     />
-                    <div>
-                      <p className="text-[12px] font-semibold leading-tight text-white/80">
-                        {comment.author_name ?? "Anonim"}
-                      </p>
-                      <p className="text-[10px] text-white/25">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-[13px] font-semibold text-[var(--foreground)]">
+                          {comment.author_name ?? "Anonim"}
+                        </p>
+                        {comment.is_spoiler && (
+                          <DashBadge tone="bad">Spoiler</DashBadge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[var(--muted-soft)]">
                         {timeAgo(comment.created_at)}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    {comment.is_spoiler && (
-                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--accent-3)_10%,transparent)] px-2 py-0.5 text-[9px] font-bold text-[var(--accent-3)]">
-                        SPOILER
-                      </span>
-                    )}
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {contentLink && (
                       <Link
                         href={contentLink}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[.05] text-white/35 transition-colors hover:text-[var(--accent-2)]"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]"
                         title="Buka lokasi komentar"
                       >
-                        <FiExternalLink size={12} />
+                        <FiExternalLink size={14} />
                       </Link>
                     )}
-                    <button
+                    <DashBtn
+                      size="sm"
+                      variant="danger"
                       onClick={() => deleteComment(comment.id)}
                       disabled={deleteLoading === comment.id}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-[color:color-mix(in_srgb,var(--accent-3)_10%,transparent)] text-[color:color-mix(in_srgb,var(--accent-3)_70%,transparent)] transition-colors hover:text-[var(--accent-3)] disabled:opacity-40"
+                      aria-label="Hapus komentar"
                     >
                       {deleteLoading === comment.id ? (
-                        <div className="h-3 w-3 animate-spin rounded-full border border-[var(--accent-3)] border-t-transparent" />
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-rose-300 border-t-transparent" />
                       ) : (
-                        <FiTrash2 size={12} />
+                        <FiTrash2 size={13} />
                       )}
-                    </button>
+                    </DashBtn>
                   </div>
                 </div>
 
-                <p className="line-clamp-3 pl-[38px] text-[12px] leading-relaxed text-white/60">
+                <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--muted)]">
                   {comment.content}
                 </p>
 
                 {(comment.slug || comment.chapter) && (
-                  <div className="flex items-center gap-1.5 pl-[38px]">
-                    <FiBookOpen size={10} className="text-white/20" />
-                    <p className="truncate text-[10px] text-white/25">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[var(--muted-soft)]">
+                    <FiBookOpen size={11} className="shrink-0" />
+                    <p className="truncate">
                       {comment.slug ?? ""}
-                      {comment.chapter ? ` - Ch. ${comment.chapter}` : ""}
+                      {comment.chapter ? ` · Ch. ${comment.chapter}` : ""}
                     </p>
                   </div>
                 )}
@@ -205,24 +206,28 @@ export default function CommentsModerationTab({
       )}
 
       {!commentsLoading && comments.length > 0 && (
-        <div className="flex items-center justify-between pt-1">
-          <button
+        <div className="flex items-center justify-between gap-3">
+          <DashBtn
+            size="sm"
+            variant="ghost"
             onClick={() => setCommentPage((page) => Math.max(1, page - 1))}
             disabled={commentPage <= 1}
-            className="flex items-center gap-1 rounded-xl border border-white/[.08] bg-[var(--surface-1)] px-3 py-2 text-[12px] text-white/50 transition-all hover:border-white/20 hover:text-white disabled:opacity-30"
           >
-            <FiChevronLeft size={13} /> Prev
-          </button>
-          <span className="text-[11px] text-white/30">
-            Hal {commentPage} / {totalPages}
+            <FiChevronLeft size={14} /> Prev
+          </DashBtn>
+          <span className="text-[12px] tabular-nums text-[var(--muted-soft)]">
+            Halaman {commentPage} / {totalPages}
           </span>
-          <button
-            onClick={() => setCommentPage((page) => Math.min(totalPages, page + 1))}
+          <DashBtn
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              setCommentPage((page) => Math.min(totalPages, page + 1))
+            }
             disabled={commentPage >= totalPages}
-            className="flex items-center gap-1 rounded-xl border border-white/[.08] bg-[var(--surface-1)] px-3 py-2 text-[12px] text-white/50 transition-all hover:border-white/20 hover:text-white disabled:opacity-30"
           >
-            Next <FiChevronRight size={13} />
-          </button>
+            Next <FiChevronRight size={14} />
+          </DashBtn>
         </div>
       )}
     </div>
