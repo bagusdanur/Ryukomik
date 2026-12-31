@@ -7,7 +7,7 @@ import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 
 import { CHAPTER_BANNER_URL } from "./chapterBanner";
-import { targetById } from "./r2Targets";
+import { allTargets, targetById } from "./r2Targets";
 
 /**
  * Tempel banner Scanlator ke BAWAH halaman terakhir (bukan gambar tambahan).
@@ -40,20 +40,23 @@ export async function withChapterBannerMerged(imageUrls: unknown): Promise<strin
   while (urls.length > 0 && urls[urls.length - 1] === CHAPTER_BANNER_URL) urls.pop();
   if (urls.length === 0) return urls;
 
-  const target = targetById(undefined);
+  const destTarget = targetById("third");
   const last = urls[urls.length - 1];
 
   try {
     const src = new URL(last);
-    if (!src.toString().startsWith(target.publicBase)) throw new Error("host gambar bukan storage alt");
+    const srcHref = src.toString();
+    const sourceTarget = allTargets().find((t) => srcHref.startsWith(`${t.publicBase}/`));
+    if (!sourceTarget) throw new Error("host gambar bukan storage R2 kita");
     const key = decodeURIComponent(src.pathname.replace(/^\//, ""));
     if (!key) throw new Error("key kosong");
 
-    // Baca LANGSUNG dari R2, bukan HTTP. Worker proteksi membalas 200 +
-    // gambar promo (bukan 403) untuk request tanpa cookie — dulu hasilnya
-    // dianggap halaman asli sehingga halaman terakhir tertimpa banner promo.
-    const object = await target.client.send(
-      new GetObjectCommand({ Bucket: target.bucket, Key: key }),
+    // Baca LANGSUNG dari R2 bucket asal (akun 1/2/3), bukan HTTP. Worker
+    // proteksi membalas 200 + gambar promo (bukan 403) untuk request tanpa
+    // cookie — dulu hasilnya dianggap halaman asli sehingga halaman terakhir
+    // tertimpa banner promo.
+    const object = await sourceTarget.client.send(
+      new GetObjectCommand({ Bucket: sourceTarget.bucket, Key: key }),
     );
     if (!object.Body) throw new Error("objek halaman kosong");
     const pageBuf = Buffer.from(await object.Body.transformToByteArray());
@@ -75,12 +78,13 @@ export async function withChapterBannerMerged(imageUrls: unknown): Promise<strin
       .webp({ quality: 95, effort: 6 })
       .toBuffer();
 
-    // Nonce supaya tiap ACC menulis key baru; R2 + CDN memakai cache
-    // immutable 1 tahun, jadi menimpa key lama akan terus menyajikan versi usang.
+    // Nonce supaya tiap ACC menulis key baru ke akun 3 (default uploadTarget);
+    // R2 + CDN memakai cache immutable 1 tahun, jadi menimpa key lama akan
+    // terus menyajikan versi usang.
     const outKey = `${key.replace(/\.[a-z0-9]+$/i, "")}-banner-${Date.now().toString(36)}.webp`;
-    await target.client.send(
+    await destTarget.client.send(
       new PutObjectCommand({
-        Bucket: target.bucket,
+        Bucket: destTarget.bucket,
         Key: outKey,
         Body: merged,
         ContentType: "image/webp",
@@ -88,7 +92,7 @@ export async function withChapterBannerMerged(imageUrls: unknown): Promise<strin
       }),
     );
 
-    return [...urls.slice(0, -1), `${target.publicBase}/${outKey}`];
+    return [...urls.slice(0, -1), `${destTarget.publicBase}/${outKey}`];
   } catch (error) {
     console.error(
       "[chapterBanner] gabung banner gagal, fallback gambar terpisah:",

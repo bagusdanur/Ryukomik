@@ -67,7 +67,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const target = targetById(undefined);
+  // Upload Scanlator baru diarahkan ke R2 akun 3 (ryuucdn.my.id); jatuh ke
+  // uploadTarget() bila env akun 3 belum terpasang di lingkungan lokal.
+  const target = targetById("third");
 
   let buffer: Buffer;
   try {
@@ -102,7 +104,7 @@ export async function POST(request: Request) {
         CacheControl: "public, max-age=31536000, immutable",
       }));
       console.warn(`[scanlator/upload-image] fallback asli terpakai: ${key}`);
-      return NextResponse.json({ success: true, url: `${target.publicBase}/${key}` });
+      return NextResponse.json({ success: true, url: `${target.publicBase}/${key}`, storageAccount: target.id });
     } catch (err2) {
       console.error("[scanlator/upload-image] fallback asli gagal:", err2 instanceof Error ? err2.message : err2);
       return NextResponse.json({ error: "Gambar tidak valid atau tidak bisa diproses." }, { status: 400 });
@@ -130,5 +132,5 @@ export async function POST(request: Request) {
   }
 
   const url = `${target.publicBase}/${key}`;
-  return NextResponse.json({ success: true, url });
+  return NextResponse.json({ success: true, url, storageAccount: target.id });
 }

@@ -80,7 +80,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const target = targetById(undefined);
+    // Upload Scanlator baru diarahkan ke R2 akun 3 (ryuucdn.my.id); jatuh ke
+    // uploadTarget() bila env akun 3 belum terpasang di lingkungan lokal.
+    const target = targetById("third");
     const ext = (filename.split(".").pop() || "webp").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "webp";
     // Nama asli file dipakai supaya staf bisa mengenali halamannya; akhiran
     // revisi otomatis hanya muncul kalau nama itu sudah ada di bucket.
@@ -109,7 +111,12 @@ export async function POST(request: Request) {
       [storage, key, size],
     );
 
-    return NextResponse.json({ presignedUrl, publicUrl: `${target.publicBase}/${key}`, key });
+    return NextResponse.json({
+      presignedUrl,
+      publicUrl: `${target.publicBase}/${key}`,
+      key,
+      storageAccount: target.id,
+    });
   } catch (error) {
     const authResponse = authErrorResponse(error);
     if (authResponse) return authResponse;

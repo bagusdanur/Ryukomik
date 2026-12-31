@@ -1,6 +1,6 @@
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 
-import { targetById } from "@/lib/r2Targets";
+import { allTargets, type R2Target } from "@/lib/r2Targets";
 
 /** Kuota penyimpanan per Scanlator: 2 GB (bisa dioverride lewat env untuk uji). */
 export const SCANLATOR_QUOTA_BYTES = Number(process.env.SCANLATOR_QUOTA_BYTES) || 2 * 1024 * 1024 * 1024;
@@ -11,13 +11,7 @@ export type QuotaUsage = {
   fileCount: number;
 };
 
-/**
- * Hitung pemakaian storage satu Scanlator dari prefix R2 `scanlator/<handle>/`.
- * Dipakai untuk menolak upload yang melewati kuota dan untuk indikator di studio.
- */
-export async function getScanlatorUsage(handle: string): Promise<QuotaUsage> {
-  const target = targetById(undefined);
-  const prefix = `scanlator/${handle}/`;
+async function measureTargetUsage(target: R2Target, prefix: string): Promise<{ usedBytes: number; fileCount: number }> {
   let usedBytes = 0;
   let fileCount = 0;
   let token: string | undefined;
@@ -39,8 +33,25 @@ export async function getScanlatorUsage(handle: string): Promise<QuotaUsage> {
       token = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (token);
   } catch (error) {
-    console.error("[scanlator-quota] gagal menghitung:", error instanceof Error ? error.message : error);
+    console.error(
+      `[scanlator-quota] gagal menghitung (${target.id}):`,
+      error instanceof Error ? error.message : error,
+    );
   }
+
+  return { usedBytes, fileCount };
+}
+
+/**
+ * Hitung pemakaian storage satu Scanlator dari prefix R2 `scanlator/<handle>/`
+ * di semua akun R2 aktif (akun 1, 2, dan 3), supaya file lama tetap terhitung
+ * setelah upload baru diarahkan ke akun 3.
+ */
+export async function getScanlatorUsage(handle: string): Promise<QuotaUsage> {
+  const prefix = `scanlator/${handle}/`;
+  const perTarget = await Promise.all(allTargets().map((target) => measureTargetUsage(target, prefix)));
+  const usedBytes = perTarget.reduce((sum, item) => sum + item.usedBytes, 0);
+  const fileCount = perTarget.reduce((sum, item) => sum + item.fileCount, 0);
 
   return { usedBytes, limitBytes: SCANLATOR_QUOTA_BYTES, fileCount };
 }
