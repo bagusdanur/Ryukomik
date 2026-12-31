@@ -21,7 +21,9 @@ const ReferralCapture = dynamic(() => import("@/components/rewards/ReferralCaptu
  */
 export default function GlobalDeferredWidgets() {
   const pathname = usePathname();
-  const isFullScreenGame = Boolean(pathname?.startsWith("/game/arena"));
+  const hideFloatingChrome = Boolean(
+    pathname?.startsWith("/game/arena") || pathname?.startsWith("/dashboard"),
+  );
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -52,9 +54,9 @@ export default function GlobalDeferredWidgets() {
     <>
       <AutoBackup />
       <AdultConsentProvider />
-      {!isFullScreenGame && <InstallPWA />}
-      {!isFullScreenGame && <NotificationPrompt />}
-      {!isFullScreenGame && <YukiChatEmbed />}
+      {!hideFloatingChrome && <InstallPWA />}
+      {!hideFloatingChrome && <NotificationPrompt />}
+      {!hideFloatingChrome && <YukiChatEmbed />}
       <BanGate />
       <BanLoginNotice />
       <ShardsToastHost />

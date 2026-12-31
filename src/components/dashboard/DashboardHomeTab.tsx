@@ -112,26 +112,26 @@ function ShortcutTile({
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-h-[62px] items-center justify-between gap-3 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3.5 py-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
+      className="group flex min-h-[54px] min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2.5 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition-colors group-hover:text-[var(--foreground)]">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)] text-[var(--muted)] transition-colors group-hover:text-[var(--foreground)]">
           {icon}
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-[var(--foreground)]">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[12.5px] font-semibold text-[var(--foreground)]">
             {label}
           </p>
-          <p className="truncate text-[11px] text-[var(--muted-soft)]">{sub}</p>
+          <p className="truncate text-[10.5px] text-[var(--muted-soft)]">{sub}</p>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1">
         {badge !== undefined && badge > 0 && (
           <DashBadge tone="warn">{badge}</DashBadge>
         )}
         <FiArrowRight
-          size={14}
-          className="text-[var(--muted-soft)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--foreground)]"
+          size={13}
+          className="hidden text-[var(--muted-soft)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--foreground)] sm:block"
         />
       </div>
     </button>
@@ -157,9 +157,9 @@ export default function DashboardHomeTab({
       <DashPageHeader
         eyebrow="Ringkasan"
         title={`Halo, ${adminUser?.username ?? "Admin"}`}
-        description="Pantau trafik, status login, antrean pembayaran, dan operasional harian Ryukomik."
+        description="Pantau trafik, status login, antrean pembayaran, dan operasional harian."
         actions={
-          <div className="flex items-center gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2">
+          <div className="hidden items-center gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] px-3 py-2 sm:flex">
             <Avatar
               name={adminUser?.username || "Admin"}
               url={adminUser?.avatar_url || ""}
@@ -271,37 +271,37 @@ export default function DashboardHomeTab({
           }
         />
 
-        <div className="grid gap-4 p-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
+        <div className="grid min-w-0 gap-4 p-3.5 sm:p-4 md:grid-cols-2">
+          <div className="min-w-0 space-y-2">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
               Top Chapter
             </p>
             {activityToday.topChapters.length > 0 ? (
-              <div className="divide-y divide-[var(--line-soft)] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+              <div className="min-w-0 divide-y divide-[var(--line-soft)] overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
                 {activityToday.topChapters.map((item, idx) => {
                   const chapter = formatChapterActivity(item.slug);
                   return (
                     <div
                       key={item.slug}
                       title={item.slug}
-                      className="flex items-center justify-between gap-3 px-3 py-2.5"
+                      className="flex min-w-0 items-center justify-between gap-2 px-3 py-2.5"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
                         <span className="w-4 shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted-soft)]">
                           {idx + 1}
                         </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[12px] font-medium text-[var(--foreground)]">
                             {chapter.title}
                           </p>
                           {chapter.chapter && (
-                            <p className="text-[11px] text-[var(--muted-soft)]">
+                            <p className="truncate text-[10.5px] text-[var(--muted-soft)]">
                               {chapter.chapter}
                             </p>
                           )}
                         </div>
                       </div>
-                      <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[var(--muted)]">
+                      <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[var(--muted)]">
                         {item.count} baca
                       </span>
                     </div>
@@ -315,26 +315,26 @@ export default function DashboardHomeTab({
             )}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
+          <div className="min-w-0 space-y-2">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-soft)]">
               Pembaca Teraktif
             </p>
             {activityToday.topUsers.length > 0 ? (
-              <div className="divide-y divide-[var(--line-soft)] rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
+              <div className="min-w-0 divide-y divide-[var(--line-soft)] overflow-hidden rounded-lg border border-[var(--line-soft)] bg-[var(--surface-0)]">
                 {activityToday.topUsers.map((item, idx) => (
                   <div
                     key={item.userId}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5"
+                    className="flex min-w-0 items-center justify-between gap-2 px-3 py-2.5"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="w-4 shrink-0 text-[11px] font-bold tabular-nums text-[var(--muted-soft)]">
                         {idx + 1}
                       </span>
-                      <span className="truncate text-[12.5px] font-medium text-[var(--foreground)]">
+                      <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--foreground)]">
                         {item.profile?.username || "User"}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[var(--muted)]">
+                    <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[var(--muted)]">
                       {item.count} baca
                     </span>
                   </div>
@@ -350,11 +350,11 @@ export default function DashboardHomeTab({
       </DashCard>
 
       {/* Akses Cepat */}
-      <div className="space-y-2.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
+      <div className="space-y-2">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
           Akses Cepat
         </p>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-3">
           <ShortcutTile
             icon={<FiBookOpen size={15} />}
             label="Project & R2"

@@ -1478,7 +1478,7 @@ export default function AdminDashboard() {
 
   // ── render ─────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] lg:pl-64">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--background)] text-[var(--foreground)] lg:pl-64">
       {/* ── DESKTOP SIDEBAR ── */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[var(--line-soft)] bg-[var(--surface-0)] lg:flex">
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-soft)] px-4">
@@ -1640,7 +1640,7 @@ export default function AdminDashboard() {
       </header>
 
       {/* ── CONTENT ── */}
-      <main className="mx-auto w-full max-w-6xl space-y-4 px-3.5 py-4 pb-[calc(84px+env(safe-area-inset-bottom))] sm:px-5 sm:py-5 lg:px-8 lg:py-6 lg:pb-12">
+      <main className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip space-y-3.5 px-3 py-3.5 pb-[calc(80px+env(safe-area-inset-bottom))] sm:space-y-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6 lg:pb-12">
         {/* ══ DASHBOARD PAGE ══ */}
         {page === "dashboard" && (
           <DashboardHomeTab
@@ -1809,7 +1809,7 @@ export default function AdminDashboard() {
       {/* ── MOBILE BOTTOM NAV (5 ergonomic touch targets) ── */}
       <nav
         aria-label="Navigasi admin mobile"
-        className="fixed bottom-0 inset-x-0 z-30 flex border-t border-[var(--line-soft)] bg-[var(--surface-0)]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 flex w-full max-w-[100vw] overflow-hidden border-t border-[var(--line-soft)] bg-[var(--surface-0)]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {mobilePrimaryNav.map((nav) => {
           const active = page === nav.id && !mobileMenuOpen;
@@ -1819,12 +1819,12 @@ export default function AdminDashboard() {
               type="button"
               onClick={() => setDashboardPage(nav.id)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
+              className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 transition-colors ${
                 active ? "text-[var(--foreground)]" : "text-[var(--muted-soft)]"
               }`}
             >
               {active && (
-                <span className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
+                <span className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
               )}
               <span className="relative">
                 {nav.icon}
@@ -1834,7 +1834,7 @@ export default function AdminDashboard() {
                   </span>
                 )}
               </span>
-              <span className="text-[10.5px] font-semibold leading-none">
+              <span className="max-w-full truncate text-[10px] font-semibold leading-none">
                 {nav.label}
               </span>
             </button>
@@ -1844,17 +1844,17 @@ export default function AdminDashboard() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
+          className={`relative flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 transition-colors ${
             mobileMenuOpen || isOverflowPageActive
               ? "text-[var(--foreground)]"
               : "text-[var(--muted-soft)]"
           }`}
         >
           {(mobileMenuOpen || isOverflowPageActive) && (
-            <span className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
+            <span className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[var(--foreground)]" />
           )}
           <FiGrid size={18} />
-          <span className="text-[10.5px] font-semibold leading-none">Menu</span>
+          <span className="max-w-full truncate text-[10px] font-semibold leading-none">Menu</span>
         </button>
       </nav>
 

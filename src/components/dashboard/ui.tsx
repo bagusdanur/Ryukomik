@@ -25,7 +25,7 @@ export function DashCard({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] ${className}`}
+      className={`min-w-0 max-w-full overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] ${className}`}
     >
       {children}
     </div>
@@ -47,26 +47,28 @@ export function DashCardHeader({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft)] px-4 py-3.5 ${className}`}
+      className={`flex min-w-0 items-start justify-between gap-2.5 border-b border-[var(--line-soft)] px-3.5 py-3 sm:px-4 sm:py-3.5 ${className}`}
     >
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 items-start gap-2.5">
         {icon && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)]">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] text-[var(--muted)]">
             {icon}
           </span>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="truncate text-[13.5px] font-bold leading-snug text-[var(--foreground)]">
             {title}
           </h3>
           {description && (
-            <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-soft)]">
+            <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--muted-soft)]">
               {description}
             </p>
           )}
         </div>
       </div>
-      {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+      {right && (
+        <div className="flex shrink-0 items-center gap-1.5">{right}</div>
+      )}
     </div>
   );
 }
@@ -83,24 +85,26 @@ export function DashPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <div className="flex min-w-0 items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
         {eyebrow && (
-          <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
+          <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-soft)]">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
+        <h1 className="truncate text-[17px] font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--muted-soft)]">
+          <p className="mt-0.5 text-[12px] leading-snug text-[var(--muted-soft)]">
             {description}
           </p>
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+          {actions}
+        </div>
       )}
     </div>
   );
@@ -162,9 +166,9 @@ export function DashStat({
             : "text-[var(--foreground)]";
 
   return (
-    <div className="rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3.5 sm:p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-medium text-[var(--muted-soft)]">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] p-3 sm:p-4">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="truncate text-[11px] font-medium text-[var(--muted-soft)] sm:text-[11.5px]">
           {label}
         </span>
         {badge ??
@@ -175,12 +179,14 @@ export function DashStat({
           ))}
       </div>
       <p
-        className={`mt-2 text-xl font-bold leading-none tracking-tight tabular-nums sm:text-2xl ${valueTone}`}
+        className={`mt-2 truncate text-lg font-bold leading-none tracking-tight tabular-nums sm:text-2xl ${valueTone}`}
       >
         {value}
       </p>
       {detail && (
-        <p className="mt-1.5 text-[11px] text-[var(--muted-soft)]">{detail}</p>
+        <p className="mt-1.5 truncate text-[10.5px] text-[var(--muted-soft)] sm:text-[11px]">
+          {detail}
+        </p>
       )}
     </div>
   );
@@ -296,7 +302,7 @@ export function DashTabs<T extends string>({
 }) {
   return (
     <div
-      className={`overflow-x-auto border-b border-[var(--line-soft)] no-scrollbar ${className}`}
+      className={`w-full max-w-full overflow-x-auto border-b border-[var(--line-soft)] no-scrollbar ${className}`}
     >
       <div className="flex min-w-max items-center gap-1">
         {tabs.map((tab) => {

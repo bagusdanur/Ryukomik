@@ -3040,7 +3040,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
         </div>
       )}
 
-      {/* Manga Grid */}
+      {/* Manga Grid — 2 kolom compact di mobile agar banyak project terlihat sekaligus */}
       {loading && mangaList.length === 0 ? (
         <div className="p-8 text-center text-[13px] text-[var(--muted-soft)]">Memuat data...</div>
       ) : filteredManga.length === 0 ? (
@@ -3052,19 +3052,19 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
           {!mangaSearch && <p className="mt-1 text-[12px] text-[var(--muted-soft)]">Klik tombol Tambah Manga untuk memulai.</p>}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filteredManga.map((manga) => (
-            <div key={manga.id} className="group flex flex-col overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] transition-colors hover:border-[var(--line-strong)]">
-              <div className="relative aspect-[16/10] cursor-pointer overflow-hidden bg-[var(--surface-0)] sm:aspect-[4/5]" onClick={() => !bulkMode && !manga.deleted_at && openChapters(manga)}>
+            <div key={manga.id} className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--line-soft)] bg-[var(--surface-1)] transition-colors hover:border-[var(--line-strong)]">
+              <div className="relative aspect-[3/4] cursor-pointer overflow-hidden bg-[var(--surface-0)]" onClick={() => !bulkMode && !manga.deleted_at && openChapters(manga)}>
                 {manga.cover_url ? (
                   <img src={manga.cover_url} alt={manga.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-[var(--muted-soft)]">
-                    <FiImageIcon size={28} />
+                    <FiImageIcon size={26} />
                   </div>
                 )}
                 {bulkMode && (
-                  <div className="absolute left-2.5 top-2.5 z-10">
+                  <div className="absolute left-2 top-2 z-10">
                     <button
                       type="button"
                       disabled={Boolean(manga.deleted_at)}
@@ -3082,63 +3082,83 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                     </button>
                   </div>
                 )}
-                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/25 to-transparent p-3">
-                  <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); toggleSpotlight(manga); }}
-                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[12px] transition-colors ${
-                        manga.is_spotlight
-                          ? "bg-amber-400 text-black"
-                          : "bg-black/65 text-white/60 hover:text-amber-300"
-                      }`}
-                      title={manga.is_spotlight ? "Hapus dari spotlight" : "Jadikan spotlight"}
-                    >
-                      ★
-                    </button>
-                    {manga.is_adult && (
-                      <span className="rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                        18+
+                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/92 via-black/25 to-transparent p-2.5">
+                  <div className="absolute left-1.5 right-1.5 top-1.5 flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); toggleSpotlight(manga); }}
+                        className={`flex h-6 w-6 items-center justify-center rounded-md text-[11px] transition-colors ${
+                          manga.is_spotlight
+                            ? "bg-amber-400 text-black"
+                            : "bg-black/65 text-white/60 hover:text-amber-300"
+                        }`}
+                        title={manga.is_spotlight ? "Hapus dari spotlight" : "Jadikan spotlight"}
+                      >
+                        ★
+                      </button>
+                      {manga.is_adult && (
+                        <span className="rounded bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                          18+
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums text-white/90">
+                        <FiEyeIcon size={9} />
+                        {(manga.view_count || 0).toLocaleString("id-ID")}
                       </span>
-                    )}
-                    <span className="flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white/90">
-                      <FiEyeIcon size={10} />
-                      {(manga.view_count || 0).toLocaleString("id-ID")}
-                    </span>
-                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                      manga.deleted_at ? "bg-rose-500 text-white" : manga.is_published
-                        ? "bg-emerald-500 text-black"
-                        : "bg-amber-400 text-black"
-                    }`}>
-                      {manga.deleted_at ? "TRASH" : manga.is_published ? "PUBLIK" : "DRAFT"}
-                    </span>
+                      <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                        manga.deleted_at ? "bg-rose-500 text-white" : manga.is_published
+                          ? "bg-emerald-500 text-black"
+                          : "bg-amber-400 text-black"
+                      }`}>
+                        {manga.deleted_at ? "TRASH" : manga.is_published ? "PUBLIK" : "DRAFT"}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-white">{manga.title}</h3>
-                  <p className="mt-0.5 text-[11px] font-medium capitalize text-white/70">
-                    {manga.type} · {manga.status}
-                  </p>
+                  <div className="flex items-end justify-between gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="line-clamp-2 text-[12.5px] font-bold leading-snug text-white sm:text-[13.5px]">{manga.title}</h3>
+                      <p className="mt-0.5 truncate text-[10px] font-medium capitalize text-white/70">
+                        {manga.type} · {manga.status}
+                      </p>
+                    </div>
+                    {manga.is_published && !bulkMode && !manga.deleted_at && (
+                      <Link
+                        href={`/komik/project/${manga.slug}`}
+                        target="_blank"
+                        onClick={(e) => e.stopPropagation()}
+                        title="Buka halaman publik"
+                        aria-label="Buka halaman publik"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-black/70 text-white/85 hover:bg-black hover:text-white"
+                      >
+                        <FiExternalLinkIcon size={12} />
+                      </Link>
+                    )}
+                  </div>
                   {(!manga.cover_url || !manga.type || !manga.status) && (
-                    <p className="mt-1 flex items-center gap-1 text-[10.5px] font-semibold text-amber-300"><FiAlertTriangleIcon size={11} /> Metadata belum lengkap</p>
+                    <p className="mt-1 flex items-center gap-1 text-[9.5px] font-semibold text-amber-300"><FiAlertTriangleIcon size={10} /> Metadata kurang</p>
                   )}
                 </div>
               </div>
               {!bulkMode && manga.deleted_at ? (
-                <div className="border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5">
-                  <button type="button" onClick={() => void restoreManga(manga)} className="min-h-[38px] w-full rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-300 hover:bg-emerald-500/20">Pulihkan dari Trash</button>
+                <div className="border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2">
+                  <button type="button" onClick={() => void restoreManga(manga)} className="min-h-[34px] w-full rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20">Pulihkan</button>
                 </div>
               ) : !bulkMode && (
-                <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2.5">
+                <div className="mt-auto grid grid-cols-2 gap-1.5 border-t border-[var(--line-soft)] bg-[var(--surface-0)] p-2">
                   <button
                     type="button"
                     onClick={() => openChapters(manga)}
-                    className="min-h-[36px] rounded-lg bg-[var(--accent)] px-2.5 text-[11.5px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90"
+                    className="min-h-[34px] rounded-lg bg-[var(--accent)] px-2 text-[11px] font-bold text-[var(--accent-fg)] transition-opacity hover:opacity-90"
                   >
                     Chapter
                   </button>
                   <button
                     type="button"
                     onClick={() => setMangaConfirmation({ action: manga.is_published ? "draft" : "publish", manga })}
-                    className={`min-h-[36px] rounded-lg border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                    className={`min-h-[34px] rounded-lg border px-2 text-[11px] font-semibold transition-colors ${
                       manga.is_published
                         ? "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
                         : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
@@ -3152,22 +3172,17 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                       setMangaForm(manga);
                       setView("mangaForm");
                     }}
-                    className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-2.5 text-[11.5px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]"
+                    className="flex min-h-[34px] items-center justify-center gap-1 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-2)] px-2 text-[11px] font-semibold text-[var(--foreground)] hover:border-[var(--line-strong)]"
                   >
-                    <FiEdit2Icon size={12} /> Edit
+                    <FiEdit2Icon size={11} /> Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => setMangaConfirmation({ action: "delete", manga })}
-                    className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-[11.5px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                    className="flex min-h-[34px] items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
                   >
-                    <FiTrash2Icon size={12} /> Hapus
+                    <FiTrash2Icon size={11} /> Hapus
                   </button>
-                  {manga.is_published && (
-                    <Link href={`/komik/project/${manga.slug}`} target="_blank" className="col-span-2 flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line-soft)] bg-[var(--surface-1)] px-2.5 text-[11.5px] font-semibold text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]">
-                      <FiExternalLinkIcon size={12} /> Buka halaman publik
-                    </Link>
-                  )}
                 </div>
               )}
             </div>

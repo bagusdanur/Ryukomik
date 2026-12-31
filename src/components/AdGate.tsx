@@ -35,13 +35,15 @@ function readUntil(): number {
   }
 }
 
+const AD_GATE_DISABLED = process.env.NEXT_PUBLIC_DISABLE_AD_GATE === "1";
+
 export default function AdGate() {
   const pathname = usePathname();
   const { isPremium, loading } = usePremiumStatus();
   const [open, setOpen] = useState(false);
   const [remaining, setRemaining] = useState(0);
 
-  const skip = SKIP_PREFIXES.some((prefix) => (pathname || "").startsWith(prefix));
+  const skip = AD_GATE_DISABLED || SKIP_PREFIXES.some((prefix) => (pathname || "").startsWith(prefix));
 
   // Tampilkan modal ketika masa bebas iklan habis.
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function AdGate() {
     setOpen(false);
   }, []);
 
-  if (!open) return null;
+  if (AD_GATE_DISABLED || !open) return null;
 
   const minutes = Math.max(1, Math.round(FREE_WINDOW_MS / 60000));
 

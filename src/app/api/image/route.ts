@@ -29,6 +29,7 @@ const EXTRA_ALLOWED_FAMILIES = [
   "gogoanime.fit",
   "rosyscans.id",
   "rosyscans.com",
+  "rosyscans.online",
   "luvyaa.co",
   "cdn-nyaa.link",
   "gmbr.pro",
