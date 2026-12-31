@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ryukomik-image-guard-ryuucdn",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-07",
+  "account_id": "9bafdb9d3c421b9651e34d6ae9296015",
+  "vars": {
+    "REQUIRE_SIGNED_COOKIE": "true"
+  },
+  "routes": [
+    {
+      "pattern": "ryuucdn.my.id/chapters/*",
+      "zone_name": "ryuucdn.my.id"
+    },
+    {
+      "pattern": "ryuucdn.my.id/__ryukomik/image-guard*",
+      "zone_name": "ryuucdn.my.id"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "COMICS",
+      "bucket_name": "project"
+    },
+    {
+      "binding": "COMICS_ALT",
+      "bucket_name": "project"
+    }
+  ],
+  "rules": [
+    {
+      "type": "Data",
+      "globs": [
+        "**/*.png"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "HOTLINK_CONFIG",
+      "id": "fcc6d1297b78426b9855972c08d2a093"
+    }
+  ]
+}
