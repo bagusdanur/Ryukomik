@@ -26,6 +26,18 @@ import { MANGA_SOURCES } from "@/config/sources";
 import ChapterLockControls, { ChapterLockBadge } from './ChapterLockControls';
 import ProjectStorageCard from "./ProjectStorageCard";
 import CustomSelect from "@/components/ui/CustomSelect";
+import { ALT_STORAGE_BASE, PRIMARY_STORAGE_BASE, THIRD_STORAGE_BASE, isStorageHost } from "@/lib/storageHosts";
+
+type StorageAccountId = "primary" | "alt" | "third";
+const THIRD_ACCOUNT_ENABLED = Boolean(THIRD_STORAGE_BASE);
+const hostLabel = (base: string) => base.replace(/^https?:\/\//, "");
+const STORAGE_ACCOUNT_OPTIONS: { id: StorageAccountId; label: string; host: string }[] = [
+  { id: "primary", label: "Akun 1", host: hostLabel(PRIMARY_STORAGE_BASE) },
+  { id: "alt", label: "Akun 2", host: hostLabel(ALT_STORAGE_BASE) },
+  ...(THIRD_ACCOUNT_ENABLED
+    ? [{ id: "third" as const, label: "Akun 3", host: hostLabel(THIRD_STORAGE_BASE) }]
+    : []),
+];
 
 function parseSourceInput(
   raw: string,
@@ -225,14 +237,17 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadStats, setUploadStats] = useState<{ success: number; failed: number } | null>(null);
   // Akun R2 tujuan upload baru (dipilih admin, disimpan di browser).
-  const [storageAccount, setStorageAccount] = useState<"primary" | "alt">("alt");
+  const [storageAccount, setStorageAccount] = useState<StorageAccountId>(
+    THIRD_ACCOUNT_ENABLED ? "third" : "alt",
+  );
 
   useEffect(() => {
     const saved = window.localStorage.getItem("rk-upload-account");
     if (saved === "primary" || saved === "alt") setStorageAccount(saved);
+    else if (saved === "third" && THIRD_ACCOUNT_ENABLED) setStorageAccount(saved);
   }, []);
 
-  const changeStorageAccount = (value: "primary" | "alt") => {
+  const changeStorageAccount = (value: StorageAccountId) => {
     setStorageAccount(value);
     window.localStorage.setItem("rk-upload-account", value);
   };
@@ -1139,7 +1154,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
     file: File,
     slug: string,
     type: "cover" | "chapter",
-    account: "primary" | "alt",
+    account: StorageAccountId,
     chapterNumber?: string,
   ): Promise<string> => {
     const fd = new FormData();
@@ -1675,17 +1690,17 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               )}
               <input type="file" ref={coverInputRef} className="hidden" accept="image/*" onChange={uploadCover} />
               <div className="mt-2 flex items-center gap-1 rounded-lg border border-white/10 bg-white/[.03] p-1 text-[10px]">
-                {(["primary", "alt"] as const).map((acc) => (
+                {STORAGE_ACCOUNT_OPTIONS.map((acc) => (
                   <button
-                    key={acc}
+                    key={acc.id}
                     type="button"
-                    onClick={() => changeStorageAccount(acc)}
+                    onClick={() => changeStorageAccount(acc.id)}
                     className={`flex-1 rounded-md px-2 py-1 font-bold transition ${
-                      storageAccount === acc ? "bg-[#7c5cfc] text-white" : "text-white/40 hover:text-white/70"
+                      storageAccount === acc.id ? "bg-[#7c5cfc] text-white" : "text-white/40 hover:text-white/70"
                     }`}
-                    title={acc === "primary" ? "storage.ryukomik.com" : "storage.komano.my.id"}
+                    title={acc.host}
                   >
-                    {acc === "primary" ? "Akun 1" : "Akun 2"}
+                    {acc.label}
                   </button>
                 ))}
               </div>
@@ -2485,7 +2500,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
             let src = url;
             try {
               const parsed = new URL(url);
-              if (parsed.hostname === 'storage.ryukomik.com' || parsed.hostname === 'storage.komano.my.id') {
+              if (isStorageHost(parsed.hostname)) {
                 src = `/api/image?url=${encodeURIComponent(url)}`;
               }
             } catch {}
@@ -2561,17 +2576,17 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[.03] p-1 text-[10px]">
-                  {(["primary", "alt"] as const).map((acc) => (
+                  {STORAGE_ACCOUNT_OPTIONS.map((acc) => (
                     <button
-                      key={acc}
+                      key={acc.id}
                       type="button"
-                      onClick={() => changeStorageAccount(acc)}
+                      onClick={() => changeStorageAccount(acc.id)}
                       className={`rounded-md px-2 py-1 font-bold transition ${
-                        storageAccount === acc ? "bg-emerald-400/20 text-emerald-200" : "text-white/40 hover:text-white/70"
+                        storageAccount === acc.id ? "bg-emerald-400/20 text-emerald-200" : "text-white/40 hover:text-white/70"
                       }`}
-                      title={acc === "primary" ? "storage.ryukomik.com" : "storage.komano.my.id"}
+                      title={acc.host}
                     >
-                      {acc === "primary" ? "Akun 1" : "Akun 2"}
+                      {acc.label}
                     </button>
                   ))}
                 </div>
@@ -2760,7 +2775,7 @@ export default function ProjectTab({ getAdminToken }: ProjectTabProps) {
                           // membalas gambar promo untuk request tanpa cookie.
                           try {
                             const parsed = new URL(url);
-                            if (parsed.hostname === "storage.ryukomik.com" || parsed.hostname === "storage.komano.my.id") {
+                            if (isStorageHost(parsed.hostname)) {
                               return `/api/image?url=${encodeURIComponent(url)}`;
                             }
                           } catch {}

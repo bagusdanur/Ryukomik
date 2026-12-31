@@ -10,6 +10,7 @@
 
 const DEFAULT_PRIMARY = "https://storage.ryukomik.com";
 const DEFAULT_ALT = "https://storage.komano.my.id";
+const DEFAULT_THIRD = "https://ryuucdn.my.id";
 
 function normalizeBase(value: string | undefined, fallback: string): string {
   return (value || fallback).trim().replace(/\/+$/, "");
@@ -25,9 +26,15 @@ function hostOf(base: string): string {
 
 export const PRIMARY_STORAGE_BASE = normalizeBase(process.env.NEXT_PUBLIC_TRANSLATE_CDN, DEFAULT_PRIMARY);
 export const ALT_STORAGE_BASE = normalizeBase(process.env.NEXT_PUBLIC_ALT_STORAGE_BASE, DEFAULT_ALT);
+// Akun ketiga hanya dianggap aktif kalau base-nya diisi (R2_THIRD_* juga dicek di server).
+export const THIRD_STORAGE_BASE = process.env.NEXT_PUBLIC_THIRD_STORAGE_BASE
+  ? normalizeBase(process.env.NEXT_PUBLIC_THIRD_STORAGE_BASE, DEFAULT_THIRD)
+  : "";
+
+const allHostBases = [PRIMARY_STORAGE_BASE, ALT_STORAGE_BASE, THIRD_STORAGE_BASE].filter(Boolean);
 
 export const STORAGE_HOSTS: string[] = Array.from(
-  new Set([hostOf(PRIMARY_STORAGE_BASE), hostOf(ALT_STORAGE_BASE)].filter(Boolean)),
+  new Set(allHostBases.map(hostOf).filter(Boolean)),
 );
 
 export const PRIMARY_STORAGE_HOST = hostOf(PRIMARY_STORAGE_BASE);

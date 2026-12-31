@@ -1,5 +1,6 @@
 import { isAdultSource, ADULT_SOURCE_IDS } from "@/config/sources";
 import { parseProxyImageUrl, resolveProxyImageUrl } from "./imageProxyPolicy";
+import { PRIMARY_STORAGE_HOST, isStorageHost } from "./storageHosts";
 
 const PUBLIC_PROXY_IMAGE_SOURCES = ADULT_SOURCE_IDS;
 const PUBLIC_PROXY_IMAGE_HOSTS = new Set(["desu.photos"]);
@@ -104,7 +105,7 @@ export function getChapterImageCandidates(source: string, url?: string) {
   if (source === "project") {
     try {
       const parsed = new URL(originalUrl);
-      if (parsed.hostname === "storage.komano.my.id" && parsed.pathname.startsWith("/chapters/")) {
+      if (isStorageHost(parsed.hostname) && parsed.hostname !== PRIMARY_STORAGE_HOST && parsed.pathname.startsWith("/chapters/")) {
         const proxied = `/api/image?url=${encodeURIComponent(originalUrl)}`;
         return [proxied, originalUrl];
       }

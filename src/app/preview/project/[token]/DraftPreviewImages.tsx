@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isStorageHost } from "@/lib/storageHosts";
 
 export default function DraftPreviewImages({ images, chapter, previewToken }: { images: string[]; chapter: string; previewToken: string }) {
   const [ready, setReady] = useState(false);
@@ -44,7 +45,7 @@ export default function DraftPreviewImages({ images, chapter, previewToken }: { 
     let src = url;
     try {
       const parsed = new URL(url);
-      if (parsed.hostname === 'storage.ryukomik.com' || parsed.hostname === 'storage.komano.my.id') {
+      if (isStorageHost(parsed.hostname)) {
         src = `/api/image?url=${encodeURIComponent(url)}`;
       }
     } catch {}

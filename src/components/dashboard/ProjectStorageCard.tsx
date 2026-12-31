@@ -122,7 +122,7 @@ export default function ProjectStorageCard({
                           <span className="text-[11px] font-bold text-white/40"> / {formatBytes(usage.limitBytes)}</span>
                         </p>
                         <p className="mt-1 text-[10px] text-white/40">
-                          {item.id === "primary" ? "Akun 1" : "Akun 2"} · {new URL(item.publicBase).hostname} ·{" "}
+                          {item.id === "primary" ? "Akun 1" : item.id === "alt" ? "Akun 2" : "Akun 3"} · {new URL(item.publicBase).hostname} ·{" "}
                           {item.objectCount.toLocaleString("id-ID")} file
                           {item.usedBytes > usage.limitBytes ? (
                             <span className="font-bold text-rose-300"> · lewat {formatBytes(item.usedBytes - usage.limitBytes)}</span>
