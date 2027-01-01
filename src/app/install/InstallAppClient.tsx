@@ -99,7 +99,7 @@ export default function InstallAppClient() {
           <div className="flex items-start gap-4">
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-black">
               <Image
-                src="/icon-v5-any-192.png"
+                src="/icon-app-192.png"
                 alt="Logo Ryukomik"
                 width={64}
                 height={64}

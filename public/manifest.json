@@ -13,28 +13,16 @@
   "categories": ["entertainment", "books", "comics"],
   "icons": [
     {
-      "src": "/icon-v5-any-192.png",
+      "src": "/icon-app-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/icon-v5-maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icon-v5-any-512.png",
+      "src": "/icon-app-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-v5-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -43,28 +31,28 @@
       "short_name": "Terbaru",
       "description": "Lihat update chapter komik terbaru",
       "url": "/terbaru",
-      "icons": [{ "src": "/icon-v5-any-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icon-app-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Tonton Anime & Donghua",
       "short_name": "Tonton",
       "description": "Anime, Donghua & Nobar Live",
       "url": "/tonton",
-      "icons": [{ "src": "/icon-v5-any-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icon-app-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Bookmark Saya",
       "short_name": "Bookmark",
       "description": "Buka daftar komik tersimpan",
       "url": "/bookmark",
-      "icons": [{ "src": "/icon-v5-any-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icon-app-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Komunitas & Shards",
       "short_name": "Komunitas",
       "description": "Timeline komunitas & hadiah Shards",
       "url": "/komunitas",
-      "icons": [{ "src": "/icon-v5-any-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/icon-app-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
