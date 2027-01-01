@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { shortChapterTitle } from "@/utils/chapterLabel";
 import { FiArrowDown, FiArrowUp, FiBookOpen, FiCheck, FiSearch, FiX } from "react-icons/fi";
 import { useHistoryStore } from "@/store/historyStore";
 
@@ -204,7 +205,7 @@ export default function ReaderChapterListModal({
                             : "border-transparent bg-[var(--surface-1)]/80 text-[var(--foreground)] hover:border-[var(--line-soft)] hover:bg-[var(--surface-2)]"
                       }`}
                     >
-                      <span className="min-w-0 truncate">{chapter.title}</span>
+                      <span className="min-w-0 truncate">{shortChapterTitle(chapter.title, chapter.slug)}</span>
                       {active ? (
                         <span
                           className="shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white"

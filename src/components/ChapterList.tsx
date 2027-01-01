@@ -12,6 +12,7 @@ import PremiumModal from "./PremModal";
 import Button from "./Button";
 import { useHistoryStore } from "@/store/historyStore";
 import type { User } from "@supabase/supabase-js";
+import { shortChapterTitle } from "@/utils/chapterLabel";
 
 function parseChapterNumber(value?: string | null): number | null {
   if (!value) return null;
@@ -403,7 +404,7 @@ export default function ChapterList({
                         }
           `}
                     >
-                      {chap.title}
+                      {shortChapterTitle(chap.title, chap.slug, source)}
                     </span>
 
                     {isLastRead && !batchMode && (
