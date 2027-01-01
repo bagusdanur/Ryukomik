@@ -3,6 +3,7 @@ import "server-only";
 import webPush from "web-push";
 import { socialQuery } from "@/lib/social/db";
 import { deletePushSubscriptionById } from "@/lib/social/pushStore";
+import { SITE_URL } from "@/lib/canonicalUrl";
 
 type PushTargetRow = {
   id: string;
@@ -57,9 +58,10 @@ export async function sendAnnouncementWebPush(input: {
     return { total: 0, sent: 0, gone: 0, failed: 0 };
   }
 
+  const baseUrl = SITE_URL || "https://v1.ryukomik.com";
   const targetUrl = input.link && input.link.startsWith("/") && !input.link.startsWith("//")
-    ? `https://ryukomik.com${input.link}`
-    : "https://ryukomik.com/notifications?tab=info";
+    ? `${baseUrl}${input.link}`
+    : `${baseUrl}/notifications?tab=info`;
 
   const payload = JSON.stringify({
     title: input.title.slice(0, 120),

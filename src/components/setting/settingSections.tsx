@@ -551,6 +551,7 @@ export function BackupCloudSection({
 
 export function SupportInfoSection() {
   const links = [
+    { href: "/install", icon: <FaSync className="text-white/75" />, label: "Install / Update Aplikasi Web (v1)" },
     { href: "/help", icon: <FaQuestionCircle className="text-white/75" />, label: "Panduan Rank, Shards & Bantuan" },
     { href: "/about", icon: <FaInfoCircle className="text-white/75" />, label: "Tentang Ryukomik" },
     {

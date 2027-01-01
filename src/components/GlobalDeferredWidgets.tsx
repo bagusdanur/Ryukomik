@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const AutoBackup = dynamic(() => import("@/components/AutoBackup"), { ssr: false });
-const InstallPWA = dynamic(() => import("@/components/InstallPWA"), { ssr: false });
 const NotificationPrompt = dynamic(() => import("@/components/NotificationPrompt"), { ssr: false });
 const YukiChatEmbed = dynamic(() => import("@/components/YukiChatEmbed"), { ssr: false });
 const AdultConsentProvider = dynamic(() => import("@/components/adult/AdultConsentProvider"), { ssr: false });
@@ -54,7 +53,6 @@ export default function GlobalDeferredWidgets() {
     <>
       <AutoBackup />
       <AdultConsentProvider />
-      {!hideFloatingChrome && <InstallPWA />}
       {!hideFloatingChrome && <NotificationPrompt />}
       {!hideFloatingChrome && <YukiChatEmbed />}
       <BanGate />
