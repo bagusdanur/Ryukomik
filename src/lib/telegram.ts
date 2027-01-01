@@ -67,7 +67,7 @@ export async function notifyPremiumRequest(item: PremiumRequestNotification): Pr
         { text: "ACC", callback_data: `prem:approve:${item.id}` },
         { text: "Tolak", callback_data: `prem:reject:${item.id}` },
       ],
-      [{ text: "Buka Dashboard Premium", url: "https://ryukomik.com/dashboard?page=requests" }],
+      [{ text: "Buka Dashboard Premium", url: `${(process.env.NEXT_PUBLIC_SITE_URL || "https://v1.ryukomik.com").replace(/\/+$/, "")}/dashboard?page=requests` }],
     ],
   };
 

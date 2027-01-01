@@ -32,9 +32,10 @@ function loadEnv() {
 const env = loadEnv();
 const TOKEN = env.TELEGRAM_PREMIUM_BOT_TOKEN || "";
 const CHAT_ID = process.env.UPTIME_CHAT_ID || "8706658046";
+const SITE = (env.NEXT_PUBLIC_SITE_URL || "https://v1.ryukomik.com").replace(/\/+$/, "");
 const TARGETS = [
-  { name: "Website", url: "https://ryukomik.com/" },
-  { name: "API project", url: "https://ryukomik.com/api/project/pustaka?page=1" },
+  { name: "Website", url: `${SITE}/` },
+  { name: "API project", url: `${SITE}/api/project/pustaka?page=1` },
 ];
 
 function readState() {

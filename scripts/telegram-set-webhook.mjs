@@ -34,7 +34,7 @@ function readEnv() {
 const env = readEnv();
 const token = env.TELEGRAM_PREMIUM_BOT_TOKEN;
 const secret = env.TELEGRAM_WEBHOOK_SECRET;
-const site = (env.NEXT_PUBLIC_SITE_URL || "https://ryukomik.com").replace(/\/+$/, "");
+const site = (env.NEXT_PUBLIC_SITE_URL || "https://v1.ryukomik.com").replace(/\/+$/, "");
 
 if (!token) {
   console.error("TELEGRAM_PREMIUM_BOT_TOKEN belum diisi.");
