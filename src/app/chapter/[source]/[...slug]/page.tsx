@@ -181,14 +181,16 @@ const getChapter = cache(async (source: string, slugStr: string): Promise<Reader
       next?: unknown;
     } | null = null;
     let lastError: unknown = new Error("Chapter fetch gagal");
-    for (let attempt = 0; attempt < 2 && !json; attempt += 1) {
+    let transientStatus = 0;
+    for (let attempt = 0; attempt < 3 && !json; attempt += 1) {
       try {
-        // v=3: kunci cache baru. Entri lama berisi URL gambar 127.0.0.1 hasil
+        // v=4: kunci cache baru. Entri lama berisi URL gambar 127.0.0.1 hasil
         // fallback pertama; versi ini memakai domain API publik. Naikkan versi
         // setiap kali BENTUK respons backend berubah.
         const res = await fetch(
           `https://api.ryukomik.com/${apiSource}/chapter/${apiSlug}?v=4`,
           {
+            signal: AbortSignal.timeout(10_000),
             next: {
               revalidate: CHAPTER_JSON_TTL,
               tags: [`chapter:${source}:${apiSlug}`],
@@ -207,13 +209,20 @@ const getChapter = cache(async (source: string, slugStr: string): Promise<Reader
           json = body;
           break;
         }
+        transientStatus = res.status;
         lastError = new Error(`Backend chapter ${res.status}`);
       } catch (error) {
         lastError = error;
       }
-      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 350));
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 300 : 650));
     }
-    if (!json) throw lastError;
+    if (!json) {
+      if (transientStatus === 429 || transientStatus === 502 || transientStatus === 503 || transientStatus === 504) {
+        console.warn(`[chapter-fetch] ${source}/${apiSlug} -> HTTP ${transientStatus}`);
+        throw new Error(`SUMBER_BLOKIR: HTTP ${transientStatus}`);
+      }
+      throw lastError;
+    }
 
     const mangaId = String(json.mangaId || json.series?.slug || "");
     const qualifyJoseiNavigation = (value: unknown) => {
