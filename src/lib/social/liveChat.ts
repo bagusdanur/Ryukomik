@@ -12,7 +12,7 @@ import type {
 const MAX_BODY_LENGTH = 280;
 const KEEP_HISTORY_LIMIT = 400;
 const STICKER_SET = new Set(stickers);
-const ALLOWED_IMAGE_HOSTS = new Set(["i.ibb.co", "ibb.co", "ryukomik.com", "cdn.ryukomik.com"]);
+const ALLOWED_IMAGE_HOSTS = new Set(["i.ibb.co", "ibb.co", "ryukomik.com", "v1.ryukomik.com", "cdn.ryukomik.com"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const LIVE_CHAT_EMOJIS = ["👍", "❤️", "😂", "🔥", "😮", "😭"] as const;

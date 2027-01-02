@@ -2,6 +2,7 @@ import { createHmac } from "crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseServer";
 import { projectApiUrl } from "@/lib/projectApiServer";
+import { SITE_HOST } from "@/lib/canonicalUrl";
 
 // Slug project lama bisa berakhir dengan tanda hubung karena judul dipotong
 // saat dibuat. Tetap batasi hanya huruf/angka/tanda hubung.
@@ -20,9 +21,13 @@ export async function POST(
     }
 
     const origin = request.headers.get("origin");
-    const allowedHosts = ["ryukomik.com", "www.ryukomik.com", "ryukomik.com", "www.ryukomik.com"];
-    if (origin && !allowedHosts.includes(new URL(origin).host)) {
-      return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 });
+    const allowedHosts = new Set(["ryukomik.com", "www.ryukomik.com", "v1.ryukomik.com", SITE_HOST]);
+    if (origin) {
+      const originHost = new URL(origin).hostname.toLowerCase();
+      const isDevLocal = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1"].includes(originHost);
+      if (!allowedHosts.has(originHost) && !isDevLocal) {
+        return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 });
+      }
     }
 
     const payload = await request.json().catch(() => null);

@@ -2,6 +2,7 @@ import "server-only";
 
 import crypto from "crypto";
 import { socialQuery } from "@/lib/social/db";
+import { SITE_URL } from "@/lib/canonicalUrl";
 import { ensureSocialProfile } from "@/lib/social/profileSync";
 import { createSocialNotification } from "@/lib/social/notifications";
 import { awardShards } from "@/lib/rewards/ledger";
@@ -318,7 +319,7 @@ export async function getReferralSummary(userId: string) {
 
   return {
     code,
-    inviteUrl: `https://ryukomik.com/?ref=${code}`,
+    inviteUrl: `${SITE_URL}/?ref=${code}`,
     inviterShards: REFERRAL_CONFIG.inviterShards,
     inviteeShards: REFERRAL_CONFIG.inviteeShards,
     canApplyCode: Boolean(me?.can_apply_code),
